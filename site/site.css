@@ -1265,3 +1265,25 @@ footer,[data-bf] footer{background:var(--barbg);color:var(--ink)}
   .su-ph{aspect-ratio:16/8}
 }
 @media (max-width:760px){.su-ph{aspect-ratio:16/6.5}.su{gap:12px}.su-r .cd{padding:12px 0}}
+/* Nos véhicules : une icône à la place de A, B, C */
+.cp-st .cd{grid-template-columns:auto 1fr;column-gap:16px;align-items:start}
+.cp-st .cd .ic{grid-row:1/3;width:28px;height:28px;margin-top:2px}
+/* Téléphone : plus d'étiquettes posées sur les photos du dispositif */
+@media (max-width:760px){
+  .cs .tag{display:none}
+  .cp-st .cd{display:grid;grid-template-columns:30px 1fr;column-gap:14px}.cp-st .cd .ic{width:24px;height:24px}
+  /* conducteur : questions seules à l'écran, formulaire compact sur un écran */
+  .dv-fq{min-height:calc(100svh - 60px);align-content:center}
+  .jnw{padding:62px 8px 10px}
+  .jn{padding:20px 16px 18px;gap:12px;border-radius:22px}
+  .jn .jnh .eye,.jn .jnh>p:last-child{display:none}
+  .jn h2{font-size:calc(7.4vw*var(--ds))}
+  .jn .fm{gap:8px}
+  .jn .g2{grid-template-columns:1fr 1fr;gap:8px 10px}
+  .jn .g2 .fd:has(#name),.jn .g2 .fd:has(#email),.jn .g2 .fd:has(#car),.jn .g2 .fd:has(#info){grid-column:1/-1}
+  .jn .fd{gap:3px}.jn .fd label{font-size:13px}
+  .jn .fd input:not([type=checkbox]){min-height:40px;padding:6px 10px;font-size:16px;border-radius:10px}
+  .jn .er:empty{display:none}
+  .jn .ck{font-size:12.5px}
+  .jn .btn{min-height:46px}
+}
