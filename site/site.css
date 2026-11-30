@@ -1179,8 +1179,6 @@ footer,[data-bf] footer{background:var(--barbg);color:var(--ink)}
 }
 @media (max-width:760px){.dv-ht h1{font-size:calc(7.6vw*var(--ds))}.dv-ht h1 .ln>span{white-space:nowrap}}
 /* Dispositif (ordinateur) : les cartes A, B, C et les points arrivent en fondu, comme le texte du bas */
-.cs.run .cd.it,.cs.run .cp.past .cd.it{transform:translateY(14px)}
-.cs.run .cp.on .cd.it{transform:none}
 /* Accueil sur téléphone : chaque section tient sur un écran, textes resserrés */
 @media (max-width:760px){
   .pr,.ob,.su,.fq{padding:64px var(--g) 28px;gap:14px;min-height:0}
@@ -1252,3 +1250,18 @@ footer,[data-bf] footer{background:var(--barbg);color:var(--ink)}
   .cp-st h4{font-size:calc(17px*var(--ds))}.cp-st .ey{font-size:10.5px}
   .cd-n{display:grid;grid-template-columns:30px 1fr}
 }
+/* Accueil sur téléphone (3) : listes épurées à la place des cases et des carrousels */
+@media (max-width:760px){
+  .g3,.g4,.su-r{display:grid;gap:0;overflow:visible;margin:4px 0 0;padding:0;scroll-snap-type:none}
+  .g3 .cd,.g4 .cd,.su-r .cd{flex:none;min-height:0;display:grid;grid-template-columns:34px 1fr;column-gap:14px;row-gap:4px;align-content:start;justify-content:stretch;
+    background:none;box-shadow:none;border-radius:0;border-top:1px solid rgba(244,244,242,.12);padding:16px 0}
+  .g3 .cd:last-child,.g4 .cd:last-child,.su-r .cd:last-child{border-bottom:1px solid rgba(244,244,242,.12)}
+  .g3 .cd .no,.g4 .cd .no{display:none}
+  .g3 .cd .ic,.g4 .cd .ic{grid-row:1/3;width:26px;height:26px;margin:1px 0 0}
+  .g3 h3,.g4 h3{font-size:calc(18px*var(--ds));margin:0}
+  .g3 p,.g4 p{font-size:14.5px;line-height:1.45}
+  .su-r .cd{grid-template-columns:1fr;padding:14px 0}
+  .su-r h4{font-size:calc(17px*var(--ds))}.su-r p,.su .cd2 p{font-size:14px;line-height:1.45}
+  .su-ph{aspect-ratio:16/8}
+}
+@media (max-width:760px){.su-ph{aspect-ratio:16/6.5}.su{gap:12px}.su-r .cd{padding:12px 0}}

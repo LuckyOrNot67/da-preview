@@ -61,7 +61,7 @@ $$('.pr,.ob,.su,.fq').forEach(sec=>{
   t.from(cards,{opacity:0,y:50,duration:.9,stagger:.09,ease:'power3.out'},.5);
 });
 /* dispositif : sur ordinateur, chaque écran (message, véhicules, zones) glisse vers la gauche au défilement */
-{const cs=$('.cs');if(cs){const P=$$('.cp',cs),S=stage(cs,360);cs.classList.add('run');P.forEach(p=>$$('.ey,.tt,.cp-p,.cp-li>li,.cp-st>.cd,.phx,.nt',p).forEach((x,k)=>{x.classList.add('it');x.style.setProperty('--k',k)}));let cur=-1;
+{const cs=$('.cs');if(cs){const P=$$('.cp',cs),S=stage(cs,360);cs.classList.add('run');P.forEach(p=>$$('.ey,.tt,.cp-p,.cp-li>li,.cp-st>.cd,.phx,.nt',p).filter(x=>!x.parentElement.closest('.cd')).forEach((x,k)=>{x.classList.add('it');x.style.setProperty('--k',k)}));let cur=-1;
   const show=i=>{if(i===cur)return;cur=i;P.forEach((p,k)=>{p.classList.toggle('on',k===i);p.classList.toggle('past',k<i)})};show(0);
   ScrollTrigger.create({...S.st,snap:{snapTo:[0,.47,1],duration:{min:.25,max:.6},delay:.12,ease:'power1.inOut'},onUpdate:s=>show(Math.min(P.length-1,Math.floor(s.progress*3.1)))})}
  else if(cs)$$('.cp',cs).forEach(p=>gsap.from(p.children,{y:36,opacity:0,duration:.8,stagger:.08,ease:'power3.out',scrollTrigger:{trigger:p,start:'top 82%'}}))}
