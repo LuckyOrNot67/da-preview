@@ -1218,3 +1218,37 @@ footer,[data-bf] footer{background:var(--barbg);color:var(--ink)}
   .qq{min-height:52px;font-size:14.5px}.fq-g{gap:6px}
 }
 @media (max-width:760px){.ob .hd .cp-p,.su .hd .cp-p{display:none}.su .cd2 p{font-size:12.5px}}
+/* Suivi (ordinateur) : tient sur un écran */
+@media (min-width:761px){
+  .su{padding-top:clamp(80px,11vh,110px);padding-bottom:clamp(24px,4vh,40px);gap:clamp(12px,2vh,22px);min-height:100svh;align-content:center}
+  .su .hd{margin-bottom:0}
+  .su-ph{min-height:0;height:100%}
+  .su-r{gap:8px}.su-r .cd{padding:clamp(14px,2vh,22px) clamp(18px,1.6vw,26px)}
+  .su-r h4{font-size:calc(min(1.6vw,3.2vh)*var(--ds))}
+}
+/* Accueil sur téléphone (2) : une section par écran, cartes lisibles qui défilent du doigt, dispositif animé comme sur ordinateur */
+@media (max-width:760px){
+  .pr,.ob,.su,.fq{min-height:100svh;align-content:center;padding:70px var(--g) 30px;gap:16px}
+  .tt,.pr .tt,.ob .tt,.su .tt,.fq .tt{font-size:calc(8.4vw*var(--ds))}
+  .pr-p{font-size:16px}
+  /* cartes en carrousel : une carte lisible à la fois, la suivante dépasse */
+  .g3,.g4,.su-r{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:6px calc(var(--g)*-1) 0;padding:0 var(--g) 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .g3::-webkit-scrollbar,.g4::-webkit-scrollbar,.su-r::-webkit-scrollbar{display:none}
+  .g3 .cd,.g4 .cd,.su-r .cd{flex:0 0 78%;scroll-snap-align:start;display:flex;flex-direction:column;gap:10px;min-height:210px;padding:22px 20px;border-radius:20px}
+  .g3 .cd .no,.g4 .cd .no{display:block;font-size:13px}
+  .g3 .cd .ic,.g4 .cd .ic{width:30px;height:30px;margin:4px 0 auto}
+  .g3 h3,.g4 h3{font-size:calc(21px*var(--ds));margin-top:14px}
+  .g3 p,.g4 p,.su-r p{font-size:15px;line-height:1.45}
+  .su-r .ey{font-size:11px}.su-r h4{font-size:calc(19px*var(--ds))}.su-r .cd{justify-content:flex-end}
+  .su .cd2 p{font-size:15px}
+  .su-b{gap:14px}.su-ph{aspect-ratio:16/9}
+  /* dispositif : écran fixe, chaque volet glisse comme sur ordinateur */
+  .cs.run{height:100svh}
+  .cs.run .cp{height:100svh;padding:66px var(--g) 18px;gap:12px;align-content:center;display:flex;flex-direction:column;justify-content:center}
+  .cs.run .cp-h,.cs.run .cp-b{display:flex;flex-direction:column;gap:12px}
+  .cp-li,.cp-st{gap:0}
+  .cp-li .cd,.cp-st .cd{background:none;box-shadow:none;border-radius:0;border-top:1px solid rgba(244,244,242,.12);padding:11px 0}
+  .cp-li .cd{grid-template-columns:30px 1fr}.cp-li p,.cp-st p{font-size:14px;line-height:1.4}
+  .cp-st h4{font-size:calc(17px*var(--ds))}.cp-st .ey{font-size:10.5px}
+  .cd-n{display:grid;grid-template-columns:30px 1fr}
+}

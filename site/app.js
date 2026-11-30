@@ -58,11 +58,10 @@ $$('.pr,.ob,.su,.fq').forEach(sec=>{
    .from(lines,{yPercent:110,duration:1,stagger:.12,ease:'power4.out'},.05)
    .from(txt,{opacity:0,y:24,duration:.8,stagger:.1,ease:'power3.out'},.35);
   if(ph.length)t.fromTo(ph,{clipPath:'inset(10% 6% 10% 6% round 24px)'},{clipPath:'inset(0% 0% 0% 0% round 24px)',duration:1.2,ease:'power3.inOut'},.3).from($$('img',ph[0].parentNode).filter(i=>ph.includes(i.parentNode)),{scale:1.12,duration:1.5,ease:'power3.out'},.3);
-  if(small)cards.forEach(c=>enter(c,[c],{y:36,start:'top 90%'}));
-  else t.from(cards,{opacity:0,y:50,duration:.9,stagger:.09,ease:'power3.out'},.5);
+  t.from(cards,{opacity:0,y:50,duration:.9,stagger:.09,ease:'power3.out'},.5);
 });
 /* dispositif : sur ordinateur, chaque écran (message, véhicules, zones) glisse vers la gauche au défilement */
-{const cs=$('.cs');if(cs&&!small){const P=$$('.cp',cs),S=stage(cs,360);cs.classList.add('run');P.forEach(p=>$$('.ey,.tt,.cp-p,.cp-li>li,.cp-st>.cd,.phx,.nt',p).forEach((x,k)=>{x.classList.add('it');x.style.setProperty('--k',k)}));let cur=-1;
+{const cs=$('.cs');if(cs){const P=$$('.cp',cs),S=stage(cs,360);cs.classList.add('run');P.forEach(p=>$$('.ey,.tt,.cp-p,.cp-li>li,.cp-st>.cd,.phx,.nt',p).forEach((x,k)=>{x.classList.add('it');x.style.setProperty('--k',k)}));let cur=-1;
   const show=i=>{if(i===cur)return;cur=i;P.forEach((p,k)=>{p.classList.toggle('on',k===i);p.classList.toggle('past',k<i)})};show(0);
   ScrollTrigger.create({...S.st,snap:{snapTo:[0,.47,1],duration:{min:.25,max:.6},delay:.12,ease:'power1.inOut'},onUpdate:s=>show(Math.min(P.length-1,Math.floor(s.progress*3.1)))})}
  else if(cs)$$('.cp',cs).forEach(p=>gsap.from(p.children,{y:36,opacity:0,duration:.8,stagger:.08,ease:'power3.out',scrollTrigger:{trigger:p,start:'top 82%'}}))}
