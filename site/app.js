@@ -141,7 +141,10 @@ const ax=$(`[data-sec=app]>[data-v="${D.app}"]`);if(ax){const st=$('.stg',ax),li
 const jw=$('.jnw'),sj=()=>{if(jw)jw.style.top=Math.min(0,innerHeight-jw.offsetHeight)+'px'};sj();addEventListener('resize',sj);
 if($('.endw'))gsap.to('.cta',{scale:.95,ease:'none',scrollTrigger:{trigger:'footer',start:'top bottom',end:'max',scrub:true}});
 $$('.sb .big,.sb .eye,.cta>h2,.cta>p,.jnh>*,.ct2,.ft').forEach(x=>gsap.from(x,{y:30,opacity:0,duration:.7,ease:'power3.out',scrollTrigger:{trigger:x,start:'top 88%'}}));
-const anY=h=>{const a=AN[h];return a?a[0].getBoundingClientRect().top+scrollY+innerHeight*a[1]/100*.92:null};
+const anY=h=>{if(!h)return null;const a=AN[h];if(a)return a[0].getBoundingClientRect().top+scrollY+innerHeight*a[1]/100*.92;
+  let el=document.getElementById(h);if(!el)return null;if(el.dataset.sec&&el.firstElementChild)el=el.firstElementChild;
+  const box=el.closest('.dv-tlw,.stk')||el,bar=($('.bar')||{offsetHeight:0}).offsetHeight,r=el.getBoundingClientRect(),top=box.getBoundingClientRect().top+scrollY,room=innerHeight-bar;
+  return Math.max(0,box!==el?top:top-bar-Math.max(0,(room-r.height)/2))};
 document.addEventListener('click',e=>{const a=e.target.closest('a[href*="#"]');if(!a)return;const u=new URL(a.href,location.href);if(u.pathname!==location.pathname)return;const y=anY(u.hash.slice(1));if(y==null)return;e.preventDefault();scrollTo({top:y,behavior:'instant'});history.replaceState(null,'',u.hash)});
 addEventListener('load',()=>{sj();ScrollTrigger.refresh();const y=anY(location.hash.slice(1));if(y!=null)setTimeout(()=>{scrollTo({top:anY(location.hash.slice(1)),behavior:'instant'})},60)});if(document.fonts)document.fonts.ready.then(()=>{sj();ScrollTrigger.refresh()});
 })();
