@@ -1342,3 +1342,13 @@ footer{padding:clamp(48px,9vh,90px) var(--g) 24px;gap:clamp(40px,8vh,80px)}
 @media (min-width:761px){.stp-h,.stp-nav{display:none}}
 @media (max-width:1000px){.sh-cta{grid-template-columns:1fr}}
 @media (max-width:760px){.stp-nav .btn[type=submit]{flex:1.4;display:flex!important;justify-content:center}}
+/* Qui sommes-nous ; contact provisoire dans le pied de page (1er décembre) */
+.ab{padding:clamp(90px,16vh,170px) var(--g) clamp(40px,8vh,90px);display:grid;gap:24px}
+.ab .hd{margin:0}
+.fg2{grid-template-columns:minmax(0,4fr) repeat(4,minmax(0,2fr))}
+.fct{margin:0;font-size:15px}
+@media (max-width:760px){
+  .ab{min-height:100svh;align-content:center;padding:70px var(--g) 30px}
+  .ab .cp-p{font-size:16px;line-height:1.5}
+  .fg2{grid-template-columns:1fr 1fr}
+}
