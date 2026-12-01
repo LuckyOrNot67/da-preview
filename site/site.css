@@ -1386,3 +1386,5 @@ footer{padding:clamp(48px,9vh,90px) var(--g) 24px;gap:clamp(40px,8vh,80px)}
   .fst .fy:nth-child(2) .gal{order:-1}
 }
 @media (max-width:760px){.cta .tt{font-size:calc(8.2vw*var(--ds))}}
+/* formats : la carte qui arrive porte une ombre nette sur celle d'avant */
+.fst .fy+.fy{box-shadow:inset 0 1px 0 rgba(244,244,242,.22),0 -30px 60px rgba(0,0,0,.55)}
