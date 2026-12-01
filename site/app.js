@@ -26,7 +26,7 @@ const cover=(el,w,len,extra=100)=>gsap.fromTo(el,{scale:1},{scale:.95,ease:'none
 /* héros : le titre monte derrière la voiture, qui est là dès le début */
 (()=>{const s=$('.h1g');if(!s)return;const T=gsap.timeline({defaults:{ease:'power3.out'}});
   T.from('.bar .logo',{y:-14,opacity:0,duration:.6}).from('.links a',{y:-14,opacity:0,duration:.5,stagger:.06},'-=.4').from('.acts>*',{opacity:0,duration:.7},'-=.4')
-   .from($$('.ln>span',s),{yPercent:110,duration:1,stagger:.12,ease:'power4.out'},.15).from($('.art',s),{x:160,opacity:0,duration:1.3,ease:'power3.out'},.1).from($$('.foot p,.foot a',s),{y:24,opacity:0,duration:.7,stagger:.1},.6)})();
+   .from($$('.ln>span',s),{yPercent:140,duration:1,stagger:.12,ease:'power4.out'},.15).from($('.art',s),{x:160,opacity:0,duration:1.3,ease:'power3.out'},.1).from($$('.foot p,.foot a',s),{y:24,opacity:0,duration:.7,stagger:.1},.6)})();
 const lit=()=>{};/* la barre reste noire partout */
 /* concept : scroll continu, chaque carte ralentit en arrivant, puis tout le paquet monte ensemble */
 const sb=$('.sb');let sbW;const AN={};
@@ -53,9 +53,9 @@ $$('.tt').forEach(t=>{const ab=!!t.closest('.ab');[...t.children].forEach(l=>{l.
 const enter=(trigger,els,o={})=>els.length&&gsap.fromTo(els,{y:o.y||40,opacity:0,scale:o.s||1},{y:0,opacity:1,scale:1,duration:o.d||.9,stagger:o.st||.09,ease:'power3.out',scrollTrigger:{trigger,start:o.start||'top 80%'}});
 $$('.pr,.ob,.su,.fq,.ab').forEach(sec=>{
   const head=[...$$('.ey',sec).slice(0,1)],lines=$$('.tt .mk>span',sec),txt=$$('.pr-p,.hd .cp-p,.pr-a',sec),cards=$$('.g3>.cd,.g4>.cd,.su-b>.cd,.su-r>.cd,.qa',sec),ph=$$('.phx',sec);
-  const t=gsap.timeline({scrollTrigger:{trigger:sec,start:'top 42%',end:'top 4%',scrub:.6}});
+  const isPr=sec.classList.contains('pr'),t=gsap.timeline({scrollTrigger:isPr?{trigger:$('.tt',sec),start:'top 78%',end:'top 38%',scrub:.6}:{trigger:sec,start:'top 42%',end:'top 4%',scrub:.6}});
   t.from(head,{opacity:0,y:14,duration:.5,ease:'power2.out'},0)
-   .from(lines,{yPercent:110,duration:1,stagger:.12,ease:'power4.out'},.05)
+   .from(lines,{yPercent:140,duration:1,stagger:.12,ease:'power4.out'},.05)
    .from(txt,{opacity:0,y:24,duration:.8,stagger:.1,ease:'power3.out'},.35);
   if(ph.length)t.fromTo(ph,{clipPath:'inset(10% 6% 10% 6% round 24px)'},{clipPath:'inset(0% 0% 0% 0% round 24px)',duration:1.2,ease:'power3.inOut'},.3).from($$('img',ph[0].parentNode).filter(i=>ph.includes(i.parentNode)),{scale:1.12,duration:1.5,ease:'power3.out'},.3);
   if(sec.classList.contains('su')){t.from(cards,{opacity:0,x:-60,duration:.9,stagger:.1,ease:'power3.out'},.45);if(!small&&ph.length)t.from(ph,{x:80,duration:1.2,ease:'power3.out'},.3)}
@@ -67,7 +67,7 @@ $$('.pr,.ob,.su,.fq,.ab').forEach(sec=>{
 {const cs=$('.cs');if(cs){const P=$$('.cp',cs),S=stage(cs,360);cs.classList.add('run');P.forEach(p=>$$('.ey,.tt,.cp-p,.cp-li>li,.cp-st>.cd,.phx,.nt',p).filter(x=>!x.parentElement.closest('.cd')).forEach((x,k)=>{x.classList.add('it');x.style.setProperty('--k',k)}));let cur=-1;
   const show=i=>{if(i===cur)return;cur=i;P.forEach((p,k)=>{p.classList.toggle('on',k===i);p.classList.toggle('past',k<i)})};let armed=false;
   /* le premier volet n'entre que lorsque la section est presque en place, pour qu'on voie son arrivée */
-  ScrollTrigger.create({trigger:S.w,start:'top 18%',onEnter:()=>{armed=true;show(Math.max(0,cur))},onLeaveBack:()=>{armed=false;show(-1)}});
+  ScrollTrigger.create({trigger:S.w,start:'top 48%',onEnter:()=>{armed=true;show(Math.max(0,cur))},onLeaveBack:()=>{armed=false;show(-1)}});
   ScrollTrigger.create({...S.st,snap:{snapTo:[0,.47,1],duration:{min:.25,max:.6},delay:.12,ease:'power1.inOut'},onUpdate:s=>{if(armed)show(Math.min(P.length-1,Math.floor(s.progress*3.1)))}})}
  else if(cs)$$('.cp',cs).forEach(p=>gsap.from(p.children,{y:36,opacity:0,duration:.8,stagger:.08,ease:'power3.out',scrollTrigger:{trigger:p,start:'top 82%'}}))}
 /* questions : une seule ouverte à la fois */
@@ -77,7 +77,7 @@ if(sb){const big=$('.big',sb),txt=big.textContent.trim();big.classList.remove('f
   big.innerHTML=L.map((l,k)=>`<span class="l l${k}" aria-hidden="true">${l.split(' ').map(w=>`<span class="w">${[...w].map(c=>`<span class="ch">${c}</span>`).join('')}</span>`).join(' ')}</span>`).join('');
   const S=stage(sb,120,100);sbW=S.w;AN.formats=[S.w,120];sb.classList.add('run');const ch=$$('.ch',big);
   const t=gsap.timeline({scrollTrigger:S.st});
-  t.fromTo($$('.w',big),{yPercent:115},{yPercent:0,stagger:.07,duration:.45,ease:'power3.out'},0).to({}, {duration:.3});
+  t.fromTo($$('.w',big),{yPercent:140},{yPercent:0,stagger:.07,duration:.45,ease:'power3.out'},0).to({}, {duration:.3});
   const drift={trigger:S.w,start:'top bottom',end:'bottom top',scrub:true,invalidateOnRefresh:true};
   const dA=small?.015:.03,dB=small?.02:.035;gsap.fromTo($('.l0',big),{x:()=>innerWidth*dA},{x:()=>-innerWidth*dB,ease:'none',scrollTrigger:drift});
   $$('.l',big).forEach((l,k)=>{if(!k)return;const s=k%2?-1:1;gsap.fromTo(l,{x:()=>s*innerWidth*dA},{x:()=>-s*innerWidth*dB,ease:'none',scrollTrigger:drift})});
@@ -146,7 +146,7 @@ const ax=$(`[data-sec=app]>[data-v="${D.app}"]`);if(ax){const st=$('.stg',ax),li
 /* bloc final : sticky jusqu'au bout, le footer vient se poser dessus sans le cacher entièrement */
 const jw=$('.jnw'),sj=()=>{if(jw)jw.style.top=Math.min(0,innerHeight-jw.offsetHeight)+'px'};sj();addEventListener('resize',sj);
 if($('.endw'))gsap.to('.cta',{scale:.95,ease:'none',scrollTrigger:{trigger:'footer',start:'top bottom',end:'max',scrub:true}});
-{const ct=$('.cta:not(.jn)');if(ct&&$('.tt',ct)){gsap.timeline({scrollTrigger:{trigger:ct,start:'top 70%',end:'top 22%',scrub:.6}}).from($$('.tt .mk>span',ct),{yPercent:110,duration:1,stagger:.14,ease:'power4.out'},0).from($$(':scope>p,.ct2>*',ct),{y:24,opacity:0,duration:.7,stagger:.08,ease:'power3.out'},.4)}}
+{const ct=$('.cta:not(.jn)');if(ct&&$('.tt',ct)){gsap.timeline({scrollTrigger:{trigger:ct,start:'top 70%',end:'top 22%',scrub:.6}}).from($$('.tt .mk>span',ct),{yPercent:140,duration:1,stagger:.14,ease:'power4.out'},0).from($$(':scope>p,.ct2>*',ct),{y:24,opacity:0,duration:.7,stagger:.08,ease:'power3.out'},.4)}}
 /* haut de page : la voiture glisse un peu quand on quitte l'écran */
 if($('.h1g .art img')&&!small)gsap.to('.h1g .art img',{xPercent:-7,ease:'none',scrollTrigger:{trigger:'.h1g',start:'top top',end:'bottom top',scrub:true}});
 $$('.sb .big,.sb .eye,.jnh>*,.ft').forEach(x=>gsap.from(x,{y:30,opacity:0,duration:.7,ease:'power3.out',scrollTrigger:{trigger:x,start:'top 88%'}}));

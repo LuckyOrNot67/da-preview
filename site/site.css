@@ -1388,3 +1388,9 @@ footer{padding:clamp(48px,9vh,90px) var(--g) 24px;gap:clamp(40px,8vh,80px)}
 @media (max-width:760px){.cta .tt{font-size:calc(8.2vw*var(--ds))}}
 /* formats : la carte qui arrive porte une ombre nette sur celle d'avant */
 .fst .fy+.fy{box-shadow:inset 0 1px 0 rgba(244,244,242,.22),0 -30px 60px rgba(0,0,0,.55)}
+/* Masques des titres : assez hauts pour les accents et la cédille, sans rien laisser dépasser avant l'arrivée */
+.mk{padding-top:.16em;margin-top:-.16em;padding-bottom:.08em;margin-bottom:-.08em}
+.ln{padding-top:.16em;margin-top:-.12em;padding-bottom:.06em}
+.sb.run .l{padding-top:.1em;margin-top:-.1em;padding-bottom:.24em;margin-bottom:-.16em}
+/* Le principe : moins de noir autour, le volet suivant enchaîne plus vite */
+@media (min-width:761px){.pr{min-height:0;padding-top:clamp(120px,24vh,260px);padding-bottom:clamp(90px,16vh,180px)}}

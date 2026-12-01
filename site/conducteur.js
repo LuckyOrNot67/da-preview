@@ -6,7 +6,7 @@ const on=(trigger,start='top 78%')=>({trigger,start});
 gsap.timeline({defaults:{ease:'power3.out'}})
  .fromTo('.dv-hc',{clipPath:'inset(6% 4% 6% 4% round 28px)'},{clipPath:'inset(0% 0% 0% 0% round 28px)',duration:1.3,ease:'power3.inOut'},0)
  .from('.dv-hc img',{scale:1.15,duration:1.8},0)
- .from($$('.dv-ht .ln>span'),{yPercent:110,duration:1,stagger:.1,ease:'power4.out'},.35)
+ .from($$('.dv-ht .ln>span'),{yPercent:140,duration:1,stagger:.1,ease:'power4.out'},.35)
  .from($$('.dv-ht>p,.dv-ha'),{y:20,opacity:0,duration:.7,stagger:.1},.75)
  .from($$('.dv-hb li'),{y:24,opacity:0,duration:.7,stagger:.08},.9);
 gsap.to('.dv-hc img',{yPercent:8,ease:'none',scrollTrigger:{trigger:'.dv-h',start:'top top',end:'bottom top',scrub:true}});
