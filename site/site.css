@@ -1394,3 +1394,12 @@ footer{padding:clamp(48px,9vh,90px) var(--g) 24px;gap:clamp(40px,8vh,80px)}
 .sb.run .l{padding-top:.1em;margin-top:-.1em;padding-bottom:.24em;margin-bottom:-.16em}
 /* Le principe : moins de noir autour, le volet suivant enchaîne plus vite */
 @media (min-width:761px){.pr{min-height:0;padding-top:clamp(120px,24vh,260px);padding-bottom:clamp(90px,16vh,180px)}}
+/* Dispositif : le premier volet occupe la même hauteur que les deux autres */
+@media (min-width:761px){
+  .cs.run .cp1{align-content:stretch;align-items:stretch;grid-template-rows:minmax(0,1fr)}
+  .cs.run .cp1 .phx{aspect-ratio:auto;height:100%}
+  .cs.run .cp1 .cp-l{grid-template-rows:auto auto minmax(0,1fr);align-content:stretch;min-height:0}
+  .cs.run .cp1 .cp-li{align-self:stretch;grid-auto-rows:1fr}
+  .cs.run .cp1 .cp-li .cd{align-items:center;padding:clamp(14px,1.4vw,22px) clamp(18px,1.6vw,26px)}
+  .cs.run .cp1 .cp-li p{font-size:clamp(15px,1.15vw,17px)}
+}

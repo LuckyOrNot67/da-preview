@@ -68,7 +68,7 @@ $$('.pr,.ob,.su,.fq,.ab').forEach(sec=>{
   const show=i=>{if(i===cur)return;cur=i;P.forEach((p,k)=>{p.classList.toggle('on',k===i);p.classList.toggle('past',k<i)})};let armed=false;
   /* le premier volet n'entre que lorsque la section est presque en place, pour qu'on voie son arrivée */
   ScrollTrigger.create({trigger:S.w,start:'top 48%',onEnter:()=>{armed=true;show(Math.max(0,cur))},onLeaveBack:()=>{armed=false;show(-1)}});
-  ScrollTrigger.create({...S.st,snap:{snapTo:[0,.47,1],duration:{min:.25,max:.6},delay:.12,ease:'power1.inOut'},onUpdate:s=>{if(armed)show(Math.min(P.length-1,Math.floor(s.progress*3.1)))}})}
+  ScrollTrigger.create({...S.st,snap:{snapTo:[0,.47,1],directional:false,duration:{min:.25,max:.6},delay:.12,ease:'power1.inOut'},onUpdate:s=>{if(armed)show(Math.min(P.length-1,Math.floor(s.progress*3.1)))}})}
  else if(cs)$$('.cp',cs).forEach(p=>gsap.from(p.children,{y:36,opacity:0,duration:.8,stagger:.08,ease:'power3.out',scrollTrigger:{trigger:p,start:'top 82%'}}))}
 /* questions : une seule ouverte à la fois */
 $$('.qa').forEach(q=>$('.qq',q).addEventListener('click',()=>{const o=!q.classList.contains('open');$$('.qa.open').forEach(x=>{x.classList.remove('open');$('.qq',x).setAttribute('aria-expanded','false')});if(o){q.classList.add('open');$('.qq',q).setAttribute('aria-expanded','true')}}));
