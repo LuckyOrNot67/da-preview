@@ -1352,3 +1352,22 @@ footer{padding:clamp(48px,9vh,90px) var(--g) 24px;gap:clamp(40px,8vh,80px)}
   .ab .cp-p{font-size:16px;line-height:1.5}
   .fg2{grid-template-columns:1fr 1fr}
 }
+/* Sections du bas : chacune seule à l'écran, mises en page variées (1er décembre, 2) */
+.ab,.fq,.su,.ob{min-height:100svh;align-content:center}
+.wd{display:inline-block}
+@media (min-width:761px){
+  /* le suivi en miroir : titre à droite, photo à droite */
+  .su .hd{grid-template-columns:minmax(0,520px) minmax(0,1fr)}
+  .su .hd .tt{order:2;text-align:right}.su .hd .cp-p{order:1}
+  .su-b{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.su-ph{order:2}
+  /* qui sommes-nous : un manifeste centré */
+  .ab .hd{grid-template-columns:1fr;justify-items:center;text-align:center;gap:clamp(22px,4vh,40px)}
+  .ab .tt{font-size:calc(min(5.4vw,10vh)*var(--ds))}
+  .ab .cp-p{max-width:62ch;font-size:clamp(17px,1.4vw,21px)}
+  /* questions : titre centré, liste au milieu */
+  .fq{grid-template-columns:1fr;justify-items:center;text-align:center;gap:clamp(24px,4vh,40px)}
+  .fq>div:first-child{justify-items:center}
+  .fq-g{width:min(860px,100%);text-align:left}
+}
+@media (max-width:760px){.ab .hd{text-align:center;justify-items:center}.ab .tt{font-size:calc(9.4vw*var(--ds))}}
+.ab .tt span.wd{display:inline-block}
