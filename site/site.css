@@ -1371,3 +1371,18 @@ footer{padding:clamp(48px,9vh,90px) var(--g) 24px;gap:clamp(40px,8vh,80px)}
 }
 @media (max-width:760px){.ab .hd{text-align:center;justify-items:center}.ab .tt{font-size:calc(9.4vw*var(--ds))}}
 .ab .tt span.wd{display:inline-block}
+/* Accueil, passe de finition (2 décembre) */
+.pr{min-height:100svh;align-content:center}
+.cta .btn.gh{color:var(--sigt);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--sigt) 40%,transparent)}
+.cta .tt{max-width:none;font-size:calc(min(4.6vw,8.5vh)*var(--ds));line-height:1}
+.cta .tt em{color:color-mix(in srgb,var(--sigt) 42%,transparent)}
+.fy .gal{will-change:clip-path,transform}
+@media (min-width:761px){
+  /* Vos zones en miroir : les étapes à gauche, la photo à droite */
+  .cp3 .cp-b{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}.cp3 .cp-b .phx{order:2}
+  .cp3 .cp-h{grid-template-columns:minmax(0,520px) minmax(0,1fr)}.cp3 .cp-h>div{order:2;text-align:right}.cp3 .cp-h .cp-p{order:1}
+  /* Medium en miroir : la photo à gauche, la fiche à droite */
+  .fst .fy:nth-child(2) .fb{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+  .fst .fy:nth-child(2) .gal{order:-1}
+}
+@media (max-width:760px){.cta .tt{font-size:calc(8.2vw*var(--ds))}}
