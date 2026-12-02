@@ -15,7 +15,8 @@
   --body: Inter, system-ui, sans-serif;
   --ls: -0.035em;
   --sh: 0 1px 0 rgba(11, 11, 13, 0.03), 0 10px 26px -18px rgba(11, 11, 13, 0.3);
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease: cubic-bezier(0.165, 0.84, 0.44, 1);
+  --ease3: cubic-bezier(0.215, 0.61, 0.355, 1);
   --st: env(safe-area-inset-top, 0px);
   --sb: env(safe-area-inset-bottom, 0px);
   --gx: 18px;
@@ -662,3 +663,76 @@ body.demo-open .demo { transform: none; }
 /* Une seule feuille à la fois : la fiche de la campagne s'efface quand une feuille s'ouvre par-dessus. */
 .k-detail .panel, .k-detail .bar { transition: transform 0.36s var(--ease), translate 0.36s var(--ease); }
 #app.sheet-on .k-detail .panel, #app.sheet-on .k-detail .bar { translate: 0 110%; }
+
+/* ==========================================================================
+   Codes du site adsmove : tout en noir, texte blanc cassé, gris #A2A2A8,
+   boutons blancs en pilule, cartes à fin liseré, titres qui montent derrière un masque.
+   Les écrans clairs reprennent les teintes du site ; les écrans déjà noirs ne bougent pas.
+   ========================================================================== */
+html, body, .stage, .phone, #app { background: #0B0B0D; color: #F4F4F2; color-scheme: dark; }
+.page:not(.dark), #sheet, #tabs {
+  --paper: #0B0B0D; --white: #151518; --ink: #F4F4F2; --ink2: #1C1C20; --mut: #A2A2A8; --mut-d: #A2A2A8;
+  --line: rgba(244, 244, 242, 0.1); --chip: #1C1C20; --sh: inset 0 0 0 1px rgba(244, 244, 242, 0.08);
+}
+/* menu du bas : noir comme la barre du site */
+#tabs, #app.dark-tabs #tabs { background: #0B0B0D; border-top: 1px solid rgba(244, 244, 242, 0.08); }
+#tabs a, #app.dark-tabs #tabs a { color: #6B6B71; }
+#tabs a.on, #app.dark-tabs #tabs a.on { color: #F4F4F2; }
+/* textes */
+.page:not(.dark) .lead, .hint-card, .check { color: #C9C9CD; }
+.txt.danger { color: #E5776B; }
+.fl input::placeholder { color: #5F5F66; }
+.chev { color: #5F5F66; }
+/* blocs forts : carte sombre à liseré, comme les cartes du site */
+.page:not(.dark) :is(.hero-card, .live, .money, .odo, .balance, .rdv, .eq, .ready, .ok-banner, .car-card, .camp-hero, .cand-hero),
+#sheet :is(.eq, .ready, .ok-banner) {
+  background: #161618; color: #F4F4F2; box-shadow: inset 0 0 0 1px rgba(244, 244, 242, 0.09);
+}
+.page:not(.dark) :is(.bars i.on, .lv-prog i) { background: #F4F4F2; }
+.page:not(.dark) :is(.hero-card, .live, .cand-hero, .camp-hero) .badge { background: rgba(244, 244, 242, 0.14); color: #F4F4F2; }
+.page:not(.dark) :is(.hero-card, .live, .cand-hero, .camp-hero) .badge.on { background: #F4F4F2; color: #0B0B0D; }
+.podium { background: #0B0B0D; }
+.page:not(.dark) :is(.hero-card, .live, .car-card, .camp-hero) .podium { background: #161618; }
+.k-detail, .hero-zone, .cc-img { background: #0B0B0D; }
+.panel { box-shadow: 0 -1px 0 rgba(244, 244, 242, 0.1), 0 -20px 40px rgba(0, 0, 0, 0.5); }
+.gal figcaption { color: #F4F4F2; }
+.tick { background: #F4F4F2; color: #0B0B0D; }
+/* boutons : pilule blanche, texte noir ; la pastille de la flèche reste visible sur le blanc */
+.page:not(.dark) .btn .arr, #sheet .btn .arr { background: rgba(11, 11, 13, 0.08); }
+.page:not(.dark) .btn.light, #sheet .btn.light { background: #F4F4F2; color: #0B0B0D; }
+.page:not(.dark) .slide::before, #sheet .slide::before { background: rgba(11, 11, 13, 0.08); }
+.page:not(.dark) .msg.out small, .page:not(.dark) .days button.on :is(small, i), #sheet .days button.on :is(small, i) { color: #5F5F66; }
+/* commandes */
+.switch { background: #2A2A2E; }
+.radio, .track li span { box-shadow: inset 0 0 0 1.5px rgba(244, 244, 242, 0.28); }
+.pn-grip, .sh-grip { background: rgba(244, 244, 242, 0.25); }
+.cut { border-top-color: rgba(244, 244, 242, 0.18); }
+.card.flat .row + .row, .facts.sh > div + div { border-color: rgba(244, 244, 242, 0.08); }
+.ri, .page.dark .ri { background: #222226; }
+.page.dark .ph .avatar { background: #F4F4F2; color: #0B0B0D; box-shadow: none; }
+.sh-bg { background: rgba(5, 5, 6, 0.7); }
+.page.under { filter: brightness(0.55); }
+.body, .pn-body, .scroll-y { scrollbar-color: rgba(244, 244, 242, 0.2) transparent; }
+.body::-webkit-scrollbar-thumb, .pn-body::-webkit-scrollbar-thumb, .scroll-y::-webkit-scrollbar-thumb { background: rgba(244, 244, 242, 0.2); }
+#toast { background: #F4F4F2; color: #0B0B0D; }
+/* grand écran : le téléphone posé sur le noir du site */
+.side h1 { color: #F4F4F2; }
+.side p { color: #C9C9CD; }
+.side .fine, .side .eye { color: #A2A2A8; }
+
+/* Arrivée des écrans, comme sur le site : le titre monte derrière un masque, puis le contenu suit, un élément après l'autre. */
+@keyframes rise { from { transform: translateY(105%); clip-path: inset(-0.35em -0.2em 105% -0.2em); } to { transform: none; clip-path: inset(-0.35em -0.2em -0.3em -0.2em); } }
+@keyframes up { from { opacity: 0; transform: translateY(24px); } }
+.page.fresh .body > *, .page.fresh .wl-in > * { animation: up 0.7s var(--ease3) both; }
+.page.fresh .ph .title, .page.fresh .body > .disp, .page.fresh .wl-in > .disp, .page.fresh .done > .disp, .page.fresh .me-head .disp { animation: rise 0.9s var(--ease) both; }
+.page.fresh .done > * { animation: up 0.7s var(--ease3) both; }
+.page.fresh .done > :nth-child(2) { animation-delay: 0.07s; } .page.fresh .done > :nth-child(3) { animation-delay: 0.14s; }
+.page.fresh .done > :nth-child(4) { animation-delay: 0.21s; } .page.fresh .done > :nth-child(n + 5) { animation-delay: 0.28s; }
+.page.fresh .body > :nth-child(2), .page.fresh .wl-in > :nth-child(2) { animation-delay: 0.07s; }
+.page.fresh .body > :nth-child(3), .page.fresh .wl-in > :nth-child(3) { animation-delay: 0.14s; }
+.page.fresh .body > :nth-child(4), .page.fresh .wl-in > :nth-child(4) { animation-delay: 0.21s; }
+.page.fresh .body > :nth-child(n + 5), .page.fresh .wl-in > :nth-child(n + 5) { animation-delay: 0.28s; }
+.page.fresh .body > .welcome, .page.fresh .body > .done { animation: none; }
+.page.fresh .body > .clist { animation: fadein 0.6s var(--ease3) both; }
+@media (prefers-reduced-motion: reduce) { .page.fresh * { animation: none !important; } }
+.page:not(.dark) .cp-in .lv-dates b { color: #F4F4F2; }

@@ -53,7 +53,7 @@ export function nextReminder(days, todayIso, lastSubmittedIso, active) {
  * Hypothèse de démo, à remplacer par le contrat : forfait mensuel proratisé au jour (mois = 30 jours),
  * plafonné à la durée de la campagne.
  * - estimé : jours écoulés depuis la pose ;
- * - validé : jours couverts jusqu'au dernier relevé validé par AdsMove ;
+ * - validé : jours couverts jusqu'au dernier relevé validé par adsmove ;
  * - versé : virements effectués.
  */
 export function earnings({ rate, poseOn, deposeOn, today, approvedUntil, payments = [] }) {

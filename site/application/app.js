@@ -1,5 +1,5 @@
 // App conducteur adsmove · version 3, d'après les retours de Lucas du 11 novembre.
-// Fonctionne seule dans le navigateur. Les décisions d'AdsMove sont simulées dans le panneau à droite.
+// Fonctionne seule dans le navigateur. Les décisions d'adsmove sont simulées dans le panneau à droite.
 // Principes : pas de logo dans l'app, un grand titre par onglet, profil en haut à droite,
 // une seule campagne à la fois, rien à faire défiler sans raison, feuilles du bas qu'on tire avec le doigt.
 import * as L from "./logic.js";
@@ -105,9 +105,9 @@ function activity() {
   }
   for (const p of S.payments) items.push({ at: p.at, ic: "bank", title: "Virement envoyé", sub: p.label, amount: p.amount, kind: "envoyé" });
   items.sort((a, b) => (a.at < b.at ? 1 : -1));
-  // L'app ne voit pas ton compte en banque : elle montre ce qu'AdsMove doit encore envoyer, puis ce qui est envoyé.
+  // L'app ne voit pas ton compte en banque : elle montre ce qu'adsmove doit encore envoyer, puis ce qui est envoyé.
   const m = money();
-  if (m.validated - m.paid > 0) items.unshift({ at: today(), ic: "clock", title: "Virement en attente", sub: "AdsMove l'envoie après validation", amount: m.validated - m.paid, kind: "en attente" });
+  if (m.validated - m.paid > 0) items.unshift({ at: today(), ic: "clock", title: "Virement en attente", sub: "adsmove l'envoie après validation", amount: m.validated - m.paid, kind: "en attente" });
   return items;
 }
 function lastReading(run) {
@@ -282,7 +282,7 @@ const screens = {
             <label class="fld"><span class="ri">${icon("grid")}</span><span class="fl"><small>Nom de ta société</small><input id="f-company" name="company" required maxlength="80" autocomplete="organization" enterkeyhint="next" placeholder="Ex. Taxis Durand" value="${esc(d.company)}"></span></label>
             <label class="fld"><span class="ri">${icon("msg")}</span><span class="fl"><small>E-mail</small><input id="f-mail" name="email" type="email" required autocomplete="email" enterkeyhint="done" placeholder="toi@exemple.be" value="${esc(d.email)}"></span></label>
           </div>
-          <div class="hint-card">${icon("shield")}<span>AdsMove te recontacte par e-mail pour vérifier ton compte professionnel.</span></div>
+          <div class="hint-card">${icon("shield")}<span>adsmove te recontacte par e-mail pour vérifier ton compte professionnel.</span></div>
         </form>`,
         bar: btn(`Continuer${arr}`, 'type="submit" form="f-pro"'),
       };
@@ -338,7 +338,7 @@ const screens = {
         <div class="chips">${communes.length ? communes.map((x) => `<button type="button" class="chip on" data-act="rm-commune" data-v="${esc(x)}">${esc(x)} ${icon("x")}</button>`).join("") : `<span class="fine">Ajoute au moins une commune.</span>`}</div>
         <p class="q">Quand es-tu disponible ?</p>
         <div class="seg">${["Semaine", "Week-end", "Les deux"].map((x) => `<label><input type="radio" name="availability" value="${x}" data-act="avail" ${(d.availability ?? "Les deux") === x ? "checked" : ""}><span>${x}</span></label>`).join("")}</div>
-        <label class="check"><input id="f-consent" type="checkbox" name="consent" required data-act="consent" ${d.consent ? "checked" : ""}><span>J'accepte qu'AdsMove utilise ces informations pour étudier mon inscription. Aucune localisation n'est collectée.</span></label>
+        <label class="check"><input id="f-consent" type="checkbox" name="consent" required data-act="consent" ${d.consent ? "checked" : ""}><span>J'accepte qu'adsmove utilise ces informations pour étudier mon inscription. Aucune localisation n'est collectée.</span></label>
       </form>`,
       bar: btn(`Envoyer mon inscription${arr}`, `type="submit" form="f-ins3" ${d.consent && communes.length ? "" : "disabled"}`),
     };
@@ -354,7 +354,7 @@ const screens = {
           <span class="tick">${icon("check")}</span>
           <p class="eye">Bienvenue, ${esc(S.profile?.firstName)}</p>
           <h1 class="disp xl">Compte créé.</h1>
-          <p class="lead">${pro ? "AdsMove te recontacte par e-mail pour vérifier ton compte. Tu peux déjà regarder les campagnes." : "Ton compte est actif. Tu peux choisir ta première campagne."}</p>
+          <p class="lead">${pro ? "adsmove te recontacte par e-mail pour vérifier ton compte. Tu peux déjà regarder les campagnes." : "Ton compte est actif. Tu peux choisir ta première campagne."}</p>
           ${link(`Aller à l'accueil${arr}`, "#/", "light")}
         </div>
       </div>`,
@@ -452,7 +452,7 @@ const screens = {
         <div class="wl-in">
           <span class="tick">${icon("check")}</span>
           <h1 class="disp xl">C'est envoyé.</h1>
-          <p class="lead">AdsMove te répond sous 24 à 48&#8239;h. Délai indicatif.</p>
+          <p class="lead">adsmove te répond sous 24 à 48&#8239;h. Délai indicatif.</p>
           <p class="fine">${esc(c.advertiser)} · ${esc(c.product)} · ${rate(c)}</p>
           ${link(`Voir ma campagne${arr}`, "#/campagnes", "light")}
         </div>
@@ -483,7 +483,7 @@ const screens = {
           <p class="when">${cap(fmt(s.date, { weekday: "long" }))} à ${hour(s.time)}</p>
           <p class="fine">${esc(workshop(s.ws).name)} · ${esc(workshop(s.ws).address)}</p>
           ${btn(`Signer mon contrat${arr}`, `data-act="sheet" data-sheet="contrat" data-id="${c.id}"`, "light")}
-          <p class="fine ctr">Dernière étape. AdsMove contresigne ensuite et ta pose est confirmée.</p>
+          <p class="fine ctr">Dernière étape. adsmove contresigne ensuite et ta pose est confirmée.</p>
         </div>
       </div>`,
     };
@@ -539,7 +539,7 @@ const screens = {
         <div class="card">${row({ href: "#/historique", ic: "flag", strong: "Historique", sub: done ? `${done} campagne${done > 1 ? "s" : ""} terminée${done > 1 ? "s" : ""}` : "Aucune campagne terminée" })}${cid ? row({ href: `#/campagne/${cid}`, ic: "grid", strong: "Visuels de ma campagne" }) : ""}</div>
         <h3 class="sec">Paramètres</h3>
         <div class="card">${row({ ...sh("langue"), ic: "msg", small: "Langue", strong: LANGS[lang()] })}${row({ href: "#/donnees", ic: "doc", strong: "Mes données" })}</div>
-        <button class="txt demo-link" data-act="demo-open">Ouvrir la simulation AdsMove</button>`,
+        <button class="txt demo-link" data-act="demo-open">Ouvrir la simulation adsmove</button>`,
     };
   },
 
@@ -579,14 +579,14 @@ function tabCandidature() {
   if (!compl)
     return posterView("campagne-attente", "Ma candidature", c.poster ?? c.ad, `${badge("En attente")}
       <h1 class="disp xl">En attente de validation.</h1>
-      <p class="lead">AdsMove te répond sous 24 à 48&#8239;h. Délai indicatif.</p>
+      <p class="lead">adsmove te répond sous 24 à 48&#8239;h. Délai indicatif.</p>
       <span class="wait" aria-hidden="true"><i></i><i></i><i></i></span>
       <button class="txt sm" data-act="sheet" data-sheet="retirer" data-id="${id}">Annuler ma candidature</button>`);
   return {
     key: `campagne-${compl ? "complement" : "attente"}`, kind: "root", tab: "campagnes", title: "Ma candidature", fixed: true,
     html: `<div class="cand-hero">${img(c.hero && S.profile.vehicleId === "polo" ? c.hero : c.ad, "")}<span class="ch-in">${badge(compl ? "Complément demandé" : "En attente", true)}<b>${esc(c.product)}</b><span>${esc(c.advertiser)} · ${rate(c)}</span></span></div>
       ${compl ? `<div class="chat">
-          <div class="msg in"><span class="avatar xs">${PI}</span><div><small>AdsMove</small><p>${esc(app.note ?? "Il nous manque une information.")}</p></div></div>
+          <div class="msg in"><span class="avatar xs">${PI}</span><div><small>adsmove</small><p>${esc(app.note ?? "Il nous manque une information.")}</p></div></div>
           ${app.reply ? `<div class="msg out"><div>${app.complementThumb ? `<img src="${app.complementThumb}" alt="">` : ""}<p>${esc(app.reply)}</p><small>Envoyé</small></div></div>` : ""}
         </div>
         <form class="reply" id="f-comp-form" data-form="complement" data-id="${id}">
@@ -596,7 +596,7 @@ function tabCandidature() {
         </form>`
       : `<div class="next-steps">
           ${step({ n: 1, state: "done", title: "Candidature envoyée", sub: cap(dateLong(app.sentAt.slice(0, 10))) })}
-          ${step({ n: 2, state: "now", title: "Réponse d'AdsMove", sub: "Sous 24 à 48 h. Tu reçois une notification." })}
+          ${step({ n: 2, state: "now", title: "Réponse d'adsmove", sub: "Sous 24 à 48 h. Tu reçois une notification." })}
           ${step({ n: 3, state: "lock", title: "Préparer ta pose", sub: "Informations, créneau, contrat" })}
         </div>`}
       <button class="txt sm" data-act="sheet" data-sheet="retirer" data-id="${id}">Annuler ma candidature</button>`,
@@ -607,7 +607,7 @@ function tabRefus() {
   const c = campaign(id);
   return posterView("campagne-refusee", "Ma candidature", c.poster ?? c.ad, `<span class="tick no">${icon("x")}</span>
     <h1 class="disp xl">Pas cette fois.</h1>
-    <p class="lead">AdsMove n'a pas retenu ta candidature pour ${esc(c.product)}.</p>
+    <p class="lead">adsmove n'a pas retenu ta candidature pour ${esc(c.product)}.</p>
     ${app.note ? `<p class="fine">${esc(app.note)}</p>` : ""}
     ${btn(`OK${arr}`, `data-act="refus-seen" data-id="${id}"`, "light")}`);
 }
@@ -620,11 +620,11 @@ function tabEtapes() {
   const sh = (name) => `data-act="sheet" data-sheet="${name}" data-id="${id}"`;
   return posterView("campagne-etapes", "Ma campagne", c.poster ?? c.ad, `${badge("Retenu", true)}
     <h1 class="disp xl">C'est bon pour toi.</h1>
-    <p class="lead">${left ? `Encore ${left} étape${left > 1 ? "s" : ""} pour fixer ta pose.` : "Il ne manque que la signature d'AdsMove."}</p>
+    <p class="lead">${left ? `Encore ${left} étape${left > 1 ? "s" : ""} pour fixer ta pose.` : "Il ne manque que la signature d'adsmove."}</p>
     <div class="psteps">
       ${pstep({ n: 1, state: k.infos ? "done" : "now", title: "Mes informations", sub: k.infos ? "Validées" : "Vérifie ta voiture et tes communes", attrs: k.infos ? "" : sh("infos") })}
       ${pstep({ n: 2, state: b ? "done" : k.infos ? "now" : "lock", title: "Ma pose", sub: b ? `${cap(dateLong(b.date))} à ${hour(b.time)}` : "Atelier, jour et heure", attrs: k.signed ? "" : sh("pose") })}
-      ${pstep({ n: 3, state: k.signed ? "done" : b ? "now" : "lock", title: "Mon contrat", sub: k.signed ? "Signé · AdsMove le contresigne" : "À signer après le choix du créneau", attrs: k.signed ? "" : sh("contrat") })}
+      ${pstep({ n: 3, state: k.signed ? "done" : b ? "now" : "lock", title: "Mon contrat", sub: k.signed ? "Signé · adsmove le contresigne" : "À signer après le choix du créneau", attrs: k.signed ? "" : sh("contrat") })}
     </div>
     <button class="txt sm" data-act="sheet" data-sheet="retirer" data-id="${id}">Annuler ma participation</button>`);
 }
@@ -679,7 +679,7 @@ const sheets = {
     const c = campaign(id);
     return `<div class="sh-camp">${img(c.hero && S.profile.vehicleId === "polo" ? c.hero : c.ad, "")}<span class="rt"><small>${esc(c.advertiser)}</small><strong>${esc(c.product)}</strong><span class="sub">Sur ta ${esc(short())} · ${esc(c.surfaces)}</span></span></div>
       <div class="facts sh"><div><b>${c.rate}&#8239;€</b><span>par mois</span></div><div><b>${c.months}</b><span>mois</span></div><div><b>${esc(c.zone)}</b><span>zone</span></div></div>
-      ${fine("AdsMove confirme ta candidature. Envoyer ne vaut ni acceptation ni contrat.")}
+      ${fine("adsmove confirme ta candidature. Envoyer ne vaut ni acceptation ni contrat.")}
       ${slider("Glisser pour participer", "apply", `data-id="${id}"`)}`;
   },
   retirer(id) {
@@ -716,7 +716,7 @@ const sheets = {
     return `<h2 class="sh-t">Ton contrat</h2>
       <div class="ticket"><small>Contrat de campagne · exemple</small><b>${esc(c.advertiser)} · ${esc(c.product)}</b><i class="cut"></i>
         <div class="tk-g"><span><small>Rémunération</small><b>${rate(c)}</b></span><span><small>Durée</small><b>${months(c.months)}</b></span><span><small>Pose</small><b>${day(b.date)} à ${hour(b.time)}</b></span><span><small>Voiture</small><b>${esc(model())}</b></span><span class="wide"><small>Atelier</small><b>${esc(workshop(b.ws).name)}</b></span></div></div>
-      ${fine("Démo : aucun contrat réel. AdsMove contresigne ensuite.")}
+      ${fine("Démo : aucun contrat réel. adsmove contresigne ensuite.")}
       ${slider("Glisser pour signer", "sign", `data-id="${id}"`)}`;
   },
   rdv() {
@@ -1159,7 +1159,7 @@ async function submit(form) {
     const reply = String(fd.get("reply") ?? "").trim() || (thumb ? "Photo jointe." : "Voilà, c'est fait.");
     S.apps[id] = { ...L.transition(S.apps[id], "completer", at, "Complément envoyé"), complementThumb: thumb, reply };
     save();
-    toast("Réponse envoyée à AdsMove.");
+    toast("Réponse envoyée à adsmove.");
     return render();
   }
   if (kind === "reading") {
@@ -1258,7 +1258,7 @@ function initSliders(root) {
   });
 }
 
-// ---------- Simulation des actions AdsMove (démo uniquement) ----------
+// ---------- Simulation des actions adsmove (démo uniquement) ----------
 function demo(name, el) {
   const id = el?.dataset.id;
   const at = nowIso();
@@ -1296,7 +1296,7 @@ function demo(name, el) {
     case "d-pay": {
       const m = money();
       const due = m.validated - m.paid;
-      if (due > 0) S.payments.push({ at: today(), amount: due, label: "Par AdsMove, sur ton compte" });
+      if (due > 0) S.payments.push({ at: today(), amount: due, label: "Par adsmove, sur ton compte" });
       const last = lastRun();
       if (last?.status === "terminee" && money().validated - money().paid <= 0) last.settled = true;
       log(`Versement de ${eur(due)}`);
@@ -1320,7 +1320,7 @@ function demoPanel() {
     const [id, app] = a;
     const c = campaign(id);
     if (app.status === "en_attente") rows.push([c.advertiser, S.network === "accepte" ? b("Accepter", "d-accept", `data-id="${id}"`) + b("Complément", "d-complement", `data-id="${id}"`, "o") + b("Refuser", "d-refuse", `data-id="${id}"`, "o") : `<small>Valide d'abord l'inscription.</small>`]);
-    if (app.status === "acceptee" && S.contract[id]?.signed && S.booking?.status === "reserve") rows.push(["Contrat", b("AdsMove contresigne", "d-countersign", `data-id="${id}"`)]);
+    if (app.status === "acceptee" && S.contract[id]?.signed && S.booking?.status === "reserve") rows.push(["Contrat", b("adsmove contresigne", "d-countersign", `data-id="${id}"`)]);
   }
   if (S.booking?.status === "confirme") rows.push(["Pose", b("Faire la pose", "d-pose")]);
   if (run?.status === "active") {
@@ -1332,8 +1332,8 @@ function demoPanel() {
   const key = stack.at(-1)?.view.key ?? "";
   const f = FB.data[key] ?? {};
   return `<div class="demo-in">
-    <div class="demo-head"><strong>Simulation AdsMove</strong><button class="dclose" data-act="demo-open" aria-label="Fermer">${icon("x")}</button></div>
-    <p class="intro">Ces boutons jouent le rôle d'AdsMove. Ils n'existent pas dans l'app réelle.</p>
+    <div class="demo-head"><strong>Simulation adsmove</strong><button class="dclose" data-act="demo-open" aria-label="Fermer">${icon("x")}</button></div>
+    <p class="intro">Ces boutons jouent le rôle d'adsmove. Ils n'existent pas dans l'app réelle.</p>
     <div class="drow"><span>Date</span><div><b>${dateLong(today())}</b>${b("+1 jour", "d-day", "", "o")}${b("+1 semaine", "d-week", "", "o")}</div></div>
     ${rows.map(([k, v]) => `<div class="drow"><span>${esc(k)}</span><div>${v}</div></div>`).join("") || `<p class="intro">Rien à décider pour l'instant.</p>`}
     ${S.log.length ? `<ul class="dlog">${S.log.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}
