@@ -48,7 +48,7 @@ Pour une nouvelle page : l'ajouter dans `PAGES` (ou la fabriquer comme les pages
 Deux accès : annonceur et conducteur. Démo sans serveur : comptes, montants et dates fictifs.
 - À décider : règles et montants des missions conducteur (montants en « X » ; seuil de 1 000 km, Gare du Midi et marché de Noël = exemples de démo).
   Minimum garanti et maximum affichés : 75 et 150 € (fourchette Medium validée sur le site).
-- Activités contre les gains : offres génériques sans marque (parc d'attractions, cinéma…), valeurs « X » ; à remplacer par les vrais partenaires une fois signés.
+- Activités contre les gains : visuels dessinés (site/application/img/activites/), à remplacer par les visuels des partenaires ; offres génériques sans marque (parc d'attractions, cinéma…), valeurs « X » ; à remplacer par les vrais partenaires une fois signés.
 - Code de parrainage (ex. SAM-4821) : à demander au conducteur lors de l'appel d'inscription.
 - Bon d'activité et bilan de campagne : modèles PDF d'exemple dans site/application/docs/ (données fictives).
 - Anciennes campagnes de l'annonceur et montants payés : exemples de démo (« X € »).
