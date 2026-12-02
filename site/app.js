@@ -150,8 +150,8 @@ const ax=$(`[data-sec=app]>[data-v="${D.app}"]`);if(ax){const st=$('.stg',ax),li
  $$('section',lg).forEach(s=>{const h=$('h2',s);if(!h)return;h.innerHTML=`<span class="mk"><span>${h.innerHTML}</span></span>`;
   gsap.timeline({scrollTrigger:{trigger:s,start:'top 92%',end:'top 58%',scrub:.6}}).from($('.mk>span',h),{yPercent:140,duration:1,ease:'power4.out'},0).from([...s.children].filter(k=>k!==h),{y:24,opacity:0,duration:.8,stagger:.1,ease:'power3.out'},.3)})}}
 /* bloc final : sticky jusqu'au bout, le footer vient se poser dessus sans le cacher entièrement */
-const jw=$('.jnw'),sj=()=>{if(jw)jw.style.top=Math.min(0,innerHeight-jw.offsetHeight)+'px'};sj();addEventListener('resize',sj);
-if($('.endw'))gsap.to('.cta',{scale:.95,ease:'none',scrollTrigger:{trigger:'footer',start:'top bottom',end:'max',scrub:true}});
+const jw=$('.jnw,.lgl-m'),sj=()=>{if(!jw)return;/* pages de texte : la fin du texte se fige au-dessus de la place que prendra le pied de page, qui monte sans la cacher */const x=jw.classList.contains('lgl-m')?Math.min(innerHeight*.6,($('footer')||{offsetHeight:0}).offsetHeight):0;jw.style.top=Math.min(0,innerHeight-jw.offsetHeight-x)+'px'};sj();addEventListener('resize',sj);
+if($('.endw .cta'))gsap.to('.endw .cta',{scale:.95,ease:'none',scrollTrigger:{trigger:'footer',start:'top bottom',end:'max',scrub:true}});
 {const ct=$('.cta:not(.jn)');if(ct&&$('.tt',ct)){gsap.timeline({scrollTrigger:{trigger:ct,start:'top 70%',end:'top 22%',scrub:.6}}).from($$('.tt .mk>span',ct),{yPercent:140,duration:1,stagger:.14,ease:'power4.out'},0).from($$(':scope>p,.ct2>*',ct),{y:24,opacity:0,duration:.7,stagger:.08,ease:'power3.out'},.4)}}
 /* haut de page : la voiture glisse un peu quand on quitte l'écran */
 if($('.h1g .art img')&&!small)gsap.to('.h1g .art img',{xPercent:-7,ease:'none',scrollTrigger:{trigger:'.h1g',start:'top top',end:'bottom top',scrub:true}});

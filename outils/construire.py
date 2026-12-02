@@ -101,11 +101,12 @@ def scripts(R, extra=''):
 # ---------- pages de texte ----------
 def page_texte(R, titre, lignes, desc, intro, sections, maj=MAJ, fin_bloc=False):
     t = ''.join(f'<span class="ln"><span>{l}</span></span>' for l in lignes)
-    corps = f'<main id="top"><article class="lgl"><header class="lgl-h"><h1 class="lgl-t" aria-label="{titre}">{t}</h1><p class="lgl-i">{intro}</p>' + (f'<p class="lgl-d">{maj}</p>' if maj else '') + '</header>'
+    corps = f'<div class="endw"><main id="top" class="lgl-m"><article class="lgl"><header class="lgl-h"><h1 class="lgl-t" aria-label="{titre}">{t}</h1><p class="lgl-i">{intro}</p>' + (f'<p class="lgl-d">{maj}</p>' if maj else '') + '</header>'
     for h, contenu in sections:
         corps += f'<section><h2>{h}</h2>{contenu}</section>' if h else contenu
     corps += '</article></main>\n'
-    bas = f'<div class="endw">\n{fin(R)}\n{pied(R)}\n</div>\n' if fin_bloc else pied(R) + '\n'
+    # comme sur l'accueil : la fin du texte reste en place, le pied de page monte par-dessus
+    bas = pied(R) + '\n</div>\n'
     return ('<!doctype html>\n<html lang="fr" data-bf="noir" data-bl="non" data-c="noir" data-m="nuit" data-f="1" data-expertise="1" data-app="1" data-ov="non">\n'
             + tete(R, f'{titre} · adsmove', desc) + '\n<body>\n<a class="skip" href="#top">Aller au contenu</a>\n' + barre(R) + '\n\n' + corps + bas + scripts(R) + '\n</body>\n</html>\n')
 

@@ -28,7 +28,7 @@ export const CAMPAGNE = {
 // Conducteur : sa voiture, l'atelier, son état (modifiable dans le panneau de démo).
 export const CONDUCTEUR = {
   telephone: "+32 4XX XX XX XX",
-  voiture: { modele: "Volkswagen Polo", annee: 2021, image: "img/car-polo-front.webp", habillee: "img/car-polo-front.webp", profil: "img/sn-polo-profil.webp" },
+  voiture: { modele: "Volkswagen Polo", annee: 2021, photo: "img/sn-polo-gauche.webp" },
   communes: ["Bruxelles", "Ixelles", "Etterbeek"],
   atelier: { nom: "Atelier démo · Bruxelles-Centre", adresse: "Adresse fictive · 1000 Bruxelles" },
   pose: { date: iso(AUJ - 20 * jour), heure: "10:00" },
@@ -40,11 +40,12 @@ export const CONDUCTEUR = {
   releves: [{ date: iso(AUJ - 20 * jour), km: 48200, par: "Poseur, à la pose" }],
 };
 
+// Bonus proposés, sans GPS. Règles et montants à décider : « X » tant que ce n'est pas validé.
 export const BONUS = [
-  { ic: "route", titre: "Rouler plus", texte: "Au-delà de X km dans le mois, chaque tranche de X km rapporte un bonus. Compté avec votre relevé de compteur.", gain: "+ X €" },
-  { ic: "pin", titre: "Stationner en zone visible", texte: "Garez-vous dans une des zones indiquées par adsmove (centre, gare, zone commerçante) et envoyez une photo de la voiture.", gain: "+ X €" },
-  { ic: "star", titre: "Événements", texte: "Votre voiture est présente à un événement annoncé par adsmove.", gain: "+ X €" },
-  { ic: "user", titre: "Parrainage", texte: "Un conducteur que vous recommandez démarre sa première campagne.", gain: "+ X €" },
+  { ic: "route", titre: "Rouler plus", vous: "Vous dépassez X km dans le mois.", preuve: "Votre relevé de compteur du mois.", gain: "+ X €" },
+  { ic: "pin", titre: "Zones visibles", vous: "Vous garez la voiture dans une zone indiquée par adsmove : centre-ville, gare, zone commerçante.", preuve: "Une photo de la voiture garée sur place.", gain: "+ X €" },
+  { ic: "star", titre: "Événements", vous: "Votre voiture est présente à un événement annoncé par adsmove.", preuve: "Une photo de la voiture sur place.", gain: "+ X €" },
+  { ic: "user", titre: "Parrainage", vous: "Un conducteur que vous recommandez démarre sa première campagne.", preuve: "Son inscription à votre nom.", gain: "+ X €" },
 ];
 
 // Annonceur : voitures de sa campagne, sans aucune donnée personnelle (ni nom, ni plaque, ni modèle, ni trajet).

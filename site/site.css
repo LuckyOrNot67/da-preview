@@ -1494,3 +1494,5 @@ footer{padding:clamp(48px,9vh,90px) var(--g) 24px;gap:clamp(40px,8vh,80px)}
 .nf-a{padding:clamp(26px,4.5vh,40px) 0 clamp(40px,10vh,120px)}
 .nf-a .btn{text-decoration:none;color:var(--bg)}
 a.fct{display:block;color:inherit;text-decoration:none}a.fct:hover{text-decoration:underline;text-underline-offset:3px}
+/* Pages de texte : la fin du texte reste en place, le pied de page monte par-dessus, comme sur l'accueil */
+.mo .lgl-m{position:sticky;top:0}
