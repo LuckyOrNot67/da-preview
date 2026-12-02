@@ -34,5 +34,11 @@ Pour une nouvelle page : l'ajouter dans `PAGES` (ou la fabriquer comme les pages
 - Compte GitHub, boîte e-mail et outil des formulaires : double vérification à la connexion activée.
 - Retirer `noindex` et `robots.txt` (Disallow) pour que Google indexe le site.
 - Conditions générales annonceurs et contrat conducteur : à rédiger avant la première campagne (prix, paiement, annulation, assurance, pose et retrait).
-- Registre des traitements de données (document interne demandé par le RGPD).
+- Registre des traitements : fait, voir plus bas (compléter les « X »).
 - Faire relire Mentions légales et Vie privée par un juriste ou le comptable.
+
+## Registre des traitements (RGPD) — document interne, ne pas publier
+
+- Version à jour (privée, épinglée dans Claude) : https://claude.ai/artifact/PZe7tuNhYPcQN14K3jKbyv
+- Copie PDF de sauvegarde : Google Drive, dossier « adsmove — Juridique et RGPD »
+- À montrer uniquement si l'Autorité de protection des données le demande. Après chaque mise à jour, refaire une copie PDF datée dans ce dossier.
