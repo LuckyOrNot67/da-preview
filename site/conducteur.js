@@ -28,10 +28,10 @@ gsap.to('.dv-hc img',{yPercent:8,ease:'none',scrollTrigger:{trigger:'.dv-h',star
 {const h=$('.dv-fm h2');if(h){const t=scrubT(h,$('.dv-fm'));t.from(mask([h]),{yPercent:140,duration:1,ease:'power4.out'},0);
  $$('.dv-fc').forEach((c,i)=>{const at=.5+i*.55;t.from(c,{opacity:0,y:50,duration:.8,ease:'power3.out'},at).from($('img',c),{x:-120,opacity:0,duration:1,ease:'power3.out'},at+.1).from($$('.dv-fi>*',c),{x:30,opacity:0,duration:.7,stagger:.07,ease:'power3.out'},at+.2);
   $$('.n',c).forEach(n=>{const v=+n.dataset.v,o={v:0};t.to(o,{v,duration:.8,ease:'power2.out',onUpdate:()=>n.textContent=Math.round(o.v)},at+.3)})})}}
-/* étapes : l'app réelle tourne dans l'iPhone ; le défilement la pilote (inscription, campagnes, fiche, participation, accueil) */
+/* étapes : l'app réelle tourne dans l'iPhone, en démo conducteur ; le défilement la pilote (accueil, gagner plus, compte) */
 {const sec=$('.dv-sy');if(sec){const T=$$('.sy-t',sec),Dd=$$('.sy-d li',sec),n=T.length,len=small?300:360,scr=$('.sy-i .iph-scr',sec),box=$('.iph-fr',sec),fr=$('iframe',sec);
  const w=document.createElement('div');w.className='dv-tlw';w.style.height=`calc(100svh + ${len}vh)`;sec.before(w);w.append(sec);sec.classList.add('pin');
- const HASH=['#/','#/campagnes','#/campagne/studio-nord','#/profil'],TONE=['dk','lt','dk','lt'];
+ const HASH=['#/conducteur','#/conducteur/plus','#/conducteur/compte'],TONE=['dk','dk','dk'];
  let W=null,ready=false,P=0,cur=-1,sheet=false;
  const fit=()=>{const r=box.getBoundingClientRect();if(r.width)fr.style.transform=`scale(${r.width/390})`};addEventListener('resize',fit);
  const q=(s,all)=>{const d=W.document;const l=[...d.querySelectorAll(s)].filter(e=>e.offsetParent!==null);return all?l:l.pop()};
@@ -41,10 +41,10 @@ gsap.to('.dv-hc img',{yPercent:8,ease:'none',scrollTrigger:{trigger:'.dv-h',star
   try{if(W.location.hash!==HASH[ph])W.location.hash=HASH[ph]
   }catch(e){}};
  fr.addEventListener('load',()=>{W=fr.contentWindow;fit();
-  const start=()=>{const d=W.document,demo=[...d.querySelectorAll('button,a')].find(b=>/profil d.exemple/i.test(b.textContent));if(demo)demo.click();
+  const start=()=>{
    setTimeout(()=>{ready=true;cur=-1;apply();scr.classList.add('live')},700)};
   setTimeout(start,400)});
- const load=()=>{if(!fr.src)fr.src='../application/index.html'};
+ const load=()=>{if(!fr.src)fr.src='../application/index.html?demo=conducteur#/conducteur'};
  ScrollTrigger.create({trigger:w,start:'top 250%',onEnter:load,onEnterBack:load});
  {const t=gsap.timeline({scrollTrigger:{trigger:w,start:'top 75%',end:'top 5%',scrub:.8}});blurIn(t,words($('h2',sec))).from($('.sy-i',sec),{y:120,opacity:0,duration:1,ease:'power3.out'},.4)}
  apply();

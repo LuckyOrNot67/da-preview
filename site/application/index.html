@@ -3,35 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; form-action 'self'; base-uri 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0B0B0D">
-<title>adsmove · App conducteur</title>
-<link rel="stylesheet" href="../fonts/polices.css">
+<title>adsmove · Votre espace</title>
 <link rel="icon" href="img/picto.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../fonts/polices.css">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 <div class="stage">
   <aside class="side">
     <span class="lg" role="img" aria-label="adsmove"></span>
-    <p class="eye">Espace conducteur</p>
-    <h1>Votre voiture, leur campagne.</h1>
-    <p>L'application des conducteurs adsmove : choisir une campagne, réserver la pose, envoyer ses relevés de compteur et suivre ses gains.</p>
-    <p class="fine">Démo sans serveur, les données restent sur cet appareil. Annonceurs, montants, dates et atelier sont fictifs. Visuels créés par IA.</p>
+    <p class="eye">Application</p>
+    <h1>Un espace annonceur.<br><em>Un espace conducteur.</em></h1>
+    <p>Une seule application, deux accès. Les comptes sont créés par adsmove : chacun reçoit un code par e-mail, puis choisit son mot de passe.</p>
+    <p class="fine">Démo sans serveur : rien ne quitte cet appareil. Annonceur, montants, dates et atelier sont fictifs. Visuels créés par IA.</p>
   </aside>
   <div class="phone">
     <div class="stb" aria-hidden="true"><span id="clock">9:41</span><i></i><b></b></div>
     <div id="app">
-      <main id="pages"></main>
-      <nav id="tabs" aria-label="Navigation principale"></nav>
-      <div id="toast" role="status" aria-live="polite"></div>
-      <div id="sheet" hidden><div class="sh-bg"></div><div class="sh-panel" role="dialog" aria-modal="true" aria-label="Action"><span class="sh-grip"></span><div class="sh-body"></div></div></div>
+      <div id="vue"></div>
+      <nav id="onglets" aria-label="Navigation"></nav>
+      <div id="feuille" hidden><div class="fe-fond" data-act="fermer"></div><div class="fe-panneau" role="dialog" aria-modal="true"><span class="fe-poignee"></span><div class="fe-corps"></div></div></div>
+      <div id="message" role="status" aria-live="polite"></div>
     </div>
-    <div id="splash" aria-hidden="true"><span class="lg"></span><u><s></s></u></div>
   </div>
-  <aside id="demo" class="demo" aria-label="Simulation adsmove"></aside>
+  <aside class="demo" id="demo" aria-label="Réglages de la démo"></aside>
 </div>
-<noscript>Active JavaScript pour utiliser l'app.</noscript>
+<noscript>Activez JavaScript pour utiliser l'application.</noscript>
 <script type="module" src="app.js"></script>
 </body>
 </html>

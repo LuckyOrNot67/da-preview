@@ -42,3 +42,12 @@ Pour une nouvelle page : l'ajouter dans `PAGES` (ou la fabriquer comme les pages
 - Version à jour (privée, épinglée dans Claude) : https://claude.ai/artifact/PZe7tuNhYPcQN14K3jKbyv
 - Copie PDF de sauvegarde : Google Drive, dossier « adsmove — Juridique et RGPD »
 - À montrer uniquement si l'Autorité de protection des données le demande. Après chaque mise à jour, refaire une copie PDF datée dans ce dossier.
+
+## Application (site/application/)
+
+Deux accès : annonceur et conducteur. Démo sans serveur : comptes, montants et dates fictifs.
+- À décider : règles et montants des bonus conducteur (écran « Gagner plus », montants en « X »).
+  Minimum garanti et maximum affichés : 75 et 150 € (fourchette Medium validée sur le site).
+- Pour la mise en service réelle : un serveur pour les comptes (création par adsmove, envoi du code par e-mail,
+  mots de passe), le stockage des relevés et des photos du compteur, et la mise à jour de la page Vie privée.
+- En pause (fichiers v3.html, app-v3.js, app-v3.css) : choix de campagne, candidature, réservation du créneau, contrat.
