@@ -149,7 +149,7 @@ if($('.endw'))gsap.to('.cta',{scale:.95,ease:'none',scrollTrigger:{trigger:'foot
 {const ct=$('.cta:not(.jn)');if(ct&&$('.tt',ct)){gsap.timeline({scrollTrigger:{trigger:ct,start:'top 70%',end:'top 22%',scrub:.6}}).from($$('.tt .mk>span',ct),{yPercent:140,duration:1,stagger:.14,ease:'power4.out'},0).from($$(':scope>p,.ct2>*',ct),{y:24,opacity:0,duration:.7,stagger:.08,ease:'power3.out'},.4)}}
 /* haut de page : la voiture glisse un peu quand on quitte l'écran */
 if($('.h1g .art img')&&!small)gsap.to('.h1g .art img',{xPercent:-7,ease:'none',scrollTrigger:{trigger:'.h1g',start:'top top',end:'bottom top',scrub:true}});
-$$('.sb .big,.sb .eye,.jnh>*,.ft').forEach(x=>gsap.from(x,{y:30,opacity:0,duration:.7,ease:'power3.out',scrollTrigger:{trigger:x,start:'top 88%'}}));
+$$('.sb .big,.sb .eye,.ft').forEach(x=>gsap.from(x,{y:30,opacity:0,duration:.7,ease:'power3.out',scrollTrigger:{trigger:x,start:'top 88%'}}));
 const anY=h=>{if(!h)return null;const a=AN[h];if(a)return a[0].getBoundingClientRect().top+scrollY+innerHeight*a[1]/100*.92;
   let el=document.getElementById(h);if(!el)return null;if(el.dataset.sec&&el.firstElementChild)el=el.firstElementChild;
   const box=el.closest('.dv-tlw,.stk'),bar=($('.bar')||{offsetHeight:0}).offsetHeight,room=innerHeight-bar;

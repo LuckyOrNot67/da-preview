@@ -1413,3 +1413,16 @@ footer{padding:clamp(48px,9vh,90px) var(--g) 24px;gap:clamp(40px,8vh,80px)}
 }
 @media (min-width:761px){.pr{padding-top:50vh;padding-bottom:50vh}.fq{padding-bottom:0}}
 @media (min-width:761px){.fq{padding-bottom:20vh}}
+/* Espace conducteur : mêmes écarts que l'accueil (un demi-écran entre deux contenus) */
+.dv-pvt .mk>span{display:block}
+@media (min-width:761px){
+  .dv-app{min-height:0;padding-top:50vh;padding-bottom:50vh}
+  .dv-fm{min-height:0;display:block;padding-top:50vh;padding-bottom:25vh}
+  .dv-pv{min-height:0;padding-top:25vh;padding-bottom:25vh}
+  .dv-fq{min-height:0;padding-top:25vh;padding-bottom:20vh}
+}
+@media (min-width:761px){
+  .dv-app{padding-bottom:25vh}
+  .dv-fm{padding-top:25vh;padding-bottom:50vh}
+  .dv-pv{padding-top:50vh}
+}
