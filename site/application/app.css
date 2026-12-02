@@ -574,3 +574,98 @@ img { display: block; max-width: 100%; user-select: none; -webkit-user-drag: non
 .trio small { font-size: 12px; color: var(--mut); }
 .corps.fixe > .decompte { margin-top: 4px; }
 .corps.fixe .vitrine:has(+ .vit-in + .decompte) { max-height: 300px; }
+
+/* ==========================================================================
+   Moins de blocs : l'accueil respire, les missions ont des images, chaque validation se fait en glissant.
+   ========================================================================== */
+.corps.fixe { gap: 14px; }
+.mois { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding-top: 4px; }
+.mois .eye { padding-bottom: 12px; }
+.mois .gros { font-size: 72px; }
+.douce { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 0 16px; border-radius: 999px; background: var(--surf); font-size: 14.5px; color: #C9C9CD; text-align: left; }
+.douce .ic:first-child { width: 18px; height: 18px; color: var(--mut); }
+.douce b { color: var(--fg); font-weight: 700; }
+.douce span { flex: 1; }
+.fe-panneau { touch-action: none; }
+.fe-panneau.tire { transition: none; }
+.fe-corps .lien { justify-self: center; }
+
+/* Glisser pour valider : version commune */
+.glisse { --p: 0; }
+.glisse .gl-b { transform: translateX(calc(var(--p) * (100cqw - 64px))); }
+.glisse { container-type: inline-size; }
+.glisse.ok .gl-l { opacity: 0; }
+.glisse.ok .gl-b { background: var(--bg); }
+.glisse.ok::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center; font: 800 22px var(--d); color: var(--bg); }
+
+/* Missions : des cartes avec une image */
+.mc { position: relative; display: block; height: 150px; border-radius: 24px; overflow: hidden; flex: none; isolation: isolate; }
+.mc-img { position: absolute; inset: 0; z-index: -1; }
+.mc-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--e4); }
+.mc:hover .mc-img img { transform: scale(1.04); }
+.mc-img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(11, 11, 13, 0.05) 20%, rgba(11, 11, 13, 0.88)); }
+.mc-g { position: absolute; top: 14px; right: 14px; padding: 8px 13px; border-radius: 999px; background: var(--fg); color: var(--bg); font: 800 16px/1 var(--d); }
+.mc-in { position: absolute; left: 16px; right: 16px; bottom: 14px; display: grid; gap: 3px; }
+.mc-in small { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #D8D8DC; }
+.mc-in small .ic { width: 15px; height: 15px; padding: 2px; border-radius: 50%; background: var(--fg); color: var(--bg); stroke-width: 3.2; }
+.mc-in b { font: 800 26px/1 var(--d); letter-spacing: var(--ls); text-transform: uppercase; }
+.mc.faite .mc-img img { filter: grayscale(0.6) brightness(0.8); }
+.mi-hero { position: relative; flex: none; height: 210px; margin: -6px calc(-1 * var(--gx)) 0; overflow: hidden; }
+.mi-hero img { width: 100%; height: 100%; object-fit: cover; animation: zoomin 1.4s var(--e4) both; }
+.mi-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 50%, var(--bg)); }
+.mc-g.xl { top: auto; bottom: 14px; right: var(--gx); z-index: 1; padding: 10px 16px; font-size: 22px; }
+
+/* Une mission lancée devient un suivi */
+.statut { display: flex; gap: 14px; align-items: center; padding: 18px; border-radius: 22px; background: var(--fg); color: var(--bg); }
+.statut > .ic { width: 34px; height: 34px; padding: 6px; border-radius: 50%; background: var(--bg); color: var(--fg); stroke-width: 3; flex: none; }
+.statut span:last-child { display: grid; gap: 2px; font-size: 14px; color: rgba(11, 11, 13, 0.65); }
+.statut b { font: 800 20px/1.05 var(--d); text-transform: uppercase; color: var(--bg); }
+.statut.attend { background: var(--surf); color: var(--fg); box-shadow: inset 0 0 0 1px var(--edge); }
+.statut.attend span:last-child { color: var(--mut); }
+.statut.attend b { color: var(--fg); }
+.sablier { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(244, 244, 242, 0.18); border-top-color: var(--fg); animation: tourne 1.2s linear infinite; flex: none; }
+@keyframes tourne { to { transform: rotate(360deg); } }
+.bloc-km { display: grid; gap: 10px; }
+.suivi { display: grid; }
+.suivi li { position: relative; display: flex; gap: 14px; padding: 0 0 20px; }
+.suivi li:not(:last-child)::before { content: ""; position: absolute; left: 13px; top: 28px; bottom: 0; width: 2px; background: var(--line); }
+.suivi li.ok:not(:last-child)::before { background: var(--fg); }
+.suivi .pt { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(244, 244, 242, 0.22); flex: none; }
+.suivi .ok .pt { background: var(--fg); color: var(--bg); box-shadow: none; }
+.suivi .ok .pt .ic { width: 15px; height: 15px; stroke-width: 3.2; }
+.suivi .en .pt { box-shadow: inset 0 0 0 2px var(--fg); }
+.suivi .en .pt::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--fg); animation: clignote 1.6s ease-in-out infinite; }
+.suivi .lt b { font-size: 15.5px; }
+.suivi li:not(.ok):not(.en) .lt b { color: var(--mut); }
+.code { display: grid; justify-items: center; gap: 6px; padding: 22px; border-radius: 22px; border: 1.5px dashed rgba(244, 244, 242, 0.3); }
+.code small { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mut); }
+.code b { font: 800 40px/1 var(--d); letter-spacing: 0.04em; }
+
+/* Mes gains : la demande et son suivi ; les offres d'activités */
+.demande { display: grid; gap: 14px; padding: 18px; border-radius: 22px; background: var(--surf); box-shadow: inset 0 0 0 1px var(--edge); }
+.demande .suivi { margin-top: 4px; }
+.offres { display: grid; gap: 6px; }
+.offres .eye { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.offres .eye .ic { width: 16px; height: 16px; }
+.offre { display: flex; align-items: center; gap: 10px; width: 100%; padding: 14px 16px; border-radius: 16px; background: var(--bg); text-align: left; }
+.offre span { flex: 1; font-weight: 600; }
+.offre small { font-size: 12.5px; color: var(--mut); }
+.fe-panneau { max-height: 88%; overflow-y: auto; }
+
+/* Annonceur */
+.zero { font: 800 120px/0.8 var(--d); letter-spacing: -0.06em; }
+.per i { position: relative; overflow: hidden; background: rgba(244, 244, 242, 0.18); border-radius: 2px; }
+.per i::after { content: ""; position: absolute; inset: 0; width: var(--w, 0%); background: var(--fg); transform-origin: left; animation: remplit 1.2s var(--e4) 0.3s both; }
+.vo { width: 100%; text-align: left; }
+.vo-p { width: 58px; flex: none; }
+.vo-p .sil { width: 100%; height: auto; display: block; }
+.histo { display: grid; border-top: 1px solid var(--line); }
+.hc { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.hc-img { width: 72px; height: 54px; border-radius: 12px; overflow: hidden; flex: none; }
+.hc-img img { width: 100%; height: 100%; object-fit: cover; }
+.hc .lt b { font: 800 16px/1.1 var(--d); text-transform: uppercase; }
+.rapport { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border-radius: 22px; overflow: hidden; }
+.rapport > div { display: grid; gap: 4px; padding: 18px 16px; background: var(--bg); }
+.rapport b { font: 800 32px/1 var(--d); letter-spacing: -0.04em; }
+.rapport small { font-size: 12.5px; color: var(--mut); }
+.corps.fixe .vitrine { max-height: 340px; }

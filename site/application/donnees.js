@@ -39,7 +39,7 @@ export const CONDUCTEUR = {
   minimum: 75,
   maximum: 150,
   bonusDuMois: 0,
-  lienParrainage: "adsmove.be/p/sam-x",
+  code: "SAM-4821",
   releves: [
     { date: iso(AUJ - 20 * jour), km: 48200, par: "Relevé par le poseur" },
     { date: iso(AUJ - 6 * jour), km: 48820, par: "Relevé validé" },
@@ -58,18 +58,18 @@ export const VOITURES = Array.from({ length: 12 }, (_, i) => ({
 
 // Missions du conducteur : ce qu'il peut faire pour gagner plus. Seuils et lieux : exemples de démo ; montants « X » à décider.
 export const MISSIONS = [
-  { id: "km", ic: "route", type: "km", titre: "Rouler 1 000 km", quand: "Ce mois-ci", fait: 620, but: 1000, gain: "+ X €",
+  { id: "km", ic: "route", type: "km", img: "img/created.webp", titre: "Rouler 1 000 km", quand: "Ce mois-ci", fait: 620, but: 1000, gain: "+ X €",
     resume: "Roulez un peu plus que d'habitude ce mois-ci.", preuve: "Votre relevé de compteur de fin de mois", action: "Activer ce bonus",
     etapes: ["Activez le bonus : vous visez 1 000 km ce mois-ci.", "Roulez dans vos communes, comme d'habitude, un peu plus souvent.", "À la fin du mois, envoyez votre relevé de compteur : s'il dépasse 1 000 km, le bonus est validé."] },
-  { id: "midi", ic: "pin", type: "photo", titre: "Gare du Midi", quand: "Ce week-end", gain: "+ X €",
+  { id: "midi", ic: "pin", type: "photo", img: "../img/p_city.webp", titre: "Gare du Midi", quand: "Ce week-end", gain: "+ X €",
     resume: "Garez-vous deux heures aux abords de la gare.", preuve: "Photo de la voiture garée, la gare visible", action: "Envoyer la photo",
     etapes: ["Garez-vous aux abords de la gare, samedi ou dimanche.", "Laissez la voiture au moins deux heures.", "Envoyez une photo de la voiture garée, avec la gare visible."] },
-  { id: "noel", ic: "star", type: "photo", titre: "Marché de Noël", quand: "Samedi 12 décembre", gain: "+ X €",
+  { id: "noel", ic: "star", type: "photo", img: "img/welcome.webp", titre: "Marché de Noël", quand: "Samedi 12 décembre", gain: "+ X €",
     resume: "Votre voiture près du marché de Noël du centre-ville.", preuve: "Photo de la voiture sur place", action: "Envoyer la photo",
     etapes: ["Garez-vous près du marché de Noël du centre-ville.", "Laissez la voiture au moins deux heures, l'après-midi.", "Envoyez une photo de la voiture sur place."] },
-  { id: "parrain", ic: "user", type: "lien", titre: "Inviter un conducteur", quand: "Toute l'année", gain: "+ X €",
-    resume: "Un conducteur que vous invitez démarre sa première campagne.", preuve: "Son inscription avec votre lien", action: "Copier mon lien",
-    etapes: ["Copiez votre lien et envoyez-le à un conducteur.", "Il s'inscrit et adsmove lui propose une campagne.", "Dès sa pose, le bonus s'ajoute à vos gains."] },
+  { id: "parrain", ic: "user", type: "code", img: "../img/p_car.webp", titre: "Inviter un conducteur", quand: "Toute l'année", gain: "+ X €",
+    resume: "Un conducteur que vous invitez démarre sa première campagne.", preuve: "Votre code donné à adsmove à son inscription", action: "Copier mon code",
+    etapes: ["Donnez votre code à un conducteur.", "Quand adsmove l'appelle pour son inscription, il donne votre code.", "Dès sa première pose, le bonus s'ajoute à vos gains."] },
 ];
 
 // Annonceur : kilomètres parcourus par semaine par toute la flotte (somme des relevés).
@@ -81,9 +81,18 @@ export const SEMAINES = [4210, 4480, 4610];
 export const PORTEFEUILLE = {
   disponible: { mois: "novembre", montant: 75 },
   historique: [],
-  activites: [
-    { ic: "star", titre: "Parc d'attractions", texte: "Des entrées pour une journée en famille." },
-    { ic: "film", titre: "Cinéma", texte: "Des places pour les salles partenaires." },
-    { ic: "resto", titre: "Restaurant", texte: "Un repas chez un restaurant partenaire." },
+  // Offres : exemples génériques, sans marque, en attendant les partenaires. Valeurs à décider (« X »).
+  offres: [
+    { cat: "Parc d'attractions", ic: "star", items: ["Entrée pour une journée", "Deux entrées pour une journée"] },
+    { cat: "Cinéma", ic: "film", items: ["Deux places", "Quatre places"] },
+    { cat: "Restaurant", ic: "resto", items: ["Repas pour deux"] },
+    { cat: "Loisirs", ic: "cadeau", items: ["Bowling pour quatre", "Escape game pour quatre"] },
   ],
+
 };
+
+// Annonceur : campagnes passées (de la plus récente à la plus ancienne). Montants payés : « X » tant que les prix ne sont pas validés.
+export const ANCIENNES = [
+  { id: "ixelles", produit: "Ouverture Ixelles", debut: "2026-09-07", fin: "2026-10-31", voitures: 8, km: 15840, format: "Classique", communes: ["Ixelles", "Etterbeek", "Saint-Gilles"], visuel: "img/sn-polo-arriere.webp" },
+  { id: "ete", produit: "Menu d'été", debut: "2026-06-01", fin: "2026-08-30", voitures: 6, km: 21300, format: "Medium", communes: ["Bruxelles", "Ixelles", "Uccle", "Forest"], visuel: "img/sn-polo-annonce.webp" },
+];
