@@ -1438,3 +1438,11 @@ footer{padding:clamp(48px,9vh,90px) var(--g) 24px;gap:clamp(40px,8vh,80px)}
   .dv-pv{padding-top:50svh;padding-bottom:25svh}
   .dv-fq{padding-top:25svh;padding-bottom:20svh}
 }
+/* Mobile : les trois volets ont une photo de même hauteur ; titre des questions centré et plus petit */
+@media (max-width:760px){
+  .cs.run .cp .phx{flex:none;height:30svh;aspect-ratio:auto;width:100%}
+  .fq{text-align:center;justify-items:center}
+  .fq>div:first-child{justify-items:center}
+  .fq .tt{font-size:calc(6.6vw*var(--ds))}
+  .fq-g{width:100%;text-align:left}
+}
