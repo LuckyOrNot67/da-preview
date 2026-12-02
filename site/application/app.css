@@ -499,3 +499,78 @@ img { display: block; max-width: 100%; user-select: none; -webkit-user-drag: non
 /* bouton de démo : petite languette au centre du haut de l'écran, hors du contenu */
 .demo-btn, .stage.gauche .demo-btn { top: 0; left: 50%; right: auto; transform: translateX(-50%); padding: 3px 12px 4px; border-radius: 0 0 10px 10px; writing-mode: horizontal-tb; font-size: 9.5px; }
 .haut-t { padding-top: calc(var(--st) + 20px); }
+
+/* ==========================================================================
+   Épuré : l'accueil tient sur l'écran, les missions s'ouvrent, l'argent se récupère dans le compte.
+   ========================================================================== */
+.corps.fixe { overflow: hidden; gap: 12px; }
+.corps.fixe .vitrine { flex: 1 1 auto; min-height: 110px; max-height: 250px; aspect-ratio: auto; }
+.corps.fixe .vitrine img { object-position: center 60%; }
+.corps.fixe > *:last-child { margin-top: auto; }
+.gain-mois { display: grid; gap: 4px; padding-top: 14px; border-top: 1px solid var(--line); }
+.gain-mois .gros { font-size: 76px; }
+.rang { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: left; }
+.rang .ri { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--surf2); flex: none; }
+.rang .lt b { font-size: 15px; }
+/* compte à rebours de la pose */
+.decompte { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.decompte .j { display: flex; align-items: flex-end; gap: 12px; }
+.decompte .j b { font: 800 96px/0.8 var(--d); letter-spacing: -0.06em; }
+.decompte .j span { font: 600 14px/1.25 var(--b); color: var(--mut); padding-bottom: 6px; }
+.decompte .quand { font-size: 24px; padding-top: 6px; }
+/* missions */
+.mi .chev { margin-left: -4px; }
+.mi .lt em.ok { display: inline-flex; align-items: center; gap: 5px; font-style: normal; color: var(--fg); font-weight: 600; }
+.mi .lt em.ok .ic { width: 14px; height: 14px; padding: 1px; border-radius: 50%; background: var(--fg); color: var(--bg); stroke-width: 3.2; }
+.mi:active { background: rgba(244, 244, 242, 0.04); }
+.mi-prix { font: 800 44px/1 var(--d); letter-spacing: -0.04em; }
+.puce { display: inline-flex; align-items: center; gap: 6px; }
+.puce .ic { width: 15px; height: 15px; color: var(--mut); }
+.fait { display: flex; gap: 12px; align-items: flex-start; padding: 16px; border-radius: 20px; background: var(--fg); color: var(--bg); font-size: 14.5px; font-weight: 600; line-height: 1.4; }
+.fait .ic { width: 22px; height: 22px; padding: 3px; border-radius: 50%; background: var(--bg); color: var(--fg); stroke-width: 3; flex: none; }
+/* argent à récupérer */
+.porte-monnaie { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px; border-radius: 22px; background: var(--fg); color: var(--bg); }
+.porte-monnaie > span:first-child { display: grid; gap: 2px; }
+.porte-monnaie small { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(11, 11, 13, 0.55); }
+.porte-monnaie b { font: 800 36px/1 var(--d); letter-spacing: -0.04em; }
+.pm-a { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; }
+.pm-a .ic { width: 18px; height: 18px; stroke-width: 2.2; }
+.choix { display: grid; gap: 10px; }
+.ch { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px; border-radius: 20px; background: var(--surf); box-shadow: inset 0 0 0 1px var(--edge); text-align: left; }
+.ch .ri { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--surf2); flex: none; }
+.ch .lt b { font: 800 17px/1.1 var(--d); text-transform: uppercase; letter-spacing: -0.01em; }
+.fe-corps .btn + .btn { margin-top: -4px; }
+/* annonceur : où roulent les voitures, puis le garage */
+.zones { display: grid; gap: 12px; }
+.zo { display: grid; gap: 6px; }
+.zo-t { display: flex; justify-content: space-between; font-size: 14px; }
+.zo-t b { font-weight: 600; }
+.zo-t span { color: var(--mut); font-variant-numeric: tabular-nums; }
+.zo-b { height: 8px; border-radius: 8px; background: rgba(244, 244, 242, 0.08); overflow: hidden; }
+.zo-b i { display: block; height: 100%; width: var(--w); border-radius: 8px; background: var(--fg); transform-origin: left; animation: remplit 1s var(--e4) 0.2s both; }
+.garage { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.auto { display: grid; justify-items: start; gap: 2px; padding: 12px 14px 14px; border-radius: 20px; background: var(--surf); box-shadow: inset 0 0 0 1px var(--edge); text-align: left; transition: transform 0.2s var(--e3), background 0.2s; }
+.auto:active { transform: scale(0.97); }
+.auto:hover { background: var(--surf2); }
+.auto .sil { width: 100%; height: auto; margin: 0 0 6px; }
+.auto b { font: 800 20px/1 var(--d); letter-spacing: -0.03em; }
+.auto span { font-size: 12.5px; color: #C9C9CD; }
+.auto small { font-size: 11px; color: var(--mut); margin-top: 4px; }
+.sil-c { fill: #F4F4F2; }
+.sil-v { fill: #2A2A2F; }
+.sil-b { fill: #0B0B0D; }
+.sil-r { fill: #0B0B0D; stroke: #3A3A40; stroke-width: 1.5; }
+.sil-j { fill: #8A8A90; }
+.auto-f { width: 70%; justify-self: center; }
+.auto-f .sil { width: 100%; height: auto; }
+/* annonceur : infos */
+.periode { display: grid; gap: 8px; }
+.per { display: flex; align-items: center; gap: 14px; font: 800 30px/1 var(--d); letter-spacing: var(--ls); text-transform: uppercase; }
+.per i { flex: 1; height: 2px; background: linear-gradient(90deg, var(--fg), rgba(244, 244, 242, 0.2)); }
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.trio span { display: grid; gap: 2px; }
+.trio span + span { padding-left: 14px; border-left: 1px solid var(--line); }
+.trio b { font: 800 20px/1.05 var(--d); letter-spacing: -0.02em; }
+.trio small { font-size: 12px; color: var(--mut); }
+.corps.fixe > .decompte { margin-top: 4px; }
+.corps.fixe .vitrine:has(+ .vit-in + .decompte) { max-height: 300px; }

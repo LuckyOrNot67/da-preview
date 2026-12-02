@@ -3,14 +3,14 @@
 // à la première connexion, elle choisit son mot de passe. Rien n'est modifiable dans l'app : on contacte adsmove.
 // Conducteur : sans campagne → proposition (adsmove appelle, le conducteur accepte en glissant) → pose prévue → campagne en cours.
 // En pause (fichiers *-v3) : parcourir les campagnes, candidater, réserver soi-même son créneau.
-import { COMPTES, CAMPAGNE, CONDUCTEUR, MISSIONS, VOITURES, SEMAINES, aujourdhui } from "./donnees.js";
+import { COMPTES, CAMPAGNE, CONDUCTEUR, MISSIONS, VOITURES, SEMAINES, PORTEFEUILLE, aujourdhui } from "./donnees.js";
 
 const $ = (s, r = document) => r.querySelector(s);
-const CLE = "adsmove-app-v5";
-const neuf = () => ({ v: 5, session: null, mdp: { conducteur: null, annonceur: null }, etat: "en_cours", releves: [], missions: {} });
+const CLE = "adsmove-app-v6";
+const neuf = () => ({ v: 6, retire: null, session: null, mdp: { conducteur: null, annonceur: null }, etat: "en_cours", releves: [], missions: {} });
 let S = charger();
 function charger() {
-  try { const x = JSON.parse(localStorage.getItem(CLE) || "null"); return x && x.v === 5 ? { ...neuf(), ...x } : neuf(); } catch { return neuf(); }
+  try { const x = JSON.parse(localStorage.getItem(CLE) || "null"); return x && x.v === 6 ? { ...neuf(), ...x } : neuf(); } catch { return neuf(); }
 }
 // Démo intégrée au site (?demo=conducteur) : session forcée, rien n'est enregistré.
 const DEMO = new URLSearchParams(location.search).get("demo");
@@ -46,9 +46,12 @@ const P = {
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', doc: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
   oeil: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', cache: '<path d="M3 3l18 18M10.6 5.1A10 10 0 0112 5c6.4 0 10 7 10 7a17 17 0 01-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 005.4-1.6M9.9 9.9a3 3 0 004.2 4.2"/>',
   copie: '<rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>',
+  banque: '<path d="M3 10l9-6 9 6M5 10v8M19 10v8M9.5 10v8M14.5 10v8M3 20h18"/>', cadeau: '<rect x="3" y="9" width="18" height="4" rx="1"/><path d="M5 13v8h14v-8M12 9v12M12 9C10 5 6 5 7 8s5 1 5 1 4 2 5-1-3-3-5 1"/>',
+  film: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4"/>', resto: '<path d="M7 3v8a2 2 0 002 2v8M7 3v6M10 3v6M17 3c-2 2-2 6 0 8v10"/>',
   cible: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/>', fl: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   oeil2: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', grille: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
 };
+const SILHOUETTE = `<svg class="sil" viewBox="0 0 120 50" aria-hidden="true"><path class="sil-c" d="M5 37c0-4 1-7 4-9l9-6c3-2 6-3 10-4l12-6c4-2 8-3 13-3h22c6 0 11 2 15 6l8 7c7 1 13 3 15 7 1 2 1 5 1 8H5z"/><path class="sil-v" d="M44 14l-14 8h24V11c-4 0-7 1-10 3zM58 11v11h27l-6-7c-3-3-6-4-10-4z"/><path class="sil-b" d="M64 37l22-26h12L76 37z"/><circle class="sil-r" cx="30" cy="38" r="8"/><circle class="sil-r" cx="94" cy="38" r="8"/><circle class="sil-j" cx="30" cy="38" r="3.2"/><circle class="sil-j" cx="94" cy="38" r="3.2"/></svg>`;
 const ic = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[n] ?? ""}</svg>`;
 const btn = (label, attrs = "", cls = "") => `<button class="btn ${cls}" ${attrs}>${label}</button>`;
 const lien = (label, href, cls = "") => `<a class="btn ${cls}" href="${href}">${label}</a>`;
@@ -113,6 +116,8 @@ const E = {
   // ===== Conducteur =====
   conducteur: () => {
     const e = S.etat, bonjour = `Bonjour ${esc(COMPTES.conducteur.prenom)}.`;
+    const tete = (p) => `<div class="vitrine"><img src="${C.voiture.photo}" alt="Votre voiture, habillée pour ${esc(CAMPAGNE.annonceur)}"></div>
+      <div class="vit-in">${p}<h2 class="titre">${esc(CAMPAGNE.produit)}</h2><p>${esc(CAMPAGNE.annonceur)} · ${esc(CAMPAGNE.format)}</p></div>`;
     if (e === "sans") return { genre: "espace", titre: bonjour, html: `
       <div class="attente"><span class="pulse"><i></i>${ic("phone")}</span><b class="titre sm">Pas encore<br><em>de campagne.</em></b>
         <p class="lead">Dès qu'une campagne correspond à votre voiture et à vos communes, adsmove vous appelle pour tout fixer.</p></div>` };
@@ -121,82 +126,76 @@ const E = {
       const p = posePrevue();
       return { genre: "espace", titre: bonjour, html: `
       <p class="eye nouveau"><i></i>Nouvelle campagne pour vous</p>
-      <div class="vitrine"><img src="${C.voiture.photo}" alt="Votre ${esc(C.voiture.modele)}, habillée pour ${esc(CAMPAGNE.annonceur)}"></div>
-      <div class="vit-in"><h2 class="titre">${esc(CAMPAGNE.produit)}</h2><p>${esc(CAMPAGNE.annonceur)} · votre ${esc(C.voiture.modele)}, format ${esc(CAMPAGNE.format)}</p></div>
-      <div class="argent"><p class="gros sm">${C.minimum}<small> € / mois</small></p><p>garantis pendant ${CAMPAGNE.mois} mois, et jusqu'à ${eur(C.maximum)} par mois avec les missions.</p></div>
-      <dl class="termes">
-        <dt>Pose</dt><dd>${jour(p.date)} ${jm(p.date)} à ${heure(p.heure)}<span>${esc(C.atelier.nom)}</span></dd>
-        <dt>Durée</dt><dd>${CAMPAGNE.mois} mois<span>Retrait vers le ${jm(retraitPrevu())}</span></dd>
-        <dt>Habillage</dt><dd>${esc(CAMPAGNE.surfaces)}<span>Pose et retrait gratuits, par des professionnels</span></dd>
-      </dl>
-      <p class="fine">En acceptant, vous confirmez votre présence au rendez-vous de pose. Sans votre accord, adsmove ne peut pas réserver l'atelier et votre campagne démarre plus tard.</p>`,
-      pied: `<div class="glisse" data-act="accepter"><span class="gl-l">Glisser pour accepter</span><button type="button" class="gl-b" aria-label="Accepter la campagne (Entrée)">${ic("fl")}</button></div><button type="button" class="lien" data-act="feuille" data-f="refus">Je ne suis pas disponible</button>` };
+      ${tete("")}
+      <div class="argent"><p class="gros sm">${C.minimum}<small> € / mois</small></p><p>minimum garanti pendant ${CAMPAGNE.mois} mois, plus les bonus des missions.</p></div>
+      <dl class="termes"><dt>Pose</dt><dd>${jour(p.date)} ${jm(p.date)} à ${heure(p.heure)}<span>${esc(C.atelier.nom)}</span></dd><dt>Habillage</dt><dd>${esc(CAMPAGNE.surfaces)}</dd></dl>`,
+      pied: `<p class="fine ctr">En glissant, vous acceptez la campagne et le rendez-vous de pose.</p><div class="glisse" data-act="accepter"><span class="gl-l">Glisser pour accepter</span><button type="button" class="gl-b" aria-label="Accepter la campagne (Entrée)">${ic("fl")}</button></div><button type="button" class="lien" data-act="feuille" data-f="refus">Je ne suis pas disponible</button>` };
     }
 
     if (e === "pose_prevue") {
-      const p = posePrevue();
-      return { genre: "espace", titre: bonjour, html: `
-      <div class="vitrine"><img src="${C.voiture.photo}" alt="Votre ${esc(C.voiture.modele)}, habillée pour ${esc(CAMPAGNE.annonceur)}"></div>
-      <div class="vit-in">${pastille("Acceptée")}<h2 class="titre">${esc(CAMPAGNE.produit)}</h2><p>${esc(CAMPAGNE.annonceur)} · ${C.minimum} € garantis par mois, jusqu'à ${eur(C.maximum)} avec les missions</p></div>
-      <section class="bloc"><p class="eye">Votre pose, ${dans(jours(aujourdhui, p.date))}</p>${quand(p.date, p.heure)}${adresse(C.atelier.nom, C.atelier.adresse)}</section>
-      <p class="fine">Retrait vers le ${jm(retraitPrevu())}. La date exacte vous est confirmée pendant la campagne.</p>` };
+      const p = posePrevue(), j = Math.max(0, jours(aujourdhui, p.date));
+      return { genre: "espace", titre: bonjour, fixe: true, html: `
+      ${tete(pastille("Acceptée"))}
+      <section class="decompte"><p class="eye">Votre pose</p>
+        <p class="j"><b data-compte="${j}">${j}</b><span>jour${j > 1 ? "s" : ""}<br>avant la pose</span></p>
+        <p class="quand"><span>${jour(p.date)} ${jm(p.date)}</span><span>${heure(p.heure)}</span></p>
+        ${adresse(C.atelier.nom, C.atelier.adresse)}</section>` };
     }
 
-    // campagne en cours : la voiture, la campagne, l'argent. Rien d'autre.
-    const gagne = C.minimum + C.bonusDuMois, n = ouvertes().length;
-    return { genre: "espace", titre: bonjour, onglets: true, onglet: "accueil", html: `
-      <div class="vitrine"><img src="${C.voiture.photo}" alt="Votre ${esc(C.voiture.modele)} habillée"></div>
-      <div class="vit-in">${pastille("En campagne", true)}<h2 class="titre">${esc(CAMPAGNE.produit)}</h2><p>${esc(CAMPAGNE.annonceur)} · jusqu'au ${jm(C.retrait.date)}</p></div>
-      <section class="bloc">
-        <p class="eye">${cap(date(aujourdhui, { month: "long" }))} · vos gains</p>
-        <p class="gros"><span data-compte="${gagne}">${gagne}</span><small> €</small></p>
-        <div class="jauge"><i class="j-min" style="--w:${(C.minimum / C.maximum) * 100}%"></i><i class="j-bon" style="--w:${(C.bonusDuMois / C.maximum) * 100}%"></i></div>
-        <p class="j-l"><span>${ic("check")}Minimum garanti acquis</span><span>jusqu'à ${eur(C.maximum)}</span></p>
-      </section>
-      <a class="appel" href="#/conducteur/missions"><span><b>${n} mission${n > 1 ? "s" : ""} disponible${n > 1 ? "s" : ""}</b>jusqu'à ${eur(C.maximum - gagne)} de plus ce mois-ci</span>${ic("fl")}</a>` };
+    // en cours : la voiture, la campagne, l'argent du mois, le retrait. Tout tient sur l'écran.
+    const gagne = C.minimum + C.bonusDuMois, n = ouvertes().length, r = C.retrait;
+    return { genre: "espace", titre: bonjour, fixe: true, onglets: true, onglet: "accueil", html: `
+      ${tete(pastille("En campagne", true))}
+      <section class="gain-mois"><p class="eye">Gains de ${date(aujourdhui, { month: "long" })}</p><p class="gros"><span data-compte="${gagne}">${gagne}</span><small> €</small></p></section>
+      <button type="button" class="rang" data-act="feuille" data-f="retrait"><span class="ri">${ic("cal")}</span><span class="lt"><small>Retrait de l'habillage</small><b>${jour(r.date)} ${jm(r.date)} · ${heure(r.heure)}</b></span><svg class="ic chev" viewBox="0 0 24 24">${P.chev}</svg></button>
+      <a class="appel" href="#/conducteur/missions"><span><b>${n} mission${n > 1 ? "s" : ""} pour gagner plus</b>jusqu'à ${eur(C.maximum - C.minimum)} de bonus ce mois-ci</span>${ic("fl")}</a>` };
   },
 
   missions: () => {
-    const a = ouvertes(), v = MISSIONS.filter((m) => etatMission(m.id));
-    const rang = (m) => `<a class="mi" href="#/conducteur/mission/${m.id}"><span class="mi-ic">${ic(m.ic)}</span><span class="lt"><b>${esc(m.titre)}</b><span>${esc(m.quand)} · ${esc(m.resume)}</span>${m.type === "km" ? `<span class="mi-km"><i style="--w:${Math.round((kmMission() / m.but) * 100)}%"></i></span>` : ""}</span><span class="mi-g">${etatMission(m.id) ? ic("check") : esc(m.gain)}</span></a>`;
-    return { genre: "espace", titre: "Missions.", onglets: true, onglet: "missions", html: `
-      <p class="lead">En plus de vos ${eur(C.minimum)} garantis, chaque mission ajoute un bonus. Jusqu'à ${eur(C.maximum)} par mois.</p>
-      <p class="sec">À faire</p>
-      <div class="liste">${a.map(rang).join("") || `<p class="fine">Tout est fait pour ce mois-ci.</p>`}</div>
-      ${v.length ? `<p class="sec">Envoyées</p><div class="liste">${v.map(rang).join("")}</div>` : ""}
-      <p class="fine">Pas de GPS : chaque mission se prouve par le compteur ou par une photo.</p>` };
+    const rang = (m) => { const st = etatMission(m.id);
+      return `<a class="mi" href="#/conducteur/mission/${m.id}"><span class="mi-ic">${ic(m.ic)}</span><span class="lt"><b>${esc(m.titre)}</b><span>${st ? `<em class="ok">${ic("check")}${esc(st)}</em>` : esc(m.quand)}</span></span><span class="mi-g">${esc(m.gain)}</span><svg class="ic chev" viewBox="0 0 24 24">${P.chev}</svg></a>`; };
+    return { genre: "espace", titre: "Missions.", onglets: true, onglet: "missions", html: `<div class="liste">${MISSIONS.map(rang).join("")}</div>` };
   },
 
   mission: (id) => {
     const m = MISSIONS.find((x) => x.id === id);
     if (!m) return aller("#/conducteur/missions");
-    const st = etatMission(id), fait = m.type === "km" ? kmMission() : 0;
-    return { genre: "page", titre: "Mission", retour: "#/conducteur/missions", html: `
-      <div class="mi-tete"><span class="mi-ic xl">${ic(m.ic)}</span><span class="mi-g xl">${esc(m.gain)}</span></div>
+    const st = etatMission(id), fin = isoDe(new Date(new Date(aujourdhui).getFullYear(), new Date(aujourdhui).getMonth() + 1, 0, 12));
+    const etatTxt = m.type === "km" ? `Bonus activé. Il sera validé avec votre relevé de compteur du ${jm(fin)}.` : m.type === "photo" ? "Photo envoyée. adsmove la vérifie, puis le bonus s'ajoute à vos gains." : "Lien copié. Le bonus s'ajoute dès la première pose du conducteur invité.";
+    return { genre: "page", titre: "", retour: "#/conducteur/missions", html: `
+      <div class="mi-tete"><span class="mi-ic xl">${ic(m.ic)}</span><p class="mi-prix">${esc(m.gain)}</p></div>
       <h1 class="titre">${esc(m.titre)}.</h1>
       <p class="lead">${esc(m.resume)}</p>
-      ${m.type === "km" ? `<section class="bloc"><p class="gros sm"><span data-compte="${fait}">${nb(fait)}</span><small> / ${nb(m.but)} km</small></p><div class="jauge"><i class="j-min" style="--w:${Math.min(100, (fait / m.but) * 100)}%"></i></div><p class="j-l"><span>Depuis la pose</span><span>encore ${nb(Math.max(0, m.but - fait))} km</span></p></section>` : ""}
-      <dl class="termes"><dt>Quand</dt><dd>${esc(m.quand)}</dd><dt>Preuve</dt><dd>${esc(m.preuve)}</dd></dl>
-      <p class="sec">Comment faire</p>
+      <div class="puces"><span class="puce">${ic("cal")}${esc(m.quand)}</span><span class="puce">${ic("check")}${esc(m.preuve)}</span></div>
       <ol class="etapes">${m.etapes.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>
-      ${st ? `<div class="note">${ic("check")}<span>${esc(st)}. adsmove vérifie et ajoute le bonus à vos gains une fois validé.</span></div>` : ""}`,
+      ${st ? `<div class="fait">${ic("check")}<span>${etatTxt}</span></div>` : ""}`,
       pied: st ? "" : btn(m.action, `data-act="mission" data-id="${m.id}"`) };
   },
 
-  rdv: () => {
-    const r = C.retrait;
-    return { genre: "espace", titre: "Rendez-vous.", onglets: true, onglet: "rdv", html: `
-      <section class="bloc"><p class="eye">Retrait de l'habillage, ${dans(jours(aujourdhui, r.date))}</p>${quand(r.date, r.heure)}${adresse(C.atelier.nom, C.atelier.adresse)}
-        <p class="fine">Le poseur relève le compteur, puis retire l'habillage.</p></section>
-      <section class="bloc passe"><p class="eye">Pose</p><p class="quand petit"><span>${jour(C.pose.date)} ${jm(C.pose.date)}</span><span>${ic("check")}faite</span></p></section>` };
-  },
-
-  compteC: () => ({ genre: "page", titre: "Mon compte", retour: "#/conducteur", html: `
+  compteC: () => {
+    const d = PORTEFEUILLE.disponible;
+    return { genre: "page", titre: "Mon compte", retour: "#/conducteur", html: `
     <div class="moi"><span class="avatar xl">${esc(COMPTES.conducteur.prenom[0])}</span><span class="lt"><b class="titre sm">${esc(COMPTES.conducteur.prenom)} ${esc(COMPTES.conducteur.nom)}</b><span>Conducteur</span></span></div>
+    <a class="porte-monnaie" href="#/conducteur/gains"><span><small>Mes gains disponibles</small><b>${S.retire ? "0 €" : eur(d.montant)}</b></span><span class="pm-a">${S.retire ? "Demande envoyée" : "Récupérer"}${ic("fl")}</span></a>
     <div class="carte">${ligne({ i: "mail", small: "E-mail", b: esc(COMPTES.conducteur.email) })}${ligne({ i: "phone", small: "Téléphone", b: esc(C.telephone) })}${ligne({ i: "car", small: "Voiture", b: esc(C.voiture.modele), span: String(C.voiture.annee) })}${ligne({ i: "pin", small: "Communes", b: esc(C.communes.join(", ")) })}</div>
     <div class="note">${ic("info")}<span>Une information à changer ? Prévenez adsmove : nous la mettons à jour pour vous.</span></div>
     <a class="lien" href="../confidentialite/" target="_blank" rel="noopener">Vos données personnelles</a>
-    ${sortir}` }),
+    ${sortir}` };
+  },
+
+  gains: () => {
+    const d = PORTEFEUILLE.disponible, dispo = S.retire ? 0 : d.montant;
+    return { genre: "page", titre: "Mes gains", retour: "#/conducteur/compte", html: `
+      <p class="eye">Disponible</p>
+      <p class="gros"><span data-compte="${dispo}">${dispo}</span><small> €</small></p>
+      <p class="lead">${dispo ? `Vos gains de ${d.mois} sont validés. Choisissez comment les recevoir.` : S.retire ? `Demande envoyée : ${S.retire}. adsmove s'en occupe.` : "Vos gains sont validés à la fin de chaque mois, avec votre relevé de compteur."}</p>
+      ${dispo ? `<div class="choix">
+        <button type="button" class="ch" data-act="feuille" data-f="virement"><span class="ri">${ic("banque")}</span><span class="lt"><b>Par virement</b><span>Sur votre compte bancaire</span></span><svg class="ic chev" viewBox="0 0 24 24">${P.chev}</svg></button>
+        <button type="button" class="ch" data-act="feuille" data-f="activites"><span class="ri">${ic("cadeau")}</span><span class="lt"><b>En activités</b><span>Chez nos partenaires</span></span><svg class="ic chev" viewBox="0 0 24 24">${P.chev}</svg></button>
+      </div>` : ""}
+      <p class="sec">Ce mois-ci</p>
+      <p class="fine">${S.etat === "en_cours" ? `${eur(C.minimum + C.bonusDuMois)} en cours pour ${date(aujourdhui, { month: "long" })}, validés avec votre relevé de fin de mois.` : "Rien en cours pour l'instant."}</p>` };
+  },
 
   // ===== Annonceur =====
   annonceur: () => {
@@ -221,35 +220,29 @@ const E = {
   },
 
   voitures: () => {
-    const max = Math.max(...VOITURES.map((v) => v.km));
+    // Où roulent les voitures : chaque voiture compte pour moitié dans ses deux communes.
+    const z = {};
+    VOITURES.forEach((v) => v.communes.forEach((c) => { z[c] = (z[c] || 0) + v.km / v.communes.length; }));
+    const zones = Object.entries(z).sort((a, b) => b[1] - a[1]), maxZ = zones[0][1], tot = totalKm();
     return { genre: "espace", titre: "Vos voitures.", onglets: true, onglet: "voitures", html: `
-      <p class="lead">${VOITURES.length} voitures habillées pour ${esc(CAMPAGNE.produit)}, ${nb(totalKm())} km au total.</p>
-      <div class="liste">${[...VOITURES].sort((x, y) => y.km - x.km).map((v) => `<a class="vo" href="#/annonceur/voiture/${v.n}"><span class="vo-n">${Number(v.n)}</span><span class="lt"><b>Voiture ${Number(v.n)}</b><span>${esc(v.communes.join(", "))}</span><span class="vo-b"><i style="--w:${((v.km / max) * 100).toFixed(1)}%"></i></span></span><span class="vo-km">${km(v.km)}</span><svg class="ic chev" viewBox="0 0 24 24">${P.chev}</svg></a>`).join("")}</div>
+      <p class="sec">Où elles roulent</p>
+      <div class="zones">${zones.slice(0, 6).map(([c, k]) => `<div class="zo"><span class="zo-t"><b>${esc(c)}</b><span>${Math.round((k / tot) * 100)} %</span></span><span class="zo-b"><i style="--w:${((k / maxZ) * 100).toFixed(1)}%"></i></span></div>`).join("")}</div>
+      <p class="fine">Part des kilomètres par commune, d'après les communes déclarées par les conducteurs.</p>
+      <p class="sec">Les ${VOITURES.length} voitures</p>
+      <div class="garage">${[...VOITURES].sort((a, b) => b.km - a.km).map((v) => `<button type="button" class="auto" data-act="feuille" data-f="voiture" data-n="${v.n}">${SILHOUETTE}<b>${km(v.km)}</b><span>${esc(v.communes.join(" · "))}</span><small>Voiture ${Number(v.n)}</small></button>`).join("")}</div>
       <p class="fine">Sans nom, plaque ni trajet : les conducteurs restent anonymes. Kilomètres relevés au compteur, sans GPS.</p>` };
-  },
-
-  voiture: (n) => {
-    const v = VOITURES.find((x) => x.n === n);
-    if (!v) return aller("#/annonceur/voitures");
-    return { genre: "page", titre: `Voiture ${Number(v.n)}`, retour: "#/annonceur/voitures", html: `
-      <p class="eye">Kilomètres depuis la pose</p>
-      <p class="gros"><span data-compte="${v.km}">${nb(v.km)}</span><small> km</small></p>
-      <dl class="termes"><dt>Communes</dt><dd>${esc(v.communes.join(", "))}</dd><dt>Dernier relevé</dt><dd>${jour(v.releve)} ${jm(v.releve)}</dd><dt>Habillée depuis</dt><dd>${jm(CAMPAGNE.debut)}</dd></dl>
-      <p class="fine">Sans nom, plaque ni trajet : le conducteur reste anonyme.</p>` };
   },
 
   infos: () => {
     const a = avance(CAMPAGNE.debut, CAMPAGNE.fin);
     return { genre: "espace", titre: "Infos.", onglets: true, onglet: "infos", html: `
-      <dl class="termes">
-        <dt>Campagne</dt><dd>${esc(CAMPAGNE.produit)}<span>${esc(CAMPAGNE.annonceur)}</span></dd>
-        <dt>Début</dt><dd>${jour(CAMPAGNE.debut)} ${jm(CAMPAGNE.debut)}</dd>
-        <dt>Fin estimée</dt><dd>${jour(CAMPAGNE.fin)} ${jm(CAMPAGNE.fin)}<span>${dans(a.reste)}</span></dd>
-        <dt>Format</dt><dd>${esc(CAMPAGNE.format)}<span>${esc(CAMPAGNE.surfaces)}</span></dd>
-        <dt>Voitures</dt><dd>${VOITURES.length}</dd>
-        <dt>Communes visées</dt><dd>${esc(communes().join(", "))}</dd>
-        <dt>Bilan complet</dt><dd>Envoyé à la fin de la campagne<span>Kilomètres, zones couvertes et visibilité estimée</span></dd>
-      </dl>
+      <section class="periode"><p class="eye">${esc(CAMPAGNE.produit)} · ${esc(CAMPAGNE.annonceur)}</p>
+        <p class="per"><span>${court(CAMPAGNE.debut)}</span><i></i><span>${court(CAMPAGNE.fin)}</span></p>
+        <p class="fine">Fin estimée ${dans(a.reste)}, le ${jour(CAMPAGNE.fin).toLowerCase()} ${jm(CAMPAGNE.fin)}.</p></section>
+      <div class="trio"><span><b>${esc(CAMPAGNE.format)}</b><small>format</small></span><span><b>${VOITURES.length}</b><small>voitures</small></span><span><b>${CAMPAGNE.mois} mois</b><small>de campagne</small></span></div>
+      <p class="sec">Habillage</p><p class="lead">${esc(CAMPAGNE.surfaces)}.</p>
+      <p class="sec">Communes visées</p><div class="puces">${communes().map((c) => `<span class="puce">${esc(c)}</span>`).join("")}</div>
+      <p class="sec">Bilan</p><p class="lead">Envoyé à la fin de la campagne : kilomètres, communes couvertes et visibilité estimée.</p>
       <div class="note">${ic("info")}<span>Un changement à faire sur la campagne ? Prévenez adsmove.</span></div>` };
   },
 
@@ -263,6 +256,14 @@ const E = {
 // ---------- Feuilles du bas ----------
 const contact = `<div class="carte noire">${ligne({ i: "mail", small: "E-mail", b: "X" })}${ligne({ i: "phone", small: "Téléphone", b: "X" })}</div>`;
 const F = {
+  retrait: () => { const r = C.retrait; return `<p class="eye">Retrait de l'habillage, ${dans(jours(aujourdhui, r.date))}</p>${quand(r.date, r.heure)}${adresse(C.atelier.nom, C.atelier.adresse)}<p class="fine">Le poseur relève le compteur, puis retire l'habillage.</p>${btn("Fermer", 'data-act="fermer"', "gh")}`; },
+  virement: () => `<h2 class="titre sm">Par virement</h2><p class="lead">${eur(PORTEFEUILLE.disponible.montant)} envoyés sur le compte bancaire que vous avez communiqué à adsmove.</p>${btn("Confirmer le virement", 'data-act="retirer" data-v="par virement"')}${btn("Annuler", 'data-act="fermer"', "gh")}`,
+  activites: () => `<h2 class="titre sm">En activités</h2><p class="lead">Échangez vos ${eur(PORTEFEUILLE.disponible.montant)} contre une sortie chez un partenaire adsmove.</p>
+    <div class="carte noire">${PORTEFEUILLE.activites.map((a) => `<button type="button" class="ligne" data-act="retirer" data-v="en activité, ${esc(a.titre.toLowerCase())}"><span class="ri">${ic(a.ic)}</span><span class="lt"><b>${esc(a.titre)}</b><span>${esc(a.texte)}</span></span><svg class="ic chev" viewBox="0 0 24 24">${P.chev}</svg></button>`).join("")}</div>
+    <p class="fine">Partenaires annoncés prochainement.</p>${btn("Annuler", 'data-act="fermer"', "gh")}`,
+  voiture: (n) => { const v = VOITURES.find((x) => x.n === n); return `<div class="auto-f">${SILHOUETTE}</div><h2 class="titre sm">Voiture ${Number(v.n)}</h2>
+    <div class="carte noire">${ligne({ i: "gauge", small: "Kilomètres depuis la pose", b: km(v.km) })}${ligne({ i: "pin", small: "Communes", b: esc(v.communes.join(", ")) })}${ligne({ i: "cal", small: "Dernier relevé", b: `${jour(v.releve)} ${jm(v.releve)}` })}</div>
+    <p class="fine">Sans nom, plaque ni trajet : le conducteur reste anonyme.</p>${btn("Fermer", 'data-act="fermer"', "gh")}`; },
   oubli: () => `<h2 class="titre sm">Mot de passe oublié</h2><p class="lead">Prévenez adsmove : nous vous renvoyons un code d'accès par e-mail, et vous choisissez un nouveau mot de passe.</p>${contact}${btn("Fermer", 'data-act="fermer"', "gh")}`,
   refus: () => `<h2 class="titre sm">Pas disponible ?</h2><p class="lead">Appelez adsmove : nous cherchons avec vous une autre date de pose, ou une autre campagne.</p>${contact}${btn("Fermer", 'data-act="fermer"', "gh")}`,
   releve: () => `<h2 class="titre sm">Mon compteur</h2><p class="lead">Le chiffre du compteur et sa photo. C'est ce qui compte vos kilomètres pour la mission.</p>
@@ -301,17 +302,16 @@ const ROUTES = [
   [/^#\/conducteur$/, () => E.conducteur(), 3, "conducteur"],
   [/^#\/conducteur\/missions$/, () => E.missions(), 3, "conducteur", true],
   [/^#\/conducteur\/mission\/([a-z]+)$/, (m) => E.mission(m[1]), 4, "conducteur", true],
-  [/^#\/conducteur\/rdv$/, () => E.rdv(), 3, "conducteur", true],
   [/^#\/conducteur\/compte$/, () => E.compteC(), 4, "conducteur"],
+  [/^#\/conducteur\/gains$/, () => E.gains(), 5, "conducteur"],
   [/^#\/annonceur$/, () => E.annonceur(), 3, "annonceur"],
   [/^#\/annonceur\/voitures$/, () => E.voitures(), 3, "annonceur"],
-  [/^#\/annonceur\/voiture\/(\d+)$/, (m) => E.voiture(m[1]), 4, "annonceur"],
   [/^#\/annonceur\/infos$/, () => E.infos(), 3, "annonceur"],
   [/^#\/annonceur\/compte$/, () => E.compteA(), 4, "annonceur"],
 ];
 const ESPACE = { conducteur: "#/conducteur", annonceur: "#/annonceur" };
 const ONGLETS = {
-  conducteur: [["accueil", "#/conducteur", "home", "Accueil"], ["missions", "#/conducteur/missions", "star", "Missions"], ["rdv", "#/conducteur/rdv", "cal", "Rendez-vous"]],
+  conducteur: [["accueil", "#/conducteur", "home", "Accueil"], ["missions", "#/conducteur/missions", "star", "Missions"]],
   annonceur: [["campagne", "#/annonceur", "home", "Campagne"], ["voitures", "#/annonceur/voitures", "car", "Voitures"], ["infos", "#/annonceur/infos", "doc", "Infos"]],
 };
 let profondeur = -1;
@@ -330,10 +330,10 @@ function afficher() {
   const qui = S.session?.role;
   const avatar = `<a class="avatar" href="${ESPACE[qui]}/compte" aria-label="Mon compte">${esc(qui === "annonceur" ? COMPTES.annonceur.entreprise[0] : COMPTES.conducteur.prenom[0])}</a>`;
   const tete = v.genre === "espace" ? `<header class="haut haut-t"><h1 class="titre">${v.titre}</h1>${avatar}</header>`
-    : v.genre === "page" ? `<header class="haut"><a class="rond" href="${v.retour}" aria-label="Retour">${ic("back")}</a><span class="ht">${esc(v.titre)}</span><span class="vide-40"></span></header>` : "";
+    : v.genre === "page" ? `<header class="haut"><a class="rond" href="${v.retour}" aria-label="Retour">${ic("back")}</a><span class="ht">${esc(v.titre || "")}</span><span class="vide-40"></span></header>` : "";
   const el = document.createElement("section");
   el.className = `ecran frais ${prof > profondeur && profondeur >= 0 && v.genre === "page" ? "entre" : ""}`;
-  el.innerHTML = v.genre === "porte" ? v.html : `${tete}<div class="corps">${v.html}</div>${v.pied ? `<div class="pied">${v.pied}</div>` : ""}`;
+  el.innerHTML = v.genre === "porte" ? v.html : `${tete}<div class="corps ${v.fixe ? "fixe" : ""}">${v.html}</div>${v.pied ? `<div class="pied">${v.pied}</div>` : ""}`;
   $("#vue").replaceChildren(el);
   profondeur = prof;
   const tabs = v.genre === "espace" && (qui === "annonceur" || v.onglets);
@@ -439,10 +439,11 @@ document.addEventListener("click", (ev) => {
   if (!el) return;
   const a = el.dataset.act;
   if (a === "fermer") { const re = !!$("#feuille .coche"); fermer(); if (re) afficher(); }
-  if (a === "feuille") ouvrir(el.dataset.f);
+  if (a === "feuille") ouvrir(el.dataset.f, el.dataset.n);
+  if (a === "retirer") { S.retire = el.dataset.v; garder(); fermer(); message("Demande envoyée à adsmove."); afficher(); }
   if (a === "mission") {
     const m = MISSIONS.find((x) => x.id === el.dataset.id);
-    if (m.type === "km") ouvrir("releve");
+    if (m.type === "km") { S.missions.km = "Bonus activé"; garder(); message("Bonus activé. Validation avec votre relevé de fin de mois."); afficher(); }
     if (m.type === "photo") ouvrir("photo", m.id);
     if (m.type === "lien") { copier(`https://${C.lienParrainage}`, "Lien copié : envoyez-le à un conducteur."); S.missions[m.id] = "Lien copié"; garder(); afficher(); }
   }

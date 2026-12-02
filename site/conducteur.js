@@ -28,10 +28,10 @@ gsap.to('.dv-hc img',{yPercent:8,ease:'none',scrollTrigger:{trigger:'.dv-h',star
 {const h=$('.dv-fm h2');if(h){const t=scrubT(h,$('.dv-fm'));t.from(mask([h]),{yPercent:140,duration:1,ease:'power4.out'},0);
  $$('.dv-fc').forEach((c,i)=>{const at=.5+i*.55;t.from(c,{opacity:0,y:50,duration:.8,ease:'power3.out'},at).from($('img',c),{x:-120,opacity:0,duration:1,ease:'power3.out'},at+.1).from($$('.dv-fi>*',c),{x:30,opacity:0,duration:.7,stagger:.07,ease:'power3.out'},at+.2);
   $$('.n',c).forEach(n=>{const v=+n.dataset.v,o={v:0};t.to(o,{v,duration:.8,ease:'power2.out',onUpdate:()=>n.textContent=Math.round(o.v)},at+.3)})})}}
-/* étapes : l'app réelle tourne dans l'iPhone, en démo conducteur ; le défilement la pilote (accueil, missions, rendez-vous) */
+/* étapes : l'app réelle tourne dans l'iPhone, en démo conducteur ; le défilement la pilote (accueil, missions, une mission) */
 {const sec=$('.dv-sy');if(sec){const T=$$('.sy-t',sec),Dd=$$('.sy-d li',sec),n=T.length,len=small?300:360,scr=$('.sy-i .iph-scr',sec),box=$('.iph-fr',sec),fr=$('iframe',sec);
  const w=document.createElement('div');w.className='dv-tlw';w.style.height=`calc(100svh + ${len}vh)`;sec.before(w);w.append(sec);sec.classList.add('pin');
- const HASH=['#/conducteur','#/conducteur/missions','#/conducteur/rdv'],TONE=['dk','dk','dk'];
+ const HASH=['#/conducteur','#/conducteur/missions','#/conducteur/mission/km'],TONE=['dk','dk','dk'];
  let W=null,ready=false,P=0,cur=-1,sheet=false;
  const fit=()=>{const r=box.getBoundingClientRect();if(r.width)fr.style.transform=`scale(${r.width/390})`};addEventListener('resize',fit);
  const q=(s,all)=>{const d=W.document;const l=[...d.querySelectorAll(s)].filter(e=>e.offsetParent!==null);return all?l:l.pop()};

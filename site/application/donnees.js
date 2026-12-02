@@ -59,8 +59,8 @@ export const VOITURES = Array.from({ length: 12 }, (_, i) => ({
 // Missions du conducteur : ce qu'il peut faire pour gagner plus. Seuils et lieux : exemples de démo ; montants « X » à décider.
 export const MISSIONS = [
   { id: "km", ic: "route", type: "km", titre: "Rouler 1 000 km", quand: "Ce mois-ci", fait: 620, but: 1000, gain: "+ X €",
-    resume: "Roulez un peu plus que d'habitude ce mois-ci.", preuve: "Photo du compteur", action: "Envoyer mon compteur",
-    etapes: ["Roulez comme d'habitude, dans vos communes.", "En fin de mois, envoyez le chiffre du compteur et sa photo.", "adsmove valide le relevé et ajoute le bonus à vos gains."] },
+    resume: "Roulez un peu plus que d'habitude ce mois-ci.", preuve: "Votre relevé de compteur de fin de mois", action: "Activer ce bonus",
+    etapes: ["Activez le bonus : vous visez 1 000 km ce mois-ci.", "Roulez dans vos communes, comme d'habitude, un peu plus souvent.", "À la fin du mois, envoyez votre relevé de compteur : s'il dépasse 1 000 km, le bonus est validé."] },
   { id: "midi", ic: "pin", type: "photo", titre: "Gare du Midi", quand: "Ce week-end", gain: "+ X €",
     resume: "Garez-vous deux heures aux abords de la gare.", preuve: "Photo de la voiture garée, la gare visible", action: "Envoyer la photo",
     etapes: ["Garez-vous aux abords de la gare, samedi ou dimanche.", "Laissez la voiture au moins deux heures.", "Envoyez une photo de la voiture garée, avec la gare visible."] },
@@ -75,3 +75,15 @@ export const MISSIONS = [
 // Annonceur : kilomètres parcourus par semaine par toute la flotte (somme des relevés).
 // Visibilité estimée : méthode de calcul à décider par adsmove, affichée « X » d'ici là.
 export const SEMAINES = [4210, 4480, 4610];
+
+// Portefeuille du conducteur : gains validés à la fin de chaque mois, à recevoir par virement ou en activités.
+// Partenaires : aucun n'est signé, catégories génériques en attendant.
+export const PORTEFEUILLE = {
+  disponible: { mois: "novembre", montant: 75 },
+  historique: [],
+  activites: [
+    { ic: "star", titre: "Parc d'attractions", texte: "Des entrées pour une journée en famille." },
+    { ic: "film", titre: "Cinéma", texte: "Des places pour les salles partenaires." },
+    { ic: "resto", titre: "Restaurant", texte: "Un repas chez un restaurant partenaire." },
+  ],
+};
