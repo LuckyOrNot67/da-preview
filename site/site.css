@@ -1426,3 +1426,15 @@ footer{padding:clamp(48px,9vh,90px) var(--g) 24px;gap:clamp(40px,8vh,80px)}
   .dv-fm{padding-top:25vh;padding-bottom:50vh}
   .dv-pv{padding-top:50vh}
 }
+/* Mobile : mêmes écarts réguliers que sur ordinateur (un demi-écran entre deux contenus) */
+@media (max-width:760px){
+  .pr,.ob,.su,.ab,.fq{min-height:0;align-content:start;padding-top:25svh;padding-bottom:25svh}
+  .pr{padding-top:50svh;padding-bottom:50svh}
+  .ob{padding-top:50svh}
+  .fq{padding-bottom:20svh}
+  .dv-app,.dv-fm,.dv-pv,.dv-fq{min-height:0;align-content:start}
+  .dv-app{padding-top:50svh;padding-bottom:25svh}
+  .dv-fm{padding-top:25svh;padding-bottom:50svh}
+  .dv-pv{padding-top:50svh;padding-bottom:25svh}
+  .dv-fq{padding-top:25svh;padding-bottom:20svh}
+}
