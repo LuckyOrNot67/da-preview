@@ -13,5 +13,6 @@
   "hebergeur": "",
   "outil_formulaires": "",
   "adresse_envoi_formulaires": "",
-  "chemin_site": "/da-preview/site/"
+  "chemin_site": "/da-preview/site/",
+  "adresse_site": "https://luckyornot67.github.io/da-preview/site/"
 }

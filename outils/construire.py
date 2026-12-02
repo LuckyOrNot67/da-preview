@@ -42,6 +42,15 @@ def tete(R, titre, desc):
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>{titre}</title>
 <meta name="description" content="{desc}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="adsmove">
+<meta property="og:title" content="{titre}">
+<meta property="og:description" content="{desc}">
+<meta property="og:image" content="{E['adresse_site']}img/partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_BE">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{R}img/logo/picto.svg" type="image/svg+xml">
 <link rel="preload" href="{R}fonts/intertight-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{R}fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -87,7 +96,7 @@ def pied(R, accueil=False):
 
 def scripts(R, extra=''):
     return (f'<script src="{R}vendor/gsap.min.js"></script><script src="{R}vendor/ScrollTrigger.min.js"></script>'
-            f'<script src="{R}../shared/site.js"></script><script src="{R}menu.js"></script>{extra}<script src="{R}app.js"></script>')
+            f'<script src="{R}base.js"></script><script src="{R}menu.js"></script>{extra}<script src="{R}app.js"></script>')
 
 # ---------- pages de texte ----------
 def page_texte(R, titre, lignes, desc, intro, sections, maj=MAJ, fin_bloc=False):
@@ -203,9 +212,9 @@ for f, (R, acc, bar, fb) in PAGES.items():
     ecrire(p, s)
 
 # application de démonstration (cadre de la page conducteur) : mêmes polices, hébergées sur le site
-pa = os.path.join(RACINE, 'app', 'index.html'); a = open(pa, encoding='utf-8').read()
+pa = os.path.join(S, 'application', 'index.html'); a = open(pa, encoding='utf-8').read()
 a = re.sub(r'<link rel="preconnect" href="https://fonts\.[^>]*>\n?', '', a)
-a = re.sub(r'<link href="https://fonts\.googleapis\.com[^>]*>', '<link rel="stylesheet" href="../site/fonts/polices.css">', a)
+a = re.sub(r'<link href="https://fonts\.googleapis\.com[^>]*>', '<link rel="stylesheet" href="../fonts/polices.css">', a)
 ecrire(pa, a)
 
 # fichier de contact sécurité (norme RFC 9116), seulement quand l'e-mail est connu

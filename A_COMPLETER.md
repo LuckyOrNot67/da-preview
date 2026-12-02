@@ -11,7 +11,7 @@ Une valeur vide s'affiche « X » sur le site (pied de page, Mentions légales, 
 - Durées de conservation : demande de campagne sans suite ; inscription conducteur sans campagne
 - Hébergeur du site et outil qui reçoit les formulaires
 - Adresse d'envoi des formulaires (`adresse_envoi_formulaires`, en https) : elle est ajoutée aux règles de sécurité des pages.
-  Il faut aussi la mettre dans `shared/config.js`.
+  Il faut aussi la mettre dans `site/config.js`.
 
 Dès que l'e-mail est rempli, l'outil crée aussi `/.well-known/security.txt` (adresse pour signaler une faille).
 

@@ -44,7 +44,7 @@ gsap.to('.dv-hc img',{yPercent:8,ease:'none',scrollTrigger:{trigger:'.dv-h',star
   const start=()=>{const d=W.document,demo=[...d.querySelectorAll('button,a')].find(b=>/profil d.exemple/i.test(b.textContent));if(demo)demo.click();
    setTimeout(()=>{ready=true;cur=-1;apply();scr.classList.add('live')},700)};
   setTimeout(start,400)});
- const load=()=>{if(!fr.src)fr.src='../../app/index.html'};
+ const load=()=>{if(!fr.src)fr.src='../application/index.html'};
  ScrollTrigger.create({trigger:w,start:'top 250%',onEnter:load,onEnterBack:load});
  {const t=gsap.timeline({scrollTrigger:{trigger:w,start:'top 75%',end:'top 5%',scrub:.8}});blurIn(t,words($('h2',sec))).from($('.sy-i',sec),{y:120,opacity:0,duration:1,ease:'power3.out'},.4)}
  apply();
