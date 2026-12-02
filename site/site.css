@@ -1446,3 +1446,16 @@ footer{padding:clamp(48px,9vh,90px) var(--g) 24px;gap:clamp(40px,8vh,80px)}
   .fq .tt{font-size:calc(6.6vw*var(--ds))}
   .fq-g{width:100%;text-align:left}
 }
+/* Téléphone : écarts resserrés et identiques partout (un cinquième d'écran entre deux contenus) ; volets centrés sous la barre */
+@media (max-width:760px){
+  :root{--gm:20svh}
+  .cs.run .cp-b{height:auto;flex:none}
+  .pr,.ob,.su,.ab,.fq{padding-top:calc(var(--gm)/2);padding-bottom:calc(var(--gm)/2)}
+  .pr{padding-top:calc(var(--gm) - 55px)}
+  .fq{padding-bottom:0}
+  .dv-app,.dv-fm,.dv-pv,.dv-fq{padding-top:calc(var(--gm)/2);padding-bottom:calc(var(--gm)/2)}
+  .dv-app{padding-top:calc(var(--gm) - 12px)}
+  .dv-fm{padding-bottom:calc(var(--gm) - 26px)}
+  .dv-pv{padding-top:calc(var(--gm) - 24px)}
+  .dv-fq{padding-bottom:calc(var(--gm) - 80px)}
+}

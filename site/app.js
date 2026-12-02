@@ -67,7 +67,7 @@ $$('.pr,.ob,.su,.fq,.ab').forEach(sec=>{
 {const cs=$('.cs');if(cs){const P=$$('.cp',cs),S=stage(cs,360);cs.classList.add('run');P.forEach(p=>$$('.ey,.tt,.cp-p,.cp-li>li,.cp-st>.cd,.phx,.nt',p).filter(x=>!x.parentElement.closest('.cd')).forEach((x,k)=>{x.classList.add('it');x.style.setProperty('--k',k)}));let cur=-1;
   const show=i=>{if(i===cur)return;cur=i;P.forEach((p,k)=>{p.classList.toggle('on',k===i);p.classList.toggle('past',k<i)})};let armed=false;
   /* le premier volet n'entre que lorsque la section est presque en place, pour qu'on voie son arrivée */
-  ScrollTrigger.create({trigger:S.w,start:'top 48%',onEnter:()=>{armed=true;show(Math.max(0,cur))},onLeaveBack:()=>{armed=false;show(-1)}});
+  ScrollTrigger.create({trigger:S.w,start:small?'top 72%':'top 48%',onEnter:()=>{armed=true;show(Math.max(0,cur))},onLeaveBack:()=>{armed=false;show(-1)}});
   ScrollTrigger.create({...S.st,snap:{snapTo:[0,.47,1],directional:false,duration:{min:.25,max:.6},delay:.12,ease:'power1.inOut'},onUpdate:s=>{if(armed)show(Math.min(P.length-1,Math.floor(s.progress*3.1)))}})}
  else if(cs)$$('.cp',cs).forEach(p=>gsap.from(p.children,{y:36,opacity:0,duration:.8,stagger:.08,ease:'power3.out',scrollTrigger:{trigger:p,start:'top 82%'}}))}
 /* questions : une seule ouverte à la fois */
@@ -160,5 +160,12 @@ const anY=h=>{if(!h)return null;const a=AN[h];if(a)return a[0].getBoundingClient
   let t,bt;if(K.length){const P=K.map(pos);t=Math.min(...P.map(p=>p[0]));bt=Math.max(...P.map(p=>p[1]))}else{const r=el.getBoundingClientRect();t=r.top;bt=r.bottom}
   const ch=bt-t;return Math.max(0,t+scrollY-bar-(ch<room?(room-ch)/2:16))};
 document.addEventListener('click',e=>{const a=e.target.closest('a[href*="#"]');if(!a)return;const u=new URL(a.href,location.href);if(u.pathname!==location.pathname)return;const y=anY(u.hash.slice(1));if(y==null)return;e.preventDefault();scrollTo({top:y,behavior:'instant'});history.replaceState(null,'',u.hash)});
-addEventListener('load',()=>{sj();ScrollTrigger.refresh();const y=anY(location.hash.slice(1));if(y!=null)setTimeout(()=>{scrollTo({top:anY(location.hash.slice(1)),behavior:'instant'})},60)});if(document.fonts)document.fonts.ready.then(()=>{sj();ScrollTrigger.refresh()});
+/* téléphone : même écart partout, y compris autour des écrans fixes (on retire le vide déjà présent dans le volet ou la carte) */
+const gp=()=>{if(!small)return;const G=innerHeight*.2,bar=$('.bar').offsetHeight,
+  box=(root,L)=>{let mn=1e9,mx=0;L.filter(k=>k.offsetHeight).forEach(k=>{let y=0,e=k;while(e&&e!==root){y+=e.offsetTop;e=e.offsetParent}mn=Math.min(mn,y);mx=Math.max(mx,y+k.offsetHeight)});return [mn,root.offsetHeight-mx]};
+  const pr=$('.pr'),c1=$('.cs .cp'),ob=$('.ob'),F=$$('.fst .fy');
+  if(pr&&c1)pr.style.paddingBottom=Math.max(12,Math.round(G-(box(c1,$$('.it',c1))[0]-bar)))+'px';
+  if(ob&&F.length){const f=F[F.length-1];ob.style.paddingTop=Math.max(12,Math.round(G-box(f,$$('*',f).filter(k=>!k.children.length))[1]))+'px'}};
+gp();
+addEventListener('load',()=>{sj();gp();ScrollTrigger.refresh();const y=anY(location.hash.slice(1));if(y!=null)setTimeout(()=>{scrollTo({top:anY(location.hash.slice(1)),behavior:'instant'})},60)});if(document.fonts)document.fonts.ready.then(()=>{sj();gp();ScrollTrigger.refresh()});
 })();
