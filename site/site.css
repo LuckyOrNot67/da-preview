@@ -1403,3 +1403,13 @@ footer{padding:clamp(48px,9vh,90px) var(--g) 24px;gap:clamp(40px,8vh,80px)}
   .cs.run .cp1 .cp-li .cd{align-items:center;padding:clamp(14px,1.4vw,22px) clamp(18px,1.6vw,26px)}
   .cs.run .cp1 .cp-li p{font-size:clamp(15px,1.15vw,17px)}
 }
+/* Écarts réguliers entre les sections (ordinateur) : un demi-écran entre deux contenus, donc une section centrée est toujours seule à l'écran */
+.pr .tt span.wd{display:inline-block}
+@media (min-width:761px){
+  .pr,.ob,.su,.ab,.fq{min-height:0;padding-top:25vh;padding-bottom:25vh;align-content:start}
+  .pr{padding-top:42vh;padding-bottom:42vh}
+  .ob{padding-top:50vh}
+  .fq{padding-bottom:38vh}
+}
+@media (min-width:761px){.pr{padding-top:50vh;padding-bottom:50vh}.fq{padding-bottom:0}}
+@media (min-width:761px){.fq{padding-bottom:20vh}}
