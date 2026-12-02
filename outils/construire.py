@@ -90,7 +90,7 @@ def scripts(R, extra=''):
             f'<script src="{R}../shared/site.js"></script><script src="{R}menu.js"></script>{extra}<script src="{R}app.js"></script>')
 
 # ---------- pages de texte ----------
-def page_texte(R, titre, lignes, desc, intro, sections, maj=MAJ, fin_bloc=True):
+def page_texte(R, titre, lignes, desc, intro, sections, maj=MAJ, fin_bloc=False):
     t = ''.join(f'<span class="ln"><span>{l}</span></span>' for l in lignes)
     corps = f'<main id="top"><article class="lgl"><header class="lgl-h"><h1 class="lgl-t" aria-label="{titre}">{t}</h1><p class="lgl-i">{intro}</p>' + (f'<p class="lgl-d">{maj}</p>' if maj else '') + '</header>'
     for h, contenu in sections:
@@ -175,7 +175,7 @@ ecrire(os.path.join(S, 'confidentialite', 'index.html'), page_texte('../', 'Vie 
 B = E['chemin_site']
 ecrire(os.path.join(RACINE, '404.html'), page_texte(B, 'Page introuvable', ['Page', 'introuvable.'],
     "Cette page n'existe pas.", "L'adresse a peut-être changé, ou la page n'existe plus.",
-    [(None, f'<p class="nf-a"><a class="btn" href="{B}">{rl("Retour à l’accueil")}</a></p>')], maj='', fin_bloc=False))
+    [(None, f'<p class="nf-a"><a class="btn" href="{B}">{rl("Retour à l’accueil")}</a></p>')], maj=''))
 
 # ---------- pages existantes : on remplace les parties communes ----------
 def remplacer(s, motif, nouveau, nom, f):
