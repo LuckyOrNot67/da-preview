@@ -37,7 +37,11 @@ export const CONDUCTEUR = {
   minimum: 75,
   maximum: 150,
   bonusDuMois: 0,
-  releves: [{ date: iso(AUJ - 20 * jour), km: 48200, par: "Poseur, à la pose" }],
+  lienParrainage: "adsmove.be/p/sam-x",
+  releves: [
+    { date: iso(AUJ - 20 * jour), km: 48200, par: "Relevé par le poseur" },
+    { date: iso(AUJ - 6 * jour), km: 48820, par: "Relevé validé" },
+  ],
 };
 
 // Bonus proposés, sans GPS. Règles et montants à décider : « X » tant que ce n'est pas validé.
@@ -56,3 +60,14 @@ export const VOITURES = Array.from({ length: 12 }, (_, i) => ({
   communes: [COMMUNES[i], COMMUNES[(i + 3) % 12]],
   releve: iso(AUJ - ((i % 5) + 1) * jour),
 }));
+
+// Missions du conducteur : ce qu'il peut faire pour gagner plus. Seuils et lieux : exemples de démo ; montants « X » à décider.
+export const MISSIONS = [
+  { id: "km", ic: "route", type: "km", titre: "Rouler 1 000 km ce mois-ci", detail: "Comptés avec votre relevé de compteur.", fait: 620, but: 1000, gain: "+ X €", action: "Envoyer mon compteur" },
+  { id: "midi", ic: "pin", type: "photo", titre: "Gare du Midi", quand: "Ce week-end", detail: "Garez-vous deux heures aux abords de la gare, puis envoyez une photo de la voiture sur place.", gain: "+ X €", action: "Envoyer la photo" },
+  { id: "noel", ic: "star", type: "photo", titre: "Marché de Noël du centre", quand: "Samedi 12 décembre", detail: "Garez la voiture près du marché, puis envoyez une photo de la voiture sur place.", gain: "+ X €", action: "Envoyer la photo" },
+  { id: "parrain", ic: "user", type: "lien", titre: "Inviter un conducteur", quand: "Toute l'année", detail: "Il démarre sa première campagne : vous touchez un bonus.", gain: "+ X €", action: "Copier mon lien" },
+];
+
+// Annonceur : kilomètres parcourus par semaine par toute la flotte (somme des relevés).
+export const SEMAINES = [4210, 4480, 4610];

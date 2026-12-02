@@ -2,11 +2,11 @@
 // Les comptes sont créés par adsmove. À la validation, la personne reçoit par e-mail son code d'accès ;
 // à la première connexion, elle choisit son mot de passe. Rien n'est modifiable dans l'app : on contacte adsmove.
 // En pause (fichiers *-v3) : choisir une campagne, candidater, réserver le créneau, signer. Pour l'instant : par téléphone.
-import { COMPTES, CAMPAGNE, CONDUCTEUR, BONUS, VOITURES, aujourdhui } from "./donnees.js";
+import { COMPTES, CAMPAGNE, CONDUCTEUR, MISSIONS, VOITURES, SEMAINES, aujourdhui } from "./donnees.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const CLE = "adsmove-app-v4";
-const neuf = () => ({ v: 4, session: null, mdp: { conducteur: null, annonceur: null }, etat: "en_cours", releves: [] });
+const neuf = () => ({ v: 4, session: null, mdp: { conducteur: null, annonceur: null }, etat: "en_cours", releves: [], missions: {} });
 let S = charger();
 function charger() {
   try { const x = JSON.parse(localStorage.getItem(CLE) || "null"); return x && x.v === 4 ? { ...neuf(), ...x } : neuf(); } catch { return neuf(); }
@@ -40,6 +40,8 @@ const P = {
   gauge: '<path d="M4 16a8 8 0 1116 0"/><path d="M12 16l4-5"/>', camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   shield: '<path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/>', route: '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3.5 3.5 0 000-7h-4a3.5 3.5 0 010-7h6"/>',
   star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',
+  copie: '<rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>',
+  euro: '<path d="M17 6.5A7 7 0 1017 17.5"/><path d="M4 10h9M4 14h9"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', doc: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
   oeil: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', cache: '<path d="M3 3l18 18M10.6 5.1A10 10 0 0112 5c6.4 0 10 7 10 7a17 17 0 01-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 005.4-1.6M9.9 9.9a3 3 0 004.2 4.2"/>',
   voiture: '<path d="M3 15.5l1.8-4.6A3 3 0 017.6 9h7.3a3 3 0 012.3 1.1L20 13.5l1.2.4a1 1 0 01.8 1v2.6a1 1 0 01-1 1h-1.6"/><path d="M5.4 18.5H3.5a1 1 0 01-1-1v-1.4a1 1 0 01.5-.9"/><path d="M9.6 18.5h5.2"/><circle cx="7.5" cy="18.5" r="2"/><circle cx="16.9" cy="18.5" r="2"/>',
@@ -52,6 +54,7 @@ const ligne = ({ i, small, b, span, droite = "", act }) => {
   return `<${o} class="ligne">${i ? `<span class="ri">${ic(i)}</span>` : ""}<span class="lt">${small ? `<small>${small}</small>` : ""}<b>${b}</b>${span ? `<span>${span}</span>` : ""}</span>${droite}${act ? `<svg class="ic chev" viewBox="0 0 24 24">${P.chev}</svg>` : ""}</${f}>`;
 };
 const secret = (name, label, auto) => `<label class="champ"><span class="ri">${ic("lock")}</span><span class="cf"><small>${label}</small><input name="${name}" type="password" autocomplete="${auto}" required></span><button type="button" class="oeil" data-act="voir" aria-label="Afficher le mot de passe">${ic("oeil")}</button></label>`;
+const photo = (label) => `<label class="photo">${ic("camera")}<span id="ph-l">${label}</span><em id="ph-e">obligatoire</em><input type="file" accept="image/*" capture="environment" name="photo" data-act="photo"></label>`;
 const sortir = `<button type="button" class="sortir" data-act="sortir">Se déconnecter</button>`;
 
 // ---------- Données dérivées ----------
@@ -64,6 +67,13 @@ const avance = (debut, fin) => {
 };
 const totalKm = () => VOITURES.reduce((s, v) => s + v.km, 0);
 const communes = () => [...new Set(VOITURES.flatMap((v) => v.communes))];
+const activite = () => {
+  const l = [{ ic: "check", titre: `Minimum de ${date(aujourdhui, { month: "long" })}`, sous: "Garanti, acquis", montant: eur(C.minimum) }];
+  S.releves.slice().reverse().forEach((r) => l.push({ ic: "gauge", titre: "Relevé envoyé", sous: `${km(r.km)} · en vérification` }));
+  Object.entries(S.missions).forEach(([id, st]) => { const m = MISSIONS.find((x) => x.id === id); if (m && m.type === "photo") l.push({ ic: m.ic, titre: m.titre, sous: `Photo envoyée · ${st.toLowerCase()}` }); });
+  [...C.releves].reverse().forEach((r, i, t) => l.push({ ic: i === t.length - 1 ? "car" : "gauge", titre: i === t.length - 1 ? "Pose de la campagne" : "Relevé validé", sous: `${court(r.date)} · ${km(r.km)}` }));
+  return l;
+};
 const kmConducteur = () => Math.max(0, dernier().km - C.releves[0].km);
 
 // Carte de campagne : la même chez l'annonceur et chez le conducteur.
@@ -117,48 +127,59 @@ const E = {
       pied: btn("Enregistrer", 'type="submit" form="f-mdp" id="ok-mdp" disabled') };
   },
 
-  // ----- Conducteur -----
+  // ----- Conducteur : comme une app de chauffeur, l'argent d'abord -----
   conducteur: () => {
     const e = S.etat, pr = COMPTES.conducteur.prenom;
-    const titre = `<h1 class="titre">Bonjour<br><em>${esc(pr)}.</em></h1>`;
-    const sous = `${esc(CAMPAGNE.annonceur)} · Format ${esc(CAMPAGNE.format)} · ${esc(C.voiture.modele)}`;
-    if (e === "sans") return { genre: "espace", onglets: false, html: `${titre}
-      <div class="carte vide"><span class="rond-xl">${ic("phone")}</span><b class="titre sm">Pas encore<br><em>de campagne.</em></b><p class="lead">Dès qu'une campagne correspond à votre voiture et à vos communes, adsmove vous appelle pour tout fixer.</p></div>
-      <p class="sec">Ce que nous savons de vous</p>
-      <div class="carte">${ligne({ i: "car", small: "Voiture", b: esc(C.voiture.modele), span: String(C.voiture.annee) })}${ligne({ i: "pin", small: "Communes", b: esc(C.communes.join(", ")) })}</div>` };
+    if (e === "sans") return { genre: "espace", onglets: false, html: `
+      <h1 class="titre">Bonjour<br><em>${esc(pr)}.</em></h1>
+      <div class="attente"><span class="pulse"><i></i>${ic("phone")}</span><b class="titre sm">Pas encore<br><em>de campagne.</em></b>
+        <p class="lead">Dès qu'une campagne correspond à votre voiture et à vos communes, adsmove vous appelle pour tout fixer.</p></div>` };
     if (e === "pose_prevue") {
-      const p = C.posePrevue, retrait = isoDe(ms(p.date) + 90 * JOUR);
-      return { genre: "espace", onglets: true, onglet: "accueil", html: `${titre}
-      ${carteCampagne({ img: C.voiture.photo, pastille: pastille("Bientôt"), petit: "Votre campagne", titre: esc(CAMPAGNE.produit), sous, chiffres: [["3 mois", "de campagne"], [eur(C.minimum), "minimum par mois"], [`J − ${jours(aujourdhui, p.date)}`, "avant la pose"]] })}
-      <p class="sec">Votre rendez-vous de pose</p>
-      <div class="carte rdv"><small>${cap(date(p.date, { weekday: "long" }))}</small><b>${date(p.date, { day: "numeric", month: "long" })}</b><span>à ${heure(p.heure)}</span></div>
-      <div class="carte">${ligne({ i: "pin", small: "Atelier", b: esc(C.atelier.nom), span: esc(C.atelier.adresse) })}${ligne({ i: "cal", small: "Retrait prévu", b: cap(long(retrait)) })}</div>` };
+      const p = C.posePrevue, retrait = isoDe(ms(p.date) + 90 * JOUR), j = jours(aujourdhui, p.date);
+      return { genre: "espace", onglets: false, html: `
+      <p class="eye">${esc(CAMPAGNE.produit)} · ${esc(CAMPAGNE.annonceur)}</p>
+      <h1 class="titre">Votre pose<br><em>${j === 1 ? "demain" : `dans ${j} jours`}.</em></h1>
+      <div class="carte rdv-xl"><small>${cap(date(p.date, { weekday: "long" }))}</small><b>${date(p.date, { day: "numeric", month: "long" })}</b><span class="h">${heure(p.heure)}</span></div>
+      <div class="carte adresse"><span class="ri">${ic("pin")}</span><span class="lt"><b>${esc(C.atelier.nom)}</b><span>${esc(C.atelier.adresse)}</span></span>
+        <button type="button" class="copie" data-act="copier" data-txt="${esc(C.atelier.adresse)}">${ic("copie")}<span>Copier</span></button></div>
+      <p class="fine ctr">Retrait prévu le ${date(retrait, { day: "numeric", month: "long" })}. Dès la pose : ${eur(C.minimum)} garantis chaque mois.</p>` };
     }
-    const a = avance(C.pose.date, C.retrait.date), gain = C.minimum + C.bonusDuMois, r = dernier();
-    return { genre: "espace", onglets: true, onglet: "accueil", html: `${titre}
-      ${carteCampagne({ img: C.voiture.photo, pastille: pastille("En cours", true), petit: "Votre campagne", titre: esc(CAMPAGNE.produit), sous, chiffres: [[a.reste, "jours restants"], [kmConducteur().toLocaleString("fr-BE"), "km depuis la pose"], [eur(gain), "ce mois-ci"]] })}
-      <div class="carte p">${avancement(a)}</div>
-      <p class="sec">Prochaine étape</p>
-      <div class="carte rdv"><small>Retrait · ${cap(date(C.retrait.date, { weekday: "long" }))}</small><b>${date(C.retrait.date, { day: "numeric", month: "long" })}</b><span>à ${heure(C.retrait.heure)} · ${esc(C.atelier.nom)}</span></div>
-      <p class="sec">Votre kilométrage</p>
-      <div class="carte">${ligne({ i: "gauge", small: "Dernier relevé", b: km(r.km), span: `${cap(date(r.date, { day: "numeric", month: "long" }))} · ${esc(r.par)}` })}
-        <div class="ligne-btn">${btn("Envoyer mon kilométrage", 'data-act="feuille" data-f="releve"', "gh")}</div></div>` };
+    const gagne = C.minimum + C.bonusDuMois, reste = C.maximum - gagne, mois = cap(date(aujourdhui, { month: "long" }));
+    const mission = (m) => {
+      const st = S.missions[m.id];
+      const corps = m.type === "km"
+        ? `<div class="mi-prog"><div class="barre" style="--w:${Math.round((m.fait / m.but) * 100)}%"><i></i></div><p class="avancee"><span>${m.fait.toLocaleString("fr-BE")} km</span><span>encore ${(m.but - m.fait).toLocaleString("fr-BE")} km</span></p></div>`
+        : `<p class="mi-d">${esc(m.detail)}</p>`;
+      const bas = st ? `<span class="mi-ok">${ic("check")}${st}</span>` : btn(m.action, `data-act="mission" data-id="${m.id}"`, "sm");
+      return `<div class="carte mission"><div class="mi-h"><span class="ri">${ic(m.ic)}</span><span class="lt"><b>${esc(m.titre)}</b>${m.quand ? `<span>${esc(m.quand)}</span>` : `<span>${esc(m.detail)}</span>`}</span><span class="g">${esc(m.gain)}</span></div>${corps}<div class="mi-b">${bas}</div></div>`;
+    };
+    return { genre: "espace", onglets: true, onglet: "gains", html: `
+      <div class="gains">
+        <p class="eye">${mois} · vos gains</p>
+        <p class="gros"><span data-compte="${gagne}">${gagne}</span><small> €</small></p>
+        <div class="jauge"><i class="j-min" style="--w:${(C.minimum / C.maximum) * 100}%"></i><i class="j-bon" style="--w:${(C.bonusDuMois / C.maximum) * 100}%"></i></div>
+        <p class="j-l"><span>${ic("check")}Minimum garanti acquis</span><span>jusqu'à ${eur(C.maximum)}</span></p>
+      </div>
+      <div class="debloque"><b>${eur(reste)}</b><span>encore à gagner ce mois-ci avec les missions</span><button type="button" class="lien sm" data-act="feuille" data-f="calcul">Comment ça marche</button></div>
+      <p class="sec">Vos missions</p>
+      ${MISSIONS.map(mission).join("")}
+      <p class="sec">Activité</p>
+      <div class="carte">${activite().map((a) => `<div class="ligne"><span class="ri">${ic(a.ic)}</span><span class="lt"><b>${a.titre}</b><span>${a.sous}</span></span>${a.montant ? `<span class="ld"><b>${a.montant}</b></span>` : ""}</div>`).join("")}</div>` };
   },
 
-  plus: () => ({ genre: "espace", onglets: true, onglet: "plus", html: `
-    <h1 class="titre">Gagner<br><em>plus.</em></h1>
-    <p class="lead">Vos gains du mois se font en deux parties : un minimum garanti, puis des bonus.</p>
-    <div class="carte p pile">
-      <div class="pile-b"><i class="base" style="--w:${(C.minimum / C.maximum) * 100}%"></i><i class="bon"></i></div>
-      <div class="pile-l"><span><b>${eur(C.minimum)}</b>minimum garanti</span><span><b>+ ${eur(C.maximum - C.minimum)}</b>de bonus au plus</span></div>
-      <p class="fine">Jusqu'à ${eur(C.maximum)} par mois.</p>
-    </div>
-    <p class="sec">1 · Le minimum garanti</p>
-    <div class="carte p"><p class="lead"><b>${eur(C.minimum)} chaque mois de campagne</b>, dès que votre voiture est habillée. Vous n'avez rien à faire de plus : il suffit de rouler comme d'habitude.</p></div>
-    <p class="sec">2 · Les bonus</p>
-    ${BONUS.map((x) => `<div class="carte bonus"><div class="bo-h"><span class="ri">${ic(x.ic)}</span><b>${esc(x.titre)}</b><span class="g">${esc(x.gain)}</span></div>
-      <dl><dt>Ce que vous faites</dt><dd>${esc(x.vous)}</dd><dt>Comment c'est vérifié</dt><dd>${esc(x.preuve)}</dd></dl></div>`).join("")}
-    <div class="note">${ic("shield")}<span>Pas de GPS : vos trajets restent à vous. Les bonus se prouvent par le compteur ou par une photo.</span></div>` }),
+  voiture: () => {
+    const a = avance(C.pose.date, C.retrait.date);
+    return { genre: "espace", onglets: true, onglet: "voiture", html: `
+      <div class="vitrine"><img src="${C.voiture.photo}" alt="Votre ${esc(C.voiture.modele)} habillée"></div><div class="vit-in">${pastille("En campagne", true)}<h1 class="titre">${esc(CAMPAGNE.produit)}</h1><p>${esc(CAMPAGNE.annonceur)} · Format ${esc(CAMPAGNE.format)} · ${esc(C.voiture.modele)}</p></div>
+      <div class="carte p">
+        <div class="frise" style="--w:${a.pct}%"><i></i><b></b></div>
+        <div class="frise-l"><span><small>Pose</small>${court(C.pose.date)}</span><span class="m"><small>Aujourd'hui</small>${a.reste} jours restants</span><span><small>Retrait</small>${court(C.retrait.date)}</span></div>
+      </div>
+      <p class="sec">Le retrait</p>
+      <div class="carte rdv-xl petit"><small>${cap(date(C.retrait.date, { weekday: "long" }))}</small><b>${date(C.retrait.date, { day: "numeric", month: "long" })}</b><span class="h">${heure(C.retrait.heure)}</span></div>
+      <div class="carte adresse"><span class="ri">${ic("pin")}</span><span class="lt"><b>${esc(C.atelier.nom)}</b><span>${esc(C.atelier.adresse)}</span></span>
+        <button type="button" class="copie" data-act="copier" data-txt="${esc(C.atelier.adresse)}">${ic("copie")}<span>Copier</span></button></div>` };
+  },
 
   compteC: () => ({ genre: "page", titre: "Mon compte", retour: "#/conducteur", html: `
     <div class="moi"><span class="avatar xl">${esc(COMPTES.conducteur.prenom[0])}</span><span class="lt"><b class="titre sm">${esc(COMPTES.conducteur.prenom)} ${esc(COMPTES.conducteur.nom)}</b><span>Conducteur</span></span></div>
@@ -167,27 +188,37 @@ const E = {
     <a class="lien" href="../confidentialite/" target="_blank" rel="noopener">Vos données personnelles</a>
     ${sortir}` }),
 
-  // ----- Annonceur -----
+  // ----- Annonceur : sa marque qui roule -----
   annonceur: () => {
     const a = avance(CAMPAGNE.debut, CAMPAGNE.fin);
     return { genre: "espace", html: `
       <h1 class="titre">Vos<br><em>campagnes.</em></h1>
-      ${carteCampagne({ href: "#/annonceur/campagne", img: CAMPAGNE.visuel, pastille: pastille("En cours", true), petit: esc(CAMPAGNE.annonceur), titre: esc(CAMPAGNE.produit), sous: `Format ${esc(CAMPAGNE.format)} · ${esc(CAMPAGNE.zone)} · jusqu'au ${court(CAMPAGNE.fin)}`, chiffres: [[VOITURES.length, "voitures"], [totalKm().toLocaleString("fr-BE"), "km parcourus"], [a.reste, "jours restants"]] })}` };
+      <a class="carte une" href="#/annonceur/campagne">
+        <div class="une-img"><img src="${C.voiture.photo}" alt=""><span class="pastille"><i></i>En cours</span></div>
+        <div class="une-in"><small>${esc(CAMPAGNE.annonceur)}</small><b>${esc(CAMPAGNE.produit)}</b>
+          <p class="une-km"><span data-compte="${totalKm()}">${totalKm().toLocaleString("fr-BE")}</span> km<em> parcourus par ${VOITURES.length} voitures</em></p>
+          <div class="barre" style="--w:${a.pct}%"><i></i></div><p class="avancee"><span>Depuis le ${court(CAMPAGNE.debut)}</span><span>jusqu'au ${court(CAMPAGNE.fin)}</span></p></div>
+      </a>` };
   },
 
   campagne: () => {
-    const a = avance(CAMPAGNE.debut, CAMPAGNE.fin), max = Math.max(...VOITURES.map((v) => v.km));
+    const a = avance(CAMPAGNE.debut, CAMPAGNE.fin), tot = Math.ceil(a.tot / 7), maxS = Math.max(...SEMAINES), maxV = Math.max(...VOITURES.map((v) => v.km));
+    const semaines = Array.from({ length: tot }, (_, i) => SEMAINES[i] ?? null);
     return { genre: "page", titre: "Campagne", retour: "#/annonceur", html: `
-      <div class="affiche"><img src="${CAMPAGNE.visuel}" alt=""><div class="af-in">${pastille("En cours", true)}<h1 class="titre">${esc(CAMPAGNE.produit)}</h1><p>Du ${court(CAMPAGNE.debut)} au ${court(CAMPAGNE.fin)} · Format ${esc(CAMPAGNE.format)}</p></div></div>
-      <div class="carte"><div class="chiffres"><div><b>${VOITURES.length}</b><span>voitures</span></div><div><b>${totalKm().toLocaleString("fr-BE")}</b><span>km parcourus</span></div><div><b>${communes().length}</b><span>communes</span></div></div>
-        <div class="av-p">${avancement(a)}</div></div>
+      <div class="vitrine"><img src="${C.voiture.photo}" alt=""></div><div class="vit-in">${pastille("En cours", true)}<h1 class="titre">${esc(CAMPAGNE.produit)}</h1><p>${VOITURES.length} voitures habillées à vos couleurs</p></div>
+      <div class="carte p compteur">
+        <p class="eye">Kilomètres parcourus</p>
+        <p class="gros"><span data-compte="${totalKm()}">${totalKm().toLocaleString("fr-BE")}</span><small> km</small></p>
+        <p class="lead">+ ${SEMAINES.at(-1).toLocaleString("fr-BE")} km la semaine dernière</p>
+        <div class="semaines" style="--n:${tot}">${semaines.map((v, i) => `<span class="${v == null ? "avenir" : ""}" style="--h:${v == null ? 0.12 : v / maxS}" title="Semaine ${i + 1}${v == null ? "" : ` : ${v.toLocaleString("fr-BE")} km`}"><i></i></span>`).join("")}</div>
+        <p class="avancee"><span>Semaine 1</span><span>${a.reste} jours restants</span><span>Semaine ${tot}</span></p>
+      </div>
       <p class="sec">Vos ${VOITURES.length} voitures</p>
-      <div class="flotte">${VOITURES.map((v) => `<button type="button" class="vt" data-act="voiture" data-n="${v.n}" style="--k:${(v.km / max).toFixed(2)}">${ic("voiture")}<b>${km(v.km)}</b><small>N° ${Number(v.n)}</small></button>`).join("")}</div>
+      <div class="carte classement">${[...VOITURES].sort((x, y) => y.km - x.km).map((v) => `<button type="button" class="cl" data-act="voiture" data-n="${v.n}"><span class="cl-n">${Number(v.n)}</span><span class="cl-b"><i style="--w:${((v.km / maxV) * 100).toFixed(1)}%"></i></span><b>${km(v.km)}</b></button>`).join("")}</div>
       <p class="fine ctr">Touchez une voiture pour voir ses communes et son dernier relevé.</p>
-      <p class="sec">Communes couvertes</p>
-      <div class="puces">${communes().map((c) => `<span class="puce">${esc(c)}</span>`).join("")}</div>
-      <div class="note">${ic("shield")}<span>Aucune donnée personnelle des conducteurs : ni nom, ni plaque, ni trajet. Les kilomètres viennent des relevés de compteur, sans GPS.</span></div>
-      <div class="note">${ic("doc")}<span>Le bilan complet vous est envoyé à la fin de la campagne, le ${date(CAMPAGNE.fin, { day: "numeric", month: "long" })}.</span></div>` };
+      <p class="sec">Votre campagne</p>
+      <div class="carte">${ligne({ i: "cal", small: "Dates", b: `Du ${court(CAMPAGNE.debut)} au ${court(CAMPAGNE.fin)}` })}${ligne({ i: "car", small: "Format", b: esc(CAMPAGNE.format) })}${ligne({ i: "pin", small: "Communes visées", b: esc(communes().join(", ")) })}${ligne({ i: "doc", small: "Bilan complet", b: `Envoyé le ${date(CAMPAGNE.fin, { day: "numeric", month: "long" })}` })}</div>
+      <p class="fine ctr">Aucune donnée personnelle des conducteurs : ni nom, ni plaque, ni trajet. Kilomètres relevés au compteur, sans GPS.</p>` };
   },
 
   compteA: () => ({ genre: "page", titre: "Mon compte", retour: "#/annonceur", html: `
@@ -201,14 +232,21 @@ const E = {
 const F = {
   oubli: () => `<h2 class="titre sm">Mot de passe oublié</h2><p class="lead">Prévenez adsmove : nous vous renvoyons un code d'accès par e-mail, et vous choisissez un nouveau mot de passe.</p>
     <div class="carte noire">${ligne({ i: "mail", small: "E-mail", b: "X" })}${ligne({ i: "phone", small: "Téléphone", b: "X" })}</div>${btn("Fermer", 'data-act="fermer"', "gh")}`,
-  releve: () => `<h2 class="titre sm">Mon kilométrage</h2><p class="lead">Une fois par mois, le chiffre du compteur et sa photo. C'est ce qui compte vos kilomètres et vos bonus.</p>
-    <form class="champs" id="f-km" data-form="releve" novalidate><label class="champ"><span class="ri">${ic("gauge")}</span><span class="cf"><small>Compteur (km)</small><input name="km" inputmode="numeric" required placeholder="${(dernier().km + 1000).toLocaleString("fr-BE")}"></span></label></form>
-    <label class="photo">${ic("camera")}<span id="ph-l">Photo du compteur</span><em id="ph-e">obligatoire</em><input type="file" accept="image/*" capture="environment" name="photo" data-act="photo"></label>
-    <p class="erreur" id="err"></p>${btn("Envoyer", 'type="submit" form="f-km"')}`,
-  merci: () => `<span class="coche">${ic("check")}</span><h2 class="titre sm ctr">C'est envoyé.</h2><p class="lead ctr">adsmove vérifie votre relevé. Il apparaît sur votre accueil.</p>${btn("Fermer", 'data-act="fermer"', "gh")}`,
+  calcul: () => `<h2 class="titre sm">Comment vous gagnez</h2>
+    <div class="carte noire">${ligne({ i: "check", small: "Chaque mois de campagne", b: `${eur(C.minimum)} garantis`, span: "Dès que la voiture est habillée. Rien à faire." })}${ligne({ i: "star", small: "En plus", b: `Jusqu'à ${eur(C.maximum - C.minimum)} de bonus`, span: "Avec les missions : kilomètres, zones visibles, événements, parrainage." })}</div>
+    <p class="fine">Pas de GPS : chaque mission se prouve par le compteur ou par une photo.</p>${btn("Compris", 'data-act="fermer"', "gh")}`,
+  releve: () => `<h2 class="titre sm">Mon compteur</h2><p class="lead">Le chiffre du compteur et sa photo. C'est ce qui compte vos kilomètres et la mission du mois.</p>
+    <form class="champs" id="f-km" data-form="releve" novalidate><label class="champ"><span class="ri">${ic("gauge")}</span><span class="cf"><small>Compteur (km)</small><input name="km" inputmode="numeric" required placeholder="${(dernier().km + 600).toLocaleString("fr-BE")}"></span></label></form>
+    ${photo("Photo du compteur")}<p class="erreur" id="err"></p>${btn("Envoyer", 'type="submit" form="f-km"')}`,
+  photo: (id) => {
+    const m = MISSIONS.find((x) => x.id === id);
+    return `<h2 class="titre sm">${esc(m.titre)}</h2><p class="lead">${esc(m.detail)}</p>
+      <form id="f-ph" data-form="photo" data-id="${m.id}" novalidate>${photo("Photo de la voiture sur place")}</form><p class="erreur" id="err"></p>${btn("Envoyer", 'type="submit" form="f-ph"')}`;
+  },
+  merci: (txt) => `<span class="coche">${ic("check")}</span><h2 class="titre sm ctr">C'est envoyé.</h2><p class="lead ctr">${txt}</p>${btn("Fermer", 'data-act="fermer"', "gh")}`,
   voiture: (n) => {
     const v = VOITURES.find((x) => x.n === n);
-    return `<h2 class="titre sm">Voiture n° ${Number(v.n)}</h2>
+    return `<h2 class="titre sm">Voiture ${Number(v.n)}</h2>
       <div class="carte noire">${ligne({ i: "gauge", small: "Kilomètres parcourus", b: km(v.km) })}${ligne({ i: "pin", small: "Communes", b: esc(v.communes.join(", ")) })}${ligne({ i: "cal", small: "Dernier relevé", b: cap(long(v.releve)) })}</div>
       <p class="fine">Sans nom, plaque ni trajet : les conducteurs restent anonymes.</p>${btn("Fermer", 'data-act="fermer"', "gh")}`;
   },
@@ -238,7 +276,7 @@ const ROUTES = [
   [/^#\/connexion\/(annonceur|conducteur)$/, (m) => E.connexion(m[1]), 1],
   [/^#\/mot-de-passe$/, () => E.mdp(), 2],
   [/^#\/conducteur$/, () => E.conducteur(), 3, "conducteur"],
-  [/^#\/conducteur\/plus$/, () => E.plus(), 3, "conducteur"],
+  [/^#\/conducteur\/voiture$/, () => E.voiture(), 3, "conducteur"],
   [/^#\/conducteur\/compte$/, () => E.compteC(), 4, "conducteur"],
   [/^#\/annonceur$/, () => E.annonceur(), 3, "annonceur"],
   [/^#\/annonceur\/campagne$/, () => E.campagne(), 4, "annonceur"],
@@ -255,7 +293,7 @@ function afficher() {
   const [re, fn, prof, role] = r;
   if (role && S.session?.role !== role) return aller(S.session ? ESPACE[S.session.role] : "#/");
   if (!role && prof < 3 && S.session && !DEMO) return aller(ESPACE[S.session.role]);
-  if (h === "#/conducteur/plus" && S.etat === "sans") return aller("#/conducteur");
+  if (h === "#/conducteur/voiture" && S.etat !== "en_cours") return aller("#/conducteur");
   const v = fn(h.match(re));
   if (!v) return;
   const qui = S.session?.role;
@@ -269,13 +307,27 @@ function afficher() {
   profondeur = prof;
   const tabs = qui === "conducteur" && v.genre === "espace" && v.onglets;
   $("#app").classList.toggle("avec-onglets", !!tabs);
-  $("#onglets").innerHTML = tabs ? `<a href="#/conducteur" class="${v.onglet === "accueil" ? "on" : ""}">${ic("home")}<span>Accueil</span></a><a href="#/conducteur/plus" class="${v.onglet === "plus" ? "on" : ""}">${ic("plus")}<span>Gagner plus</span></a>` : "";
+  $("#onglets").innerHTML = tabs ? `<a href="#/conducteur" class="${v.onglet === "gains" ? "on" : ""}">${ic("euro")}<span>Mes gains</span></a><a href="#/conducteur/voiture" class="${v.onglet === "voiture" ? "on" : ""}">${ic("car")}<span>Ma voiture</span></a>` : "";
   $(".stage").classList.toggle("gauche", v.genre === "espace");
+  compter(el);
   fermer();
   panneau();
 }
 
 // ---------- Actions ----------
+const copier = (txt, ok) => {
+  const fin = () => message(ok);
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).then(fin, fin); else fin();
+};
+// Les grands chiffres comptent jusqu'à leur valeur à l'arrivée de l'écran, comme les montants du site.
+function compter(root) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  root.querySelectorAll("[data-compte]").forEach((el) => {
+    const v = Number(el.dataset.compte), t0 = performance.now(), d = 1100;
+    const pas = (t) => { const p = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - p, 4); el.textContent = Math.round(v * e).toLocaleString("fr-BE"); if (p < 1) requestAnimationFrame(pas); };
+    requestAnimationFrame(pas);
+  });
+}
 const hache = async (txt) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt)))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const erreur = (txt) => { const e = $("#err"); if (e) e.textContent = txt; };
 const regles = () => {
@@ -322,7 +374,13 @@ document.addEventListener("submit", async (ev) => {
     if (!$('#feuille input[type="file"]').files.length) return erreur("Ajoutez la photo du compteur.");
     S.releves.push({ date: aujourdhui, km: n, par: "envoyé par vous, en vérification" });
     garder();
-    $(".fe-corps").innerHTML = F.merci();
+    $(".fe-corps").innerHTML = F.merci("adsmove vérifie votre relevé. Vos kilomètres du mois se mettent à jour une fois validés.");
+  }
+  if (f.dataset.form === "photo") {
+    if (!$('#feuille input[type="file"]').files.length) return erreur("Ajoutez la photo de la voiture.");
+    S.missions[f.dataset.id] = "En vérification";
+    garder();
+    $(".fe-corps").innerHTML = F.merci("adsmove vérifie la photo. Le bonus s'ajoute à vos gains une fois validé.");
   }
 });
 
@@ -330,7 +388,14 @@ document.addEventListener("click", (ev) => {
   const el = ev.target.closest("[data-act]");
   if (!el) return;
   const a = el.dataset.act;
-  if (a === "fermer") { const re = !!$("#f-km") || !!$("#feuille .coche"); fermer(); if (re) afficher(); }
+  if (a === "fermer") { const re = !!$("#feuille .coche"); fermer(); if (re) afficher(); }
+  if (a === "mission") {
+    const m = MISSIONS.find((x) => x.id === el.dataset.id);
+    if (m.type === "km") ouvrir("releve");
+    if (m.type === "photo") ouvrir("photo", m.id);
+    if (m.type === "lien") { copier(`https://${C.lienParrainage}`, "Lien copié : partagez-le à un conducteur."); S.missions[m.id] = "Lien copié"; garder(); afficher(); }
+  }
+  if (a === "copier") copier(el.dataset.txt, "Adresse copiée.");
   if (a === "feuille") ouvrir(el.dataset.f);
   if (a === "voiture") ouvrir("voiture", el.dataset.n);
   if (a === "voir") {

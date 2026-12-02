@@ -313,3 +313,104 @@ img { display: block; max-width: 100%; user-select: none; -webkit-user-drag: non
 }
 @media (min-width: 900px) { .demo-btn { display: none; } }
 .af-in .pastille { justify-self: start; }
+
+/* ==========================================================================
+   Version « l'argent d'abord » : le conducteur voit ce qu'il gagne et comment gagner plus ;
+   l'annonceur voit sa marque rouler et ses kilomètres grandir.
+   ========================================================================== */
+.btn.sm { width: auto; min-height: 42px; padding: 0 18px; font-size: 14px; }
+.lien.sm { min-height: 0; font-size: 13px; padding: 0; }
+
+/* Montant du mois */
+.gains { display: grid; gap: 10px; padding: 6px 0 2px; }
+.gros { font: 800 88px/0.86 var(--d); letter-spacing: -0.055em; font-variant-numeric: tabular-nums; }
+.gros small { font: 800 40px var(--d); letter-spacing: -0.03em; color: var(--mut); }
+.jauge { position: relative; display: flex; height: 12px; border-radius: 12px; overflow: hidden; background: repeating-linear-gradient(-45deg, rgba(244, 244, 242, 0.16) 0 6px, rgba(244, 244, 242, 0.06) 6px 12px); }
+.jauge i { width: var(--w); transform-origin: left; animation: remplit 1.2s var(--e4) 0.35s both; }
+.j-min { background: var(--fg); }
+.j-bon { background: #C9C9CD; }
+.j-l { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--mut); }
+.j-l span:first-child { display: flex; align-items: center; gap: 6px; color: var(--fg); font-weight: 600; }
+.j-l .ic { width: 16px; height: 16px; padding: 2px; border-radius: 50%; background: var(--fg); color: var(--bg); stroke-width: 3; }
+.debloque { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; row-gap: 8px; padding: 16px; border-radius: 22px; background: var(--fg); color: var(--bg); }
+.debloque b { font: 800 34px/1 var(--d); letter-spacing: -0.04em; }
+.debloque span { font-size: 14px; font-weight: 600; line-height: 1.3; }
+.debloque .lien { grid-column: 1 / -1; justify-self: start; color: rgba(11, 11, 13, 0.6); }
+
+/* Missions */
+.mission { display: grid; gap: 12px; padding: 16px; }
+.mi-h { display: flex; align-items: flex-start; gap: 12px; }
+.mi-h .ri { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; background: var(--surf2); flex: none; }
+.mi-h .lt b { font: 800 17px/1.1 var(--d); text-transform: uppercase; letter-spacing: -0.01em; }
+.mi-h .lt span { font-size: 13px; }
+.mi-h .g { font: 800 15px/1 var(--d); white-space: nowrap; padding: 7px 10px; border-radius: 999px; background: rgba(244, 244, 242, 0.12); }
+.mi-d { font-size: 14px; line-height: 1.45; color: #C9C9CD; }
+.mi-b { display: flex; justify-content: flex-end; }
+.mi-ok { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; font-size: 14px; font-weight: 600; color: var(--mut); }
+.mi-ok .ic { width: 18px; height: 18px; padding: 2px; border-radius: 50%; background: var(--surf2); color: var(--fg); stroke-width: 3; }
+
+/* Sans campagne */
+.attente { flex: 1; display: grid; justify-items: center; align-content: center; gap: 16px; padding: 30px 10px 60px; text-align: center; }
+.pulse { position: relative; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--fg); color: var(--bg); }
+.pulse .ic { width: 28px; height: 28px; }
+.pulse i { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 0 rgba(244, 244, 242, 0.35); animation: onde 2.4s var(--e3) infinite; }
+@keyframes onde { to { box-shadow: 0 0 0 26px rgba(244, 244, 242, 0); } }
+
+/* Rendez-vous et adresse */
+.rdv-xl { display: grid; gap: 4px; padding: 22px 20px 20px; }
+.rdv-xl small { font-size: 12.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mut); }
+.rdv-xl b { font: 800 46px/0.92 var(--d); letter-spacing: var(--ls); text-transform: uppercase; }
+.rdv-xl .h { font: 800 46px/0.92 var(--d); letter-spacing: var(--ls); color: var(--mut); }
+.rdv-xl.petit b, .rdv-xl.petit .h { font-size: 34px; }
+.adresse { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 16px; }
+.adresse .ri { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--surf2); flex: none; }
+.copie { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 13px; border-radius: 999px; background: var(--fg); color: var(--bg); font-size: 13px; font-weight: 600; flex: none; }
+.copie .ic { width: 16px; height: 16px; }
+
+/* Frise de la campagne */
+.frise { position: relative; height: 6px; margin: 8px 6px 14px; border-radius: 6px; background: rgba(244, 244, 242, 0.12); }
+.frise i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); border-radius: 6px; background: var(--fg); transform-origin: left; animation: remplit 1.2s var(--e4) 0.3s both; }
+.frise b { position: absolute; top: 50%; left: var(--w); width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--fg); box-shadow: 0 0 0 5px rgba(244, 244, 242, 0.18); }
+.frise-l { display: flex; justify-content: space-between; gap: 8px; font: 800 15px/1.1 var(--d); text-transform: uppercase; }
+.frise-l span { display: grid; gap: 3px; }
+.frise-l span:last-child { text-align: right; }
+.frise-l .m { text-align: center; font: 600 13px var(--b); text-transform: none; color: var(--mut); }
+.frise-l small { font: 600 11px var(--b); letter-spacing: 0.06em; text-transform: uppercase; color: var(--mut); }
+
+/* Annonceur : la campagne à la une */
+.une { display: block; overflow: hidden; }
+.une-img { position: relative; height: 210px; overflow: hidden; }
+.une-img img { width: 100%; height: 100%; object-fit: cover; }
+.une-img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 45%, rgba(21, 21, 24, 0.96)); }
+.une-img .pastille { position: absolute; z-index: 1; left: 14px; top: 14px; background: rgba(11, 11, 13, 0.6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.une-in { display: grid; gap: 4px; padding: 0 16px 16px; margin-top: -6px; position: relative; }
+.une-in small { font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mut); }
+.une-in > b { font: 800 26px/1 var(--d); letter-spacing: var(--ls); text-transform: uppercase; }
+.une-km { margin: 10px 0 8px; font: 800 40px/1 var(--d); letter-spacing: -0.045em; }
+.une-km em { font: 600 14px var(--b); font-style: normal; letter-spacing: 0; color: var(--mut); }
+.compteur { display: grid; gap: 8px; }
+.compteur .gros { font-size: 64px; }
+.compteur .gros small { font-size: 28px; }
+.semaines { display: grid; grid-template-columns: repeat(var(--n), 1fr); align-items: end; gap: 5px; height: 96px; margin-top: 8px; }
+.semaines span { height: 100%; display: flex; align-items: flex-end; }
+.semaines i { display: block; width: 100%; height: calc(var(--h) * 100%); border-radius: 6px; background: var(--fg); transform-origin: bottom; animation: monteb 1s var(--e4) both; }
+.semaines span:nth-child(2) i { animation-delay: 0.08s; } .semaines span:nth-child(3) i { animation-delay: 0.16s; }
+.semaines .avenir i { background: rgba(244, 244, 242, 0.1); animation: none; }
+@keyframes monteb { from { transform: scaleY(0); } }
+.compteur .avancee { margin-top: 2px; }
+.classement { padding: 6px 0; }
+.cl { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 12px; width: 100%; padding: 9px 16px; }
+.cl:hover { background: rgba(244, 244, 242, 0.03); }
+.cl-n { font: 800 14px/1 var(--d); color: var(--mut); text-align: right; }
+.cl-b { height: 10px; border-radius: 10px; background: rgba(244, 244, 242, 0.08); overflow: hidden; }
+.cl-b i { display: block; height: 100%; width: var(--w); border-radius: 10px; background: var(--fg); transform-origin: left; animation: remplit 1s var(--e4) 0.2s both; }
+.cl b { font: 800 15px/1 var(--d); letter-spacing: -0.02em; min-width: 72px; text-align: right; }
+
+/* Photo de la voiture habillée : entière, le titre dessous */
+.vitrine { flex: none; margin: -6px calc(-1 * var(--gx)) 0; aspect-ratio: 445 / 253; overflow: hidden; }
+.vitrine img { width: 100%; height: 100%; object-fit: cover; animation: zoomin 1.4s var(--e4) both; }
+@keyframes zoomin { from { transform: scale(1.08); } }
+.vit-in { display: grid; gap: 8px; margin-top: 2px; }
+.vit-in .pastille { justify-self: start; }
+.vit-in p { font-size: 14px; color: #C9C9CD; }
+.une-km em { display: block; margin-top: 4px; }
