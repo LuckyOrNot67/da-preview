@@ -143,6 +143,12 @@ const ax=$(`[data-sec=app]>[data-v="${D.app}"]`);if(ax){const st=$('.stg',ax),li
    else t.fromTo(li[i],{y:()=>(i-1)*H()+40,opacity:0},{y:()=>i*H(),opacity:1,duration:.3},o+.1).to($('.det',li[i-1]),{opacity:0,duration:.2},o).to($('b',li[i-1]),{scale:.5,opacity:.5,duration:.3},o+.05)}
   t.to({}, {duration:.4});
   if(D.app==='1')lit(S.w,'top 60px',S.w,'bottom 60px')}
+/* pages de texte : la barre arrive, le titre monte ligne par ligne, puis chaque partie se dévoile au défilement */
+{const lg=$('.lgl');if(lg){gsap.timeline({defaults:{ease:'power3.out'}})
+  .from('.bar .logo',{y:-14,opacity:0,duration:.6}).from('.links a',{y:-14,opacity:0,duration:.5,stagger:.06},'-=.4').from('.acts>*',{opacity:0,duration:.7},'-=.4')
+  .from($$('.lgl-t .ln>span',lg),{yPercent:140,duration:1,stagger:.12,ease:'power4.out'},.15).from($$('.lgl-h>p,.nf-a',lg),{y:24,opacity:0,duration:.7,stagger:.1},.55);
+ $$('section',lg).forEach(s=>{const h=$('h2',s);if(!h)return;h.innerHTML=`<span class="mk"><span>${h.innerHTML}</span></span>`;
+  gsap.timeline({scrollTrigger:{trigger:s,start:'top 92%',end:'top 58%',scrub:.6}}).from($('.mk>span',h),{yPercent:140,duration:1,ease:'power4.out'},0).from([...s.children].filter(k=>k!==h),{y:24,opacity:0,duration:.8,stagger:.1,ease:'power3.out'},.3)})}}
 /* bloc final : sticky jusqu'au bout, le footer vient se poser dessus sans le cacher entièrement */
 const jw=$('.jnw'),sj=()=>{if(jw)jw.style.top=Math.min(0,innerHeight-jw.offsetHeight)+'px'};sj();addEventListener('resize',sj);
 if($('.endw'))gsap.to('.cta',{scale:.95,ease:'none',scrollTrigger:{trigger:'footer',start:'top bottom',end:'max',scrub:true}});

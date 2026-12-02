@@ -23,3 +23,5 @@ nav.querySelector('.stp-x').addEventListener('click',()=>{if(S[k][1].filter(Bool
 nav.querySelector('.stp-p').addEventListener('click',()=>show(k-1));
 f.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&k<S.length-1){e.preventDefault();nav.querySelector('.stp-x').click()}});
 show(0)})();
+/* cette page garde ses propres animations : on coupe celles du reste du site */
+document.documentElement.classList.remove('mo');

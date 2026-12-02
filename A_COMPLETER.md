@@ -1,14 +1,38 @@
 # À compléter sur le site
 
-- Pied de page (les 3 pages) : remplacer « E-mail : X » et « Téléphone : X » par les vrais coordonnées.
+## Informations de l'entreprise (un seul fichier)
 
-## Mentions légales (site/mentions-legales/)
+Tout se remplit dans `outils/entreprise.json`, puis `python3 outils/construire.py`.
+Une valeur vide s'affiche « X » sur le site (pied de page, Mentions légales, Vie privée).
 
-- Nom de l'entreprise, forme juridique, adresse du siège, numéro d'entreprise (BCE), numéro de TVA, e-mail, téléphone.
+- Nom de l'entreprise, forme juridique, adresse du siège
+- Numéro d'entreprise (BCE) et numéro de TVA (obligatoires sur le site d'une entreprise belge)
+- E-mail et téléphone de contact ; e-mail pour les questions de données (sinon l'e-mail de contact est repris)
+- Durées de conservation : demande de campagne sans suite ; inscription conducteur sans campagne
+- Hébergeur du site et outil qui reçoit les formulaires
+- Adresse d'envoi des formulaires (`adresse_envoi_formulaires`, en https) : elle est ajoutée aux règles de sécurité des pages.
+  Il faut aussi la mettre dans `shared/config.js`.
 
-## Vie privée (site/confidentialite/)
+Dès que l'e-mail est rempli, l'outil crée aussi `/.well-known/security.txt` (adresse pour signaler une faille).
 
-- Entreprise, adresse, numéro d'entreprise, adresse de contact pour les données.
-- Durées de conservation : demande de campagne sans suite ; inscription conducteur sans campagne.
-- Hébergeur du site et outil qui reçoit les formulaires (à écrire quand ils sont choisis).
-- À faire relire par un juriste avant le lancement.
+## Parties communes
+
+Le haut de page, le bloc final et le pied de page sont fabriqués par `outils/construire.py` pour toutes les pages.
+Pour changer un lien ou un texte du pied de page : modifier le modèle dans ce fichier, puis relancer.
+Pour une nouvelle page : l'ajouter dans `PAGES` (ou la fabriquer comme les pages de texte), puis relancer.
+
+## Sécurité déjà en place
+
+- Règles de sécurité dans chaque page : seul le code et les fichiers du site peuvent s'exécuter ou se charger.
+- Aucune connexion à un service extérieur (polices hébergées sur le site, plus de Google Fonts).
+- Formulaires : champ piège et délai minimum contre les robots, longueur des champs limitée, aucune clé dans le code.
+- Page « introuvable » aux couleurs du site.
+
+## À faire au lancement (hors code)
+
+- Hébergement définitif : ajouter les en-têtes de sécurité côté serveur (interdiction d'afficher le site dans un cadre, HTTPS forcé).
+- Compte GitHub, boîte e-mail et outil des formulaires : double vérification à la connexion activée.
+- Retirer `noindex` et `robots.txt` (Disallow) pour que Google indexe le site.
+- Conditions générales annonceurs et contrat conducteur : à rédiger avant la première campagne (prix, paiement, annulation, assurance, pose et retrait).
+- Registre des traitements de données (document interne demandé par le RGPD).
+- Faire relire Mentions légales et Vie privée par un juriste ou le comptable.

@@ -4,13 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Vie privée · adsmove</title>
 <meta name="description" content="Quelles données adsmove collecte, pourquoi, combien de temps, et quels sont vos droits.">
 <link rel="icon" href="../img/logo/picto.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800;900&display=swap">
-<script>(()=>{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('mo')})()</script>
+<link rel="preload" href="../fonts/intertight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../fonts/polices.css">
+<script src="../mo.js"></script>
 <link rel="stylesheet" href="../site.css">
 </head>
 <body>
@@ -22,12 +24,7 @@
 </header>
 <div class="sheet" data-sheet id="sheet"><a href="../#concept">Concept</a><a href="../#formats">Formats</a><a href="../#expertise">Méthode</a><a href="../#suivi">Suivi</a><a href="../#questions">Questions</a><a href="../demande/">Créer ma campagne</a><a href="../conducteur/">Espace conducteur</a></div>
 
-<main id="top"><article class="lgl"><header class="lgl-h"><h1 class="tt">Vie privée</h1><p class="lgl-i">Ce que nous faisons des informations que vous nous confiez, en clair. Ce texte suit le règlement européen sur la protection des données (RGPD).</p><p class="lgl-d">Dernière mise à jour : décembre 2026.</p></header><section><h2>Qui est responsable de vos données</h2><p>Le responsable du traitement est l'entreprise qui exploite adsmove :</p><dl>
-<dt>Entreprise</dt><dd><span class="todo">X</span></dd>
-<dt>Adresse</dt><dd><span class="todo">X</span></dd>
-<dt>Numéro d'entreprise (BCE)</dt><dd><span class="todo">X</span></dd>
-<dt>Contact pour vos données</dt><dd><span class="todo">X</span></dd>
-</dl></section><section><h2>Les données que nous collectons</h2><p>Nous ne collectons que ce que vous écrivez vous-même dans nos formulaires.</p>
+<main id="top"><article class="lgl"><header class="lgl-h"><h1 class="lgl-t" aria-label="Vie privée"><span class="ln"><span>Vie privée</span></span></h1><p class="lgl-i">Ce que nous faisons des informations que vous nous confiez, en clair. Ce texte suit le règlement européen sur la protection des données (RGPD).</p><p class="lgl-d">Dernière mise à jour : décembre 2026.</p></header><section><h2>Qui est responsable de vos données</h2><p>Le responsable du traitement est l'entreprise qui exploite adsmove :</p><dl><dt>Entreprise</dt><dd><span class="todo">X</span></dd><dt>Adresse</dt><dd><span class="todo">X</span></dd><dt>Numéro d'entreprise (BCE)</dt><dd><span class="todo">X</span></dd><dt>Contact pour vos données</dt><dd><span class="todo">X</span></dd></dl></section><section><h2>Les données que nous collectons</h2><p>Nous ne collectons que ce que vous écrivez vous-même dans nos formulaires.</p>
 <h3>Si vous êtes annonceur (formulaire « Créer ma campagne »)</h3>
 <ul><li>Votre nom et votre prénom</li><li>Le nom de votre entreprise</li><li>Votre e-mail et votre téléphone</li><li>Le format souhaité, les zones visées et votre message</li></ul>
 <h3>Si vous êtes conducteur (formulaire « Rejoindre la liste »)</h3>
@@ -36,7 +33,7 @@
 <li><strong>Pas de données de conducteur chez l'annonceur.</strong> Les rapports de campagne ne contiennent que des zones et des kilomètres, jamais le nom ni les coordonnées d'un conducteur.</li>
 <li><strong>Pas de vente de données.</strong> Nous ne vendons et ne louons vos informations à personne.</li>
 <li><strong>Pas de collecte à votre insu.</strong> Nous n'achetons pas de fichiers et ne récupérons pas de données sur d'autres sites.</li>
-<li><strong>Pas de publicité ciblée.</strong> Le site n'utilise ni cookie publicitaire ni outil de mesure d'audience.</li>
+<li><strong>Pas de traceur.</strong> Le site n'utilise ni cookie, ni outil de mesure d'audience, ni publicité ciblée. Les polices de caractères sont hébergées sur notre site : votre navigateur ne contacte aucun service tiers en l'affichant.</li>
 </ul></section><section><h2>Pourquoi nous les utilisons</h2><table><thead><tr><th>Usage</th><th>Ce qui nous y autorise</th></tr></thead><tbody>
 <tr><td>Répondre à votre demande de campagne et préparer votre devis</td><td>Votre demande : ce sont les étapes qui précèdent un contrat</td></tr>
 <tr><td>Vous inscrire sur la liste des conducteurs et vous proposer une campagne</td><td>Votre accord, donné en cochant la case du formulaire</td></tr>
@@ -46,11 +43,10 @@
 <li><strong>Demande de campagne sans suite :</strong> <span class="todo">X</span> après notre dernier échange.</li>
 <li><strong>Inscription conducteur :</strong> tant que vous souhaitez rester sur la liste, et au plus <span class="todo">X</span> sans campagne ni nouvelle de votre part.</li>
 <li><strong>Si une campagne a lieu :</strong> les documents comptables sont conservés pendant la durée imposée par la loi.</li>
-</ul><p>Passé ce délai, vos données sont supprimées.</p></section><section><h2>Qui y a accès</h2><p>Seule l'équipe adsmove lit vos informations. Elles passent aussi par quelques prestataires techniques, uniquement pour faire fonctionner le service :</p><ul>
+</ul><p>Passé ce délai, vos données sont supprimées.</p></section><section><h2>Qui y a accès</h2><p>Seule l'équipe adsmove lit vos informations. Elles passent aussi par deux prestataires techniques, uniquement pour faire fonctionner le service :</p><ul>
 <li><strong>L'hébergeur du site :</strong> <span class="todo">X</span>. Comme tout hébergeur, il enregistre l'adresse IP des visiteurs pour des raisons de sécurité.</li>
 <li><strong>L'outil qui reçoit les formulaires :</strong> <span class="todo">X</span>.</li>
-<li><strong>Google Fonts :</strong> les polices de caractères du site sont chargées depuis les serveurs de Google, qui reçoit donc votre adresse IP à l'ouverture d'une page.</li>
-</ul><p>Certains de ces prestataires sont situés hors de l'Union européenne, notamment aux États-Unis. Dans ce cas, le transfert est encadré par les garanties prévues par le RGPD.</p></section><section><h2>Cookies</h2><p>Le site ne dépose aucun cookie de publicité ni de mesure d'audience. Il n'y a donc pas de bandeau à accepter.</p></section><section><h2>Vos droits</h2><p>Vous pouvez à tout moment, et gratuitement :</p><ul>
+</ul><p>Si l'un de ces prestataires est situé hors de l'Union européenne, le transfert est encadré par les garanties prévues par le RGPD.</p></section><section><h2>Comment nous les protégeons</h2><p>Le site n'est accessible qu'en connexion chiffrée (HTTPS). Il ne charge aucun contenu venant d'autres sites et bloque l'exécution de tout code extérieur. Les demandes reçues ne sont accessibles qu'à l'équipe adsmove, avec un mot de passe propre à chaque compte et une double vérification à la connexion.</p></section><section><h2>Cookies</h2><p>Le site ne dépose aucun cookie. Il n'y a donc pas de bandeau à accepter.</p></section><section><h2>Vos droits</h2><p>Vous pouvez à tout moment, et gratuitement :</p><ul>
 <li>savoir quelles données nous avons sur vous et en recevoir une copie ;</li>
 <li>les faire corriger ;</li>
 <li>les faire supprimer ;</li>
@@ -58,8 +54,17 @@
 <li>vous opposer à leur utilisation ou demander de la limiter ;</li>
 <li>les récupérer dans un format réutilisable.</li>
 </ul><p>Pour cela, écrivez-nous : <span class="todo">X</span>. Nous vous répondons au plus tard dans le mois.</p></section><section><h2>Réclamation</h2><p>Si notre réponse ne vous convient pas, vous pouvez vous adresser à l'Autorité de protection des données :</p>
-<p>Autorité de protection des données<br>Rue de la Presse 35, 1000 Bruxelles<br><a href="https://www.autoriteprotectiondonnees.be" rel="noopener">www.autoriteprotectiondonnees.be</a></p></section><section><h2>Modification de cette page</h2><p>Si nous changeons notre façon d'utiliser vos données, cette page sera mise à jour et la date en haut de page sera modifiée.</p></section></article></main>
+<p>Autorité de protection des données<br>Rue de la Presse 35, 1000 Bruxelles<br><a href="https://www.autoriteprotectiondonnees.be" rel="noopener noreferrer">www.autoriteprotectiondonnees.be</a></p></section><section><h2>Modification de cette page</h2><p>Si nous changeons notre façon d'utiliser vos données, cette page sera mise à jour et la date en haut de page sera modifiée.</p></section></article></main>
+<div class="endw">
+<section class="wrapc" id="contact" aria-labelledby="k-t">
+  <div class="cta">
+    <h2 id="k-t" class="tt"><span>Votre marque a des choses à dire.</span> <em>Faisons-la circuler.</em></h2>
+    <p>Parlez-nous de votre projet, même sans avoir choisi la ville ou le format. Réponse sous 24 h.</p>
+    <div class="ct2"><a class="btn inv" href="../demande/"><span class="rl" data-t="Créer ma campagne">Créer ma campagne</span></a><a class="btn gh" href="../conducteur/"><span class="rl" data-t="Espace conducteur">Espace conducteur</span></a></div>
+  </div>
+</section>
 <footer id="conducteur"><div class="fg2"><div class="fbr"><a class="wm" href="../" aria-label="adsmove, accueil"><b class="lg"></b></a><p>Publicité sur véhicules, partout en Belgique.</p><a class="btn" href="../demande/">Créer ma campagne</a></div><div class="fc"><p class="fh">Annonceurs</p><a href="../#concept">Concept</a><a href="../#formats">Formats</a><a href="../#expertise">Méthode</a><a href="../#suivi">Suivi</a><a href="../#questions">Questions</a></div><div class="fc"><p class="fh">Conducteurs</p><a href="../conducteur/#etapes">L'application</a><a href="../conducteur/#parcours">Les étapes</a><a href="../conducteur/#formats">Rémunération</a><a href="../conducteur/#candidature">Rejoindre la liste</a></div><div class="fc"><p class="fh">Informations</p><a href="../mentions-legales/">Mentions légales</a><a href="../confidentialite/">Vie privée</a></div><div class="fc"><p class="fh">Contact</p><p class="fct">E-mail : X</p><p class="fct">Téléphone : X</p></div></div><div class="fbt"><span>© 2026 adsmove</span><span>Images créées par IA, modèles sans logo. Démonstrations sans client réel.</span></div></footer>
-<script src="../vendor/gsap.min.js"></script><script src="../vendor/ScrollTrigger.min.js"></script><script src="../../shared/site.js"></script><script src="../menu.js"></script><script>document.documentElement.classList.remove("mo")</script>
+</div>
+<script src="../vendor/gsap.min.js"></script><script src="../vendor/ScrollTrigger.min.js"></script><script src="../../shared/site.js"></script><script src="../menu.js"></script><script src="../app.js"></script>
 </body>
 </html>

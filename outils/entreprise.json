@@ -1,0 +1,17 @@
+{
+  "_lisez_moi": "Informations de l'entreprise. Une valeur vide s'affiche « X » sur le site. Après modification : python3 outils/construire.py",
+  "nom": "",
+  "forme_juridique": "",
+  "adresse": "",
+  "numero_entreprise": "",
+  "numero_tva": "",
+  "email": "",
+  "telephone": "",
+  "email_donnees": "",
+  "conservation_demande": "",
+  "conservation_conducteur": "",
+  "hebergeur": "",
+  "outil_formulaires": "",
+  "adresse_envoi_formulaires": "",
+  "chemin_site": "/da-preview/site/"
+}
