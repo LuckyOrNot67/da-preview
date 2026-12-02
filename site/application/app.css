@@ -669,3 +669,119 @@ img { display: block; max-width: 100%; user-select: none; -webkit-user-drag: non
 .rapport b { font: 800 32px/1 var(--d); letter-spacing: -0.04em; }
 .rapport small { font-size: 12.5px; color: var(--mut); }
 .corps.fixe .vitrine { max-height: 340px; }
+
+/* ==========================================================================
+   Corrections et nouveaux écrans : pages fixes, gains, activités, voitures, bilans
+   ========================================================================== */
+/* les blocs ne se tassent plus (c'était le bug des « kilomètres parcourus » coupés) */
+.corps > * { flex-shrink: 0; }
+.corps.fixe .vitrine, .corps.fixe .mi-hero, .corps.fixe .affiche-t { flex-shrink: 1; min-height: 120px; }
+.defile { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; margin: 0 calc(-1 * var(--gx)); padding: 0 var(--gx); }
+.defile::-webkit-scrollbar { display: none; }
+.defile.campagnes { flex: 0 1 auto; max-height: 300px; border-top: 1px solid var(--line); -webkit-mask: linear-gradient(to bottom, #000 82%, transparent); mask: linear-gradient(to bottom, #000 82%, transparent); }
+.corps.fixe .sortir { margin-top: auto; }
+.souligne { text-decoration: underline; text-underline-offset: 3px; color: var(--fg); }
+.etapes.court li { padding-bottom: 12px; font-size: 14px; }
+.etapes.court li::before { width: 26px; height: 26px; top: -2px; font-size: 13px; }
+.etapes.court li:not(:last-child)::after { left: 12.5px; top: 26px; }
+.corps.fixe .mi-hero { height: auto; flex-basis: 180px; }
+
+/* bonus activé : un anneau qui tourne autour de la route, comme l'attente de la photo */
+.anneau { position: relative; display: grid; place-items: center; width: 44px; height: 44px; flex: none; }
+.anneau i { position: absolute; inset: 0; border-radius: 50%; border: 3px solid rgba(244, 244, 242, 0.15); border-top-color: var(--fg); border-right-color: var(--fg); animation: tourne 1.8s linear infinite; }
+.anneau .ic { width: 20px; height: 20px; }
+.statut.attend .sablier, .statut.attend .anneau { margin-right: 2px; }
+
+/* retrait : feuille plus grande */
+.rdv-g { display: grid; gap: 2px; padding: 6px 0 4px; }
+.rdv-g b { font: 800 44px/0.95 var(--d); letter-spacing: var(--ls); text-transform: uppercase; }
+.rdv-g b:first-child { color: var(--mut); font-size: 22px; }
+.rdv-g span { font: 800 30px/1 var(--d); color: var(--mut); margin-top: 6px; }
+.adr-c { padding: 4px 16px 14px; }
+
+/* Mes gains */
+.solde { display: grid; gap: 6px; }
+.demande-c, .hist { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; border-radius: 20px; background: var(--surf); box-shadow: inset 0 0 0 1px var(--edge); text-align: left; }
+.hist { padding: 12px 0; border-radius: 0; background: none; box-shadow: none; border-bottom: 1px solid var(--line); }
+.hist .ri { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--surf2); flex: none; }
+.hist .lt > span { display: flex; align-items: center; gap: 6px; }
+.bulle { width: 8px; height: 8px; border-radius: 50%; background: var(--fg); animation: clignote 1.4s ease-in-out infinite; flex: none; }
+.sablier.petit { width: 26px; height: 26px; border-width: 2.5px; }
+.demande-c .lt small { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mut); }
+
+/* Virement : une carte, pas un formulaire */
+.carte-b { position: relative; flex-shrink: 1; min-height: 180px; aspect-ratio: 1.586; border-radius: 22px; padding: 22px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+  background: radial-gradient(120% 90% at 100% 0%, #3A3A40 0%, #1C1C20 45%, #0B0B0D 100%); box-shadow: inset 0 0 0 1px rgba(244, 244, 242, 0.12), 0 30px 60px -30px rgba(0, 0, 0, 0.9); animation: carteIn 0.9s var(--e4) both; }
+@keyframes carteIn { from { transform: translateY(30px) rotate(-4deg); opacity: 0; } }
+.carte-b::after { content: ""; position: absolute; right: -40px; bottom: -60px; width: 220px; height: 220px; border-radius: 50%; border: 30px solid rgba(244, 244, 242, 0.04); }
+.cb-lg { position: absolute; top: 22px; right: 22px; height: 16px; aspect-ratio: 822.7 / 120.65; background: var(--fg); -webkit-mask: url(img/logo.svg) no-repeat right center / contain; mask: url(img/logo.svg) no-repeat right center / contain; }
+.cb-puce { width: 42px; height: 32px; border-radius: 7px; background: linear-gradient(135deg, #C9C9CD, #6B6B71); }
+.cb-m { font: 800 54px/1 var(--d); letter-spacing: -0.05em; }
+.cb-m small { font-size: 26px; color: var(--mut); }
+.cb-n { display: grid; gap: 2px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: 13px; }
+.cb-n span { font-weight: 500; text-transform: none; letter-spacing: 0; font-size: 12.5px; color: var(--mut); }
+
+/* Activités : des tuiles visuelles */
+.tuiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tuile { position: relative; display: grid; align-content: end; gap: 2px; min-height: 150px; padding: 14px; border-radius: 22px; overflow: hidden; isolation: isolate; color: var(--fg); }
+.tuile::before { content: ""; position: absolute; inset: 0; z-index: -1; }
+.t-parc::before { background: radial-gradient(90% 80% at 80% 10%, #4A4A52 0%, #1C1C20 70%); }
+.t-cine::before { background: radial-gradient(90% 80% at 20% 0%, #3E3E46 0%, #151518 75%); }
+.t-resto::before { background: radial-gradient(90% 80% at 90% 90%, #45454D 0%, #18181B 70%); }
+.t-bowling::before { background: radial-gradient(90% 80% at 10% 90%, #4C4C54 0%, #1A1A1E 72%); }
+.tu-ic { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 18px; background: rgba(244, 244, 242, 0.1); }
+.tu-ic .ic { width: 28px; height: 28px; stroke-width: 1.5; }
+.tuile b { font: 800 17px/1.05 var(--d); text-transform: uppercase; letter-spacing: -0.01em; }
+.tuile > span:not(.tu-ic) { font-size: 12.5px; color: #C9C9CD; line-height: 1.3; }
+.tuile small { margin-top: 6px; justify-self: start; padding: 4px 9px; border-radius: 999px; background: var(--fg); color: var(--bg); font-size: 12px; font-weight: 700; }
+.tuile.off { opacity: 0.4; }
+.tuile.grande { min-height: 200px; padding: 20px; }
+.tuile.grande .tu-ic { width: 72px; height: 72px; top: 18px; right: 18px; }
+.tuile.grande .tu-ic .ic { width: 36px; height: 36px; }
+.tuile.grande b { font-size: 28px; }
+.qte { display: flex; align-items: center; justify-content: space-between; padding: 8px; border-radius: 999px; background: var(--surf); box-shadow: inset 0 0 0 1px var(--edge); }
+.qte button { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--fg); color: var(--bg); font: 700 26px/1 var(--b); }
+.qte button:disabled { opacity: 0.25; }
+.qte span { display: flex; align-items: baseline; gap: 8px; font-size: 15px; color: var(--mut); }
+.qte b { font: 800 40px/1 var(--d); color: var(--fg); }
+.calcul { display: flex; justify-content: space-between; align-items: baseline; padding: 4px 4px 0; font-size: 15px; color: var(--mut); }
+.calcul b { font: 800 34px/1 var(--d); letter-spacing: -0.03em; color: var(--fg); }
+
+/* Annonceur : le nom de la campagne dans l'image */
+.affiche-t { position: relative; flex: none; height: 250px; margin: -6px calc(-1 * var(--gx)) 0; overflow: hidden; }
+.affiche-t img { width: 100%; height: 100%; object-fit: cover; object-position: center 60%; animation: zoomin 1.4s var(--e4) both; }
+.affiche-t::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(11, 11, 13, 0.1) 30%, rgba(11, 11, 13, 0.85)); }
+.affiche-t .pastille { position: absolute; z-index: 1; top: 14px; left: var(--gx); background: rgba(11, 11, 13, 0.55); color: var(--fg); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.affiche-t .titre { position: absolute; z-index: 1; left: var(--gx); right: var(--gx); bottom: 16px; font-size: 34px; }
+.corps.fixe .affiche-t { height: auto; flex-basis: 250px; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.duo span { display: grid; gap: 2px; }
+.duo span + span { padding-left: 16px; border-left: 1px solid var(--line); }
+.duo b { font: 800 24px/1.05 var(--d); }
+.duo small { font-size: 12.5px; color: var(--mut); }
+.total { display: grid; gap: 4px; }
+.total .gros { font-size: 64px; }
+.total .lien { justify-self: start; }
+.vo2 { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 12px 12px 14px; border-radius: 20px; background: var(--surf); box-shadow: inset 0 0 0 1px var(--edge); text-align: left; transition: background 0.2s, transform 0.2s var(--e3); }
+.vo2:active { transform: scale(0.98); }
+.vo2:hover { background: var(--surf2); }
+.vo2 .lt b { font-weight: 700; }
+.vo2 .lt span { font-size: 13px; }
+.vo-o { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--fg); color: var(--bg); flex: none; }
+.vo-o .ic { width: 16px; height: 16px; stroke-width: 2.4; }
+.corps .vo2 + .vo2 { margin-top: -6px; }
+/* Pages fixes : le contenu se répartit sur la hauteur, au lieu d'un grand vide au milieu */
+.corps.fixe { justify-content: flex-start; }
+.corps.fixe .etapes.court, .corps.fixe > .suivi { margin-top: auto; margin-bottom: auto; }
+.corps.fixe .carte-b { flex-basis: auto; }
+.corps.fixe .qte { margin-top: auto; }
+.corps.fixe .calcul + .fine { margin-bottom: auto; }
+.corps.fixe .total { margin-top: auto; }
+.corps.fixe .total .gros { font-size: 72px; }
+/* « Vos campagnes » : trois et demie visibles, la dernière coupée invite à faire défiler */
+.defile.campagnes { max-height: 248px; }
+.hc { padding: 11px 0; }
+.corps.fixe .affiche-t { flex: 1 1 300px; max-height: 380px; }
+.corps.fixe .total { margin-top: 0; }
+.defile.campagnes { max-height: 236px; -webkit-mask: linear-gradient(to bottom, #000 88%, rgba(0,0,0,.35)); mask: linear-gradient(to bottom, #000 88%, rgba(0,0,0,.35)); }
+.defile.campagnes { max-height: 272px; }

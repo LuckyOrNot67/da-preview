@@ -7,11 +7,11 @@
 import { COMPTES, CAMPAGNE, CONDUCTEUR, MISSIONS, VOITURES, PORTEFEUILLE, ANCIENNES, aujourdhui } from "./donnees.js";
 
 const $ = (s, r = document) => r.querySelector(s);
-const CLE = "adsmove-app-v7";
-const neuf = () => ({ v: 7, session: null, mdp: { conducteur: null, annonceur: null }, etat: "en_cours", annEtat: "en_cours", missions: {}, retrait: null });
+const CLE = "adsmove-app-v8";
+const neuf = () => ({ v: 8, session: null, mdp: { conducteur: null, annonceur: null }, etat: "en_cours", annEtat: "en_cours", missions: {}, solde: PORTEFEUILLE.solde, demande: null, historique: [], qte: 1 });
 let S = charger();
 function charger() {
-  try { const x = JSON.parse(localStorage.getItem(CLE) || "null"); return x && x.v === 7 ? { ...neuf(), ...x } : neuf(); } catch { return neuf(); }
+  try { const x = JSON.parse(localStorage.getItem(CLE) || "null"); return x && x.v === 8 ? { ...neuf(), ...x } : neuf(); } catch { return neuf(); }
 }
 // Démo intégrée au site (?demo=conducteur) : session forcée, rien n'est enregistré.
 const DEMO = new URLSearchParams(location.search).get("demo");
@@ -47,6 +47,7 @@ const P = {
   star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', doc: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
   oeil: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', cache: '<path d="M3 3l18 18M10.6 5.1A10 10 0 0112 5c6.4 0 10 7 10 7a17 17 0 01-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 005.4-1.6M9.9 9.9a3 3 0 004.2 4.2"/>',
+  plus2: '<path d="M12 5v14M5 12h14"/>',
   copie: '<rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>',
   banque: '<path d="M3 10l9-6 9 6M5 10v8M19 10v8M9.5 10v8M14.5 10v8M3 20h18"/>', cadeau: '<rect x="3" y="9" width="18" height="4" rx="1"/><path d="M5 13v8h14v-8M12 9v12M12 9C10 5 6 5 7 8s5 1 5 1 4 2 5-1-3-3-5 1"/>',
   film: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4"/>', resto: '<path d="M7 3v8a2 2 0 002 2v8M7 3v6M10 3v6M17 3c-2 2-2 6 0 8v10"/>',
@@ -142,17 +143,16 @@ const E = {
         ${adresse(C.atelier.nom, C.atelier.adresse)}</section>` };
     }
 
-    // en cours : la voiture, l'argent du mois, le retrait, les missions. Tout tient sur l'écran.
+    // en cours : la campagne, l'argent du mois, le retrait. Les missions ont leur onglet.
     const gagne = C.minimum + C.bonusDuMois, r = C.retrait;
     return { genre: "espace", titre: bonjour, fixe: true, onglets: true, onglet: "accueil", html: `
       ${tete(pastille("En campagne", true))}
       <div class="mois"><p class="eye">Gains de ${date(aujourdhui, { month: "long" })}</p><p class="gros"><span data-compte="${gagne}">${gagne}</span><small> €</small></p></div>
-      <button type="button" class="douce" data-act="feuille" data-f="retrait">${ic("cal")}<span>Retrait le <b>${jm(r.date)}</b> à ${heure(r.heure)}</span>${chev}</button>
-      <a class="appel" href="#/conducteur/missions"><span><b>${MISSIONS.length} missions pour gagner plus</b>jusqu'à ${eur(C.maximum - C.minimum)} de bonus ce mois-ci</span>${ic("fl")}</a>` };
+      <button type="button" class="douce" data-act="feuille" data-f="retrait">${ic("cal")}<span>Retrait le <b>${jm(r.date)}</b> à ${heure(r.heure)}</span>${chev}</button>` };
   },
 
   missions: () => {
-    const statut = (m) => { const st = etatMission(m.id); return st ? (st.etat === "active" ? "Bonus activé" : st.etat === "envoyee" ? "En vérification" : "Code copié") : m.quand; };
+    const statut = (m) => { const st = etatMission(m.id); return st ? (st.etat === "active" ? "Bonus activé" : "En vérification") : m.quand; };
     return { genre: "espace", titre: "Missions.", onglets: true, onglet: "missions", html: `
       ${MISSIONS.map((m) => `<a class="mc ${etatMission(m.id) ? "faite" : ""}" href="#/conducteur/mission/${m.id}">
         <span class="mc-img"><img src="${m.img}" alt="" loading="lazy"></span>
@@ -164,55 +164,73 @@ const E = {
   mission: (id) => {
     const m = MISSIONS.find((x) => x.id === id);
     if (!m) return aller("#/conducteur/missions");
-    const st = etatMission(id);
+    const st = etatMission(id), fin = finDeMois();
     const haut = `<div class="mi-hero"><img src="${m.img}" alt=""><span class="mc-g xl">${esc(m.gain)}</span></div><h1 class="titre">${esc(m.titre)}.</h1>`;
-    // mission lancée : la page devient un suivi
-    if (st?.etat === "active") return { genre: "page", titre: "", retour: "#/conducteur/missions", html: `${haut}
-      <div class="statut">${ic("check")}<span><b>Bonus activé</b>Objectif : ${nb(m.but)} km d'ici le ${jm(finDeMois())}.</span></div>
-      <section class="bloc-km"><p class="gros sm"><span data-compte="${kmMois()}">${nb(kmMois())}</span><small> / ${nb(m.but)} km</small></p><div class="jauge"><i class="j-min" style="--w:${Math.min(100, (kmMois() / m.but) * 100)}%"></i></div><p class="j-l"><span>D'après votre dernier relevé</span><span>encore ${nb(Math.max(0, m.but - kmMois()))} km</span></p></section>
-      ${suivi([["fait", "Bonus activé", `le ${jm(st.date)}`], ["en", "Vous roulez", "Dans vos communes, un peu plus souvent"], ["", "Relevé de fin de mois", `À envoyer le ${jm(finDeMois())}`], ["", "Bonus validé", `${esc(m.gain)} ajoutés à vos gains`]])}` };
-    if (st?.etat === "envoyee") return { genre: "page", titre: "", retour: "#/conducteur/missions", html: `${haut}
+    const page = (html, pied = "") => ({ genre: "page", titre: "", retour: "#/conducteur/missions", fixe: true, html: haut + html, pied });
+    if (st?.etat === "active") return page(`
+      <div class="statut attend"><span class="anneau"><i></i>${ic("route")}</span><span><b>Bonus activé</b>Vérifié avec votre relevé du ${jm(fin)}.</span></div>
+      ${suivi([["fait", "Bonus activé", `le ${jm(st.date)}`], ["en", "Vous roulez", `Jusqu'au ${jm(fin)}`], ["", "Relevé de fin de mois", "Le chiffre du compteur et sa photo"], ["", "Bonus validé", `${esc(m.gain)} ajoutés à vos gains`]])}`);
+    if (st?.etat === "envoyee") return page(`
       <div class="statut attend"><span class="sablier"></span><span><b>Validation en attente</b>adsmove vérifie votre photo.</span></div>
-      ${suivi([["fait", "Photo envoyée", `le ${jm(st.date)}`], ["en", "Vérification par adsmove", "adsmove regarde votre photo"], ["", "Bonus ajouté", `${esc(m.gain)} sur vos gains du mois`]])}` };
-    if (m.type === "code") return { genre: "page", titre: "", retour: "#/conducteur/missions", html: `${haut}
-      <p class="lead">${esc(m.resume)}</p>
+      ${suivi([["fait", "Photo envoyée", `le ${jm(st.date)}`], ["en", "Vérification par adsmove", "adsmove regarde votre photo"], ["", "Bonus ajouté", `${esc(m.gain)} sur vos gains du mois`]])}`);
+    if (m.type === "code") return page(`
+      <p class="lead"><b>${esc(m.gain)} pour vous</b> chaque fois qu'un conducteur invité démarre sa première campagne.</p>
       <div class="code"><small>Votre code</small><b>${esc(C.code)}</b></div>
-      <ol class="etapes">${m.etapes.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>`,
-      pied: btn(m.action, `data-act="copier" data-txt="${esc(C.code)}" data-ok="Code copié : donnez-le au conducteur."`) };
-    return { genre: "page", titre: "", retour: "#/conducteur/missions", html: `${haut}
+      <ol class="etapes court">${m.etapes.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>`,
+      btn(m.action, `data-act="copier" data-txt="${esc(C.code)}" data-ok="Code copié : donnez-le au conducteur."`));
+    return page(`
       <p class="lead">${esc(m.resume)}</p>
       <div class="puces"><span class="puce">${ic("cal")}${esc(m.quand)}</span><span class="puce">${ic("check")}${esc(m.preuve)}</span></div>
-      <ol class="etapes">${m.etapes.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>`,
-      pied: m.type === "km" ? glisseur("Glisser pour activer", "activer", `data-id="${m.id}"`) : btn(m.action, `data-act="feuille" data-f="photo" data-n="${m.id}"`) };
+      <ol class="etapes court">${m.etapes.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>`,
+      m.type === "km" ? glisseur("Glisser pour activer", "activer", `data-id="${m.id}"`) : btn(m.action, `data-act="feuille" data-f="photo" data-n="${m.id}"`));
   },
 
-  compteC: () => {
-    const d = PORTEFEUILLE.disponible, dispo = S.retrait ? 0 : d.montant;
-    return { genre: "page", titre: "Mon compte", retour: "#/conducteur", html: `
+  compteC: () => ({ genre: "page", titre: "Mon compte", retour: "#/conducteur", fixe: true, html: `
     <div class="moi"><span class="avatar xl">${esc(COMPTES.conducteur.prenom[0])}</span><span class="lt"><b class="titre sm">${esc(COMPTES.conducteur.prenom)} ${esc(COMPTES.conducteur.nom)}</b><span>Conducteur</span></span></div>
-    <a class="porte-monnaie" href="#/conducteur/gains"><span><small>Mes gains disponibles</small><b>${eur(dispo)}</b></span><span class="pm-a">${S.retrait ? "Suivre ma demande" : "Récupérer"}${ic("fl")}</span></a>
+    <a class="porte-monnaie" href="#/conducteur/gains"><span><small>Mes gains disponibles</small><b>${eur(S.solde)}</b></span><span class="pm-a">Mes gains${ic("fl")}</span></a>
     <div class="carte">${ligne({ i: "mail", small: "E-mail", b: esc(COMPTES.conducteur.email) })}${ligne({ i: "phone", small: "Téléphone", b: esc(C.telephone) })}${ligne({ i: "car", small: "Voiture", b: esc(C.voiture.modele), span: String(C.voiture.annee) })}${ligne({ i: "pin", small: "Communes", b: esc(C.communes.join(", ")) })}</div>
-    <div class="note">${ic("info")}<span>Une information à changer ? Prévenez adsmove : nous la mettons à jour pour vous.</span></div>
-    <a class="lien" href="../confidentialite/" target="_blank" rel="noopener">Vos données personnelles</a>
-    ${sortir}` };
+    <p class="fine ctr">Une information à changer ? Prévenez adsmove. · <a class="souligne" href="../confidentialite/" target="_blank" rel="noopener">Vos données</a></p>
+    ${sortir}` }),
+
+  // Mes gains : le solde, la demande en cours, l'historique. La page ne défile pas, seul l'historique défile.
+  gains: () => {
+    const D = S.demande;
+    const ligneH = (h, i) => `<button type="button" class="hist" data-act="feuille" data-f="historique" data-n="${i}"><span class="ri">${ic(h.type === "virement" ? "banque" : "cadeau")}</span><span class="lt"><b>${esc(h.libelle)}</b><span>${h.etat === "envoye" ? `<i class="bulle"></i>Envoyé · selon votre banque` : h.etat === "pret" ? "Bon disponible" : h.etat === "recu" ? "Reçu" : ""} · ${court(h.emis)}</span></span><span class="ld"><b>${eur(h.montant)}</b></span>${chev}</button>`;
+    return { genre: "page", titre: "Mes gains", retour: "#/conducteur/compte", fixe: true, html: `
+      <section class="solde"><p class="eye">Disponible</p><p class="gros"><span data-compte="${S.solde}">${S.solde}</span><small> €</small></p>
+        <p class="fine">${S.solde ? `Gains validés jusqu'à fin ${PORTEFEUILLE.moisValides}. Récupérez-les quand vous voulez : ils s'additionnent d'un mois à l'autre.` : "Vos gains s'ajoutent ici à la fin de chaque mois, après votre relevé."}</p></section>
+      ${S.solde ? btn("Récupérer mes gains", 'data-act="feuille" data-f="recuperer"') : ""}
+      ${D ? `<button type="button" class="demande-c" data-act="feuille" data-f="demande"><span class="sablier petit"></span><span class="lt"><small>Demande en cours</small><b>${esc(D.libelle)}</b><span>Envoyée le ${jm(D.date)}</span></span><span class="ld"><b>${eur(D.montant)}</b></span>${chev}</button>` : ""}
+      <p class="sec">Historique</p>
+      <div class="defile">${S.historique.length ? S.historique.map(ligneH).join("") : `<p class="fine">Vos virements et vos bons d'activité apparaîtront ici.</p>`}</div>` };
   },
 
-  gains: () => {
-    const d = PORTEFEUILLE.disponible, R = S.retrait, dispo = R ? 0 : d.montant;
-    const etapes = R && (R.type === "virement"
-      ? [["fait", "Demande envoyée", `le ${jm(R.date)}`], [R.etape >= 2 ? "fait" : "en", "Virement émis par adsmove", R.etape >= 2 ? "C'est parti" : "En préparation"], [R.etape >= 2 ? "en" : "", "Sur votre compte", "Selon les délais de votre banque"]]
-      : [["fait", "Demande envoyée", `le ${jm(R.date)}`], [R.etape >= 2 ? "fait" : "en", "Bon d'activité en préparation", "adsmove le réserve pour vous"], [R.etape >= 2 ? "en" : "", "Bon disponible", R.etape >= 2 ? "Téléchargez-le ci-dessous" : "En PDF, ici même"]]);
-    return { genre: "page", titre: "Mes gains", retour: "#/conducteur/compte", html: `
-      <p class="eye">Disponible</p>
-      <p class="gros"><span data-compte="${dispo}">${dispo}</span><small> €</small></p>
-      ${R ? `<section class="demande"><p class="eye">Votre demande · ${eur(R.montant)}</p><b class="titre sm">${esc(R.libelle)}</b>${suivi(etapes)}
-        ${R.type === "activite" && R.etape >= 2 ? btn("Télécharger mon bon (PDF)", 'data-act="bon"') : ""}</section>`
-      : `<p class="lead">Vos gains de ${d.mois} sont validés. Choisissez comment les recevoir.</p>
-      <div class="choix">
-        <button type="button" class="ch" data-act="feuille" data-f="virement"><span class="ri">${ic("banque")}</span><span class="lt"><b>Par virement</b><span>Sur votre compte bancaire</span></span>${chev}</button>
-        <button type="button" class="ch" data-act="feuille" data-f="activites"><span class="ri">${ic("cadeau")}</span><span class="lt"><b>En activités</b><span>Une sortie chez un partenaire</span></span>${chev}</button>
-      </div>`}
-      <p class="fine">${S.etat === "en_cours" ? `${eur(C.minimum + C.bonusDuMois)} en cours pour ${date(aujourdhui, { month: "long" })}, validés avec votre relevé de fin de mois.` : "Vos gains sont validés à la fin de chaque mois de campagne."}</p>` };
+  virement: () => {
+    if (!S.solde) return aller("#/conducteur/gains");
+    return { genre: "page", titre: "Par virement", retour: "#/conducteur/gains", fixe: true, html: `
+      <div class="carte-b"><span class="cb-lg"></span><span class="cb-puce"></span><p class="cb-m"><span data-compte="${S.solde}">${S.solde}</span><small> €</small></p><p class="cb-n">${esc(COMPTES.conducteur.prenom)} ${esc(COMPTES.conducteur.nom)}<span>Vers le compte communiqué à adsmove</span></p></div>
+      ${suivi([["", "Vous confirmez", "Maintenant"], ["", "adsmove émet le virement", "À la fin du mois"], ["", "Sur votre compte", "Selon les délais de votre banque"]])}`,
+      pied: `${glisseur("Glisser pour confirmer", "virement")}<a class="lien" href="#/conducteur/gains">Annuler</a>` };
+  },
+
+  activites: () => {
+    if (!S.solde) return aller("#/conducteur/gains");
+    return { genre: "page", titre: "En activités", retour: "#/conducteur/gains", fixe: true, html: `
+      <p class="lead">Vous avez <b>${eur(S.solde)}</b>. Choisissez une sortie : adsmove vous envoie le bon.</p>
+      <div class="tuiles">${PORTEFEUILLE.offres.map((o) => `<a class="tuile t-${o.id} ${o.valeur > S.solde ? "off" : ""}" href="#/conducteur/activite/${o.id}"><span class="tu-ic">${ic(o.ic)}</span><b>${esc(o.titre)}</b><span>${esc(o.sous)}</span><small>${eur(o.valeur)} / ${o.unite}</small></a>`).join("")}</div>
+      <p class="fine">Exemples sans marque : partenaires et valeurs annoncés prochainement.</p>` };
+  },
+
+  activite: (id) => {
+    const o = PORTEFEUILLE.offres.find((x) => x.id === id);
+    if (!o || !S.solde) return aller("#/conducteur/gains");
+    const max = Math.floor(S.solde / o.valeur), q = Math.min(Math.max(1, S.qte || 1), Math.max(1, max));
+    return { genre: "page", titre: o.titre, retour: "#/conducteur/activites", fixe: true, html: `
+      <div class="tuile grande t-${o.id}"><span class="tu-ic">${ic(o.ic)}</span><b>${esc(o.titre)}</b><span>${esc(o.sous)}</span></div>
+      ${max ? `<div class="qte"><button type="button" data-act="qte" data-v="-1" ${q <= 1 ? "disabled" : ""} aria-label="Moins">−</button><span><b>${q}</b>${o.unite}${q > 1 ? "s" : ""}</span><button type="button" data-act="qte" data-v="1" ${q >= max ? "disabled" : ""} aria-label="Plus">+</button></div>
+      <div class="calcul"><span>${q} × ${eur(o.valeur)}</span><b>${eur(q * o.valeur)}</b></div>
+      <p class="fine ctr">Il vous restera ${eur(S.solde - q * o.valeur)} disponibles.</p>` : `<p class="lead">Il vous faut au moins ${eur(o.valeur)} pour cette sortie.</p>`}`,
+      pied: max ? `${glisseur("Glisser pour confirmer", "activite", `data-id="${o.id}" data-q="${q}"`)}<a class="lien" href="#/conducteur/activites">Annuler</a>` : "" };
   },
 
   // ===== Annonceur =====
@@ -224,62 +242,72 @@ const E = {
         <p class="lead">${demande ? "C'est noté : adsmove vous appelle sous 24 h pour préparer votre campagne." : "Une nouvelle campagne ? adsmove vous appelle sous 24 h pour la préparer avec vous."}</p></div>`,
         pied: demande ? `<p class="fine ctr">${ic("check")} Demande envoyée</p>` : btn("Lancer une campagne", 'data-act="lancer"') };
     }
-    const reste = Math.max(0, jours(aujourdhui, CAMPAGNE.fin));
+    const tot = jours(CAMPAGNE.debut, CAMPAGNE.fin), fait = Math.min(tot, Math.max(0, jours(CAMPAGNE.debut, aujourdhui)));
     return { genre: "espace", titre: "Votre campagne.", fixe: true, onglets: true, onglet: "campagne", html: `
-      <div class="vitrine"><img src="${C.voiture.photo}" alt=""></div>
-      <div class="vit-in">${pastille("En cours", true)}<h2 class="titre">${esc(CAMPAGNE.produit)}</h2></div>
-      <p class="per"><span>${court(CAMPAGNE.debut)}</span><i style="--w:${Math.round((1 - reste / jours(CAMPAGNE.debut, CAMPAGNE.fin)) * 100)}%"></i><span>${court(CAMPAGNE.fin)}</span></p>
-      <div class="trio"><span><b>${VOITURES.length}</b><small>voitures</small></span><span><b>${esc(CAMPAGNE.format)}</b><small>format</small></span><span><b>${reste}</b><small>jours restants</small></span></div>
-      <a class="appel" href="#/annonceur/voitures"><span><b>Vos ${VOITURES.length} voitures</b>Les kilomètres de chacune</span>${ic("fl")}</a>` };
+      <div class="affiche-t"><img src="${C.voiture.photo}" alt="">${pastille("En cours", true)}<h2 class="titre">${esc(CAMPAGNE.produit)}</h2></div>
+      <p class="per"><span>${court(CAMPAGNE.debut)}</span><i style="--w:${Math.round((fait / tot) * 100)}%"></i><span>${court(CAMPAGNE.fin)}</span></p>
+      <div class="duo"><span><b>${VOITURES.length}</b><small>voitures</small></span><span><b>${esc(CAMPAGNE.format)}</b><small>format</small></span></div>
+      <div class="total"><p class="eye">Kilomètres parcourus</p><p class="gros"><span data-compte="${totalKm()}">${nb(totalKm())}</span><small> km</small></p><a class="lien sm" href="#/annonceur/voitures">Voir chaque voiture</a></div>` };
   },
 
   voitures: () => ({ genre: "espace", titre: "Vos voitures.", onglets: true, onglet: "voitures", html: `
-    <div class="liste">${[...VOITURES].sort((a, b) => b.km - a.km).map((v) => `<button type="button" class="vo" data-act="feuille" data-f="voiture" data-n="${v.n}"><span class="vo-p">${SILHOUETTE}</span><span class="lt"><b>Voiture ${Number(v.n)}</b><span>${esc(v.communes.join(", "))}</span></span><span class="vo-km">${km(v.km)}</span>${chev}</button>`).join("")}</div>
+    ${VOITURES.map((v) => `<button type="button" class="vo2" data-act="feuille" data-f="voiture" data-n="${v.n}"><span class="vo-p">${SILHOUETTE}</span><span class="lt"><b>Voiture ${Number(v.n)}</b><span>${esc(v.modele)}</span></span><span class="vo-km">${km(v.km)}</span><span class="vo-o">${ic("plus2")}</span></button>`).join("")}
     <p class="fine">Sans nom, plaque ni trajet : les conducteurs restent anonymes. Kilomètres relevés au compteur.</p>` }),
 
-  compteA: () => ({ genre: "page", titre: "Mon compte", retour: "#/annonceur", html: `
+  compteA: () => {
+    const liste = [...(S.annEtat === "en_cours" ? [{ id: "en-cours", produit: CAMPAGNE.produit, debut: CAMPAGNE.debut, fin: CAMPAGNE.fin, visuel: C.voiture.photo, encours: true }] : []), ...ANCIENNES];
+    return { genre: "page", titre: "Mon compte", retour: "#/annonceur", fixe: true, html: `
     <div class="moi"><span class="avatar xl">${esc(COMPTES.annonceur.entreprise[0])}</span><span class="lt"><b class="titre sm">${esc(COMPTES.annonceur.entreprise)}</b><span>Annonceur</span></span></div>
-    <p class="sec">Vos campagnes</p>
-    <div class="histo">${[...(S.annEtat === "en_cours" ? [{ id: "en-cours", produit: CAMPAGNE.produit, debut: CAMPAGNE.debut, fin: CAMPAGNE.fin, visuel: C.voiture.photo, encours: true }] : []), ...ANCIENNES].map((c) => `<a class="hc" href="#/annonceur/bilan/${c.id}"><span class="hc-img"><img src="${c.visuel}" alt=""></span><span class="lt"><b>${esc(c.produit)}</b><span>${court(c.debut)} – ${court(c.fin)}${c.encours ? " · en cours" : ""}</span></span>${chev}</a>`).join("")}</div>
     <div class="carte">${ligne({ i: "user", small: "Contact", b: esc(COMPTES.annonceur.contact) })}${ligne({ i: "mail", small: "E-mail", b: esc(COMPTES.annonceur.email) })}</div>
-    <div class="note">${ic("info")}<span>Une information à changer ? Prévenez adsmove : nous la mettons à jour pour vous.</span></div>
-    ${sortir}` }),
+    <p class="sec">Vos campagnes</p>
+    <div class="defile campagnes">${liste.map((c) => `<a class="hc" href="#/annonceur/bilan/${c.id}"><span class="hc-img"><img src="${c.visuel}" alt=""></span><span class="lt"><b>${esc(c.produit)}</b><span>${court(c.debut)} – ${court(c.fin)}${c.encours ? " · en cours" : ""}</span></span>${chev}</a>`).join("")}</div>
+    ${sortir}` };
+  },
 
   bilan: (id) => {
     const enc = id === "en-cours";
     const c = enc ? { produit: CAMPAGNE.produit, debut: CAMPAGNE.debut, fin: CAMPAGNE.fin, voitures: VOITURES.length, km: totalKm(), format: CAMPAGNE.format, communes: communes(), visuel: C.voiture.photo } : ANCIENNES.find((x) => x.id === id);
     if (!c) return aller("#/annonceur/compte");
-    const duree = jours(c.debut, c.fin);
+    const sem = Math.round(jours(c.debut, c.fin) / 7);
     return { genre: "page", titre: "Bilan", retour: "#/annonceur/compte", html: `
-      <div class="vitrine"><img src="${c.visuel}" alt=""></div>
-      <div class="vit-in">${pastille(enc ? "En cours" : "Terminée", enc)}<h1 class="titre">${esc(c.produit)}</h1><p>Du ${jm(c.debut)} au ${jm(c.fin)} · ${esc(c.format)}</p></div>
+      <div class="affiche-t"><img src="${c.visuel}" alt="">${pastille(enc ? "En cours" : "Terminée", enc)}<h1 class="titre">${esc(c.produit)}</h1></div>
+      <p class="lead">Du ${jm(c.debut)} au ${jm(c.fin)} · ${esc(c.format)}</p>
       <div class="rapport">
-        <div><b data-compte="${c.km}">${nb(c.km)}</b><small>kilomètres parcourus${enc ? " à ce jour" : ""}</small></div>
+        <div><b data-compte="${c.km}">${nb(c.km)}</b><small>kilomètres${enc ? " à ce jour" : " parcourus"}</small></div>
         <div><b>${c.voitures}</b><small>voitures habillées</small></div>
-        <div><b>${Math.round(duree / 7)}</b><small>semaines de campagne</small></div>
+        <div><b>${sem}</b><small>semaines de campagne</small></div>
         <div><b>${c.communes.length}</b><small>communes couvertes</small></div>
       </div>
       <p class="sec">Communes couvertes</p><p class="lead">${esc(c.communes.join(", "))}.</p>
-      <p class="sec">Investissement</p><p class="lead">X € pour ${c.voitures} voitures pendant ${Math.round(duree / 7)} semaines.</p>
+      <p class="sec">Investissement</p><p class="lead">X € pour ${c.voitures} voitures pendant ${sem} semaines.</p>
       ${enc ? `<p class="fine">Le bilan complet est disponible à la fin de la campagne.</p>` : ""}`,
-      pied: enc ? "" : btn("Télécharger le bilan (PDF)", 'data-act="bilan-pdf"', "gh") };
+      pied: enc ? "" : `<a class="btn gh" href="docs/bilan-exemple.pdf" target="_blank" rel="noopener">Télécharger le bilan (PDF)</a>` };
   },
 };
 
 // ---------- Feuilles du bas : on les ferme en les tirant vers le bas ou en touchant à côté ----------
 const contact = `<div class="carte noire">${ligne({ i: "mail", small: "E-mail", b: "X" })}${ligne({ i: "phone", small: "Téléphone", b: "X" })}</div>`;
+const suiviRetrait = (h) => h.type === "virement"
+  ? [["fait", "Demande envoyée", `le ${jm(h.date)}`], [h.emis ? "fait" : "en", "Virement émis par adsmove", h.emis ? `le ${jm(h.emis)}` : "À la fin du mois"], [h.etat === "recu" ? "fait" : h.emis ? "en" : "", "Sur votre compte", h.etat === "recu" ? "Reçu" : "Selon les délais de votre banque"]]
+  : [["fait", "Demande envoyée", `le ${jm(h.date)}`], [h.emis ? "fait" : "en", "Bon d'activité préparé", h.emis ? `le ${jm(h.emis)}` : "adsmove le réserve pour vous"], [h.emis ? "fait" : "", "Bon disponible", h.emis ? "Téléchargez-le ci-dessous" : "En PDF, ici même"]];
 const F = {
   oubli: () => `<h2 class="titre sm">Mot de passe oublié</h2><p class="lead">Prévenez adsmove : nous vous renvoyons un code d'accès par e-mail, et vous choisissez un nouveau mot de passe.</p>${contact}`,
   refus: () => `<h2 class="titre sm">Pas disponible ?</h2><p class="lead">Appelez adsmove : nous cherchons avec vous une autre date de pose, ou une autre campagne.</p>${contact}`,
-  retrait: () => { const r = C.retrait; return `<p class="eye">Retrait de l'habillage, ${dans(jours(aujourdhui, r.date))}</p>${quand(r.date, r.heure)}${adresse(C.atelier.nom, C.atelier.adresse)}<p class="fine">Le poseur relève le compteur, puis retire l'habillage.</p>`; },
-  photo: (id) => { const m = MISSIONS.find((x) => x.id === id); return `<h2 class="titre sm">${esc(m.titre)}</h2><p class="lead">${esc(m.preuve)}.</p><form id="f-ph" data-form="photo" data-id="${m.id}" novalidate>${photo("Ajouter la photo")}</form><p class="erreur" id="err"></p>${btn("Envoyer", 'type="submit" form="f-ph"')}`; },
-  virement: () => `<h2 class="titre sm">Par virement</h2><p class="gros sm">${PORTEFEUILLE.disponible.montant}<small> €</small></p><p class="lead">Sur le compte bancaire que vous avez communiqué à adsmove.</p>${glisseur("Glisser pour confirmer", "virement")}<button type="button" class="lien" data-act="fermer">Annuler</button>`,
-  activites: () => `<h2 class="titre sm">En activités</h2><p class="lead">Choisissez votre sortie. adsmove vous envoie le bon.</p>
-    ${PORTEFEUILLE.offres.map((o) => `<div class="offres"><p class="eye">${ic(o.ic)}${esc(o.cat)}</p>${o.items.map((t) => `<button type="button" class="offre" data-act="offre" data-v="${esc(o.cat)} · ${esc(t)}"><span>${esc(t)}</span><small>valeur X €</small>${chev}</button>`).join("")}</div>`).join("")}
-    <p class="fine">Exemples : partenaires annoncés prochainement.</p><button type="button" class="lien" data-act="fermer">Annuler</button>`,
-  offre: (v) => `<h2 class="titre sm">${esc(v.split(" · ")[1])}</h2><p class="lead">${esc(v.split(" · ")[0])} · en échange de vos ${eur(PORTEFEUILLE.disponible.montant)}.</p>${glisseur("Glisser pour confirmer", "activite", `data-v="${esc(v)}"`)}<button type="button" class="lien" data-act="fermer">Annuler</button>`,
-  voiture: (n) => { const v = VOITURES.find((x) => x.n === n); return `<div class="auto-f">${SILHOUETTE}</div><h2 class="titre sm">Voiture ${Number(v.n)}</h2><p class="gros sm"><span>${nb(v.km)}</span><small> km depuis la pose</small></p>
-    <div class="carte noire">${ligne({ i: "pin", small: "Communes du conducteur", b: esc(v.communes.join(", ")) })}${ligne({ i: "cal", small: "Dernier relevé", b: `${jour(v.releve)} ${jm(v.releve)}` })}</div>
+  retrait: () => { const r = C.retrait; return `<p class="eye">Retrait de l'habillage · ${dans(jours(aujourdhui, r.date))}</p>
+    <div class="rdv-g"><b>${jour(r.date)}</b><b>${jm(r.date)}</b><span>${heure(r.heure)}</span></div>
+    <div class="carte noire adr-c">${adresse(C.atelier.nom, C.atelier.adresse)}</div>
+    <p class="lead">Le poseur relève le compteur, puis retire l'habillage. Votre voiture repart comme avant.</p>`; },
+  photo: (id) => { const m = MISSIONS.find((x) => x.id === id); return `<h2 class="titre sm">${esc(m.titre)}</h2><p class="lead">${esc(m.preuve)}.</p>${photo("Ajouter la photo")}<p class="erreur" id="err"></p>${glisseur("Glisser pour envoyer", "photo", `data-id="${m.id}"`)}`; },
+  recuperer: () => `<h2 class="titre sm">Récupérer ${eur(S.solde)}</h2><p class="lead">Comment voulez-vous recevoir vos gains ?</p>
+    <div class="choix"><a class="ch" href="#/conducteur/virement"><span class="ri">${ic("banque")}</span><span class="lt"><b>Par virement</b><span>Sur votre compte bancaire</span></span>${chev}</a>
+    <a class="ch" href="#/conducteur/activites"><span class="ri">${ic("cadeau")}</span><span class="lt"><b>En activités</b><span>Parc, cinéma, restaurant…</span></span>${chev}</a></div>`,
+  demande: () => { const D = S.demande; return `<p class="eye">Demande en cours · ${eur(D.montant)}</p><h2 class="titre sm">${esc(D.libelle)}</h2>${suivi(suiviRetrait(D))}`; },
+  historique: (i) => { const h = S.historique[Number(i)]; return `<p class="eye">${eur(h.montant)} · ${h.type === "virement" ? "virement" : "activité"}</p><h2 class="titre sm">${esc(h.libelle)}</h2>${suivi(suiviRetrait(h))}
+    ${h.type === "virement" && h.etat === "envoye" ? btn("J'ai reçu le virement", `data-act="recu" data-n="${i}"`) : ""}
+    ${h.type === "activite" ? `<a class="btn" href="docs/bon-exemple.pdf" target="_blank" rel="noopener">Télécharger mon bon (PDF)</a>` : ""}`; },
+  voiture: (n) => { const v = VOITURES.find((x) => x.n === n); return `<div class="auto-f">${SILHOUETTE}</div><p class="eye">Voiture ${Number(v.n)}</p><h2 class="titre sm">${esc(v.modele)}</h2>
+    <p class="gros sm"><span>${nb(v.km)}</span><small> km depuis la pose</small></p>
+    <div class="carte noire">${ligne({ i: "pin", small: "Communes du conducteur", b: esc(v.communes.join(", ")) })}${ligne({ i: "cal", small: "Dernier relevé", b: `${jour(v.releve)} ${jm(v.releve)}` })}${ligne({ i: "car", small: "Habillée depuis", b: jm(CAMPAGNE.debut) })}</div>
     <p class="fine">Sans nom, plaque ni trajet : le conducteur reste anonyme.</p>`; },
   lancer: () => `<h2 class="titre sm">Lancer une campagne</h2><p class="lead">adsmove vous appelle sous 24 h pour comprendre votre objectif et vous proposer une campagne.</p>${glisseur("Glisser pour demander", "lancer")}<button type="button" class="lien" data-act="fermer">Annuler</button>`,
 };
@@ -325,6 +353,9 @@ const ROUTES = [
   [/^#\/conducteur\/mission\/([a-z]+)$/, (m) => E.mission(m[1]), 4, "conducteur", "en_cours"],
   [/^#\/conducteur\/compte$/, () => E.compteC(), 4, "conducteur"],
   [/^#\/conducteur\/gains$/, () => E.gains(), 5, "conducteur"],
+  [/^#\/conducteur\/virement$/, () => E.virement(), 6, "conducteur"],
+  [/^#\/conducteur\/activites$/, () => E.activites(), 6, "conducteur"],
+  [/^#\/conducteur\/activite\/([a-z]+)$/, (m) => E.activite(m[1]), 7, "conducteur"],
   [/^#\/annonceur$/, () => E.annonceur(), 3, "annonceur"],
   [/^#\/annonceur\/voitures$/, () => E.voitures(), 3, "annonceur", "en_cours"],
   [/^#\/annonceur\/compte$/, () => E.compteA(), 4, "annonceur"],
@@ -406,8 +437,16 @@ function fini(g) {
   const a = g.dataset.fin;
   if (a === "accepter") { S.etat = "pose_prevue"; message("Campagne acceptée. À bientôt à l'atelier."); }
   if (a === "activer") { S.missions[g.dataset.id] = { etat: "active", date: aujourdhui }; message("Bonus activé."); }
-  if (a === "virement") { S.retrait = { type: "virement", libelle: "Virement bancaire", montant: PORTEFEUILLE.disponible.montant, date: aujourdhui, etape: 1 }; message("Demande de virement envoyée."); }
-  if (a === "activite") { S.retrait = { type: "activite", libelle: g.dataset.v, montant: PORTEFEUILLE.disponible.montant, date: aujourdhui, etape: 1 }; message("Demande envoyée à adsmove."); }
+  if (a === "photo") {
+    if (!$('#feuille input[type="file"]').files.length) { g.classList.remove("ok"); g.style.setProperty("--p", 0); return erreur("Ajoutez d'abord la photo de la voiture."); }
+    S.missions[g.dataset.id] = { etat: "envoyee", date: aujourdhui }; message("Photo envoyée.");
+  }
+  if (a === "virement") { S.demande = { type: "virement", libelle: "Virement bancaire", montant: S.solde, date: aujourdhui }; S.solde = 0; message("Demande de virement envoyée."); garder(); return aller("#/conducteur/gains"); }
+  if (a === "activite") {
+    const o = PORTEFEUILLE.offres.find((x) => x.id === g.dataset.id), q = Number(g.dataset.q);
+    S.demande = { type: "activite", libelle: `${o.titre} · ${q} ${o.unite}${q > 1 ? "s" : ""}`, montant: q * o.valeur, date: aujourdhui };
+    S.solde -= q * o.valeur; S.qte = 1; message("Demande envoyée à adsmove."); garder(); return aller("#/conducteur/gains");
+  }
   if (a === "lancer") { S.annEtat = "demandee"; message("C'est noté. adsmove vous appelle sous 24 h."); }
   garder();
   afficher();
@@ -442,13 +481,6 @@ document.addEventListener("submit", async (ev) => {
     message("Mot de passe enregistré.");
     return aller(ESPACE[R]);
   }
-  if (f.dataset.form === "photo") {
-    if (!$('#feuille input[type="file"]').files.length) return erreur("Ajoutez la photo de la voiture.");
-    S.missions[f.dataset.id] = { etat: "envoyee", date: aujourdhui };
-    garder();
-    message("Photo envoyée.");
-    afficher();
-  }
 });
 
 document.addEventListener("click", (ev) => {
@@ -460,8 +492,8 @@ document.addEventListener("click", (ev) => {
   if (a === "offre") ouvrir("offre", el.dataset.v);
   if (a === "lancer") ouvrir("lancer");
   if (a === "copier") copier(el.dataset.txt, el.dataset.ok || "Adresse copiée.");
-  if (a === "bon") message("Démo : le bon PDF arrive ici une fois préparé par adsmove.");
-  if (a === "bilan-pdf") message("Démo : le bilan PDF reprendra ces chiffres.");
+  if (a === "qte") { S.qte = Math.max(1, (S.qte || 1) + Number(el.dataset.v)); afficher(); }
+  if (a === "recu") { const h = S.historique[Number(el.dataset.n)]; h.etat = "recu"; garder(); fermer(); afficher(); message("Virement marqué comme reçu."); }
   if (a === "voir") {
     const i = el.parentElement.querySelector("input"), vu = i.type === "password";
     i.type = vu ? "text" : "password";
@@ -474,8 +506,9 @@ document.addEventListener("click", (ev) => {
   if (a === "d-role") { const r = el.dataset.v; S.session = r ? { role: r } : null; garder(); aller(r ? ESPACE[r] : "#/"); }
   if (a === "d-etat") { S.etat = el.dataset.v; S.session = { role: "conducteur" }; garder(); aller("#/conducteur"); }
   if (a === "d-ann") { S.annEtat = el.dataset.v; S.session = { role: "annonceur" }; garder(); aller("#/annonceur"); }
-  if (a === "d-avance") { if (S.retrait) { S.retrait.etape = 2; garder(); afficher(); message(S.retrait.type === "virement" ? "adsmove a émis le virement." : "Le bon d'activité est prêt."); } }
-  if (a === "d-raz-m") { S.missions = {}; S.retrait = null; garder(); afficher(); }
+  if (a === "d-avance") { if (S.demande) { const D = S.demande; S.historique.unshift({ ...D, emis: aujourdhui, etat: D.type === "virement" ? "envoye" : "pret" }); S.demande = null; garder(); afficher(); message(D.type === "virement" ? "adsmove a émis le virement." : "Le bon d'activité est prêt."); } }
+  if (a === "d-raz-m") { S.missions = {}; S.solde = PORTEFEUILLE.solde; S.demande = null; S.historique = []; garder(); afficher(); }
+  if (a === "d-mois") { S.solde += C.minimum; garder(); afficher(); message(`Fin du mois : + ${eur(C.minimum)} disponibles.`); }
   if (a === "d-remplir") {
     const f = $("#f-cx");
     if (!f) return aller(`#/connexion/${el.dataset.v}`);
@@ -501,7 +534,7 @@ function panneau() {
   d.innerHTML = `<strong>Démo</strong><p>Ces réglages n'existent pas dans l'application réelle.</p>
     <div class="grp"><span>Accès</span><div class="opts">${b("Annonceur", "d-role", "annonceur", r === "annonceur")}${b("Conducteur", "d-role", "conducteur", r === "conducteur")}${b("Déconnecté", "d-role", "", !r)}</div></div>
     <div class="grp"><span>Conducteur</span><div class="opts">${b("Sans campagne", "d-etat", "sans", S.etat === "sans")}${b("Proposition", "d-etat", "proposition", S.etat === "proposition")}${b("Pose prévue", "d-etat", "pose_prevue", S.etat === "pose_prevue")}${b("En cours", "d-etat", "en_cours", S.etat === "en_cours")}</div>
-      <div class="opts">${b("adsmove : virement émis ou bon prêt", "d-avance", "", false)}${b("Missions et gains à zéro", "d-raz-m", "", false)}</div></div>
+      <div class="opts">${b("adsmove : virement émis ou bon prêt", "d-avance", "", false)}${b("Fin du mois : + 75 €", "d-mois", "", false)}${b("Missions et gains à zéro", "d-raz-m", "", false)}</div></div>
     <div class="grp"><span>Annonceur</span><div class="opts">${b("Campagne en cours", "d-ann", "en_cours", S.annEtat === "en_cours")}${b("Aucune campagne", "d-ann", "aucune", S.annEtat !== "en_cours")}</div></div>
     <div class="grp"><span>Identifiants de démo</span><p>Annonceur : ${esc(COMPTES.annonceur.email)} · code ${esc(COMPTES.annonceur.code)}<br>Conducteur : ${esc(COMPTES.conducteur.email)} · code ${esc(COMPTES.conducteur.code)}</p>
       ${cx ? `<div class="opts">${b("Remplir la connexion", "d-remplir", cx, false)}</div>` : ""}</div>

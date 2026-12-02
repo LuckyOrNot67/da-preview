@@ -50,7 +50,7 @@ Deux accès : annonceur et conducteur. Démo sans serveur : comptes, montants et
   Minimum garanti et maximum affichés : 75 et 150 € (fourchette Medium validée sur le site).
 - Activités contre les gains : offres génériques sans marque (parc d'attractions, cinéma…), valeurs « X » ; à remplacer par les vrais partenaires une fois signés.
 - Code de parrainage (ex. SAM-4821) : à demander au conducteur lors de l'appel d'inscription.
-- Bon d'activité et bilan de campagne en PDF : à fabriquer (boutons de démo pour l'instant).
+- Bon d'activité et bilan de campagne : modèles PDF d'exemple dans site/application/docs/ (données fictives).
 - Anciennes campagnes de l'annonceur et montants payés : exemples de démo (« X € »).
 - Pour la mise en service réelle : un serveur pour les comptes (création par adsmove, envoi du code par e-mail,
   mots de passe), le stockage des relevés et des photos du compteur, et la mise à jour de la page Vie privée.

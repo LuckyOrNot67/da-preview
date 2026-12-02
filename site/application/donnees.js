@@ -52,6 +52,7 @@ const COMMUNES = ["Bruxelles", "Ixelles", "Etterbeek", "Schaerbeek", "Saint-Gill
 export const VOITURES = Array.from({ length: 12 }, (_, i) => ({
   n: String(i + 1).padStart(2, "0"),
   km: [1240, 980, 1615, 720, 1105, 1390, 860, 1530, 1010, 645, 1275, 930][i],
+  modele: ["Volkswagen Polo", "Peugeot 208", "Renault Clio", "Toyota Yaris", "Škoda Octavia", "Citroën C3", "Volkswagen Golf", "Dacia Sandero", "Opel Corsa", "Kia Picanto", "Ford Fiesta", "Hyundai i20"][i],
   communes: [COMMUNES[i], COMMUNES[(i + 3) % 12]],
   releve: iso(AUJ - ((i % 5) + 1) * jour),
 }));
@@ -79,20 +80,20 @@ export const SEMAINES = [4210, 4480, 4610];
 // Portefeuille du conducteur : gains validés à la fin de chaque mois, à recevoir par virement ou en activités.
 // Partenaires : aucun n'est signé, catégories génériques en attendant.
 export const PORTEFEUILLE = {
-  disponible: { mois: "novembre", montant: 75 },
-  historique: [],
-  // Offres : exemples génériques, sans marque, en attendant les partenaires. Valeurs à décider (« X »).
+  solde: 75, // gains validés, pas encore récupérés (ils s'additionnent tant qu'on ne les récupère pas)
+  moisValides: "novembre",
+  // Offres : exemples génériques, sans marque, en attendant les partenaires. Valeurs d'exemple, à remplacer.
   offres: [
-    { cat: "Parc d'attractions", ic: "star", items: ["Entrée pour une journée", "Deux entrées pour une journée"] },
-    { cat: "Cinéma", ic: "film", items: ["Deux places", "Quatre places"] },
-    { cat: "Restaurant", ic: "resto", items: ["Repas pour deux"] },
-    { cat: "Loisirs", ic: "cadeau", items: ["Bowling pour quatre", "Escape game pour quatre"] },
+    { id: "parc", ic: "star", titre: "Parc d'attractions", sous: "Une journée d'entrée", valeur: 60, unite: "place" },
+    { id: "cine", ic: "film", titre: "Cinéma", sous: "Une séance, toutes salles", valeur: 12, unite: "place" },
+    { id: "resto", ic: "resto", titre: "Restaurant", sous: "Un repas pour deux", valeur: 50, unite: "repas" },
+    { id: "bowling", ic: "cadeau", titre: "Bowling", sous: "Une partie, chaussures comprises", valeur: 8, unite: "partie" },
   ],
-
 };
 
 // Annonceur : campagnes passées (de la plus récente à la plus ancienne). Montants payés : « X » tant que les prix ne sont pas validés.
 export const ANCIENNES = [
   { id: "ixelles", produit: "Ouverture Ixelles", debut: "2026-09-07", fin: "2026-10-31", voitures: 8, km: 15840, format: "Classique", communes: ["Ixelles", "Etterbeek", "Saint-Gilles"], visuel: "img/sn-polo-arriere.webp" },
   { id: "ete", produit: "Menu d'été", debut: "2026-06-01", fin: "2026-08-30", voitures: 6, km: 21300, format: "Medium", communes: ["Bruxelles", "Ixelles", "Uccle", "Forest"], visuel: "img/sn-polo-annonce.webp" },
+  { id: "printemps", produit: "Brunch du dimanche", debut: "2026-03-02", fin: "2026-04-26", voitures: 5, km: 9870, format: "Classique", communes: ["Uccle", "Ixelles"], visuel: "img/sn-polo-gauche.webp" },
 ];
