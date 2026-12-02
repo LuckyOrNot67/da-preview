@@ -48,6 +48,7 @@ Pour une nouvelle page : l'ajouter dans `PAGES` (ou la fabriquer comme les pages
 Deux accès : annonceur et conducteur. Démo sans serveur : comptes, montants et dates fictifs.
 - À décider : règles et montants des missions conducteur (montants en « X » ; seuil de 1 000 km, Gare du Midi et marché de Noël = exemples de démo).
   Minimum garanti et maximum affichés : 75 et 150 € (fourchette Medium validée sur le site).
+- À décider : méthode de calcul de la « visibilité estimée » côté annonceur (affichée « X vues »).
 - Pour la mise en service réelle : un serveur pour les comptes (création par adsmove, envoi du code par e-mail,
   mots de passe), le stockage des relevés et des photos du compteur, et la mise à jour de la page Vie privée.
 - En pause (fichiers v3.html, app-v3.js, app-v3.css) : choix de campagne, candidature, réservation du créneau, contrat.

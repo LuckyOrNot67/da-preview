@@ -18,6 +18,8 @@ export const CAMPAGNE = {
   annonceur: "Studio Nord",
   produit: "Le Double Cheddar",
   format: "Medium",
+  surfaces: "Portes, arrière, rétroviseurs et capot",
+  mois: 3,
   zone: "Bruxelles",
   visuel: "img/ad-cheddar.webp",
   affiche: "img/poster-cheddar.webp",
@@ -44,13 +46,6 @@ export const CONDUCTEUR = {
   ],
 };
 
-// Bonus proposés, sans GPS. Règles et montants à décider : « X » tant que ce n'est pas validé.
-export const BONUS = [
-  { ic: "route", titre: "Rouler plus", vous: "Vous dépassez X km dans le mois.", preuve: "Votre relevé de compteur du mois.", gain: "+ X €" },
-  { ic: "pin", titre: "Zones visibles", vous: "Vous garez la voiture dans une zone indiquée par adsmove : centre-ville, gare, zone commerçante.", preuve: "Une photo de la voiture garée sur place.", gain: "+ X €" },
-  { ic: "star", titre: "Événements", vous: "Votre voiture est présente à un événement annoncé par adsmove.", preuve: "Une photo de la voiture sur place.", gain: "+ X €" },
-  { ic: "user", titre: "Parrainage", vous: "Un conducteur que vous recommandez démarre sa première campagne.", preuve: "Son inscription à votre nom.", gain: "+ X €" },
-];
 
 // Annonceur : voitures de sa campagne, sans aucune donnée personnelle (ni nom, ni plaque, ni modèle, ni trajet).
 const COMMUNES = ["Bruxelles", "Ixelles", "Etterbeek", "Schaerbeek", "Saint-Gilles", "Anderlecht", "Uccle", "Forest", "Jette", "Evere", "Molenbeek", "Woluwe"];
@@ -63,11 +58,20 @@ export const VOITURES = Array.from({ length: 12 }, (_, i) => ({
 
 // Missions du conducteur : ce qu'il peut faire pour gagner plus. Seuils et lieux : exemples de démo ; montants « X » à décider.
 export const MISSIONS = [
-  { id: "km", ic: "route", type: "km", titre: "Rouler 1 000 km ce mois-ci", detail: "Comptés avec votre relevé de compteur.", fait: 620, but: 1000, gain: "+ X €", action: "Envoyer mon compteur" },
-  { id: "midi", ic: "pin", type: "photo", titre: "Gare du Midi", quand: "Ce week-end", detail: "Garez-vous deux heures aux abords de la gare, puis envoyez une photo de la voiture sur place.", gain: "+ X €", action: "Envoyer la photo" },
-  { id: "noel", ic: "star", type: "photo", titre: "Marché de Noël du centre", quand: "Samedi 12 décembre", detail: "Garez la voiture près du marché, puis envoyez une photo de la voiture sur place.", gain: "+ X €", action: "Envoyer la photo" },
-  { id: "parrain", ic: "user", type: "lien", titre: "Inviter un conducteur", quand: "Toute l'année", detail: "Il démarre sa première campagne : vous touchez un bonus.", gain: "+ X €", action: "Copier mon lien" },
+  { id: "km", ic: "route", type: "km", titre: "Rouler 1 000 km", quand: "Ce mois-ci", fait: 620, but: 1000, gain: "+ X €",
+    resume: "Roulez un peu plus que d'habitude ce mois-ci.", preuve: "Photo du compteur", action: "Envoyer mon compteur",
+    etapes: ["Roulez comme d'habitude, dans vos communes.", "En fin de mois, envoyez le chiffre du compteur et sa photo.", "adsmove valide le relevé et ajoute le bonus à vos gains."] },
+  { id: "midi", ic: "pin", type: "photo", titre: "Gare du Midi", quand: "Ce week-end", gain: "+ X €",
+    resume: "Garez-vous deux heures aux abords de la gare.", preuve: "Photo de la voiture garée, la gare visible", action: "Envoyer la photo",
+    etapes: ["Garez-vous aux abords de la gare, samedi ou dimanche.", "Laissez la voiture au moins deux heures.", "Envoyez une photo de la voiture garée, avec la gare visible."] },
+  { id: "noel", ic: "star", type: "photo", titre: "Marché de Noël", quand: "Samedi 12 décembre", gain: "+ X €",
+    resume: "Votre voiture près du marché de Noël du centre-ville.", preuve: "Photo de la voiture sur place", action: "Envoyer la photo",
+    etapes: ["Garez-vous près du marché de Noël du centre-ville.", "Laissez la voiture au moins deux heures, l'après-midi.", "Envoyez une photo de la voiture sur place."] },
+  { id: "parrain", ic: "user", type: "lien", titre: "Inviter un conducteur", quand: "Toute l'année", gain: "+ X €",
+    resume: "Un conducteur que vous invitez démarre sa première campagne.", preuve: "Son inscription avec votre lien", action: "Copier mon lien",
+    etapes: ["Copiez votre lien et envoyez-le à un conducteur.", "Il s'inscrit et adsmove lui propose une campagne.", "Dès sa pose, le bonus s'ajoute à vos gains."] },
 ];
 
 // Annonceur : kilomètres parcourus par semaine par toute la flotte (somme des relevés).
+// Visibilité estimée : méthode de calcul à décider par adsmove, affichée « X » d'ici là.
 export const SEMAINES = [4210, 4480, 4610];
