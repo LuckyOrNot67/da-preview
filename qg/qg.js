@@ -163,8 +163,15 @@ function vivre(a, dt, t) {
     return o.pose("marche", t, a.phase);
   }
   o.pose(a.etat === "travaille" ? "tape" : a.etat === "consulte le cerveau" ? "lit" : a.ici.s.mode === "assis" ? "assis" : "debout", t, a.phase);
-  if ((a.minuteur -= dt) > 0) return;
   const chezSoi = a.ici.s === a.chezLui.s;
+  // au travail : au bureau tout de suite ; il ne le quitte qu'après 10 minutes sans rien (ni tâche, ni message)
+  if (occupe(a)) { a.dernier = Date.now(); if (!chezSoi) a.minuteur = 0; }
+  else if (a.etat === "travaille" && chezSoi) {
+    const j = ETAT.journal.filter((x) => x.de === a.id).reduce((m, x) => Math.max(m, +quand(x)), 0);
+    a.dernier = Math.max(a.dernier ?? 0, j);
+    if (Date.now() - a.dernier < 600000) { a.minuteur = Math.max(a.minuteur, 5); return; }
+  }
+  if ((a.minuteur -= dt) > 0) return;
   if (occupe(a)) { if (chezSoi) { a.etat = "travaille"; a.minuteur = 30; } else partir(a, a.chezLui.L, a.chezLui.s, "retourne à son poste", "travaille"); return; }
   if (a.etat === "travaille") Math.random() < 0.5 ? partir(a, ville.C, libre(ville.C), "va relire le cerveau", "consulte le cerveau") : partir(a, cafe, libre(cafe), "va en pause", "en pause");
   else partir(a, a.chezLui.L, a.chezLui.s, "retourne à son poste", "travaille");

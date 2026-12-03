@@ -7,4 +7,8 @@ Besoin exprimé par Lucas :
 Faisable avec la plupart des messageries pro (ex. Google Workspace : alias + « Envoyer en tant que » + « répondre depuis l'adresse qui a reçu le message »).
 Le fil reste groupé tant qu'on répond au message (et pas en écrivant un nouveau). Réglage exact : dépend du fournisseur.
 
+## À vérifier avant de valider (2026-12-03)
+Inconnu : Hostinger accepte-t-il d'envoyer depuis un alias en se connectant avec global@ ? Non garanti. Test : e-mail d'essai vers Lucas
+depuis un alias. Tant que ce n'est pas testé, on ne fige pas global@.
+
 Voir : [[crm]] · [[site]]
