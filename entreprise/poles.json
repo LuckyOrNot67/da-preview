@@ -1,0 +1,6 @@
+[
+  { "id": "direction", "nom": "Direction", "couleur": "#F4F4F2", "role": "Reçoit les missions de Lucas, les confie au bon pôle et suit tout." },
+  { "id": "identite", "nom": "Identité", "couleur": "#FF7A45", "role": "Marque, logo, charte, site, application, réseaux et contenus : l'image d'adsmove partout." },
+  { "id": "prospection", "nom": "Prospection", "couleur": "#8B6CFF", "role": "Trouve et qualifie les entreprises, prépare les e-mails que Lucas valide." },
+  { "id": "suivi", "nom": "Suivi commercial", "couleur": "#3DA9FC", "role": "Relances, rendez-vous, devis et CRM : transformer un contact en client." }
+]

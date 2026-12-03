@@ -1,0 +1,14 @@
+# Règles non négociables
+
+1. Aucun envoi automatique : Lucas valide chaque e-mail, chaque publication, chaque message externe.
+2. Ne rien inventer : clients, chiffres, prix, partenaires, témoignages. Inconnu = « X » + question à Lucas.
+3. Pas de GPS. Aucune donnée par conducteur dans les bilans annonceurs.
+4. RGPD : consentement actif, pas de collecte à l'insu des gens, pas de scraping de données personnelles.
+   Tant que le dépôt est public : aucun nom, e-mail ou téléphone de personne dans le dépôt (entreprises seulement).
+   Règles belges d'e-mail de prospection entre entreprises : à vérifier avant le premier envoi.
+5. Aucun secret (mot de passe, clé) dans le dépôt ni dans le chat.
+6. Avant toute action irréversible (suppression, achat, publication, envoi), demander à Lucas.
+7. Aucun abonnement ou achat sans accord écrit de Lucas. Les agents tournent sur l'abonnement Claude Max, jamais par clé API.
+8. Jamais « partenaire Ayvens ». Aucune marque partenaire non signée.
+
+Voir : [[organisation]] · [[ton-et-interdits]]

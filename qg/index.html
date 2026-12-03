@@ -17,19 +17,19 @@
   <span class="lg" role="img" aria-label="adsmove"></span><b class="qg">QG</b>
   <nav class="onglets" aria-label="Vues">
     <button type="button" data-vue="bureau" class="on">Bureau</button>
-    <button type="button" data-vue="taches">Tâches</button>
+    <button type="button" data-vue="taches">Tâches<em class="pastille" id="nb-dem" hidden></em></button>
     <button type="button" data-vue="cerveau">Cerveau</button>
     <button type="button" data-vue="messages">Messages<em class="pastille" id="nb-msg" hidden></em></button>
   </nav>
   <span class="etat"><i></i><span id="compte"></span></span>
-  <span class="maquette">Maquette · activité simulée</span>
+  <span class="maquette">Journal réel · déplacements animés</span>
 </header>
 
 <nav class="poles" id="poles" aria-label="Pôles"></nav>
 <aside class="panneau" id="panneau" hidden></aside>
 
 <form class="mission" id="mission" autocomplete="off">
-  <input id="m-texte" placeholder="Écris une mission : le bon agent s'en charge…" maxlength="200" aria-label="Mission">
+  <input id="m-texte" placeholder="Écris à Max : il confie la mission au bon agent…" maxlength="200" aria-label="Mission">
   <button type="submit" aria-label="Envoyer">↑</button>
 </form>
 <p class="aide">Glisser : se déplacer · molette ou pincer : zoomer · clic droit : tourner · clic sur une zone : s'approcher · clic sur un agent : lui parler</p>

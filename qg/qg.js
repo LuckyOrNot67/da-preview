@@ -1,6 +1,7 @@
-// adsmove · QG des agents · maquette 3D navigable.
-// Une ville : le cerveau au centre, un bâtiment par pôle, des terrains libres pour les suivants. Les agents travaillent à leur poste,
-// vont consulter le cerveau à pied, font une pause à la cafétéria. L'activité est simulée : rien n'est encore branché à de vrais agents.
+// adsmove · QG des agents · ville 3D navigable.
+// Les agents, les pôles, le cerveau et le journal viennent de etat.json, fabriqué depuis le dépôt par `python3 outils/qg.py construire`.
+// Le journal est réel (ce que les agents ont fait, dit, demandé). Seuls les déplacements sont animés : un agent avec une tâche
+// en cours reste à son bureau ; sans tâche, il va relire le cerveau ou fait une pause.
 import { THREE, etiquette } from "./kit.js";
 import { OrbitControls } from "./vendor/OrbitControls.js";
 import { EffectComposer } from "./vendor/postprocessing/EffectComposer.js";
@@ -9,12 +10,17 @@ import { UnrealBloomPass } from "./vendor/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "./vendor/postprocessing/OutputPass.js";
 import { construire } from "./ville.js";
 import { personnage } from "./perso.js";
-import { POLES, AGENTS, NOTES, CATEGORIES } from "./donnees.js";
+import { PLAN, LIBRES, CAFE, CATEGORIES } from "./donnees.js";
 
 try { await Promise.all([document.fonts.load("800 54px 'Inter Tight'"), document.fonts.load("500 34px Inter")]); } catch {}
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const charger = async () => (await fetch(`etat.json?${Date.now()}`, { cache: "no-store" })).json();
+let ETAT = await charger();
+const POLES = [...ETAT.poles.map((p) => ({ ...p, terrain: PLAN[p.id] ?? LIBRES.shift() })), { ...CAFE, terrain: PLAN.cafe },
+  ...LIBRES.map((t, i) => ({ id: "libre" + (i + 1), nom: "Terrain libre", couleur: "#6B6B71", terrain: t, vide: true, role: "Terrain à bâtir : prêt pour le prochain pôle (conducteurs, facturation…)." }))];
+const AGENTS = ETAT.agents.map((a) => ({ ...a, fait: a.role })), NOTES = ETAT.notes;
 
 // ---------- Scène : nuit douce, pas d'éclairage dur ----------
 const canvas = $("#scene");
@@ -33,22 +39,35 @@ const ctrl = new OrbitControls(cam, canvas);
 Object.assign(ctrl, { enableDamping: true, dampingFactor: 0.09, minDistance: 5, maxDistance: 270, maxPolarAngle: 1.25, minPolarAngle: 0.15, screenSpacePanning: false, zoomSpeed: 1.1, panSpeed: 1.1, zoomToCursor: true });
 ctrl.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE }; ctrl.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
 
-const ville = await construire(scene);
+const ville = await construire(scene, { POLES, AGENTS, NOTES });
 const { noyau, cage } = ville.cerveau;
 
 // ---------- Agents ----------
-const taches = [];
-const journal = (agent, texte, etat = "fait") => { taches.unshift({ h: new Date(), agent: agent.id, texte, etat }); if (taches.length > 40) taches.pop(); if (vue === "taches") panneauTaches(); };
 const cafe = POLES.find((p) => p.cafe).lot, pris = new Set();
 const local = (L, x, z, y = 0.22) => L.centre.clone().add(new THREE.Vector3(x, y, z));
 const dedans = (L, s) => [local(L, s.x + 0.9, s.z), local(L, s.x + 0.9, L.viaZ), local(L, 0, L.viaZ), local(L, 0, 5.7)];
 AGENTS.forEach((a, i) => {
   const p = POLES.find((x) => x.id === a.pole), n = AGENTS.filter((x, k) => x.pole === a.pole && k < i).length;
-  Object.assign(a, { p, chezLui: { L: p.lot, s: p.lot.spots[n] }, phase: Math.random() * 6, chemin: [], conv: [], file: [], fichiers: [], nonLus: 0, etat: "travaille", minuteur: 8 + Math.random() * 18, traverse: false });
+  Object.assign(a, { p, chezLui: { L: p.lot, s: p.lot.spots[n] ?? p.lot.spots[0] }, phase: Math.random() * 6, chemin: [], etat: "travaille", minuteur: 4 + Math.random() * 18, traverse: false });
   a.ici = a.chezLui; pris.add(a.ici.s); a.obj = personnage(i, p.couleur); a.obj.position.copy(local(a.ici.L, a.ici.s.x, a.ici.s.z)); a.obj.rotation.y = a.ici.s.rot;
   const et = etiquette([a.nom], "#F4F4F2", 0.34, "#0B0B0D", "rgba(0,0,0,.15)"); et.position.y = 2.15; a.obj.add(et);
   scene.add(a.obj);
 });
+// ---------- Le journal réel ----------
+const quand = (x) => new Date(x.date);
+const nomDe = (id) => (id === "lucas" ? "Toi" : AGENTS.find((a) => a.id === id)?.nom ?? id);
+/** état actuel des tâches et des demandes : la dernière ligne d'un même id gagne */
+function dernier(type) { const m = new Map(); for (const x of ETAT.journal) if (x.type === type && x.id) m.set(`${x.de}:${x.id}`, { ...m.get(`${x.de}:${x.id}`), ...x, debut: m.get(`${x.de}:${x.id}`)?.debut ?? x.date }); return [...m.values()].sort((a, b) => quand(b) - quand(a)); }
+const tacheEnCours = (a) => dernier("tache").find((t) => t.de === a.id && t.etat === "en cours");
+const occupe = (a) => !!tacheEnCours(a);
+// ce que Lucas a déjà vu (gardé dans ce navigateur)
+const lu = (() => { try { return JSON.parse(localStorage.getItem("adsmove-qg-lu") || "{}"); } catch { return {}; } })();
+const garder = () => { try { localStorage.setItem("adsmove-qg-lu", JSON.stringify(lu)); } catch {} };
+/** le fil d'un agent : ses messages et ceux de Lucas, ses demandes, et ses étapes de travail */
+const fil = (a) => ETAT.journal.filter((x) => (x.de === a.id && (x.a === "lucas" || x.type === "tache" || x.type === "demande")) || (x.de === "lucas" && x.a === a.id) || (a.id === "max" && x.type === "rapport" && x.a === "max"));
+const pourLucas = (x) => x.de !== "lucas" && (x.a === "lucas" || (x.type === "tache" && x.etat !== "en cours"));
+const nonLus = (a) => fil(a).filter((x) => pourLucas(x) && (!lu[a.id] || quand(x) > new Date(lu[a.id]))).length;
+
 function partir(a, L, s, etatRoute, etatArrivee) {
   const de = a.ici, sortie = dedans(de.L, de.s).map((v) => ({ v })), entree = dedans(L, s).reverse().map((v) => ({ v }));
   const pts = de.L === L ? [sortie[0], sortie[1], entree[2], entree[3]] : [...sortie, ...ville.route(de.L.id, L.id), ...entree];
@@ -58,168 +77,132 @@ function partir(a, L, s, etatRoute, etatArrivee) {
 const libre = (L) => { const l = L.spots.filter((s) => !pris.has(s)); return l[Math.floor(Math.random() * l.length)] || L.spots[0]; };
 function arrive(a) {
   a.etat = a.apres; a.obj.rotation.y = a.ici.s.rot; a.obj.position.y = 0.22 + (a.ici.s.y || 0);
-  const chezSoi = a.ici.s === a.chezLui.s;
-  if (a.rappel && !chezSoi) { a.rappel = false; return partir(a, a.chezLui.L, a.chezLui.s, "retourne à son poste", "travaille"); }
-  a.rappel = false;
-  if (a.etat === "consulte le cerveau") { a.minuteur = 5 + Math.random() * 3; journal(a, `Consulte le cerveau : ${a.lit[Math.floor(Math.random() * a.lit.length)]}`); }
-  if (a.etat === "en pause") a.minuteur = a.mission ? 0 : 12 + Math.random() * 14;
-  if (a.etat === "travaille") { if (a.mission && !a.commence) commencer(a); else if (!a.mission) a.minuteur = 16 + Math.random() * 26; }
+  if (a.etat === "consulte le cerveau") a.minuteur = 5 + Math.random() * 4;
+  if (a.etat === "en pause") a.minuteur = occupe(a) ? 0 : 10 + Math.random() * 14;
+  if (a.etat === "travaille") a.minuteur = occupe(a) ? 30 : 12 + Math.random() * 20;
 }
 function vivre(a, dt, t) {
   const o = a.obj, w = a.chemin[0];
   if (w) {
-    if (w.cross && !a.traverse) { if (ville.danger(o.position.clone().lerp(w.v, 0.5))) return o.pose("debout", t, a.phase); a.traverse = true; }
     const d = w.v.clone().sub(o.position); d.y = 0; const L = d.length(), pas = 3.3 * dt;
-    if (L <= pas) { o.position.x = w.v.x; o.position.z = w.v.z; if (w.cross) a.traverse = false; a.chemin.shift(); if (!a.chemin.length) return arrive(a); }
-    else { d.multiplyScalar(pas / L); o.position.add(d); const cap = Math.atan2(d.x, d.z); o.rotation.y += ((((cap - o.rotation.y) % 6.283) + 9.425) % 6.283 - Math.PI) * Math.min(1, dt * 9); o.position.y += ((a.traverse ? 0.02 : w.v.y) - o.position.y) * Math.min(1, dt * 8); }
+    if (L <= pas) { o.position.x = w.v.x; o.position.z = w.v.z; a.chemin.shift(); if (!a.chemin.length) return arrive(a); }
+    else { d.multiplyScalar(pas / L); o.position.add(d); const cap = Math.atan2(d.x, d.z); o.rotation.y += ((((cap - o.rotation.y) % 6.283) + 9.425) % 6.283 - Math.PI) * Math.min(1, dt * 9); o.position.y += (w.v.y - o.position.y) * Math.min(1, dt * 8); }
     return o.pose("marche", t, a.phase);
   }
   o.pose(a.etat === "travaille" ? "tape" : a.etat === "consulte le cerveau" ? "lit" : a.ici.s.mode === "assis" ? "assis" : "debout", t, a.phase);
   if ((a.minuteur -= dt) > 0) return;
-  if (a.etat === "travaille") {
-    if (a.mission && a.commence) { terminer(a); if (a.mission) return; }
-    else if (a.mission) return commencer(a);
-    Math.random() < 0.55 ? partir(a, ville.C, libre(ville.C), "va consulter le cerveau", "consulte le cerveau") : partir(a, cafe, libre(cafe), "va en pause", "en pause"); }
+  const chezSoi = a.ici.s === a.chezLui.s;
+  if (occupe(a)) { if (chezSoi) { a.etat = "travaille"; a.minuteur = 30; } else partir(a, a.chezLui.L, a.chezLui.s, "retourne à son poste", "travaille"); return; }
+  if (a.etat === "travaille") Math.random() < 0.5 ? partir(a, ville.C, libre(ville.C), "va relire le cerveau", "consulte le cerveau") : partir(a, cafe, libre(cafe), "va en pause", "en pause");
   else partir(a, a.chezLui.L, a.chezLui.s, "retourne à son poste", "travaille");
+}
+/** où est l'agent, en mots */
+function lieu(a) {
+  const t = tacheEnCours(a);
+  if (a.chemin.length) return a.ici.s === a.chezLui.s ? "rejoint son bureau" : a.ici.L === cafe ? "va en pause" : "va relire le cerveau";
+  if (t) return `travaille : ${t.texte}`;
+  return a.ici.s === a.chezLui.s ? "à son bureau, disponible" : a.ici.L === cafe ? "en pause, disponible" : "relit le cerveau, disponible";
 }
 
 // ---------- Interface ----------
-let vue = "bureau", ouvert = null;
+let vue = "bureau", ouvert = null, vueA = "profil";
 const P = $("#panneau");
-const heure = (d) => d.toLocaleTimeString("fr-BE", { hour: "2-digit", minute: "2-digit" });
+const heure = (d) => new Date(d).toLocaleTimeString("fr-BE", { hour: "2-digit", minute: "2-digit" });
+const jourHeure = (d) => { const x = new Date(d), auj = new Date().toDateString() === x.toDateString(); return auj ? heure(x) : x.toLocaleDateString("fr-BE", { day: "numeric", month: "short" }) + " " + heure(x); };
 const tete = (eye) => `<div class="p-haut"><p class="eye">${eye}</p><button type="button" class="fermer" data-act="fermer" aria-label="Fermer">×</button></div>`;
-const ligneTache = (x) => { const a = AGENTS.find((y) => y.id === x.agent); return `<div style="--c:${a.p.couleur}"><i class="pt"></i><span><b>${esc(x.texte)}</b><small>${esc(a.nom)} · ${esc(a.p.nom)}</small></span><em>${x.etat === "en cours" ? "en cours" : heure(x.h)}</em></div>`; };
+const agentDe = (id) => AGENTS.find((a) => a.id === id);
+const lien = (f) => (f ? `<a class="fichier" href="https://github.com/LuckyOrNot67/da-preview/blob/main/${encodeURI(f)}" target="_blank" rel="noopener">${esc(f.split("/").pop())}</a>` : "");
+const ligneTache = (x) => { const a = agentDe(x.de); return `<button type="button" data-act="conv" data-id="${x.de}" style="--c:${a?.p.couleur ?? "#A2A2A8"}"><i class="pt"></i><span><b>${esc(x.texte)}</b><small>${esc(a?.nom ?? x.de)} · ${esc(a?.p.nom ?? "")}${x.fichier ? " · fichier prêt" : ""}</small></span><em class="${x.etat === "bloqué" ? "rouge" : ""}">${x.etat === "fait" ? jourHeure(x.date) : esc(x.etat)}</em></button>`; };
 function ouvrir(html, conv) { P.classList.toggle("conv", !!conv); P.innerHTML = html; P.hidden = false; P.style.animation = "none"; void P.offsetWidth; P.style.animation = ""; }
 function fermer() { P.hidden = true; P.classList.remove("conv"); ouvert = null; if (vue !== "bureau") onglet("bureau", true); }
-// ---------- Discussion avec un agent ----------
-// Maquette : l'agent répond avec des règles simples (pas encore d'IA). Mais il se comporte comme un humain :
-// il ne travaille qu'à son bureau, y va si besoin, prévient quand il commence et quand il a fini.
-const ROUTES = [[/prospect|client|annonceur|e-?mail|entreprise|devis|crm/i, "lea"], [/site|page|formulaire|mentions/i, "tom"], [/appli/i, "zoe"], [/post|insta|linkedin|tiktok|r[ée]seau|publication|story/i, "nino"], [/logo|couleur|marque|police|identit|charte|visuel/i, "iris"]];
-let joints = [], vueA = "profil";
-const norme = (t) => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’']/g, "'").trim();
-const auBureau = (a) => !a.chemin.length && a.etat === "travaille" && a.ici.s === a.chezLui.s;
-const versBureau = (a) => a.chemin.length > 0 && a.ici.s === a.chezLui.s;
-function ou(a) {
-  if (a.chemin.length) return a.ici.s === a.chezLui.s ? "en route vers mon bureau" : a.ici.L === cafe ? "en route vers la cafétéria" : "en route vers le cerveau";
-  if (auBureau(a)) return "à mon bureau";
-  return a.ici.L === cafe ? "à la cafétéria, en pause" : a.ici.L === ville.C ? "au cerveau, je relis nos notes" : "dans le bâtiment de mon pôle";
+
+// ---------- Discussion ----------
+// Le QG est une page sans serveur : il affiche le vrai journal, mais il ne peut pas envoyer un message à Claude.
+// Lucas écrit ici, le QG prépare le message et le copie ; Lucas le colle dans sa session Claude adsmove, où Max le transmet.
+function bulleHtml(x) {
+  if (x.type === "message" || x.type === "rapport") return `<div class="msg ${x.de === "lucas" ? "moi" : "agent"}">${x.type === "rapport" ? `<small class="de">Rapport de ${esc(nomDe(x.de))}</small>` : ""}<p>${esc(x.texte)}</p>${lien(x.fichier)}<time>${jourHeure(x.date)}</time></div>`;
+  if (x.type === "demande") return `<div class="msg agent demande"><small class="de">${x.etat === "ouverte" ? "J'ai besoin de toi" : "Demande " + esc(x.etat)}</small><p><b>${esc(x.texte)}</b>${x.pourquoi ? `<br>${esc(x.pourquoi)}` : ""}</p><time>${jourHeure(x.date)}</time></div>`;
+  return `<div class="msg sys">${x.etat === "en cours" ? "Commence" : x.etat === "fait" ? "Terminé" : x.etat === "bloqué" ? "Bloqué" : esc(x.etat)} : ${esc(x.texte)} ${lien(x.fichier)} · ${jourHeure(x.date)}</div>`;
 }
-const lieuCourt = (a) => (auBureau(a) ? (a.mission && a.commence ? "travaille" : "à son bureau") : ou(a).replace("mon bureau", "son bureau").replace(", je relis nos notes", "").replace(", en pause", ""));
-const allerAuBureau = (a) => { if (auBureau(a) || versBureau(a)) return; if (a.chemin.length) a.rappel = true; else partir(a, a.chezLui.L, a.chezLui.s, "retourne à son poste", "travaille"); };
-const voit = (a) => ouvert === a && vueA === "conv" && !P.hidden;
-function dire(a, t) {
-  a.conv.push({ de: "agent", t, h: new Date() });
-  if (!voit(a)) { a.nonLus = (a.nonLus || 0) + 1; notifier(a, t); }
-  majFil(a); majBadges();
+const filHtml = (a) => { const f = fil(a); return f.length ? f.map(bulleHtml).join("") : `<div class="vide-b">Pas encore d'échange avec ${esc(a.nom)}. Écris-lui en dessous : le QG prépare ton message, tu le colles dans ta session Claude adsmove.</div>`; };
+function marquerLu(a) { lu[a.id] = new Date().toISOString(); garder(); majBadges(); }
+async function copier(texte) { try { await navigator.clipboard.writeText(texte); return true; } catch { const t = document.createElement("textarea"); t.value = texte; document.body.append(t); t.select(); const ok = document.execCommand("copy"); t.remove(); return ok; } }
+async function preparer(a, texte) {
+  const m = a.id === "max" ? texte : `${a.nom}, ${texte}`;
+  const ok = await copier(m);
+  infoBulle(ok ? `Copié. Colle-le dans ta session Claude adsmove : ${a.id === "max" ? "Max s'en occupe" : `Max le transmet à ${a.nom}`}.` : "Copie impossible : sélectionne le texte et copie-le à la main.", ok);
 }
-function commencer(a) {
-  a.commence = true; a.minuteur = 16 + Math.random() * 8;
-  journal(a, `Commence : ${a.mission}`, "en cours");
-  dire(a, `Je suis à mon bureau, je commence : « ${a.mission} ». Je te dis quand c'est fini.`);
-}
-function terminer(a) {
-  journal(a, `Terminé : ${a.mission}`);
-  dire(a, `C'est fini pour « ${a.mission} ». Dans la vraie version, tu trouverais le résultat ici : fichier, lien ou brouillon à valider.${a.file.length ? " Je passe à la suite." : " Autre chose ?"}`);
-  a.mission = null; a.commence = false;
-  if (a.file.length) { a.mission = a.file.shift(); commencer(a); }
-}
-function accepter(a, texte) {
-  journal(a, `Mission reçue : ${texte}`, "en cours");
-  if (a.mission) { a.file.push(texte); return `Noté. Je termine d'abord « ${a.mission} », puis je m'y mets.`; }
-  a.mission = texte; a.commence = false;
-  if (auBureau(a)) { setTimeout(() => a.mission === texte && !a.commence && auBureau(a) && commencer(a), calme ? 0 : 1600); return "C'est noté. Je suis à mon bureau, je m'y mets tout de suite."; }
-  if (versBureau(a)) return "C'est noté. Je suis déjà en route vers mon bureau : je te préviens dès que je commence.";
-  const l = ou(a); allerAuBureau(a);
-  return `C'est noté. Là je suis ${l}, je file à mon bureau et je te préviens dès que je commence.`;
-}
-function repondre(a, texte, fichiers) {
-  const n = norme(texte), mots = n ? n.split(/\s+/).length : 0, pj = fichiers.length ? `${fichiers.length} fichier${fichiers.length > 1 ? "s" : ""}` : "";
-  if (pj) a.fichiers.push(...fichiers);
-  if (!n) return a.mission ? `Bien reçu (${pj}), je les ajoute à « ${a.mission} ».` : `Bien reçu (${pj}). Tu veux que j'en fasse quoi ?`;
-  if (a.brouillon) { const t = `${a.brouillon} : ${texte}`; a.brouillon = null; return accepter(a, t); }
-  if (/(^| )(ou es|ou t'es|t'es ou|tu es ou|es-tu ou|t'es a ton|tu es a ton|t'es au|tu es au|tu fais quoi (la|en ce moment|maintenant))/.test(n) || (/bureau|poste/.test(n) && /\?\s*$/.test(n)))
-    return (/bureau|poste/.test(n) ? (auBureau(a) ? "Oui, je suis à mon bureau." : `Non, je suis ${ou(a)}.`) : `Je suis ${ou(a)}.`) + (a.mission ? (a.commence ? ` Je travaille sur « ${a.mission} ».` : auBureau(a) ? "" : versBureau(a) ? ` J'arrive, et je commence « ${a.mission} ».` : ` J'y vais pour commencer « ${a.mission} ».`) : auBureau(a) ? " Je n'ai rien en cours pour toi." : "");
-  if (/(va|vas|retourne|file|rentre|reviens|go)( a| au)? (ton |a ton )?(bureau|poste)|au boulot|au travail/.test(n)) {
-    if (auBureau(a)) return "J'y suis déjà." + (a.mission ? ` Je suis sur « ${a.mission} ».` : " Qu'est-ce que je fais ?");
-    if (versBureau(a)) return "J'y vais, j'arrive dans un instant.";
-    const l = ou(a); allerAuBureau(a); return `Ok, j'y vais (là je suis ${l}).`;
-  }
-  if (/(annule|laisse tomber|oublie|arrete)/.test(n)) { if (!a.mission) return "Je n'ai rien en cours, rien à annuler."; const m = a.mission; a.mission = null; a.commence = false; journal(a, `Annulé : ${m}`); if (a.file.length) { a.mission = a.file.shift(); allerAuBureau(a); } return `D'accord, j'arrête « ${m} ».`; }
-  if (/(ca avance|t'en es ou|tu en es ou|ou en es|c'est fait|c'est pret|t'as fini|tu as fini|c'est fini)/.test(n))
-    return a.mission ? (a.commence ? `Je suis dessus : « ${a.mission} ». Ce n'est pas encore fini, je te préviens.` : `Pas encore commencé : je dois d'abord être à mon bureau (là je suis ${ou(a)}).`) : "Je n'ai rien en cours. Tu veux me confier quelque chose ?";
-  if (/(qui es-tu|qui es tu|t'es qui|tu sers a quoi|ton role|tu fais quoi)/.test(n)) return `Je suis ${a.nom}, ${a.titre.toLowerCase()}. ${a.fait}`;
-  if (mots <= 3 && /^(salut|hello|hey|bonjour|bonsoir|coucou|yo|cc)\b/.test(n)) return `Salut ! Je suis ${ou(a)}. Qu'est-ce que je peux faire pour toi ?`;
-  if (mots <= 3 && /^(merci|top|parfait|super|nickel|ok|okay|d'accord|ca marche|cool|genial)\b/.test(n)) return a.mission ? "Avec plaisir, je continue." : "Avec plaisir.";
-  if (mots < 3) { a.brouillon = texte; return "Tu peux m'en dire un peu plus ? Qu'est-ce que tu attends exactement ?"; }
-  return accepter(a, pj ? `${texte} (${pj})` : texte);
-}
-function envoyer(a, texte, fichiers = []) {
-  a.conv.push({ de: "moi", t: texte, f: fichiers, h: new Date() }); a.ecrit = true; majFil(a);
-  setTimeout(() => { a.ecrit = false; const r = repondre(a, texte, fichiers); if (r) dire(a, r); else majFil(a); }, calme ? 0 : 900 + Math.random() * 500);
-}
-const filHtml = (a) => a.conv.length ? a.conv.map((m) => m.de === "sys" ? `<div class="msg sys">${esc(m.t)}</div>` : `<div class="msg ${m.de}">${m.t ? `<p>${esc(m.t)}</p>` : ""}${m.f?.length ? `<div class="pj">${m.f.map((n) => `<span>${esc(n)}</span>`).join("")}</div>` : ""}${m.h ? `<time>${heure(m.h)}</time>` : ""}</div>`).join("") + (a.ecrit ? `<div class="msg agent pts"><i></i><i></i><i></i></div>` : "")
-  : `<div class="vide-b">Écris ta mission juste en dessous. ${esc(a.nom)} te répond ici, te pose des questions si besoin et te prévient quand il commence et quand il a fini. Tu peux glisser des fichiers.</div>`;
-const majFil = (a) => { if (!voit(a)) return; const f = $("#fil"); if (f) { f.innerHTML = filHtml(a); f.scrollTop = f.scrollHeight; } };
-const majJoints = () => { const j = $("#joints"); if (j) j.innerHTML = joints.map((n, i) => `<span>${esc(n)}<button type="button" data-act="retirer" data-i="${i}" aria-label="Retirer">×</button></span>`).join(""); };
-// notifications : un bandeau quand un agent écrit et qu'on n'a pas sa discussion ouverte, + compteurs
+function infoBulle(t, ok = true) { const n = document.createElement("div"); n.className = "notif info" + (ok ? "" : " rouge"); n.innerHTML = `<span><b>${ok ? "Message prêt" : "Oups"}</b><small>${esc(t)}</small></span>`; pile.prepend(n); setTimeout(() => { n.classList.add("part"); setTimeout(() => n.remove(), 400); }, 6000); }
+// notifications : au chargement et à chaque mise à jour du journal
 const pile = document.createElement("div"); pile.className = "notifs"; pile.setAttribute("aria-live", "polite"); document.body.append(pile);
-function notifier(a, t) {
+function notifier(x) {
+  const a = agentDe(x.de); if (!a) return;
   const n = document.createElement("button"); n.type = "button"; n.className = "notif"; n.dataset.act = "conv"; n.dataset.id = a.id; n.style.setProperty("--c", a.p.couleur);
+  const t = x.type === "demande" ? `J'ai besoin de toi : ${x.texte}` : x.type === "tache" ? `${x.etat === "fait" ? "Terminé" : "Bloqué"} : ${x.texte}` : x.texte;
   n.innerHTML = `<b class="av">${esc(a.nom[0])}</b><span><b>${esc(a.nom)}</b><small>${esc(t)}</small></span>`;
   pile.prepend(n); while (pile.children.length > 3) pile.lastChild.remove();
-  setTimeout(() => { n.classList.add("part"); setTimeout(() => n.remove(), 400); }, 7000);
+  setTimeout(() => { n.classList.add("part"); setTimeout(() => n.remove(), 400); }, 9000);
 }
 function majBadges() {
-  const total = AGENTS.reduce((s, a) => s + (a.nonLus || 0), 0), b = $("#nb-msg");
+  const total = AGENTS.reduce((s, a) => s + nonLus(a), 0), b = $("#nb-msg");
   b.textContent = total; b.hidden = !total; document.title = (total ? `(${total}) ` : "") + "adsmove · QG";
-  const c = $("#nb-conv"); if (c && ouvert?.conv) { c.textContent = ouvert.nonLus || ""; c.hidden = !ouvert.nonLus; }
-  if (vue === "messages") panneauMessages();
+  const c = $("#nb-conv"); if (c && ouvert?.obj) { const n = nonLus(ouvert); c.textContent = n || ""; c.hidden = !n; }
+  const d = ETAT.journal.length ? dernier("demande").filter((x) => x.etat === "ouverte").length : 0, bd = $("#nb-dem"); if (bd) { bd.textContent = d; bd.hidden = !d; }
 }
 function panneauMessages() {
-  const L = [...AGENTS].sort((x, y) => (y.conv.at(-1)?.h ?? 0) - (x.conv.at(-1)?.h ?? 0));
-  ouvrir(`${tete("Messages")}<h2>Discussions</h2><p class="lead">Une discussion par agent. Les nouvelles réponses arrivent aussi en notification en haut de l'écran.</p>
-    <div class="liste convs">${L.map((a) => { const m = a.conv.filter((x) => x.de !== "sys").at(-1); return `<button type="button" data-act="conv" data-id="${a.id}" style="--c:${a.p.couleur}"><b class="av">${esc(a.nom[0])}</b><span><b>${esc(a.nom)}</b><small>${m ? esc((m.de === "moi" ? "Toi : " : "") + (m.t || "fichiers")) : esc(a.titre)}</small></span>${a.nonLus ? `<em class="pastille">${a.nonLus}</em>` : m ? `<em>${heure(m.h)}</em>` : ""}</button>`; }).join("")}</div>`);
+  const der = (a) => fil(a).at(-1), L = [...AGENTS].sort((x, y) => (der(y) ? quand(der(y)) : 0) - (der(x) ? quand(der(x)) : 0));
+  ouvrir(`${tete("Messages")}<h2>Discussions</h2><p class="lead">Une discussion par agent : leurs messages, leurs demandes et leurs étapes de travail. Les nouveautés arrivent en notification.</p>
+    <div class="liste convs">${L.map((a) => { const m = der(a), n = nonLus(a); return `<button type="button" data-act="conv" data-id="${a.id}" style="--c:${a.p.couleur}"><b class="av">${esc(a.nom[0])}</b><span><b>${esc(a.nom)}</b><small>${m ? esc((m.de === "lucas" ? "Toi : " : "") + m.texte) : esc(a.titre)}</small></span>${n ? `<em class="pastille">${n}</em>` : m ? `<em>${jourHeure(m.date)}</em>` : ""}</button>`; }).join("")}</div>`);
 }
 function ficheAgent(a, sansVol, mode = "profil") {
-  ouvert = a; vueA = mode; joints = []; const mes = taches.filter((x) => x.agent === a.id).slice(0, 5), outils = `<div class="tags">${a.outils.map((o) => `<span class="tag">${esc(o)}</span>`).join("")}<span class="tag mono">${esc(a.modele)}</span></div>`;
+  ouvert = a; vueA = mode; const t = dernier("tache").filter((x) => x.de === a.id).slice(0, 6), outils = `<div class="tags">${a.outils.map((o) => `<span class="tag">${esc(o)}</span>`).join("")}<span class="tag mono">${esc(a.modele)}</span></div>`;
   if (mode === "conv") {
-    a.nonLus = 0;
-    ouvrir(`<div class="c-haut" style="--c:${a.p.couleur}"><button type="button" class="fermer" data-act="profil" data-id="${a.id}" aria-label="Retour au profil">←</button><b class="av">${esc(a.nom[0])}</b><span><b>${esc(a.nom)}</b><small id="etat-a">${esc(a.titre)} · ${esc(lieuCourt(a))}</small></span><button type="button" class="fermer" data-act="fermer" aria-label="Fermer">×</button></div>
+    ouvrir(`<div class="c-haut" style="--c:${a.p.couleur}"><button type="button" class="fermer" data-act="profil" data-id="${a.id}" aria-label="Retour au profil">←</button><b class="av">${esc(a.nom[0])}</b><span><b>${esc(a.nom)}</b><small id="etat-a">${esc(a.titre)} · ${esc(lieu(a))}</small></span><button type="button" class="fermer" data-act="fermer" aria-label="Fermer">×</button></div>
       ${outils}
       <div class="chat" style="--c:${a.p.couleur}"><div class="fil" id="fil">${filHtml(a)}</div>
-        <form class="ecrire" id="ecrire" autocomplete="off"><div class="pj" id="joints"></div>
-          <div class="rang"><label class="plus" title="Joindre des fichiers"><input type="file" id="fichiers" multiple hidden>+</label><input id="msg" maxlength="400" placeholder="Écrire à ${esc(a.nom)}…" aria-label="Message"><button type="submit" aria-label="Envoyer">↑</button></div></form>
-        <div class="depot">Dépose tes fichiers ici</div></div>
-      <p class="fine">Maquette : réponses simulées par des règles simples, fichiers envoyés nulle part.</p>`, true);
+        <form class="ecrire" id="ecrire" autocomplete="off"><div class="rang"><input id="msg" maxlength="1000" placeholder="Écrire à ${esc(a.nom)}…" aria-label="Message"><button type="submit" aria-label="Préparer le message">↑</button></div></form></div>
+      <p class="fine">Le QG ne peut pas encore parler à Claude directement (il faudrait un serveur). Ton message est copié : colle-le dans ta session Claude adsmove. Les fichiers aussi se déposent là-bas.</p>`, true);
     const f = $("#fil"); f.scrollTop = f.scrollHeight; if (matchMedia("(hover:hover)").matches) $("#msg").focus({ preventScroll: true });
+    marquerLu(a);
   } else {
-    ouvrir(`${tete(`Agent · ${esc(a.p.nom)}`)}
-      <div class="qui" style="--c:${a.p.couleur}"><b class="av">${esc(a.nom[0])}</b><div><h2>${esc(a.nom)}</h2><span id="etat-a">${esc(a.titre)} · ${esc(lieuCourt(a))}</span></div></div>
-      <button type="button" class="btn conv-btn" data-act="conv" data-id="${a.id}">Discuter avec ${esc(a.nom)}<em class="pastille" id="nb-conv" ${a.nonLus ? "" : "hidden"}>${a.nonLus || ""}</em></button>
+    const n = nonLus(a);
+    ouvrir(`${tete(`Agent · ${esc(a.p.nom)}${a.manager ? " · manager" : ""}`)}
+      <div class="qui" style="--c:${a.p.couleur}"><b class="av">${esc(a.nom[0])}</b><div><h2>${esc(a.nom)}</h2><span id="etat-a">${esc(a.titre)} · ${esc(lieu(a))}</span></div></div>
+      <button type="button" class="btn conv-btn" data-act="conv" data-id="${a.id}">Discuter avec ${esc(a.nom)}<em class="pastille" id="nb-conv" ${n ? "" : "hidden"}>${n || ""}</em></button>
       <p class="lead">${esc(a.fait)}</p>
       <h3>Outils</h3>${outils}
-      <h3>Tâches récentes</h3>${mes.length ? `<div class="liste">${mes.map(ligneTache).join("")}</div>` : `<div class="vide-b">Pas encore de tâche pour ${esc(a.nom)}.</div>`}
+      <h3>Tâches</h3>${t.length ? `<div class="liste">${t.map(ligneTache).join("")}</div>` : `<div class="vide-b">Pas encore de tâche pour ${esc(a.nom)}.</div>`}
       <h3>Se déclenche quand</h3><p class="lead">${esc(a.declencheur)}</p>
       <h3>Ce qu'il lit dans le cerveau</h3><div class="tags">${a.lit.map((n) => `<button type="button" class="tag mono" data-act="note" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div>`);
   }
   majBadges(); suivi = a; if (!sansVol) viser(a.obj.position, 16);
 }
-P.addEventListener("submit", (e) => { if (e.target.id !== "ecrire") return; e.preventDefault(); const t = $("#msg").value.trim(); if (!t && !joints.length) return; const f = joints; joints = []; $("#msg").value = ""; majJoints(); envoyer(ouvert, t, f); });
-P.addEventListener("change", (e) => { if (e.target.id !== "fichiers") return; joints.push(...[...e.target.files].map((x) => x.name)); e.target.value = ""; majJoints(); });
-for (const ev of ["dragenter", "dragover"]) P.addEventListener(ev, (e) => { if (!ouvert?.conv) return; e.preventDefault(); P.classList.add("glisse"); });
-P.addEventListener("dragleave", (e) => { if (!P.contains(e.relatedTarget)) P.classList.remove("glisse"); });
-P.addEventListener("drop", (e) => { if (!ouvert?.conv) return; e.preventDefault(); P.classList.remove("glisse"); const f = [...e.dataTransfer.files].map((x) => x.name); if (vueA !== "conv") ficheAgent(ouvert, true, "conv"); joints.push(...f); majJoints(); $("#msg")?.focus(); });
-addEventListener("dragover", (e) => e.preventDefault()); addEventListener("drop", (e) => e.preventDefault());
+P.addEventListener("submit", (e) => { if (e.target.id !== "ecrire") return; e.preventDefault(); const t = $("#msg").value.trim(); if (!t) return; $("#msg").value = ""; preparer(ouvert, t); });
+// rechargement du journal toutes les 60 s : les nouveautés deviennent des notifications
+let vus = new Set(ETAT.journal.map((x) => x.date + x.de + x.texte));
+async function rafraichir() {
+  try { const e = await charger(); if (e.maj === ETAT.maj) return; ETAT.journal = e.journal; ETAT.notes = e.notes;
+    for (const x of ETAT.journal) { const k = x.date + x.de + x.texte; if (!vus.has(k)) { vus.add(k); const a = agentDe(x.de); if (a && pourLucas(x) && !(ouvert === a && vueA === "conv" && !P.hidden)) notifier(x); } }
+    majBadges(); if (ouvert?.obj && vueA === "conv" && !P.hidden) { const f = $("#fil"); f.innerHTML = filHtml(ouvert); f.scrollTop = f.scrollHeight; marquerLu(ouvert); } else if (vue === "taches") panneauTaches(); else if (vue === "messages") panneauMessages();
+  } catch {}
+}
+setInterval(rafraichir, 60000); addEventListener("focus", rafraichir);
+// au chargement : les non-lus en notification (les 3 plus récents)
+setTimeout(() => AGENTS.flatMap((a) => fil(a).filter((x) => pourLucas(x) && (!lu[a.id] || quand(x) > new Date(lu[a.id])))).sort((a, b) => quand(a) - quand(b)).slice(-3).forEach(notifier), 1200);
 function fichePole(p) {
-  ouvert = p; const A = AGENTS.filter((a) => a.pole === p.id), ici = AGENTS.filter((a) => a.ici.L === p.lot && !a.chemin.length);
+  ouvert = p; const A = AGENTS.filter((a) => a.pole === p.id).sort((x, y) => y.manager - x.manager), ici = AGENTS.filter((a) => a.ici.L === p.lot && !a.chemin.length);
+  const liste = p.cafe ? ici : A;
   ouvrir(`${tete(p.vide ? "Terrain" : "Pôle")}<h2>${esc(p.nom)}</h2><p class="lead">${esc(p.role)}</p>
-    ${p.vide ? `<div class="vide-b"><b>Terrain à bâtir</b>Dis-moi quel pôle créer ici : je construis le bâtiment et j'y installe ses agents.</div>`
-      : `<h3>${p.cafe ? "En pause maintenant" : "Agents"}</h3>${(p.cafe ? ici : A).length ? `<div class="liste">${(p.cafe ? ici : A).map((a) => `<button type="button" data-act="agent" data-id="${a.id}" style="--c:${a.p.couleur}"><i class="pt"></i><span><b>${esc(a.nom)}</b><small>${esc(a.titre)}</small></span><em>${esc(a.etat)}</em></button>`).join("")}</div>` : `<div class="vide-b">Personne pour l'instant.</div>`}`}`);
+    ${p.vide ? `<div class="vide-b"><b>Terrain à bâtir</b>Dis à Max quel pôle créer ici : il construit le bâtiment et y installe l'équipe.</div>`
+      : `<h3>${p.cafe ? "Ici maintenant" : "Équipe"}</h3>${liste.length ? `<div class="liste">${liste.map((a) => `<button type="button" data-act="agent" data-id="${a.id}" style="--c:${a.p.couleur}"><i class="pt"></i><span><b>${esc(a.nom)}${a.manager ? " · manager" : ""}</b><small>${esc(a.titre)}</small></span><em>${occupe(a) ? "au travail" : "disponible"}</em></button>`).join("")}</div>` : `<div class="vide-b">Personne pour l'instant.</div>`}`}`);
   suivi = null; viser(p.lot.centre, 34);
 }
 function panneauTaches() {
-  ouvrir(`${tete("Historique")}<h2>Tâches</h2><p class="lead">Tout ce que font les agents est noté ici, avec l'heure. Dans la vraie version, chaque ligne s'ouvre sur le détail : ce que l'agent a lu, cherché et produit.</p>
-    ${taches.length ? `<div class="liste">${taches.map(ligneTache).join("")}</div>` : `<div class="vide-b">Aucune tâche pour l'instant.</div>`}<p class="fine">Activité simulée pour la maquette.</p>`);
+  const T = dernier("tache"), D = dernier("demande").filter((x) => x.etat === "ouverte"), enCours = T.filter((x) => x.etat === "en cours" || x.etat === "bloqué"), finies = T.filter((x) => x.etat === "fait" || x.etat === "annulé");
+  ouvrir(`${tete("Journal réel")}<h2>Tâches</h2><p class="lead">Ce que font vraiment les agents, d'après leur journal. Clique une ligne pour ouvrir la discussion.</p>
+    <h3>Ce qu'on attend de toi <em class="pastille" ${D.length ? "" : "hidden"}>${D.length}</em></h3>${D.length ? `<div class="liste">${D.map((x) => { const a = agentDe(x.de); return `<button type="button" data-act="conv" data-id="${x.de}" style="--c:${a?.p.couleur}"><i class="pt"></i><span><b>${esc(x.texte)}</b><small>${esc(a?.nom ?? x.de)}${x.pourquoi ? " · " + esc(x.pourquoi) : ""}</small></span><em>${jourHeure(x.date)}</em></button>`; }).join("")}</div>` : `<div class="vide-b">Rien pour l'instant.</div>`}
+    <h3>En cours</h3>${enCours.length ? `<div class="liste">${enCours.map(ligneTache).join("")}</div>` : `<div class="vide-b">Aucune tâche en cours.</div>`}
+    <h3>Terminées</h3>${finies.length ? `<div class="liste">${finies.map(ligneTache).join("")}</div>` : `<div class="vide-b">Rien de terminé pour l'instant.</div>`}`);
 }
 function panneauCerveau(nom) {
   const n = nom && NOTES.find((x) => x.f === nom);
@@ -262,18 +245,13 @@ document.addEventListener("click", (e) => {
   if (a === "cerveau") onglet("cerveau");
   if (a === "pole") { onglet("bureau", true); fichePole(POLES.find((p) => p.id === el.dataset.id)); }
   if (a === "libre") { onglet("bureau", true); fichePole(libres[tourLibre++ % libres.length]); }
-  if (a === "agent") { onglet("bureau", true); ficheAgent(AGENTS.find((x) => x.id === el.dataset.id)); }
-  if (a === "conv" || a === "profil") { const ag = AGENTS.find((x) => x.id === el.dataset.id); if (el.classList.contains("notif")) el.remove(); onglet("bureau", true); ficheAgent(ag, a === "profil" || ouvert === ag, a); }
+  if (a === "agent") { onglet("bureau", true); ficheAgent(agentDe(el.dataset.id)); }
+  if (a === "conv" || a === "profil") { const ag = agentDe(el.dataset.id); if (!ag) return; if (el.classList.contains("notif")) el.remove(); onglet("bureau", true); ficheAgent(ag, a === "profil" || ouvert === ag, a); }
   if (a === "note") { onglet("cerveau", true); panneauCerveau(el.dataset.n); }
-  if (a === "retirer") { joints.splice(+el.dataset.i, 1); majJoints(); }
 });
-// barre du bas : on écrit, le bon agent est choisi tout seul (règles simples pour la maquette ; dans la vraie version, c'est Max qui décide)
-$("#mission").addEventListener("submit", (e) => {
-  e.preventDefault(); const t = $("#m-texte").value.trim(); if (!t) return;
-  const a = AGENTS.find((x) => x.id === (ROUTES.find(([r]) => r.test(t))?.[1] ?? "max")); $("#m-texte").value = "";
-  if (a.id !== "max") a.conv.push({ de: "sys", t: `Max a confié cette mission à ${a.nom}` });
-  onglet("bureau", true); ficheAgent(a, false, "conv"); envoyer(a, t);
-});
+// barre du bas : un message pour Max, qui le confie au bon agent
+$("#mission").addEventListener("submit", (e) => { e.preventDefault(); const t = $("#m-texte").value.trim(); if (!t) return; $("#m-texte").value = ""; preparer(agentDe("max"), t); });
+majBadges();
 
 // clic et survol dans la scène
 const rayon = new THREE.Raycaster(), souris = new THREE.Vector2(), bulle = $("#bulle"), ecran = new THREE.Vector3(); let bas = null, vise = null;
@@ -288,7 +266,7 @@ function toucher(e) {
 }
 canvas.addEventListener("pointerdown", (e) => { bas = [e.clientX, e.clientY]; suivi = null; vol = null; });
 canvas.addEventListener("pointerup", (e) => { if (!bas || Math.hypot(e.clientX - bas[0], e.clientY - bas[1]) > 6) return; const h = toucher(e); if (!h) return; if (h.agent) { onglet("bureau", true); ficheAgent(h.agent); } else if (h.pole) { onglet("bureau", true); fichePole(h.pole); } else onglet("cerveau"); });
-canvas.addEventListener("pointermove", (e) => { if (e.buttons) { vise = null; return (bulle.hidden = true); } const h = toucher(e); vise = h?.agent ?? null; canvas.style.cursor = h ? "pointer" : ""; bulle.hidden = !vise; if (vise) { bulle.textContent = `${vise.nom} · ${vise.etat}`; bulle.style.left = e.clientX + "px"; bulle.style.top = e.clientY + "px"; } });
+canvas.addEventListener("pointermove", (e) => { if (e.buttons) { vise = null; return (bulle.hidden = true); } const h = toucher(e); vise = h?.agent ?? null; canvas.style.cursor = h ? "pointer" : ""; bulle.hidden = !vise; if (vise) { bulle.textContent = `${vise.nom} · ${lieu(vise)}`; bulle.style.left = e.clientX + "px"; bulle.style.top = e.clientY + "px"; } });
 canvas.addEventListener("pointerleave", () => { bulle.hidden = true; vise = null; });
 canvas.addEventListener("wheel", () => { vol = null; suivi = null; }, { passive: true });
 // clavier : flèches ou ZQSD / WASD pour se déplacer, A / E pour tourner
@@ -309,7 +287,7 @@ let compo = null;
 try { compo = new EffectComposer(rendu); compo.addPass(new RenderPass(scene, cam)); compo.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.14, 0.5, 0.93)); compo.addPass(new OutputPass()); } catch { compo = null; }
 function taille() { const w = innerWidth, h = innerHeight; rendu.setSize(w, h, false); compo?.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }
 addEventListener("resize", taille); taille();
-const horloge = new THREE.Clock(), decal = new THREE.Vector3(); let dernier = "";
+const horloge = new THREE.Clock(), decal = new THREE.Vector3(); let compteVu = "";
 function boucle() {
   const dt = Math.min(horloge.getDelta(), 0.05), t = horloge.elapsedTime;
   if (!calme) { noyau.rotation.y = t * 0.35; noyau.rotation.x = t * 0.18; cage.rotation.y = -t * 0.12; noyau.position.y = cage.position.y = 2.9 + Math.sin(t * 1.1) * 0.12; }
@@ -321,10 +299,10 @@ function boucle() {
   { const d = cam.position.distanceTo(ctrl.target), n = Math.max(0.3, d / 30); if (Math.abs(n - cam.near) > n * 0.08) { cam.near = n; cam.far = 1400; cam.updateProjectionMatrix(); } }
   // on reste dans le périmètre de la ville, sans jamais changer l'angle de vue : la caméra suit le même décalage que son point de visée
   { const c = ctrl.target, r = Math.hypot(c.x, c.z), k = r > ville.R ? ville.R / r : 1; decal.set(c.x * k - c.x, (vol ? c.y : 0.8) - c.y, c.z * k - c.z); if (decal.lengthSq() > 1e-8) { c.add(decal); cam.position.add(decal); } }
-  const cible = vise ?? (ouvert?.conv ? ouvert : null); halo.visible = !!cible; if (cible) { halo.position.set(cible.obj.position.x, cible.obj.position.y + 0.025, cible.obj.position.z); halo.scale.setScalar(vise ? 1.15 + Math.sin(t * 5) * 0.08 : 1); }
-  const actifs = AGENTS.filter((a) => a.etat !== "en pause").length, txt = `${AGENTS.length} agents · ${actifs} actifs`;
-  if (txt !== dernier) { $("#compte").textContent = dernier = txt; if (ouvert?.cafe) fichePole(ouvert); }
-  if (ouvert?.conv) { const e = $("#etat-a"), v = `${ouvert.titre} · ${lieuCourt(ouvert)}`; if (e && e.textContent !== v) e.textContent = v; }
+  const cible = vise ?? (ouvert?.obj ? ouvert : null); halo.visible = !!cible; if (cible) { halo.position.set(cible.obj.position.x, cible.obj.position.y + 0.025, cible.obj.position.z); halo.scale.setScalar(vise ? 1.15 + Math.sin(t * 5) * 0.08 : 1); }
+  const actifs = AGENTS.filter(occupe).length, txt = `${AGENTS.length} agents · ${actifs} au travail`;
+  if (txt !== compteVu) { $("#compte").textContent = compteVu = txt; if (ouvert?.cafe) fichePole(ouvert); }
+  if (ouvert?.obj) { const e = $("#etat-a"), v = `${ouvert.titre} · ${lieu(ouvert)}`; if (e && e.textContent !== v) e.textContent = v; }
   if (compo) compo.render(); else rendu.render(scene, cam);
   requestAnimationFrame(boucle);
 }
