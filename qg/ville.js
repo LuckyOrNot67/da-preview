@@ -82,7 +82,7 @@ export async function construire(scene, { POLES, AGENTS, NOTES }) {
   const nbAgents = (p) => AGENTS.filter((a) => a.pole === p.id).length, sous = (p) => (p.cafe ? "pause" : `${nbAgents(p)} agent${nbAgents(p) > 1 ? "s" : ""}`);
   const C = lots.get("0,0"); C.cerveau = true; C.nom = "Cerveau"; const cerveau = B.batirCerveau(C, ctx, NOTES.length);
   for (const p of POLES) { const L = lots.get(cle(p.terrain)); L.pole = p; p.lot = L;
-    if (p.vide) B.batirChantier(L, ctx); else { ({ prospection: B.batirProspection, suivi: B.batirProspection, identite: B.batirIdentite, direction: B.batirDirection, cafe: B.batirCafe })[p.id]?.(L, p, ctx, sous(p)); for (const x of [-8, -4.6, 4.6, 8]) B.arbre(L.g, x, 7.62, 0.62); lien(L.centre.clone().setY(0).normalize().multiplyScalar(9), L.centre, p.couleur, 0.3, 0.45); } }
+    if (p.vide) B.batirChantier(L, ctx); else { ({ prospection: B.batirProspection, suivi: B.batirProspection, technique: B.batirDirection, identite: B.batirIdentite, direction: B.batirDirection, cafe: B.batirCafe })[p.id]?.(L, p, ctx, sous(p)); for (const x of [-8, -4.6, 4.6, 8]) B.arbre(L.g, x, 7.62, 0.62); lien(L.centre.clone().setY(0).normalize().multiplyScalar(9), L.centre, p.couleur, 0.3, 0.45); } }
   for (const d of DECOR) { const L = lots.get(cle(d.terrain)); if (d.genre === "parc") B.batirParc(L); else B.batirParking(L, ctx, voiture); }
   // arbres semés dans les espaces vides, loin des ruelles
   { const g = new THREE.Group(); scene.add(g); let n = 0; for (let k = 0; k < 900 && n < 75; k++) { const a = alea() * TAU, r = Math.sqrt(alea()) * (Rf(a) - AXE - 5), [x, z] = pol(a, r); if ([...lots.values()].some((L) => Math.abs(x - L.centre.x) < 15 && Math.abs(z - L.centre.z) < 13)) continue; B.arbre(g, x, z, 0.8 + alea() * 0.5); n++; } }

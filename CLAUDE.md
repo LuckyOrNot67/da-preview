@@ -13,6 +13,10 @@ Tout tourne sur l'abonnement Claude Max de Lucas : jamais de clé API, jamais de
 | Identité | `iris` | `tom` (site), `zoe` (application), `nino` (réseaux et contenus) |
 | Prospection | `hugo` | `lea` (recherche et qualification), `ines` (rédaction des e-mails) |
 | Suivi commercial | `paul` | `lina` (CRM et relances) |
+| Technique | `axel` | `sam` (QG), `malo` (outils, automatisations, envoi des e-mails) |
+
+**Chacun son métier** (règle de Lucas) : ne confie jamais un travail hors du domaine d'un agent. Code et outils internes = Technique.
+Un besoin d'un autre domaine passe par le manager de ce pôle ; l'élément créé est rangé dans le cerveau. Voir `cerveau/regles/organisation.md`.
 
 Quand Lucas écrit :
 1. Il nomme un agent (« Léa, … », « @lea … ») → lance ce sous-agent avec son message, tel quel.
