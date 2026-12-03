@@ -181,7 +181,7 @@ function fermer() { P.hidden = true; P.classList.remove("conv"); ouvert = null; 
 // ---------- Discussion ----------
 // Ce que Lucas écrit ici part dans le dépôt (entreprise/boite/). Les agents ne tournent que dans une session Claude :
 // Max lit la boîte au début de chaque session, répond et fait suivre. La réponse revient ici.
-const enAttente = `<time class="attente">envoyé · Max passe toutes les heures (à h 20)</time>`;
+const enAttente = `<time class="attente">envoyé · Max répond dans quelques minutes</time>`;
 function formReponse(q) { return `<form class="repondre" data-q="${esc(q.id)}" data-a="${esc(q.de)}" autocomplete="off"><input name="r" maxlength="1000" placeholder="Ta réponse…" aria-label="Ta réponse">${q.type === "demande" ? `<label class="plus" title="Envoyer un fichier"><input type="file" name="f" hidden>+</label>` : ""}<button type="submit" aria-label="Envoyer">↑</button></form>`; }
 function carteQuestion(q, avecQui) {
   const a = agentDe(q.de), fini = repondu(q) || q.etat !== "ouverte";
@@ -193,14 +193,14 @@ function bulleHtml(x) {
   if (x.type === "message" || x.type === "rapport") return `<div class="msg agent">${x.type === "rapport" ? `<small class="de">Rapport de ${esc(nomDe(x.de))}</small>` : ""}<p>${esc(x.texte)}</p>${lien(x.fichier)}<time>${jourHeure(x.date)}</time></div>`;
   return `<div class="msg sys">${x.etat === "en cours" ? "Commence" : x.etat === "fait" ? "Terminé" : x.etat === "bloqué" ? "Bloqué" : esc(x.etat)} : ${esc(x.texte)} ${lien(x.fichier)} · ${jourHeure(x.date)}</div>`;
 }
-const filHtml = (a) => { const f = fil(a).map(bulleHtml).join(""); return f || `<div class="vide-b">Pas encore d'échange avec ${esc(a.nom)}. Écris-lui en dessous ou glisse un fichier : ${esc(a.nom)} le recevra à la prochaine relève de Max (toutes les heures).</div>`; };
+const filHtml = (a) => { const f = fil(a).map(bulleHtml).join(""); return f || `<div class="vide-b">Pas encore d'échange avec ${esc(a.nom)}. Écris-lui en dessous ou glisse un fichier : ${esc(a.nom)} le recevra tout de suite.</div>`; };
 function marquerLu(a) { lu[a.id] = new Date().toISOString(); garder(); majBadges(); }
 function infoBulle(t, ok = true) { const n = document.createElement("div"); n.className = "notif info" + (ok ? "" : " rouge"); n.innerHTML = `<span><b>${ok ? "Envoyé" : "Oups"}</b><small>${esc(t)}</small></span>`; pile.prepend(n); setTimeout(() => { n.classList.add("part"); setTimeout(() => n.remove(), 400); }, 6000); }
 function rafraichirVue() {
   if (ouvert?.obj && vueA === "conv" && !P.hidden) { const f = $("#fil"), bas = f.scrollHeight - f.scrollTop - f.clientHeight < 40; f.innerHTML = filHtml(ouvert); if (bas) f.scrollTop = f.scrollHeight; }
   else if (vue === "plan") panneauPlan(); else if (vue === "taches") panneauTaches(); else if (vue === "messages") panneauMessages();
 }
-async function ecrireA(a, texte) { await boiter({ type: "message", a: a.id, texte }); rafraichirVue(); infoBulle(`${a.id === "max" ? "Max le lira" : `Max transmettra à ${a.nom}`} à sa prochaine relève (toutes les heures, à h 20).`); }
+async function ecrireA(a, texte) { await boiter({ type: "message", a: a.id, texte }); rafraichirVue(); infoBulle(`${a.id === "max" ? "Max le lira" : `Max transmettra à ${a.nom}`} dans quelques minutes.`); }
 async function fichiersA(a, liste, id) {
   for (const f of liste) { infoBulle(`Envoi de ${f.name}…`); try { const c = await envoyerFichier(f); if (c) await boiter({ type: "fichier", a: a.id, id, texte: f.name, fichier: c }); } catch {} }
   rafraichirVue();
@@ -254,7 +254,7 @@ function ficheAgent(a, sansVol, mode = "profil") {
       <div class="chat" style="--c:${a.p.couleur}"><div class="fil" id="fil">${filHtml(a)}</div>
         <form class="ecrire" id="ecrire" autocomplete="off"><div class="rang"><label class="plus" title="Envoyer des fichiers"><input type="file" id="fichiers" multiple hidden>+</label><input id="msg" maxlength="1000" placeholder="Écrire à ${esc(a.nom)}…" aria-label="Message"><button type="submit" aria-label="Envoyer">↑</button></div></form>
         <div class="depot">Dépose tes fichiers ici</div></div>
-      <p class="fine">${esc(a.nom)} reçoit ton message à la prochaine relève : Max passe toutes les heures (à h 20).</p>`, true);
+      <p class="fine">${esc(a.nom)} reçoit ton message tout de suite : Max répond ici en quelques minutes.</p>`, true);
     const f = $("#fil"); f.scrollTop = f.scrollHeight; if (matchMedia("(hover:hover)").matches) $("#msg").focus({ preventScroll: true });
     marquerLu(a);
   } else {
@@ -287,7 +287,7 @@ async function rafraichir() {
     majBadges(); rafraichirVue(); if (ouvert?.obj && vueA === "conv" && !P.hidden) marquerLu(ouvert);
   } catch {}
 }
-setInterval(rafraichir, 30000); addEventListener("focus", rafraichir);
+setInterval(rafraichir, 20000); addEventListener("focus", rafraichir);
 // au chargement : les non-lus en notification (les 3 plus récents)
 setTimeout(() => AGENTS.flatMap((a) => fil(a).filter((x) => pourLucas(x) && (!lu[a.id] || quand(x) > new Date(lu[a.id])))).sort((a, b) => quand(a) - quand(b)).slice(-3).forEach(notifier), 1200);
 function fichePole(p) {

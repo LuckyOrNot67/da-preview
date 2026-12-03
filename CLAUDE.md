@@ -52,7 +52,7 @@ demander avant toute action irréversible ou tout achat ; jamais « partenaire A
 
 - Dépôt **public** `LuckyOrNot67/da-preview` (Lucas l'a repassé en public le 2026-12-03), publié par GitHub Pages depuis `main`.
   Le QG se lit sans clé ; la clé GitHub de Lucas (dans son navigateur) ne sert qu'à envoyer.
-- Relève automatique : une tâche programmée relance Max dans cette session toutes les heures (h 20) pour traiter la boîte du QG.
+- Réponse instantanée : `.github/workflows/max.yml` lance Max (Claude Code, abonnement Max via le secret CLAUDE_CODE_OAUTH_TOKEN) dès qu'un fichier arrive dans `entreprise/boite/`. Filet de secours : une relève programmée toutes les heures (h 20) dans cette session.
 - Vérification locale : `python3 -m http.server 4400` à la racine, puis Playwright (Chromium déjà installé ;
   pour le QG en 3D : `--use-gl=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`).
 - Parties communes du site : `python3 outils/construire.py`. Infos entreprise : `outils/entreprise.json`. Points ouverts : `A_COMPLETER.md`.
