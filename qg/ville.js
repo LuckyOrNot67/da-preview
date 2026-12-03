@@ -1,13 +1,12 @@
-// QG adsmove · la ville : un socle flottant, un quadrillage de rues, un terrain par pôle, des trottoirs, des passages piétons,
-// des voitures habillées qui roulent à droite et laissent passer les piétons.
+// QG adsmove · la ville : un socle rond qui flotte. Le cerveau au centre, les pôles en couronne autour, les terrains à bâtir
+// sur la couronne extérieure. Une esplanade piétonne au milieu, un seul boulevard circulaire pour les voitures.
 import { THREE, M, plat, lum, boite, cyl, dalle, profil, tex, image, photo, logoTexture, alea } from "./kit.js";
 import * as B from "./batiments.js";
-import { POLES, DECOR, CERVEAU, COLONNES, RANGS, NOTES, AGENTS } from "./donnees.js";
+import { POLES, DECOR, NOTES, AGENTS } from "./donnees.js";
 
-export const PX = 26, PZ = 22, ROUTE = 6;
-const cle = (t) => t.join(",");
-export const centreTerrain = ([c, r]) => new THREE.Vector3((c - (COLONNES - 1) / 2) * PX, 0, (r - (RANGS - 1) / 2) * PZ);
-const axeX = (k) => (k - COLONNES / 2) * PX, axeZ = (j) => (j - RANGS / 2) * PZ;
+const RAYONS = [0, 36, 72], NOMBRE = [1, 6, 12], cle = (t) => t.join(",");
+/** place [couronne, rang] : 0 = centre, 1 = pôles, 2 = extérieur */
+export const centreTerrain = ([c, i]) => { const a = ((c === 1 ? 30 + 60 * i : 15 + 30 * i) * Math.PI) / 180; return new THREE.Vector3(Math.sin(a) * RAYONS[c], 0, Math.cos(a) * RAYONS[c]); };
 
 // voiture habillée adsmove (4,3 m) : carrosserie blanche, bande noire en diagonale, touche de couleur
 export function voiture(accent) {
@@ -43,71 +42,63 @@ export async function construire(scene) {
     fenetres: tex(256, 512, (g, w, h) => { g.fillStyle = "#07070A"; g.fillRect(0, 0, w, h); for (let r = 0; r < 14; r++) for (let c = 0; c < 6; c++) { const a = Math.random(); g.fillStyle = a < 0.3 ? "#FFE4B8" : a < 0.42 ? "#CFE0FF" : "#14141A"; g.fillRect(12 + c * 40, 14 + r * 34, 30, 22); } }),
     baie: tex(96, 240, (g, w, h) => { g.fillStyle = "#07070A"; g.fillRect(0, 0, w, h); for (let r = 0; r < 20; r++) { g.fillStyle = "#17171B"; g.fillRect(6, 6 + r * 11.6, w - 12, 8); for (let c = 0; c < 6; c++) if (Math.random() < 0.55) { g.fillStyle = ["#3DDC97", "#F4F4F2", "#3DA9FC", "#FF7A45"][Math.floor(Math.random() * 4)]; g.fillRect(12 + c * 9, 9 + r * 11.6, 4, 2); } } }) };
 
-  // ---------- Socle et rues ----------
-  const W = COLONNES * PX + ROUTE + 5, D = RANGS * PZ + ROUTE + 5;
-  const asphalte = new THREE.MeshStandardMaterial({ roughness: 0.92, map: tex(256, 256, (g) => { g.fillStyle = "#131316"; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * 0.045})`; g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2); } }, [W / 8, D / 8]) });
-  scene.add(dalle(W, D, 1.2, 5, asphalte, 0));
-  scene.add(dalle(W + 0.5, D + 0.5, 0.3, 5.2, M("#D9D9D6"), -0.05)); // bordure claire du socle
-  [["#26262C", 0.985, 2.2], ["#1E1E23", 0.93, 2.6], ["#17171B", 0.8, 3], ["#101013", 0.58, 3.6]].reduce((y, [c, k, h]) => { const m = dalle(W * k, D * k, h, 5, plat(c), y); m.castShadow = false; scene.add(m); return y - h; }, -1.2);
-  const tirets = tex(32, 128, (g) => { g.clearRect(0, 0, 32, 128); g.fillStyle = "#D9D9D6"; g.fillRect(8, 0, 16, 64); });
-  const trait = (x, z, w, d, n, t = tirets) => { const m = t.clone(); m.wrapS = m.wrapT = THREE.RepeatWrapping; m.repeat.set(1, n); if (w > d) { m.rotation = Math.PI / 2; m.center.set(0.5, 0.5); } m.needsUpdate = true; const p = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ map: m, transparent: true, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2 })); p.rotation.x = -Math.PI / 2; p.position.set(x, 0.012, z); p.receiveShadow = true; scene.add(p); };
-  for (let k = 0; k <= COLONNES; k++) trait(axeX(k), 0, 0.3, RANGS * PZ, (RANGS * PZ) / 3);
-  for (let j = 0; j <= RANGS; j++) trait(0, axeZ(j), COLONNES * PX, 0.3, (COLONNES * PX) / 3);
-  for (let k = 0; k <= COLONNES; k++) for (let j = 0; j <= RANGS; j++) { const c = boite(ROUTE, 0.02, ROUTE, asphalte, axeX(k), 0.008, axeZ(j)); c.castShadow = false; scene.add(c); } // carrefours sans tirets
-  const zebre = tex(128, 32, (g) => { g.clearRect(0, 0, 128, 32); g.fillStyle = "#E4E4E0"; for (let i = 0; i < 7; i++) g.fillRect(4 + i * 18, 0, 10, 32); }), zebreV = tex(32, 128, (g) => { g.clearRect(0, 0, 32, 128); g.fillStyle = "#E4E4E0"; for (let i = 0; i < 7; i++) g.fillRect(0, 4 + i * 18, 32, 10); });
-  const passage = (x, z, vertical) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(vertical ? 2.6 : ROUTE - 0.3, vertical ? ROUTE - 0.3 : 2.6), new THREE.MeshStandardMaterial({ map: vertical ? zebreV : zebre, transparent: true, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -4 })); p.rotation.x = -Math.PI / 2; p.position.set(x, 0.02, z); p.receiveShadow = true; scene.add(p); };
+  // ---------- Socle rond ----------
+  const R = 92, RB = 53, ESP = 22;
+  const grain = (c, n) => new THREE.MeshStandardMaterial({ roughness: 0.92, map: tex(256, 256, (g) => { g.fillStyle = c; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 2200; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * 0.04})`; g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2); } }, [n, n]) });
+  const disque = (rh, rb, h, mat, y) => { const m = cyl(rh, rb, h, mat, 0, y - h / 2, 0, 128); m.castShadow = false; m.receiveShadow = true; scene.add(m); return m; };
+  disque(R, R, 1.2, grain("#1B1B20", 24), 0); disque(R + 0.3, R + 0.3, 0.3, M("#D9D9D6"), -0.05);
+  [["#26262C", 0.985, 0.92, 2.4], ["#1E1E23", 0.92, 0.76, 3], ["#17171B", 0.76, 0.5, 3.6], ["#101013", 0.5, 0.18, 4.4]].reduce((y, [c, k0, k1, h]) => { disque(R * k0, R * k1, h, plat(c), y); return y - h; }, -1.2);
+  let rang = 0; const anneau = (r0, r1, mat, seg = 160) => { const m = new THREE.Mesh(new THREE.RingGeometry(r0, r1, seg), mat); mat.polygonOffset = true; mat.polygonOffsetFactor = -(++rang); mat.polygonOffsetUnits = -rang; m.rotation.x = -Math.PI / 2; m.position.y = 0.004 + rang * 0.002; m.receiveShadow = true; scene.add(m); return m; };
+  const clair = () => M("#D9D9D6", { roughness: 0.8 });
+  anneau(0, ESP, grain("#25252B", 10)); anneau(ESP, ESP + 0.22, clair()); // esplanade piétonne autour du cerveau
+  anneau(RB - 3.4, RB + 3.4, M("#C9C9C6")); anneau(RB - 3, RB + 3, grain("#111114", 1)); anneau(RB - 2.82, RB - 2.7, clair()); anneau(RB + 2.7, RB + 2.82, clair()); // boulevard
+  { const n = 84, mat = clair(); mat.polygonOffset = true; mat.polygonOffsetFactor = mat.polygonOffsetUnits = -20; for (let k = 0; k < n; k++) { const a = (k / n) * 6.2832, t = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 1.7), mat); t.rotation.set(-Math.PI / 2, a + Math.PI / 2, 0, "YXZ"); t.position.set(Math.sin(a) * RB, 0.03, Math.cos(a) * RB); t.receiveShadow = true; scene.add(t); } }
+  anneau(R - 1.2, R - 1.0, clair());
+  // les liens du schéma : du cerveau vers chaque pôle, puis vers les terrains de la couronne extérieure
+  const lien = (a, b, c, w, i) => { const d = b.clone().sub(a), l = d.length(), m = boite(w, 0.02, l, lum(c, i), (a.x + b.x) / 2, 0.05, (a.z + b.z) / 2); m.rotation.y = Math.atan2(d.x, d.z); m.castShadow = false; scene.add(m); };
 
-  // ---------- Terrains, trottoirs, graphe des piétons ----------
+  // ---------- Terrains, graphe des piétons ----------
   const lots = new Map(), noeuds = new Map(), liens = new Map(), clic = [];
   const N = (id, v) => { noeuds.set(id, v); liens.set(id, []); }, lier = (a, b, cross) => { const d = noeuds.get(a).distanceTo(noeuds.get(b)); liens.get(a).push({ vers: b, d, cross }); liens.get(b).push({ vers: a, d, cross }); };
-  const trottoir = M("#2A2A31"), bordure = M("#C9C9C6");
-  for (let c = 0; c < COLONNES; c++) for (let r = 0; r < RANGS; r++) {
+  const trottoir = M("#2A2A31"), bordure = M("#C9C9C6"), COINS = [["NO", -9.25, -7.45], ["NE", 9.25, -7.45], ["SO", -9.25, 7.0], ["SE", 9.25, 7.0]];
+  for (let k = 0; k < 12; k++) { const a = (k / 12) * 6.2832; N("E" + k, new THREE.Vector3(Math.sin(a) * 19.6, 0.02, Math.cos(a) * 19.6)); }
+  for (let k = 0; k < 12; k++) lier("E" + k, "E" + ((k + 1) % 12));
+  const plusProche = (v) => { let m = 1e9, r = 0; for (let k = 0; k < 12; k++) { const d = noeuds.get("E" + k).distanceTo(v); if (d < m) { m = d; r = k; } } return "E" + r; };
+  for (let c = 0; c < 3; c++) for (let r = 0; r < NOMBRE[c]; r++) {
     const t = [c, r], g = new THREE.Group(), L = { id: cle(t), terrain: t, centre: centreTerrain(t), g, clic, spots: [], pause: [], viaZ: 3.9 };
     g.position.copy(L.centre); scene.add(g); lots.set(L.id, L);
     const b = dalle(20.16, 16.16, 0.14, 1.3, bordure, 0.14), s = dalle(20, 16, 0.16, 1.2, trottoir, 0.15); s.userData.lot = L; g.add(b, s); clic.push(s);
-    for (const [n, x, z] of [["NO", -9.25, -7.45], ["NE", 9.25, -7.45], ["SO", -9.25, 7.0], ["SE", 9.25, 7.0], ["P", 0, 7.0]]) N(L.id + n, L.centre.clone().add(new THREE.Vector3(x, 0.15, z)));
+    for (const [n, x, z] of [...COINS, ["P", 0, 7.0]]) N(L.id + n, L.centre.clone().add(new THREE.Vector3(x, 0.15, z)));
     lier(L.id + "NO", L.id + "NE"); lier(L.id + "NE", L.id + "SE"); lier(L.id + "SE", L.id + "P"); lier(L.id + "P", L.id + "SO"); lier(L.id + "SO", L.id + "NO");
+    if (c < 2) { const coins = COINS.map(([n]) => L.id + n).sort((u, v) => noeuds.get(u).length() - noeuds.get(v).length()); for (const n of c ? coins.slice(0, 2) : coins) lier(n, plusProche(noeuds.get(n))); }
     B.lampadaire(g, -9.8, 4.6, -Math.PI / 2); B.lampadaire(g, 9.8, -4.6, Math.PI / 2);
   }
-  for (const L of lots.values()) { const [c, r] = L.terrain, e = lots.get(cle([c + 1, r])), s = lots.get(cle([c, r + 1]));
-    if (e) { lier(L.id + "NE", e.id + "NO", true); lier(L.id + "SE", e.id + "SO", true); passage(L.centre.x + PX / 2, L.centre.z - 7.45, false); passage(L.centre.x + PX / 2, L.centre.z + 7.0, false); }
-    if (s) { lier(L.id + "SO", s.id + "NO", true); lier(L.id + "SE", s.id + "NE", true); passage(L.centre.x - 9.25, L.centre.z + PZ / 2, true); passage(L.centre.x + 9.25, L.centre.z + PZ / 2, true); } }
-  /** plus court chemin à pied entre deux portes : liste de points, avec « cross » quand on traverse une rue */
+  /** plus court chemin à pied entre deux portes */
   function route(a, b) {
     const dep = a + "P", arr = b + "P", dist = new Map([[dep, 0]]), prec = new Map(), vus = new Set();
-    for (;;) { let u = null, m = Infinity; for (const [k, d] of dist) if (!vus.has(k) && d < m) { m = d; u = k; } if (u == null || u === arr) break; vus.add(u); for (const l of liens.get(u)) { const d = m + l.d + (l.cross ? 2 : 0); if (d < (dist.get(l.vers) ?? Infinity)) { dist.set(l.vers, d); prec.set(l.vers, { de: u, cross: l.cross }); } } }
-    const ch = []; for (let k = arr; k; k = prec.get(k)?.de) ch.unshift({ v: noeuds.get(k).clone(), cross: !!prec.get(k)?.cross }); return ch;
+    for (;;) { let u = null, m = Infinity; for (const [k, d] of dist) if (!vus.has(k) && d < m) { m = d; u = k; } if (u == null || u === arr) break; vus.add(u); for (const l of liens.get(u)) { const d = m + l.d; if (d < (dist.get(l.vers) ?? Infinity)) { dist.set(l.vers, d); prec.set(l.vers, { de: u }); } } }
+    const ch = []; for (let k = arr; k; k = prec.get(k)?.de) ch.unshift({ v: noeuds.get(k).clone(), cross: false }); return ch;
   }
 
   // ---------- Bâtiments ----------
   const nbAgents = (p) => AGENTS.filter((a) => a.pole === p.id).length, sous = (p) => (p.cafe ? "pause" : `${nbAgents(p)} agent${nbAgents(p) > 1 ? "s" : ""}`);
-  const C = lots.get(cle(CERVEAU)); C.cerveau = true; C.nom = "Cerveau"; const cerveau = B.batirCerveau(C, ctx, NOTES.length);
+  const C = lots.get("0,0"); C.cerveau = true; C.nom = "Cerveau"; const cerveau = B.batirCerveau(C, ctx, NOTES.length);
   for (const p of POLES) { const L = lots.get(cle(p.terrain)); L.pole = p; p.lot = L;
     if (p.vide) B.batirChantier(L, ctx); else ({ prospection: B.batirProspection, identite: B.batirIdentite, direction: B.batirDirection, cafe: B.batirCafe })[p.id]?.(L, p, ctx, sous(p)); }
   for (const d of DECOR) { const L = lots.get(cle(d.terrain)); if (d.genre === "parc") B.batirParc(L); else B.batirParking(L, ctx, voiture); }
-  // arbres d'alignement le long des trottoirs des terrains bâtis
-  for (const L of lots.values()) if (L.pole || L.cerveau) for (const x of [-8, -4.6, 4.6, 8]) B.arbre(L.g, x, 7.62, 0.62);
+  for (const L of lots.values()) { const [c, r] = L.terrain; if (L.pole && !L.pole.vide) for (const x of [-8, -4.6, 4.6, 8]) B.arbre(L.g, x, 7.62, 0.62);
+    if (c === 1) { const d = L.centre.clone().setY(0).normalize(); lien(d.clone().multiplyScalar(11), L.centre, L.pole?.couleur ?? "#6B6B71", 0.26, L.pole?.vide ? 0.15 : 0.45); }
+    if (c === 2) lien(lots.get(cle([1, Math.floor(r / 2)])).centre, L.centre, "#8A8A90", 0.16, 0.12); }
+  // arbres et lampadaires le long du boulevard
+  { const g = new THREE.Group(); scene.add(g); const libre = (x, z) => ![...lots.values()].some((L) => Math.abs(x - L.centre.x) < 11.2 && Math.abs(z - L.centre.z) < 9.2);
+    for (let k = 0; k < 36; k++) { const a = ((k * 10 + 5) * Math.PI) / 180; for (const r of [RB - 5, RB + 5]) { const x = Math.sin(a) * r, z = Math.cos(a) * r; if (libre(x, z)) (k % 3 === 1 && r > RB ? B.lampadaire(g, x, z, a + Math.PI) : B.arbre(g, x, z, 0.9)); } } }
 
-  // ---------- Circulation : des boucles à sens unique sur la voie de droite ----------
-  const VOIE = 1.45, autos = [];
-  function boucle(k0, k1, j0, j1) { const x0 = axeX(k0) + VOIE, x1 = axeX(k1) - VOIE, z0 = axeZ(j0) + VOIE, z1 = axeZ(j1) - VOIE, coins = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], pts = [], R = 2.2;
-    coins.forEach(([x, z], i) => { const [px, pz] = coins[(i + 3) % 4], [nx, nz] = coins[(i + 1) % 4], a = new THREE.Vector2(x - px, z - pz).normalize(), b = new THREE.Vector2(nx - x, nz - z).normalize(); for (let s = 0; s <= 6; s++) { const u = s / 6, A = new THREE.Vector2(x - a.x * R, z - a.y * R), Cc = new THREE.Vector2(x + b.x * R, z + b.y * R), P = new THREE.Vector2(x, z); pts.push(new THREE.Vector3((1 - u) * (1 - u) * A.x + 2 * u * (1 - u) * P.x + u * u * Cc.x, 0.02, (1 - u) * (1 - u) * A.y + 2 * u * (1 - u) * P.y + u * u * Cc.y)); } });
-    const cum = [0]; for (let i = 0; i < pts.length; i++) cum.push(cum[i] + pts[i].distanceTo(pts[(i + 1) % pts.length])); return { pts, cum, total: cum.at(-1) }; }
-  const couleurs = ["#8B6CFF", "#FF7A45", "#3DDC97", "#F4F4F2", "#3DA9FC", "#FF5C7A", "#F4F4F2", "#8B6CFF", "#3DDC97"];
-  [[0, COLONNES, 0, RANGS, 4], [CERVEAU[0], CERVEAU[0] + 1, CERVEAU[1], CERVEAU[1] + 1, 1], [1, COLONNES - 1, 0, RANGS, 2], [0, COLONNES, 1, RANGS - 1, 2]].forEach(([k0, k1, j0, j1, n], bi) => { const b = boucle(k0, k1, j0, j1); for (let i = 0; i < n; i++) { const v = voiture(couleurs[autos.length % couleurs.length]); scene.add(v); autos.push({ v, b, bi, s: (b.total * i) / n + bi * 9, vit: 0, idx: autos.length, pos: new THREE.Vector3(), dir: new THREE.Vector3(1, 0, 0) }); } });
+  // ---------- Circulation : trois voitures habillées sur le boulevard, rien d'autre ----------
+  const autos = [], pts = []; for (let k = 0; k < 160; k++) { const a = (k / 160) * 6.2832; pts.push(new THREE.Vector3(Math.sin(a) * (RB - 1.45), 0.02, Math.cos(a) * (RB - 1.45))); }
+  const cum = [0]; for (let i = 0; i < pts.length; i++) cum.push(cum[i] + pts[i].distanceTo(pts[(i + 1) % pts.length])); const b = { pts, cum, total: cum.at(-1) };
+  ["#8B6CFF", "#FF7A45", "#3DDC97"].forEach((c, i) => { const v = voiture(c); scene.add(v); autos.push({ v, b, s: (b.total * i) / 3 + i * 17, vit: 5.5, pos: new THREE.Vector3(), dir: new THREE.Vector3(1, 0, 0) }); });
   const placer = (a) => { const { pts, cum, total } = a.b; a.s = ((a.s % total) + total) % total; let i = 0; while (cum[i + 1] < a.s) i++; const p = pts[i], q = pts[(i + 1) % pts.length], u = (a.s - cum[i]) / (cum[i + 1] - cum[i] || 1); a.pos.lerpVectors(p, q, u); a.dir.subVectors(q, p).normalize(); };
-  autos.forEach(placer);
-  /** fait avancer les voitures ; elles freinent pour un piéton qui traverse ou une voiture devant */
-  function circuler(dt, pietons) {
-    for (const a of autos) {
-      let stop = false; const dx = a.dir.x, dz = a.dir.z;
-      for (const p of pietons) { const rx = p.obj.position.x - a.pos.x, rz = p.obj.position.z - a.pos.z, f = rx * dx + rz * dz, l = Math.abs(rx * dz - rz * dx); if (f > 0.5 && ((p.traverse && f < 11 && l < 4.6) || (f < 6 && l < 1.5))) { stop = true; break; } }
-      if (!stop) for (const o of autos) { if (o === a) continue; const rx = o.pos.x - a.pos.x, rz = o.pos.z - a.pos.z, f = rx * dx + rz * dz, l = Math.abs(rx * dz - rz * dx); if (f > 0.5 && f < 8.5 && l < 1.9 && (o.bi === a.bi || o.idx < a.idx || o.dir.dot(a.dir) > 0.7)) { stop = true; break; } }
-      a.vit += ((stop ? 0 : 7.5) - a.vit) * Math.min(1, dt * (stop ? 7 : 1.6)); if (a.vit < 0.05 && stop) a.vit = 0;
-      a.s += a.vit * dt; placer(a); a.v.position.copy(a.pos); const cap = Math.atan2(-a.dir.z, a.dir.x); a.v.rotation.y += ((((cap - a.v.rotation.y) % 6.283) + 9.425) % 6.283 - Math.PI) * Math.min(1, dt * 8); for (const r of a.v.roues) r.rotation.z -= (a.vit * dt) / 0.34;
-    }
-  }
-  /** une voiture en mouvement arrive-t-elle près de ce point ? (le piéton attend au bord du trottoir) */
-  const danger = (v) => autos.some((a) => a.vit > 1.2 && a.pos.distanceTo(v) < 9 && (v.x - a.pos.x) * a.dir.x + (v.z - a.pos.z) * a.dir.z > -1);
-  return { lots, route, circuler, danger, clic, cerveau, C, W, D };
+  function circuler(dt) { for (const a of autos) { a.s += a.vit * dt; placer(a); a.v.position.copy(a.pos); a.v.rotation.y = Math.atan2(-a.dir.z, a.dir.x); for (const r of a.v.roues) r.rotation.z -= (a.vit * dt) / 0.34; } }
+  const danger = () => false; // les piétons ne croisent jamais le boulevard
+  return { lots, route, circuler, danger, clic, cerveau, C, R };
 }

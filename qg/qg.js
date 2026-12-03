@@ -23,14 +23,14 @@ rendu.setPixelRatio(Math.min(devicePixelRatio, 2)); rendu.shadowMap.enabled = tr
 rendu.toneMapping = THREE.ACESFilmicToneMapping; rendu.toneMappingExposure = 1.08;
 const scene = new THREE.Scene();
 { const c = document.createElement("canvas"); c.width = 4; c.height = 256; const g = c.getContext("2d"), d = g.createLinearGradient(0, 0, 0, 256); d.addColorStop(0, "#050508"); d.addColorStop(0.5, "#0D0E16"); d.addColorStop(1, "#1E2030"); g.fillStyle = d; g.fillRect(0, 0, 4, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; scene.background = t; }
-scene.fog = new THREE.Fog("#10111A", 150, 420);
+scene.fog = new THREE.Fog("#10111A", 230, 620);
 { const n = 1100, pos = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const u = Math.random() * 2 - 1, a = Math.random() * 6.283, k = Math.sqrt(1 - u * u); pos.set([Math.cos(a) * k * 430, u * 430, Math.sin(a) * k * 430], i * 3); } const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: "#FFFFFF", size: 1.5, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.7 }))); }
 scene.add(new THREE.HemisphereLight("#C2CCFF", "#22232E", 1.35));
 const lune = new THREE.DirectionalLight("#DFE6FF", 1.25); lune.position.set(-55, 90, 60); lune.castShadow = true; lune.shadow.mapSize.set(4096, 4096); lune.shadow.radius = 5;
-Object.assign(lune.shadow.camera, { left: -95, right: 95, top: 70, bottom: -70, near: 10, far: 260 }); lune.shadow.bias = -0.0004; lune.shadow.normalBias = 0.04; scene.add(lune);
-const cam = new THREE.PerspectiveCamera(34, 1, 0.5, 900); cam.position.set(46, 62, 92);
+Object.assign(lune.shadow.camera, { left: -105, right: 105, top: 105, bottom: -105, near: 10, far: 340 }); lune.shadow.bias = -0.0004; lune.shadow.normalBias = 0.04; scene.add(lune);
+const cam = new THREE.PerspectiveCamera(34, 1, 0.5, 900); cam.position.set(34, 118, 168);
 const ctrl = new OrbitControls(cam, canvas);
-Object.assign(ctrl, { enableDamping: true, dampingFactor: 0.09, minDistance: 5, maxDistance: 210, maxPolarAngle: 1.45, minPolarAngle: 0.08, screenSpacePanning: false, zoomSpeed: 1.1, panSpeed: 1.1, zoomToCursor: true });
+Object.assign(ctrl, { enableDamping: true, dampingFactor: 0.09, minDistance: 5, maxDistance: 300, maxPolarAngle: 1.25, minPolarAngle: 0.15, screenSpacePanning: false, zoomSpeed: 1.1, panSpeed: 1.1, zoomToCursor: true });
 ctrl.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE }; ctrl.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
 
 const ville = await construire(scene);
@@ -44,10 +44,9 @@ const local = (L, x, z, y = 0.22) => L.centre.clone().add(new THREE.Vector3(x, y
 const dedans = (L, s) => [local(L, s.x + 0.9, s.z), local(L, s.x + 0.9, L.viaZ), local(L, 0, L.viaZ), local(L, 0, 5.7)];
 AGENTS.forEach((a, i) => {
   const p = POLES.find((x) => x.id === a.pole), n = AGENTS.filter((x, k) => x.pole === a.pole && k < i).length;
-  Object.assign(a, { p, chezLui: { L: p.lot, s: p.lot.spots[n] }, phase: Math.random() * 6, chemin: [], etat: "travaille", minuteur: 8 + Math.random() * 18, traverse: false });
+  Object.assign(a, { p, chezLui: { L: p.lot, s: p.lot.spots[n] }, phase: Math.random() * 6, chemin: [], conv: [], etat: "travaille", minuteur: 8 + Math.random() * 18, traverse: false });
   a.ici = a.chezLui; pris.add(a.ici.s); a.obj = personnage(i, p.couleur); a.obj.position.copy(local(a.ici.L, a.ici.s.x, a.ici.s.z)); a.obj.rotation.y = a.ici.s.rot;
   const et = etiquette([a.nom], "#F4F4F2", 0.34, "#0B0B0D", "rgba(0,0,0,.15)"); et.position.y = 2.15; a.obj.add(et);
-  a.obj.traverse((o) => { if (o.isMesh) { o.userData.agent = a; ville.clic.push(o); } });
   scene.add(a.obj);
 });
 function partir(a, L, s, etatRoute, etatArrivee) {
@@ -87,24 +86,49 @@ const tete = (eye) => `<div class="p-haut"><p class="eye">${eye}</p><button type
 const ligneTache = (x) => { const a = AGENTS.find((y) => y.id === x.agent); return `<div style="--c:${a.p.couleur}"><i class="pt"></i><span><b>${esc(x.texte)}</b><small>${esc(a.nom)} · ${esc(a.p.nom)}</small></span><em>${x.etat === "en cours" ? "en cours" : heure(x.h)}</em></div>`; };
 function ouvrir(html) { P.innerHTML = html; P.hidden = false; P.style.animation = "none"; void P.offsetWidth; P.style.animation = ""; }
 function fermer() { P.hidden = true; ouvert = null; if (vue !== "bureau") onglet("bureau", true); }
-function ficheAgent(a) {
-  ouvert = a; const mes = taches.filter((x) => x.agent === a.id).slice(0, 5);
+// la discussion avec un agent (simulée) : on écrit une mission, il pose une question, on répond, il s'y met
+const QUESTIONS = { max: "Pour quand tu en as besoin, et quel résultat tu attends ?", lea: "Je vise quel type d'entreprise, et dans quelle zone ?", iris: "Tu as un fichier source à me donner (AI ou SVG) ? Glisse-le ici.", tom: "C'est sur quelle page du site ? Tu as un texte ou une image à me fournir ?", zoe: "C'est pour l'accès annonceur ou l'accès conducteur ?", nino: "Pour quel réseau, et quel format : image, carrousel ou vidéo ?" };
+const ROUTES = [[/prospect|client|annonceur|e-?mail|entreprise|devis|crm/i, "lea"], [/site|page|formulaire|mentions/i, "tom"], [/appli/i, "zoe"], [/post|insta|linkedin|tiktok|r[ée]seau|publication|story/i, "nino"], [/logo|couleur|marque|police|identit|charte|visuel/i, "iris"]];
+let joints = [];
+const filHtml = (a) => a.conv.length ? a.conv.map((m) => m.de === "sys" ? `<div class="msg sys">${esc(m.t)}</div>` : `<div class="msg ${m.de}">${m.t ? `<p>${esc(m.t)}</p>` : ""}${m.f?.length ? `<div class="pj">${m.f.map((n) => `<span>${esc(n)}</span>`).join("")}</div>` : ""}</div>`).join("") + (a.ecrit ? `<div class="msg agent pts"><i></i><i></i><i></i></div>` : "")
+  : `<div class="vide-b">Écris ta mission juste en dessous. ${esc(a.nom)} te répond ici et peut te poser des questions. Tu peux glisser des fichiers.</div>`;
+const majFil = (a) => { if (ouvert !== a) return; const f = $("#fil"); if (f) { f.innerHTML = filHtml(a); f.scrollTop = f.scrollHeight; } };
+const majJoints = () => { const j = $("#joints"); if (j) j.innerHTML = joints.map((n, i) => `<span>${esc(n)}<button type="button" data-act="retirer" data-i="${i}" aria-label="Retirer">×</button></span>`).join(""); };
+function envoyer(a, texte, fichiers = []) {
+  a.conv.push({ de: "moi", t: texte, f: fichiers }); a.ecrit = true; majFil(a);
+  setTimeout(() => { a.ecrit = false; const recu = fichiers.length ? `Bien reçu : ${fichiers.length} fichier${fichiers.length > 1 ? "s" : ""}. ` : "";
+    if (a.attente) { a.attente = false; a.mission = a.sujet; a.conv.push({ de: "agent", t: recu + "C'est clair. Je m'y mets et je te préviens ici dès que c'est prêt." }); journal(a, `Mission lancée : ${a.sujet}`, "en cours"); if (a.etat === "travaille") a.minuteur = 14; else if (!a.chemin.length) a.minuteur = 0; }
+    else if (!texte) a.conv.push({ de: "agent", t: recu + "Tu veux que j'en fasse quoi ?" });
+    else { a.sujet = texte; a.attente = true; a.conv.push({ de: "agent", t: recu + QUESTIONS[a.id] }); journal(a, `Mission reçue : ${texte}`, "en cours"); }
+    majFil(a); }, calme ? 0 : 1100);
+}
+function ficheAgent(a, sansVol) {
+  ouvert = a; joints = []; const mes = taches.filter((x) => x.agent === a.id).slice(0, 5);
   ouvrir(`${tete(`Agent · ${esc(a.p.nom)}`)}
     <div class="qui" style="--c:${a.p.couleur}"><b class="av">${esc(a.nom[0])}</b><div><h2>${esc(a.nom)}</h2><span>${esc(a.titre)} · ${esc(a.etat)}</span></div></div>
-    <div class="tags"><span class="tag" style="--c:${a.p.couleur}"><i></i>${esc(a.p.nom)}</span><span class="tag mono">${esc(a.modele)}</span>${a.premier ? '<span class="tag">Premier agent à brancher</span>' : ""}</div>
     <p class="lead">${esc(a.fait)}</p>
-    <h3>Déclencheur</h3><p class="lead">${esc(a.declencheur)}</p>
-    <h3>Outils</h3><div class="tags">${a.outils.map((o) => `<span class="tag">${esc(o)}</span>`).join("")}</div>
-    <h3>Ce qu'il lit dans le cerveau</h3><div class="tags">${a.lit.map((n) => `<button type="button" class="tag mono" data-act="note" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div>
+    <div class="chat" style="--c:${a.p.couleur}"><div class="fil" id="fil">${filHtml(a)}</div>
+      <form class="ecrire" id="ecrire" autocomplete="off"><div class="pj" id="joints"></div>
+        <div class="rang"><label class="plus" title="Joindre des fichiers"><input type="file" id="fichiers" multiple hidden>+</label><input id="msg" maxlength="400" placeholder="Donner une mission à ${esc(a.nom)}…" aria-label="Message"><button type="submit" aria-label="Envoyer">↑</button></div></form>
+      <div class="depot">Dépose tes fichiers ici</div></div>
+    <p class="fine">Maquette : les réponses sont simulées et les fichiers ne sont envoyés nulle part.</p>
+    <h3>Outils</h3><div class="tags">${a.outils.map((o) => `<span class="tag">${esc(o)}</span>`).join("")}<span class="tag mono">${esc(a.modele)}</span></div>
     <h3>Tâches récentes</h3>${mes.length ? `<div class="liste">${mes.map(ligneTache).join("")}</div>` : `<div class="vide-b">Pas encore de tâche pour ${esc(a.nom)}.</div>`}
-    <button type="button" class="btn" data-act="mission" data-id="${a.id}">Donner une mission à ${esc(a.nom)}</button>
-    <p class="fine">Maquette : l'agent n'est pas encore branché, son activité est simulée.</p>`);
-  suivi = a; viser(a.obj.position, 13);
+    <h3>Se déclenche quand</h3><p class="lead">${esc(a.declencheur)}</p>
+    <h3>Ce qu'il lit dans le cerveau</h3><div class="tags">${a.lit.map((n) => `<button type="button" class="tag mono" data-act="note" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div>`);
+  const f = $("#fil"); f.scrollTop = f.scrollHeight; if (matchMedia("(hover:hover)").matches) $("#msg").focus({ preventScroll: true });
+  suivi = a; if (!sansVol) viser(a.obj.position, 16);
 }
+P.addEventListener("submit", (e) => { if (e.target.id !== "ecrire") return; e.preventDefault(); const t = $("#msg").value.trim(); if (!t && !joints.length) return; const f = joints; joints = []; $("#msg").value = ""; majJoints(); envoyer(ouvert, t, f); });
+P.addEventListener("change", (e) => { if (e.target.id !== "fichiers") return; joints.push(...[...e.target.files].map((x) => x.name)); e.target.value = ""; majJoints(); });
+for (const ev of ["dragenter", "dragover"]) P.addEventListener(ev, (e) => { if (!ouvert?.conv) return; e.preventDefault(); P.classList.add("glisse"); });
+P.addEventListener("dragleave", (e) => { if (!P.contains(e.relatedTarget)) P.classList.remove("glisse"); });
+P.addEventListener("drop", (e) => { if (!ouvert?.conv) return; e.preventDefault(); P.classList.remove("glisse"); joints.push(...[...e.dataTransfer.files].map((x) => x.name)); majJoints(); $("#msg")?.focus(); });
+addEventListener("dragover", (e) => e.preventDefault()); addEventListener("drop", (e) => e.preventDefault());
 function fichePole(p) {
   ouvert = p; const A = AGENTS.filter((a) => a.pole === p.id), ici = AGENTS.filter((a) => a.ici.L === p.lot && !a.chemin.length);
   ouvrir(`${tete(p.vide ? "Terrain" : "Pôle")}<h2>${esc(p.nom)}</h2><p class="lead">${esc(p.role)}</p>
-    ${p.vide ? `<div class="vide-b"><b>Terrain à bâtir</b>Dites-moi quel pôle créer ici : je construis le bâtiment et j'y installe ses agents.</div>`
+    ${p.vide ? `<div class="vide-b"><b>Terrain à bâtir</b>Dis-moi quel pôle créer ici : je construis le bâtiment et j'y installe ses agents.</div>`
       : `<h3>${p.cafe ? "En pause maintenant" : "Agents"}</h3>${(p.cafe ? ici : A).length ? `<div class="liste">${(p.cafe ? ici : A).map((a) => `<button type="button" data-act="agent" data-id="${a.id}" style="--c:${a.p.couleur}"><i class="pt"></i><span><b>${esc(a.nom)}</b><small>${esc(a.titre)}</small></span><em>${esc(a.etat)}</em></button>`).join("")}</div>` : `<div class="vide-b">Personne pour l'instant.</div>`}`}`);
   suivi = null; viser(p.lot.centre, 34);
 }
@@ -133,7 +157,7 @@ function graphe(actif) {
 function onglet(v, silencieux) {
   vue = v; document.querySelectorAll(".onglets button").forEach((b) => b.classList.toggle("on", b.dataset.vue === v));
   if (silencieux) return;
-  if (v === "taches") panneauTaches(); else if (v === "cerveau") panneauCerveau(); else { P.hidden = true; ouvert = null; suivi = null; viser(new THREE.Vector3(0, 0, 4), 118); }
+  if (v === "taches") panneauTaches(); else if (v === "cerveau") panneauCerveau(); else { P.hidden = true; ouvert = null; suivi = null; viser(new THREE.Vector3(0, 0, 6), 205); }
 }
 // la caméra glisse vers un point ; « suivi » : elle accompagne un agent qui marche
 let vol = null, suivi = null;
@@ -143,7 +167,6 @@ const bati = POLES.filter((p) => !p.vide), libres = POLES.filter((p) => p.vide);
 $("#poles").innerHTML = `<button type="button" data-act="vue" style="--c:#F4F4F2"><i></i>Toute la ville</button><button type="button" data-act="cerveau" style="--c:#F4F4F2"><i></i>Cerveau<small>${NOTES.length}</small></button>` +
   bati.map((p) => `<button type="button" data-act="pole" data-id="${p.id}" style="--c:${p.couleur}"><i></i>${esc(p.nom)}${p.cafe ? "" : `<small>${AGENTS.filter((a) => a.pole === p.id).length}</small>`}</button>`).join("") +
   `<button type="button" data-act="libre" class="vide" style="--c:#6B6B71"><i></i>Terrains libres<small>${libres.length}</small></button>`;
-$("#m-agent").innerHTML = AGENTS.map((a) => `<option value="${a.id}">${esc(a.nom)} · ${esc(a.titre)}</option>`).join("");
 let tourLibre = 0;
 document.addEventListener("click", (e) => {
   const o = e.target.closest("[data-vue]"); if (o) return onglet(o.dataset.vue);
@@ -156,22 +179,31 @@ document.addEventListener("click", (e) => {
   if (a === "libre") { onglet("bureau", true); fichePole(libres[tourLibre++ % libres.length]); }
   if (a === "agent") { onglet("bureau", true); ficheAgent(AGENTS.find((x) => x.id === el.dataset.id)); }
   if (a === "note") { onglet("cerveau", true); panneauCerveau(el.dataset.n); }
-  if (a === "mission") { $("#m-agent").value = el.dataset.id; $("#m-texte").focus(); }
+  if (a === "retirer") { joints.splice(+el.dataset.i, 1); majJoints(); }
 });
+// barre du bas : on écrit, le bon agent est choisi tout seul (règles simples pour la maquette ; dans la vraie version, c'est Max qui décide)
 $("#mission").addEventListener("submit", (e) => {
   e.preventDefault(); const t = $("#m-texte").value.trim(); if (!t) return;
-  const a = AGENTS.find((x) => x.id === $("#m-agent").value); a.mission = t; journal(a, `Mission reçue : ${t}`, "en cours");
-  if (a.etat === "travaille") a.minuteur = 14; else if (!a.chemin.length) a.minuteur = 0;
-  $("#m-texte").value = ""; ficheAgent(a);
+  const a = AGENTS.find((x) => x.id === (ROUTES.find(([r]) => r.test(t))?.[1] ?? "max")); $("#m-texte").value = "";
+  if (a.id !== "max") a.conv.push({ de: "sys", t: `Max a confié cette mission à ${a.nom}` });
+  onglet("bureau", true); ficheAgent(a); envoyer(a, t);
 });
 
 // clic et survol dans la scène
-const rayon = new THREE.Raycaster(), souris = new THREE.Vector2(), bulle = $("#bulle"); let bas = null;
-const toucher = (e) => { const r = canvas.getBoundingClientRect(); souris.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); rayon.setFromCamera(souris, cam); const h = rayon.intersectObjects([...ville.clic, noyau, cage], false)[0]; if (!h) return null; const u = h.object.userData; return u.agent ? { agent: u.agent } : u.lot?.pole ? { pole: u.lot.pole } : u.lot?.cerveau || h.object === noyau || h.object === cage ? { cerveau: true } : null; };
+const rayon = new THREE.Raycaster(), souris = new THREE.Vector2(), bulle = $("#bulle"), ecran = new THREE.Vector3(); let bas = null, vise = null;
+const halo = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.8, 40), new THREE.MeshBasicMaterial({ color: "#FFFFFF", transparent: true, opacity: 0.9, depthTest: false })); halo.rotation.x = -Math.PI / 2; halo.renderOrder = 5; halo.visible = false; scene.add(halo);
+// un agent se sélectionne dans un cercle large autour de lui (70 px), dès qu'on est assez près ; sinon on vise la zone
+function toucher(e) {
+  const r = canvas.getBoundingClientRect(); let mieux = null, dm = e.pointerType === "touch" ? 60 : 78;
+  for (const a of AGENTS) { if (cam.position.distanceTo(a.obj.position) > 95) continue; ecran.copy(a.obj.position).setY(a.obj.position.y + 1).project(cam); if (ecran.z > 1) continue; const d = Math.hypot(((ecran.x + 1) / 2) * r.width + r.left - e.clientX, ((1 - ecran.y) / 2) * r.height + r.top - e.clientY); if (d < dm) { dm = d; mieux = a; } }
+  if (mieux) return { agent: mieux };
+  souris.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); rayon.setFromCamera(souris, cam); const h = rayon.intersectObjects([...ville.clic, noyau, cage], false)[0]; if (!h) return null; const u = h.object.userData;
+  return u.lot?.pole ? { pole: u.lot.pole } : u.lot?.cerveau || h.object === noyau || h.object === cage ? { cerveau: true } : null;
+}
 canvas.addEventListener("pointerdown", (e) => { bas = [e.clientX, e.clientY]; suivi = null; vol = null; });
 canvas.addEventListener("pointerup", (e) => { if (!bas || Math.hypot(e.clientX - bas[0], e.clientY - bas[1]) > 6) return; const h = toucher(e); if (!h) return; if (h.agent) { onglet("bureau", true); ficheAgent(h.agent); } else if (h.pole) { onglet("bureau", true); fichePole(h.pole); } else onglet("cerveau"); });
-canvas.addEventListener("pointermove", (e) => { if (e.buttons) return (bulle.hidden = true); const h = toucher(e); canvas.style.cursor = h ? "pointer" : ""; bulle.hidden = !h?.agent; if (h?.agent) { bulle.textContent = `${h.agent.nom} · ${h.agent.etat}`; bulle.style.left = e.clientX + "px"; bulle.style.top = e.clientY + "px"; } });
-canvas.addEventListener("pointerleave", () => (bulle.hidden = true));
+canvas.addEventListener("pointermove", (e) => { if (e.buttons) { vise = null; return (bulle.hidden = true); } const h = toucher(e); vise = h?.agent ?? null; canvas.style.cursor = h ? "pointer" : ""; bulle.hidden = !vise; if (vise) { bulle.textContent = `${vise.nom} · ${vise.etat}`; bulle.style.left = e.clientX + "px"; bulle.style.top = e.clientY + "px"; } });
+canvas.addEventListener("pointerleave", () => { bulle.hidden = true; vise = null; });
 canvas.addEventListener("wheel", () => { vol = null; suivi = null; }, { passive: true });
 // clavier : flèches ou ZQSD / WASD pour se déplacer, A / E pour tourner
 const touches = new Set();
@@ -191,7 +223,7 @@ let compo = null;
 try { compo = new EffectComposer(rendu); compo.addPass(new RenderPass(scene, cam)); compo.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.14, 0.5, 0.93)); compo.addPass(new OutputPass()); } catch { compo = null; }
 function taille() { const w = innerWidth, h = innerHeight; rendu.setSize(w, h, false); compo?.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }
 addEventListener("resize", taille); taille();
-const horloge = new THREE.Clock(), LX = ville.W / 2, LZ = ville.D / 2; let dernier = "";
+const horloge = new THREE.Clock(), decal = new THREE.Vector3(); let dernier = "";
 function boucle() {
   const dt = Math.min(horloge.getDelta(), 0.05), t = horloge.elapsedTime;
   if (!calme) { noyau.rotation.y = t * 0.35; noyau.rotation.x = t * 0.18; cage.rotation.y = -t * 0.12; noyau.position.y = cage.position.y = 2.9 + Math.sin(t * 1.1) * 0.12; }
@@ -199,8 +231,10 @@ function boucle() {
   ville.circuler(dt, AGENTS); clavier(dt);
   if (vol) { vol.t = Math.min(1, vol.t + dt / 1.0); const k = 1 - Math.pow(1 - vol.t, 4); ctrl.target.lerpVectors(vol.c0, vol.c1, k); cam.position.lerpVectors(vol.p0, vol.p1, k); if (vol.t >= 1) vol = null; }
   else if (suivi?.chemin.length) { const d = suivi.obj.position.clone().setY(0.8).sub(ctrl.target).multiplyScalar(Math.min(1, dt * 3)); ctrl.target.add(d); cam.position.add(d); }
-  ctrl.target.x = Math.max(-LX, Math.min(LX, ctrl.target.x)); ctrl.target.z = Math.max(-LZ, Math.min(LZ, ctrl.target.z)); ctrl.target.y = Math.max(0, Math.min(6, ctrl.target.y));
   ctrl.update();
+  // on reste dans le périmètre de la ville, sans jamais changer l'angle de vue : la caméra suit le même décalage que son point de visée
+  { const c = ctrl.target, r = Math.hypot(c.x, c.z), k = r > ville.R ? ville.R / r : 1; decal.set(c.x * k - c.x, (vol ? c.y : 0.8) - c.y, c.z * k - c.z); if (decal.lengthSq() > 1e-8) { c.add(decal); cam.position.add(decal); } }
+  const cible = vise ?? (ouvert?.conv ? ouvert : null); halo.visible = !!cible; if (cible) { halo.position.set(cible.obj.position.x, cible.obj.position.y + 0.06, cible.obj.position.z); halo.scale.setScalar(vise ? 1.15 + Math.sin(t * 5) * 0.08 : 1); }
   const actifs = AGENTS.filter((a) => a.etat !== "en pause").length, txt = `${AGENTS.length} agents · ${actifs} actifs`;
   if (txt !== dernier) { $("#compte").textContent = dernier = txt; if (ouvert?.cafe) fichePole(ouvert); }
   if (compo) compo.render(); else rendu.render(scene, cam);

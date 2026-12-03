@@ -63,7 +63,7 @@ pre.note { white-space: pre-wrap; padding: 14px; border-radius: 14px; background
 .mission { position: fixed; z-index: 5; left: 50%; bottom: 40px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; width: min(620px, calc(100vw - 28px)); padding: 8px; border-radius: 999px; background: var(--surf); box-shadow: inset 0 0 0 1px var(--edge), 0 20px 50px -20px rgba(0, 0, 0, 0.8); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
 .mission select { appearance: none; padding: 10px 14px; border-radius: 999px; border: 0; background: rgba(244, 244, 242, 0.08); font-weight: 700; }
 .mission select option { color: #000; }
-.mission input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-size: 15px; }
+.mission input { padding-left: 16px; flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-size: 15px; }
 .mission input::placeholder { color: #6B6B71; }
 .mission button { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--fg); color: var(--bg); font-weight: 800; font-size: 18px; flex: none; }
 .aide { position: fixed; z-index: 4; left: 0; right: 0; bottom: 14px; text-align: center; font-size: 11.5px; color: #8A8A90; pointer-events: none; }
@@ -78,3 +78,32 @@ pre.note { white-space: pre-wrap; padding: 14px; border-radius: 14px; background
   .panneau { top: 76px; bottom: 100px; right: 8px; left: 8px; width: auto; }
   .mission { bottom: 40px; }
 }
+
+/* discussion avec un agent */
+.chat { position: relative; display: grid; gap: 10px; padding: 12px; border-radius: 20px; background: rgba(0, 0, 0, 0.32); box-shadow: inset 0 0 0 1px var(--edge); }
+.fil { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; scrollbar-width: thin; }
+.fil .vide-b { border: 0; padding: 8px 6px; text-align: left; }
+.msg { max-width: 86%; padding: 9px 13px; border-radius: 16px; font-size: 13.5px; overflow-wrap: anywhere; }
+.msg.moi { align-self: flex-end; background: var(--fg); color: var(--bg); border-bottom-right-radius: 6px; }
+.msg.agent { align-self: flex-start; background: rgba(244, 244, 242, 0.09); border-bottom-left-radius: 6px; box-shadow: inset 2px 0 0 var(--c); }
+.msg.sys { align-self: center; max-width: 100%; padding: 2px 8px; font-size: 11.5px; color: var(--mut); }
+.msg.pts { display: flex; gap: 4px; padding: 13px; }
+.msg.pts i { width: 6px; height: 6px; border-radius: 50%; background: var(--mut); animation: pts 1s infinite; }
+.msg.pts i:nth-child(2) { animation-delay: 0.15s; } .msg.pts i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes pts { 50% { opacity: 0.25; transform: translateY(-2px); } }
+.pj { display: flex; flex-wrap: wrap; gap: 5px; }
+.pj:empty { display: none; }
+.pj span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 8px; background: rgba(125, 125, 135, 0.28); font-size: 12px; font-weight: 600; }
+.msg p + .pj { margin-top: 6px; }
+.pj button { font-size: 14px; line-height: 1; opacity: 0.7; }
+.ecrire { display: grid; gap: 8px; }
+.rang { display: flex; align-items: center; gap: 6px; padding: 5px; border-radius: 999px; background: rgba(244, 244, 242, 0.1); box-shadow: inset 0 0 0 1.5px rgba(244, 244, 242, 0.22); }
+.rang:focus-within { box-shadow: inset 0 0 0 1.5px var(--fg); }
+.rang input:not([type=file]) { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-size: 14.5px; }
+.rang input::placeholder { color: #8A8A90; }
+.rang .plus, .rang button { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; flex: none; font-weight: 800; font-size: 17px; cursor: pointer; }
+.rang .plus { background: rgba(244, 244, 242, 0.1); }
+.rang button { background: var(--fg); color: var(--bg); }
+.depot { position: absolute; inset: 0; display: none; place-items: center; border-radius: 20px; border: 2px dashed var(--fg); background: rgba(11, 11, 13, 0.88); font-weight: 700; pointer-events: none; }
+.glisse .depot { display: grid; }
+@media (prefers-reduced-motion: reduce) { .msg.pts i { animation: none; } }
