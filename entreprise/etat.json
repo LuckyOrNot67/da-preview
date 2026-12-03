@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-03T07:02:18+01:00",
+ "maj": "2026-12-03T07:02:27+01:00",
  "poles": [
   {
    "id": "direction",
@@ -510,7 +510,9 @@
       "id": "icones",
       "texte": "Faire les petites icônes du site (onglet du navigateur, écran d'accueil du téléphone)",
       "qui": "tom",
-      "fait": false
+      "fait": true,
+      "par": "tom",
+      "date": "2026-12-03T07:02:27+01:00"
      },
      {
       "id": "coordonnees-site",
@@ -1103,6 +1105,36 @@
    "etat": "ouverte",
    "texte": "Dans les bios, je mets l'adresse adsmove.be même si le site n'est pas encore en ligne ?",
    "pourquoi": "Sinon je laisse vide jusqu'à la mise en ligne."
+  },
+  {
+   "date": "2026-12-03T07:02:27+01:00",
+   "type": "coche",
+   "de": "tom",
+   "id": "identite/icones",
+   "fait": true
+  },
+  {
+   "date": "2026-12-03T07:02:27+01:00",
+   "type": "tache",
+   "de": "tom",
+   "id": "icones",
+   "etat": "fait",
+   "texte": "Icônes du site faites (favicon, apple-touch-icon, manifest) ; charte contrôlée sur les 5 pages, ordinateur et téléphone : conforme",
+   "fichier": "site/img/icones"
+  },
+  {
+   "date": "2026-12-03T07:02:27+01:00",
+   "type": "rapport",
+   "de": "tom",
+   "a": "iris",
+   "texte": "Fait : icônes (fond #0B0B0D, picto blanc cassé du « o ») dans site/img/icones, manifest site/manifest.webmanifest, balises ajoutées via outils/construire.py. Charte vérifiée sur 5 pages (PC + téléphone) : conforme, sans erreur ni défilement horizontal. E-mail et téléphone restent X."
+  },
+  {
+   "date": "2026-12-03T07:02:27+01:00",
+   "type": "rapport",
+   "de": "tom",
+   "a": "max",
+   "texte": "Fait : icônes (fond #0B0B0D, picto blanc cassé du « o ») dans site/img/icones, manifest site/manifest.webmanifest, balises ajoutées via outils/construire.py. Charte vérifiée sur 5 pages (PC + téléphone) : conforme, sans erreur ni défilement horizontal. E-mail et téléphone restent X."
   }
  ]
 }
