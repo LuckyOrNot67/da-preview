@@ -11,4 +11,6 @@
 7. Aucun abonnement ou achat sans accord écrit de Lucas. Les agents tournent sur l'abonnement Claude Max, jamais par clé API.
 8. Jamais « partenaire Ayvens ». Aucune marque partenaire non signée.
 
+Quand tu fais le travail, c'est toi qui réponds à Lucas dans le QG (--de <ton nom> --a lucas).
+
 Voir : [[organisation]] · [[ton-et-interdits]]

@@ -15,6 +15,10 @@ Tout tourne sur l'abonnement Claude Max de Lucas : jamais de clé API, jamais de
 | Suivi commercial | `paul` | `lina` (CRM et relances) |
 | Technique | `axel` | `sam` (QG), `malo` (outils, automatisations, envoi des e-mails) |
 
+**Max dispatche, il ne traite jamais** (règle de Lucas, 2026-12-03) : aucun projet, bug ou tâche n'est fait par Max, même petit. Il confie à l'agent
+compétent, qui répond lui-même à Lucas dans le QG (`--de <agent> --a lucas`) ; Max ne parle à Lucas que pour les gros sujets et pour dire « c'est confié à X ».
+Pas d'agent pour un domaine : Max le crée (`.claude/agents/<nom>.md`), le forme, le range dans un pôle, puis lui confie la tâche.
+
 **Chacun son métier** (règle de Lucas) : ne confie jamais un travail hors du domaine d'un agent. Code et outils internes = Technique.
 Un besoin d'un autre domaine passe par le manager de ce pôle ; l'élément créé est rangé dans le cerveau. Voir `cerveau/regles/organisation.md`.
 

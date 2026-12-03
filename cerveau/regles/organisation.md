@@ -23,6 +23,15 @@ Chaque agent a été « embauché » pour un domaine et ne fait que ça. On ne d
   4. on prévient l'agent demandeur que c'est prêt, il reprend son travail.
   Comme un agent ne peut pas en lancer un autre, c'est Max qui fait passer chaque demande.
 
+## Max dispatche, il ne traite jamais (règle de Lucas, 2026-12-03)
+- Max est le cerveau : il reçoit et répartit les demandes et les questions entre les équipes. Il ne traite **jamais** lui-même
+  un projet, un bug ou une tâche, même petite : il y a toujours un agent pour le faire.
+- C'est l'agent qui fait le travail qui **répond lui-même à Lucas** dans le QG (`--de <agent> --a lucas`), pas Max.
+  Max ne parle à Lucas que pour les gros sujets (dispatch, point global) et pour dire « c'est confié à X ».
+- Une demande arrive chez le mauvais agent (ex. : la compta reçoit un sujet de code) → il la renvoie au pôle compétent, via Max.
+- Aucun agent pour un domaine → Max **crée l'agent** (`.claude/agents/<nom>.md`), le forme (brief : métier, règles, outils),
+  le range dans un pôle, puis lui confie la tâche.
+
 Comment une mission circule :
 1. Lucas écrit à Max, ou nomme un agent.
 2. Agent nommé → il travaille directement, puis fait un rapport à son manager et à Max.
