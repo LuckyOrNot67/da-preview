@@ -151,12 +151,36 @@ def maintenant():
     return datetime.datetime.now(ZoneInfo("Europe/Brussels")).isoformat(timespec="seconds")
 
 
+RAPPELS = RACINE / "cerveau" / "rappels.md"
+LIGNE_RAPPEL = re.compile(r"^- \[(lucas|auto)\] (\d{4}-\d{2}-\d{2})(?: (\d{1,2}:\d{2}))? · ([^·]+) · (.+)$")
+
+
+def rappels(genre=None, dus=False):
+    """Liste les rappels non faits de cerveau/rappels.md (seulement ceux arrivés à échéance avec dus=True)."""
+    if not RAPPELS.exists():
+        return []
+    ici = datetime.datetime.now(ZoneInfo("Europe/Brussels")).replace(tzinfo=None)
+    res = []
+    for l in RAPPELS.read_text(encoding="utf8").splitlines():
+        m = LIGNE_RAPPEL.match(l.strip())
+        if not m or "[fait]" in l or (genre and m[1] != genre):
+            continue
+        quand = datetime.datetime.fromisoformat(f"{m[2]} {m[3] or '00:00'}")
+        if dus and quand > ici:
+            continue
+        res.append(l.strip())
+    return res
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = p.add_subparsers(dest="cmd", required=True)
     sp.add_parser("construire")
     sp.add_parser("boite")
     sp.add_parser("traite")
+    r = sp.add_parser("rappels", help="rappels non faits (code 0 s'il y en a, 3 sinon)")
+    r.add_argument("--dus", action="store_true", help="seulement ceux arrivés à échéance")
+    r.add_argument("--genre", choices=("lucas", "auto"))
     c = sp.add_parser("cocher")
     c.add_argument("id")
     c.add_argument("--par", required=True)
@@ -173,6 +197,10 @@ def main():
         return boite()
     if x.cmd == "traite":
         return traite()
+    if x.cmd == "rappels":
+        L = rappels(x.genre, x.dus)
+        print("\n".join(L) or "Aucun rappel.")
+        sys.exit(0 if L else 3)
     if x.cmd == "cocher":
         ph, _, et = x.id.partition("/")
         plan = json.loads(PLAN.read_text(encoding="utf8"))

@@ -1,10 +1,13 @@
-# Max répond dès que Lucas envoie quelque chose depuis le QG (un fichier arrive dans entreprise/boite/).
+# Max répond dès que Lucas envoie quelque chose depuis le QG (un fichier arrive dans entreprise/boite/),
+# et se réveille à l'heure prévue pour les rappels « [auto] » des agents (cerveau/rappels.md).
 # Tourne sur l'abonnement Claude Max de Lucas (secret CLAUDE_CODE_OAUTH_TOKEN, créé avec `claude setup-token`), pas sur une clé API.
 name: Max répond au QG
 on:
   push:
     branches: [main]
     paths: ["entreprise/boite/**"]
+  schedule:
+    - cron: "17 * * * *"   # chaque heure : simple vérification gratuite, Claude n'est lancé que si un rappel [auto] est dû
   workflow_dispatch:
 concurrency: { group: max-qg, cancel-in-progress: false }
 permissions: { contents: write }
@@ -13,27 +16,35 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - name: Clé présente ?
-        id: cle
-        env: { T: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}" }
-        run: if [ -n "$T" ]; then echo ok=1 >> "$GITHUB_OUTPUT"; else echo "Secret CLAUDE_CODE_OAUTH_TOKEN absent : rien à faire."; fi
-      - if: steps.cle.outputs.ok
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
-      - if: steps.cle.outputs.ok
+      - name: Quelque chose à faire ?
+        id: go
+        env: { T: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}", EV: "${{ github.event_name }}" }
+        run: |
+          if [ -z "$T" ]; then echo "Secret CLAUDE_CODE_OAUTH_TOKEN absent."; exit 0; fi
+          if [ "$EV" = "schedule" ] && ! python3 outils/qg.py rappels --dus --genre auto; then echo "Rien de prévu."; exit 0; fi
+          echo ok=1 >> "$GITHUB_OUTPUT"
+      - if: steps.go.outputs.ok
         run: git config user.name "Max (adsmove)" && git config user.email "max@users.noreply.github.com"
-      - if: steps.cle.outputs.ok
+      - if: steps.go.outputs.ok
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           claude_args: '--max-turns 150 --allowedTools "Read,Write,Edit,Glob,Grep,Task,Agent,Bash(python3 outils/*),Bash(git add:*),Bash(git commit:*),Bash(git pull:*),Bash(git push origin main),Bash(git status:*),Bash(ls:*)"'
           prompt: |
-            Tu es Max, directeur d'adsmove (lis CLAUDE.md). Lucas vient d'écrire dans le QG.
-            1. `python3 outils/qg.py boite` pour récupérer ce qu'il a envoyé (messages, réponses, cases cochées, fichiers dans entreprise/recus/).
-            2. Traite chaque ligne comme dit CLAUDE.md : range ses réponses dans le cerveau et cerveau/decisions.md, coche ce qui doit l'être,
-               lance les agents concernés (.claude/agents/) en parallèle ; ils écrivent dans le journal.
-            3. Réponds-lui DANS le QG : `python3 outils/qg.py ajouter --type message --de max --a lucas --texte "…"` (court, simple, en français, tutoiement).
-               Si un agent est concerné, il lui répond aussi dans le journal (--de <agent> --a lucas).
-            4. `python3 outils/qg.py traite`, puis `python3 outils/qg.py construire`.
-            5. `git add -A`, `git commit -m "Max : réponse au QG"`, `git pull --rebase origin main`, `git push origin main` (réessaie si refusé).
-            Respecte cerveau/regles/regles.md : rien d'envoyé ni publié hors du dépôt, rien d'inventé, aucun secret.
+            Tu es Max, directeur d'adsmove (lis CLAUDE.md et cerveau/rappels.md). Déclencheur : ${{ github.event_name }}.
+            - « schedule » : un rappel [auto] est dû (`python3 outils/qg.py rappels --dus --genre auto`). Fais faire le travail prévu
+              à l'agent concerné, marque le rappel « [fait] ». N'écris à Lucas que s'il doit agir ou valider.
+            - Sinon, Lucas vient d'écrire dans le QG :
+              1. `python3 outils/qg.py boite` pour récupérer ce qu'il a envoyé (messages, réponses, cases cochées, fichiers dans entreprise/recus/).
+              2. Comprends-le comme un humain : il peut répondre « je ne sais pas encore », « dans 2 semaines », donner du contexte.
+                 Range ses réponses dans le cerveau et cerveau/decisions.md, coche ce qui doit l'être, lance les agents concernés (.claude/agents/) en parallèle.
+                 Une date ou une attente → un rappel dans cerveau/rappels.md ([lucas] pour lui, [auto] pour un travail d'agent à heure fixe).
+              3. Regarde `python3 outils/qg.py rappels --dus --genre lucas` : glisse les rappels dus dans ta réponse et marque-les « [fait] ».
+              4. Réponds-lui DANS le QG : `python3 outils/qg.py ajouter --type message --de max --a lucas --texte "…"` (court, simple, tutoiement).
+                 Si un agent doit lui répondre, il le fait aussi dans le journal (--de <agent> --a lucas). Pas de bruit interne vers Lucas.
+              5. `python3 outils/qg.py traite`.
+            Toujours à la fin : `python3 outils/qg.py construire`, `git add -A`, `git commit -m "Max : QG"`, `git pull --rebase origin main`,
+            `git push origin main` (réessaie si refusé).
+            Respecte cerveau/regles/regles.md : rien d'envoyé ni publié hors du dépôt sans accord de Lucas, rien d'inventé, aucun secret.

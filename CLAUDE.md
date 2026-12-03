@@ -33,6 +33,13 @@ Lucas travaille dans le QG, pas dans le chat. **Au début de chaque session** :
 - Le plan de suivi est `entreprise/plan.json` (phases Identité → Prospection → Suivi commercial → Conducteurs). Une étape finie :
   `qg.py cocher <phase>/<etape> --par <agent>`. On termine l'identité avant de lancer la prospection.
 
+## Rappels (`cerveau/rappels.md`)
+
+- `[lucas]` : à dire à Lucas, sans heure précise. À chaque réveil, `python3 outils/qg.py rappels --dus --genre lucas` : glisse ceux qui sont dus
+  dans ta réponse, puis marque-les ` [fait]`. S'il n'a pas écrit le jour J, ce sera à son message suivant.
+- `[auto]` : travail d'agent à date et heure fixes (relances…), demandé à Max par l'agent. Une vérification gratuite tourne chaque heure
+  et ne réveille Max (Claude) que si un rappel est dû.
+
 ## Mémoire et suivi
 
 - `cerveau/` : la mémoire partagée (Markdown, liens `[[note]]`). Les agents la tiennent ; Lucas ne l'édite pas.

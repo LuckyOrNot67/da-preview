@@ -29,3 +29,5 @@ Chaque décision de Lucas, datée. La plus récente en haut. Un agent ne revient
 - Prénoms des agents : libres.
 
 - 2026-12-03 : dépôt remis en public (le passage en privé était une erreur). Lucas ne passe plus par le chat : tout se fait dans le QG. Max relève le QG automatiquement toutes les heures, sur l'abonnement Claude Max.
+- 2026-12-03 : e-mail : une boîte principale qui reçoit tout, et des alias (info@, factures@, info-conducteur@…) qui arrivent dedans. Le nom de la boîte principale n'est pas encore choisi (adresse globale ou prénom). Téléphone pas encore fixé. Entreprise déposée dans environ 2 semaines.
+- 2026-12-03 : rappels : ceux pour Lucas sont donnés quand il écrit (le jour J ou après) ; ceux des agents (relances…) sont programmés à l'heure. Voir [[rappels]].
