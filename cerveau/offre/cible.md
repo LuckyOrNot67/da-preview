@@ -8,9 +8,11 @@
 Remplace la proposition de Hugo du même jour (PME avec camionnettes en n°1), gardée pour mémoire : livrables/prospection/2026-12-03-cible/proposition-cible.md
 Prix : **pas de prix définitif** (décision 2026-12-03) → aucun prix ferme dans les e-mails, « X » ou « sur devis ».
 
-## Point à clarifier avec Lucas (question ouverte : `q-cibles-role`)
-Pour ces trois cibles : est-ce qu'on leur **vend** la pub (ils paient adsmove), ou est-ce que **leur voiture porte la pub** d'autres marques (adsmove les paie) ?
-Ça change tout : l'e-mail, l'offre, et même le pôle (porter la pub = recrutement de conducteurs).
+## Ce que sont ces cibles (réglé, voir [[modele]])
+Les taxis, les particuliers et les agences avec flotte sont des **porteurs** : leur voiture porte la pub d'autres marques
+et **c'est adsmove qui les paie** (argent ou activités). Les prospecter = les **recruter comme porteurs**, pas leur vendre une campagne.
+Les **annonceurs** (qui paient) sont une autre cible, à définir ensuite avec Lucas.
+Attention : une entreprise avec flotte peut aussi vouloir faire **sa propre** pub sur ses véhicules : là elle est annonceur et paie.
 
 ## Comment on peut les contacter (règles, voir [[regles]])
 - **Sociétés de taxi, agences, entreprises avec flotte** (personnes morales) : e-mail possible vers une adresse **générique** (info@, contact@), désinscription dans chaque e-mail, liste « ne plus contacter ». Elles vont dans `crm/prospects.csv` (entreprise seulement).

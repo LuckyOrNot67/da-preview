@@ -14,3 +14,5 @@
 Quand tu fais le travail, c'est toi qui réponds à Lucas dans le QG (--de <ton nom> --a lucas).
 
 Voir : [[organisation]] · [[ton-et-interdits]]
+
+- **Cherche avant de demander** (Lucas, 2026-12-03) : toute question à Lucas dont la réponse est déjà dans le cerveau, le site ou les livrables est une faute. Cherche d'abord ([[adsmove]], [[modele]], [[faq]]).
