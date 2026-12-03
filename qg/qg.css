@@ -1,0 +1,80 @@
+/* adsmove · QG des agents · interface posée sur la carte 3D. Mêmes codes que le site : noir, blanc cassé, gris ; une couleur par pôle. */
+:root { --bg: #0B0B0D; --fg: #F4F4F2; --mut: #A2A2A8; --surf: rgba(21, 21, 24, 0.86); --edge: rgba(244, 244, 242, 0.1); --d: "Inter Tight", Inter, system-ui, sans-serif; --b: Inter, system-ui, sans-serif; --e4: cubic-bezier(0.165, 0.84, 0.44, 1); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--fg); font: 400 14px/1.45 var(--b); -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; text-align: inherit; }
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#scene:active { cursor: grabbing; }
+.verre { background: var(--surf); box-shadow: inset 0 0 0 1px var(--edge), 0 20px 50px -20px rgba(0, 0, 0, 0.8); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+
+.barre { position: fixed; z-index: 5; top: 14px; left: 14px; right: 14px; display: flex; align-items: center; gap: 14px; height: 52px; padding: 0 18px; border-radius: 999px; background: var(--surf); box-shadow: inset 0 0 0 1px var(--edge); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.lg { height: 16px; aspect-ratio: 822.7 / 120.65; background: var(--fg); -webkit-mask: url(../site/img/logo/adsmove.svg) no-repeat left center / contain; mask: url(../site/img/logo/adsmove.svg) no-repeat left center / contain; }
+.qg { font: 800 13px/1 var(--d); letter-spacing: 0.08em; padding: 5px 9px; border-radius: 8px; background: var(--fg); color: var(--bg); }
+.onglets { display: flex; gap: 4px; margin-left: 10px; }
+.onglets button { padding: 8px 14px; border-radius: 999px; font-weight: 600; color: var(--mut); transition: background 0.2s, color 0.2s; }
+.onglets button.on { background: var(--fg); color: var(--bg); }
+.etat { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--mut); }
+.etat i { width: 8px; height: 8px; border-radius: 50%; background: #3DDC97; }
+.maquette { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; border: 1px dashed rgba(244, 244, 242, 0.3); color: var(--mut); white-space: nowrap; }
+
+.poles { position: fixed; z-index: 5; left: 14px; top: 84px; display: grid; gap: 6px; padding: 8px; border-radius: 22px; background: var(--surf); box-shadow: inset 0 0 0 1px var(--edge); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.poles button { display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; border-radius: 14px; font-weight: 600; font-size: 13px; transition: background 0.2s; }
+.poles button:hover { background: rgba(244, 244, 242, 0.07); }
+.poles i { width: 14px; height: 14px; border-radius: 5px; background: var(--c); box-shadow: 0 0 12px var(--c); }
+.poles small { margin-left: auto; padding-left: 10px; color: var(--mut); font-weight: 500; }
+.poles .vide { color: var(--mut); }
+.poles .vide i { background: none; box-shadow: inset 0 0 0 1.5px rgba(244, 244, 242, 0.3); }
+
+.panneau { position: fixed; z-index: 6; top: 84px; right: 14px; bottom: 14px; width: min(380px, calc(100vw - 28px)); display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 26px; overflow-y: auto; scrollbar-width: none; background: var(--surf); box-shadow: inset 0 0 0 1px var(--edge), 0 30px 60px -20px rgba(0, 0, 0, 0.8); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); animation: entre 0.45s var(--e4) both; }
+.panneau::-webkit-scrollbar { display: none; }
+@keyframes entre { from { transform: translateX(30px); opacity: 0; } }
+.p-haut { display: flex; align-items: center; justify-content: space-between; }
+.eye { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mut); }
+.fermer { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: rgba(244, 244, 242, 0.08); font-size: 16px; }
+h2 { font: 800 28px/1 var(--d); letter-spacing: -0.035em; text-transform: uppercase; }
+h3 { font: 800 13px/1 var(--d); letter-spacing: 0.02em; text-transform: uppercase; margin-top: 4px; }
+.lead { color: #C9C9CD; }
+.fine { font-size: 12px; color: var(--mut); }
+.qui { display: flex; align-items: center; gap: 14px; }
+.av { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; background: var(--c); color: #0B0B0D; font: 800 22px/1 var(--d); flex: none; }
+.qui span { color: var(--mut); font-size: 13px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; background: rgba(244, 244, 242, 0.08); font-size: 12.5px; font-weight: 600; }
+.tag i { width: 7px; height: 7px; border-radius: 50%; background: var(--c, var(--fg)); }
+.tag.mono { font-family: ui-monospace, Menlo, monospace; font-weight: 500; }
+.tag.todo { background: none; box-shadow: inset 0 0 0 1px dashed; border: 1px dashed rgba(244, 244, 242, 0.3); color: var(--mut); }
+.liste { display: grid; }
+.liste > * { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 0; border-top: 1px solid var(--edge); }
+.liste > *:last-child { border-bottom: 1px solid var(--edge); }
+.liste b { font-weight: 600; }
+.liste span { display: grid; gap: 1px; flex: 1; min-width: 0; }
+.liste small { color: var(--mut); font-size: 12px; }
+.liste .pt { width: 10px; height: 10px; border-radius: 4px; background: var(--c); flex: none; }
+.liste em { font-style: normal; font-size: 11.5px; color: var(--mut); white-space: nowrap; }
+.btn { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 18px; border-radius: 999px; background: var(--fg); color: var(--bg); font-weight: 700; }
+.vide-b { display: grid; gap: 6px; padding: 16px; border-radius: 16px; border: 1px dashed rgba(244, 244, 242, 0.22); color: var(--mut); font-size: 13px; text-align: center; }
+#graphe { width: 100%; aspect-ratio: 1.15; border-radius: 18px; background: rgba(244, 244, 242, 0.04); display: block; }
+.legende { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--mut); }
+.legende i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 6px; }
+pre.note { white-space: pre-wrap; padding: 14px; border-radius: 14px; background: rgba(0, 0, 0, 0.35); font: 12.5px/1.55 ui-monospace, Menlo, monospace; color: #D8D8DC; }
+
+.mission { position: fixed; z-index: 5; left: 50%; bottom: 40px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; width: min(620px, calc(100vw - 28px)); padding: 8px; border-radius: 999px; background: var(--surf); box-shadow: inset 0 0 0 1px var(--edge), 0 20px 50px -20px rgba(0, 0, 0, 0.8); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.mission select { appearance: none; padding: 10px 14px; border-radius: 999px; border: 0; background: rgba(244, 244, 242, 0.08); font-weight: 700; }
+.mission select option { color: #000; }
+.mission input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-size: 15px; }
+.mission input::placeholder { color: #6B6B71; }
+.mission button { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--fg); color: var(--bg); font-weight: 800; font-size: 18px; flex: none; }
+.aide { position: fixed; z-index: 4; left: 0; right: 0; bottom: 14px; text-align: center; font-size: 11.5px; color: #6B6B71; pointer-events: none; }
+.bulle { position: fixed; z-index: 7; padding: 6px 10px; border-radius: 10px; background: var(--fg); color: var(--bg); font-size: 12px; font-weight: 700; pointer-events: none; transform: translate(-50%, -140%); white-space: nowrap; }
+@media (max-width: 760px) {
+  .maquette, .etat, .aide, .poles small { display: none; }
+  .barre { gap: 8px; padding: 0 10px; }
+  .onglets { margin-left: 0; }
+  .onglets button { padding: 8px 10px; font-size: 13px; }
+  .poles { top: auto; bottom: 104px; left: 8px; right: 8px; display: flex; overflow-x: auto; scrollbar-width: none; }
+  .poles button { white-space: nowrap; }
+  .panneau { top: 76px; bottom: 100px; right: 8px; left: 8px; width: auto; }
+  .mission { bottom: 40px; }
+}

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'">
+<title>adsmove · QG</title>
+<link rel="icon" href="../site/img/logo/picto.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../site/fonts/polices.css">
+<link rel="stylesheet" href="qg.css">
+</head>
+<body>
+<canvas id="scene" aria-label="Carte du QG en 3D"></canvas>
+
+<header class="barre">
+  <span class="lg" role="img" aria-label="adsmove"></span><b class="qg">QG</b>
+  <nav class="onglets" aria-label="Vues">
+    <button type="button" data-vue="bureau" class="on">Bureau</button>
+    <button type="button" data-vue="taches">Tâches</button>
+    <button type="button" data-vue="cerveau">Cerveau</button>
+  </nav>
+  <span class="etat"><i></i><span id="compte"></span></span>
+  <span class="maquette">Maquette · activité simulée</span>
+</header>
+
+<nav class="poles" id="poles" aria-label="Pôles"></nav>
+<aside class="panneau" id="panneau" hidden></aside>
+
+<form class="mission" id="mission" autocomplete="off">
+  <select id="m-agent" aria-label="Agent"></select>
+  <input id="m-texte" placeholder="Donner une mission…" maxlength="200" aria-label="Mission">
+  <button type="submit" aria-label="Envoyer">↑</button>
+</form>
+<p class="aide">Glisser : tourner · clic droit ou deux doigts : déplacer · molette : zoomer · clic sur un agent ou un pôle : ouvrir</p>
+<div class="bulle" id="bulle" hidden></div>
+<noscript>Activez JavaScript pour voir le QG.</noscript>
+<script type="module" src="qg.js"></script>
+</body>
+</html>
