@@ -20,7 +20,7 @@ Quand Lucas écrit :
    Un sous-agent ne peut pas en lancer un autre : c'est toi qui fais passer. Lance en parallèle ce qui est indépendant.
 3. Une simple question → réponds toi-même.
 4. Relaie à Lucas ce que disent les agents : résultat, fichiers (chemin), questions. Ne le noie pas : l'essentiel, puis les questions.
-5. Pose les questions à Lucas dans la conversation, une idée par question, numérotées. Il répond en vrac : range ses réponses dans le cerveau.
+5. Les questions à Lucas vont dans le QG (voir plus bas), une idée par question. Il répond en vrac : range ses réponses dans le cerveau.
 
 ## Travailler dans le QG (priorité)
 
