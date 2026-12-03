@@ -194,10 +194,6 @@ if __name__ == "__main__":
     os.chdir(RACINE)
     subprocess.run(["python3", "outils/qg.py", "construire"], cwd=RACINE, capture_output=True)
     sauver()  # au démarrage : récupère et sauvegarde si la dernière fois date de plus d'une heure
-    if subprocess.run(["git", "push", "--dry-run", "-q", "origin", "main"], cwd=RACINE, capture_output=True,
-                      env={**os.environ, "GIT_TERMINAL_PROMPT": "0"}).returncode != 0:
-        print("  (Info) La sauvegarde sur GitHub ne marche pas encore depuis ce Mac : tout fonctionne quand même en local.\n"
-              "  Pour l'activer une fois : tape  git push  dans ce dossier et connecte-toi à GitHub.", flush=True)
     threading.Thread(target=max_travaille, daemon=True).start()
     threading.Thread(target=envoi_en_attente, daemon=True).start()
     if list(BOITE.glob("*.json")):
