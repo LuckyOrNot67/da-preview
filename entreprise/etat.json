@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-03T18:38:49+01:00",
+ "maj": "2026-12-03T18:39:03+01:00",
  "poles": [
   {
    "id": "direction",
@@ -2386,7 +2386,7 @@
    "type": "message",
    "de": "malo",
    "a": "lucas",
-   "texte": "C'est réglé, tu n'as rien à taper dans le Terminal. La sauvegarde GitHub ne peut plus se bloquer (testée avec des changements des deux côtés en même temps). Pour l'avoir : ferme le QG dans le Terminal (Ctrl+C), puis relance : cd ~/adsmove && git pull && python3 outils/local.py"
+   "texte": "C'est réglé, tu n'as rien à taper dans le Terminal. La sauvegarde GitHub ne peut plus se bloquer (testée avec des changements des deux côtés en même temps). Pour l'avoir : ferme le QG dans le Terminal (Ctrl+C), puis relance : cd ~/adsmove && git fetch origin && git checkout origin/main -- outils .gitattributes .gitignore qg && python3 outils/local.py"
   }
  ],
  "courriers": []
