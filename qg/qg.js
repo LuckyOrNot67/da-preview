@@ -159,7 +159,7 @@ function recalculer() {
   majActivite(); majBadges?.();
 }
 const phaseActive = () => ETAT.plan.phases.find((p) => p.etapes.some((e) => !e.fait)) ?? ETAT.plan.phases.at(-1);
-const aToi = () => ouvertes().length + phaseActive().etapes.filter((e) => e.qui === "lucas" && !e.fait).length;
+const aToi = () => ouvertes().length + phaseActive().etapes.filter((e) => e.qui === "lucas" && !e.fait && !e.question).length;
 const nonLus = (a) => fil(a).filter((x) => pourLucas(x) && (!lu[a.id] || quand(x) > new Date(lu[a.id]))).length;
 
 function partir(a, L, s, etatRoute, etatArrivee) {
@@ -303,12 +303,19 @@ function panneauMessages() {
 }
 // ---------- Plan de suivi ----------
 const quiHtml = (q) => { const a = agentDe(q); return q === "lucas" ? `<em class="resp moi">Toi</em>` : `<em class="resp" style="--c:${a?.p.couleur ?? "#A2A2A8"}">${esc(a?.nom ?? q)}</em>`; };
+// étape « à toi » qui se règle en répondant à une question : pas de case, on renvoie vers la question
+function etapeQuestion(ph, e) {
+  const [de, id] = e.question.split("/"), q = dernier("question").find((x) => x.de === de && x.id === id), r = q && repondu(q);
+  const etat = e.fait ? "Fait" : r ? "Répondu · l'équipe s'en occupe" : q && q.etat === "ouverte" ? "Réponds à la question de " + nomDe(de) + " (en haut, « À toi maintenant »)" : "En attente";
+  return `<div class="etape ${e.fait ? "faite" : ""}"><span class="rond">${e.fait || r ? "✓" : "?"}</span><span><b>${esc(e.texte)}</b>${e.detail ? `<small>${esc(e.detail)}</small>` : ""}<small class="par">${esc(etat)}</small></span>${quiHtml(e.qui)}</div>`;
+}
 function etapeHtml(ph, e) {
+  if (e.question) return etapeQuestion(ph, e);
   return `<label class="etape ${e.fait ? "faite" : ""} ${e.qui === "lucas" && !e.fait ? "a-toi" : ""}"><input type="checkbox" data-coche="${esc(ph.id)}/${esc(e.id)}" ${e.fait ? "checked" : ""}><span><b>${esc(e.texte)}</b>${e.detail ? `<small>${esc(e.detail)}</small>` : ""}${e.fait && e.par ? `<small class="par">Coché par ${esc(nomDe(e.par))} · ${jourHeure(e.date)}</small>` : ""}</span>${quiHtml(e.qui)}</label>`;
 }
 function panneauPlan() {
-  const Q = ouvertes(), act = phaseActive(), miennes = act.etapes.filter((e) => e.qui === "lucas" && !e.fait);
-  ouvrir(`${tete("Plan de suivi")}<h2>Plan</h2><p class="lead">Une phase après l'autre. Coche quand c'est fait : les agents cochent aussi leurs étapes.</p>
+  const Q = ouvertes(), act = phaseActive(), miennes = act.etapes.filter((e) => e.qui === "lucas" && !e.fait && !e.question);
+  ouvrir(`${tete("Plan de suivi")}<h2>Plan</h2><p class="lead">Une phase après l'autre. Les infos à donner (e-mail, téléphone…) : tu réponds aux questions ci-dessous, l'équipe les range et les met sur le site, la signature et les devis. Les cases « Toi » sont des actions à faire toi-même : coche-les quand c'est fait. Les autres, ce sont les agents qui les cochent.</p>
     <h3>À toi maintenant <em class="pastille" ${Q.length + miennes.length ? "" : "hidden"}>${Q.length + miennes.length}</em></h3>
     ${Q.length || miennes.length ? `<div class="atoi">${Q.map((q) => carteQuestion(q, true)).join("")}${miennes.length ? `<div class="etapes">${miennes.map((e) => etapeHtml(act, e)).join("")}</div>` : ""}</div>` : `<div class="vide-b">Rien à faire de ton côté pour l'instant.</div>`}
     ${ETAT.plan.phases.map((ph, i) => { const n = ph.etapes.filter((e) => e.fait).length, t = ph.etapes.length, p = POLES.find((x) => x.id === ph.pole);

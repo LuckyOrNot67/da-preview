@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-03T18:59:20+01:00",
+ "maj": "2026-12-03T19:00:55+01:00",
  "poles": [
   {
    "id": "direction",
@@ -568,7 +568,7 @@
   }
  ],
  "plan": {
-  "_lisez_moi": "Plan de suivi d'adsmove. Une phase à la fois, dans l'ordre. Chaque étape est cochée par l'agent qui l'a faite (python3 outils/qg.py cocher <phase>/<étape> --par <agent>) ou par Lucas dans le QG. qui = celui qui doit agir.",
+  "_lisez_moi": "Plan de suivi d'adsmove. Une phase à la fois, dans l'ordre. Chaque étape est cochée par l'agent qui l'a faite (python3 outils/qg.py cocher <phase>/<étape> --par <agent>) ou par Lucas dans le QG. qui = celui qui doit agir. Une étape « lucas » avec \"question\": \"<agent>/<id>\" se règle en répondant à cette question dans le QG (pas de case) ; l'agent concerné coche l'étape quand l'info est rangée.",
   "phases": [
    {
     "id": "identite",
@@ -614,21 +614,26 @@
      },
      {
       "id": "email-pro",
-      "texte": "Donner ton adresse e-mail pro exacte",
+      "texte": "Choisir ta boîte e-mail principale (ex. global@adsmove.be)",
       "qui": "lucas",
-      "detail": "Elle ira sur le site, la signature et les documents.",
+      "detail": "Les gens verront surtout les alias (info@, factures@…). Tu réponds à la question de Max ; il range l'adresse dans le cerveau, puis Tom la met sur le site et Iris dans la signature et les devis.",
+      "question": "max/q-boite-principale",
       "fait": false
      },
      {
       "id": "telephone",
       "texte": "Donner le numéro à afficher",
       "qui": "lucas",
+      "question": "iris/q-telephone",
+      "detail": "Tu réponds à la question d'Iris ; le numéro va sur le site, la signature et les devis.",
       "fait": false
      },
      {
       "id": "alias-email",
       "texte": "Choisir les adresses e-mail à créer en plus (ou aucune)",
       "qui": "lucas",
+      "question": "iris/q-alias",
+      "detail": "Tu réponds à la question d'Iris ; Malo t'explique ensuite comment les créer.",
       "fait": false
      },
      {
@@ -642,7 +647,8 @@
       "id": "infos-legales",
       "texte": "Donner les infos officielles de l'entreprise",
       "qui": "lucas",
-      "detail": "Nom officiel, forme, adresse, numéro d'entreprise et TVA : obligatoires sur le site et les devis.",
+      "detail": "Tu réponds à la question d'Iris (dès que l'entreprise est déposée) ; elles vont sur le site et les devis.",
+      "question": "iris/q-infos-legales",
       "fait": false
      },
      {
@@ -2437,6 +2443,24 @@
    "de": "max",
    "a": "hugo",
    "texte": "Ta question q-cibles-role avait sa réponse dans le site et l'application : taxis, particuliers et agences avec flotte = porteurs, payés par adsmove (argent ou activités). Lis cerveau/offre/modele.md. Conséquence : Léa et Inès préparent du recrutement de porteurs, pas de la vente de campagnes. Les annonceurs (qui paient) sont une autre cible à définir. Nouvelle règle pour tous : chercher dans le cerveau avant de demander à Lucas."
+  },
+  {
+   "date": "2026-12-03T19:00:22+01:00",
+   "type": "question",
+   "de": "iris",
+   "a": "lucas",
+   "id": "q-email",
+   "etat": "réglée",
+   "texte": "Remplacée par la question de Max sur la boîte principale."
+  },
+  {
+   "date": "2026-12-03T19:00:22+01:00",
+   "type": "question",
+   "de": "malo",
+   "a": "lucas",
+   "id": "reparer-sauvegarde",
+   "etat": "réglée",
+   "texte": "Sauvegarde réparée."
   }
  ],
  "courriers": []

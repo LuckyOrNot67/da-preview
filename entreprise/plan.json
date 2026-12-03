@@ -1,5 +1,5 @@
 {
- "_lisez_moi": "Plan de suivi d'adsmove. Une phase à la fois, dans l'ordre. Chaque étape est cochée par l'agent qui l'a faite (python3 outils/qg.py cocher <phase>/<étape> --par <agent>) ou par Lucas dans le QG. qui = celui qui doit agir.",
+ "_lisez_moi": "Plan de suivi d'adsmove. Une phase à la fois, dans l'ordre. Chaque étape est cochée par l'agent qui l'a faite (python3 outils/qg.py cocher <phase>/<étape> --par <agent>) ou par Lucas dans le QG. qui = celui qui doit agir. Une étape « lucas » avec \"question\": \"<agent>/<id>\" se règle en répondant à cette question dans le QG (pas de case) ; l'agent concerné coche l'étape quand l'info est rangée.",
  "phases": [
   {
    "id": "identite",
@@ -33,19 +33,24 @@
     },
     {
      "id": "email-pro",
-     "texte": "Donner ton adresse e-mail pro exacte",
+     "texte": "Choisir ta boîte e-mail principale (ex. global@adsmove.be)",
      "qui": "lucas",
-     "detail": "Elle ira sur le site, la signature et les documents."
+     "detail": "Les gens verront surtout les alias (info@, factures@…). Tu réponds à la question de Max ; il range l'adresse dans le cerveau, puis Tom la met sur le site et Iris dans la signature et les devis.",
+     "question": "max/q-boite-principale"
     },
     {
      "id": "telephone",
      "texte": "Donner le numéro à afficher",
-     "qui": "lucas"
+     "qui": "lucas",
+     "question": "iris/q-telephone",
+     "detail": "Tu réponds à la question d'Iris ; le numéro va sur le site, la signature et les devis."
     },
     {
      "id": "alias-email",
      "texte": "Choisir les adresses e-mail à créer en plus (ou aucune)",
-     "qui": "lucas"
+     "qui": "lucas",
+     "question": "iris/q-alias",
+     "detail": "Tu réponds à la question d'Iris ; Malo t'explique ensuite comment les créer."
     },
     {
      "id": "creer-alias",
@@ -57,7 +62,8 @@
      "id": "infos-legales",
      "texte": "Donner les infos officielles de l'entreprise",
      "qui": "lucas",
-     "detail": "Nom officiel, forme, adresse, numéro d'entreprise et TVA : obligatoires sur le site et les devis."
+     "detail": "Tu réponds à la question d'Iris (dès que l'entreprise est déposée) ; elles vont sur le site et les devis.",
+     "question": "iris/q-infos-legales"
     },
     {
      "id": "icones",
