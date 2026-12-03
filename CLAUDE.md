@@ -20,7 +20,8 @@ Quand Lucas écrit :
    Un sous-agent ne peut pas en lancer un autre : c'est toi qui fais passer. Lance en parallèle ce qui est indépendant.
 3. Une simple question → réponds toi-même.
 4. Relaie à Lucas ce que disent les agents : résultat, fichiers (chemin), questions. Ne le noie pas : l'essentiel, puis les questions.
-5. Les questions à Lucas vont dans le QG (voir plus bas), une idée par question. Il répond en vrac : range ses réponses dans le cerveau.
+5. Ne dérange Lucas que pour l'essentiel : ce qu'il doit faire, répondre ou valider, et les résultats finis. Le reste est interne (`--a max`).
+6. Les questions à Lucas vont dans le QG (voir plus bas), une idée par question. Il répond en vrac : range ses réponses dans le cerveau.
 
 ## Travailler dans le QG (priorité)
 
@@ -52,7 +53,7 @@ demander avant toute action irréversible ou tout achat ; jamais « partenaire A
 
 - Dépôt **public** `LuckyOrNot67/da-preview` (Lucas l'a repassé en public le 2026-12-03), publié par GitHub Pages depuis `main`.
   Le QG se lit sans clé ; la clé GitHub de Lucas (dans son navigateur) ne sert qu'à envoyer.
-- Réponse instantanée : `.github/workflows/max.yml` lance Max (Claude Code, abonnement Max via le secret CLAUDE_CODE_OAUTH_TOKEN) dès qu'un fichier arrive dans `entreprise/boite/`. Filet de secours : une relève programmée toutes les heures (h 20) dans cette session.
+- Réponse instantanée : `.github/workflows/max.yml` lance Max (Claude Code, abonnement Max via le secret CLAUDE_CODE_OAUTH_TOKEN, installé par Lucas) dès qu'un fichier arrive dans `entreprise/boite/`. Dans ce mode, réponds toujours dans le QG, jamais ailleurs.
 - Vérification locale : `python3 -m http.server 4400` à la racine, puis Playwright (Chromium déjà installé ;
   pour le QG en 3D : `--use-gl=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`).
 - Parties communes du site : `python3 outils/construire.py`. Infos entreprise : `outils/entreprise.json`. Points ouverts : `A_COMPLETER.md`.

@@ -115,8 +115,9 @@ const occupe = (a) => !!tacheEnCours(a);
 const lu = (() => { try { return JSON.parse(localStorage.getItem("adsmove-qg-lu") || "{}"); } catch { return {}; } })();
 const garder = () => { try { localStorage.setItem("adsmove-qg-lu", JSON.stringify(lu)); } catch {} };
 /** le fil d'un agent : ses messages et ceux de Lucas, ses demandes, et ses étapes de travail */
-const fil = (a) => ETAT.journal.filter((x) => (x.de === a.id && (x.a === "lucas" || x.type === "tache")) || (x.de === "lucas" && x.a === a.id) || (a.id === "max" && x.type === "rapport" && x.a === "max"));
-const pourLucas = (x) => x.de !== "lucas" && (x.a === "lucas" || (x.type === "tache" && x.etat !== "en cours"));
+// la discussion ne montre que ce qui s'adresse à Lucas : le travail interne (tâches, rapports entre agents) reste dans l'onglet Tâches
+const fil = (a) => ETAT.journal.filter((x) => (x.de === a.id && x.a === "lucas" && x.type !== "tache" && x.type !== "rapport") || (x.de === "lucas" && x.a === a.id && x.type !== "coche"));
+const pourLucas = (x) => x.de !== "lucas" && x.a === "lucas" && x.type !== "tache" && x.type !== "rapport";
 /** une question ou une demande est réglée si Lucas a répondu (même en attente de lecture par Max) */
 const repondu = (q) => ETAT.journal.some((x) => x.de === "lucas" && x.id === q.id && x.a === q.de && (x.type === "reponse" || x.type === "fichier"));
 const ouvertes = () => [...dernier("question"), ...dernier("demande")].filter((q) => q.a === "lucas" && q.etat === "ouverte" && !repondu(q)).sort((a, b) => quand(a) - quand(b));
@@ -181,7 +182,7 @@ function fermer() { P.hidden = true; P.classList.remove("conv"); ouvert = null; 
 // ---------- Discussion ----------
 // Ce que Lucas écrit ici part dans le dépôt (entreprise/boite/). Les agents ne tournent que dans une session Claude :
 // Max lit la boîte au début de chaque session, répond et fait suivre. La réponse revient ici.
-const enAttente = `<time class="attente">envoyé · Max répond dans quelques minutes</time>`;
+const enAttente = `<time class="attente">Envoyé ✓</time>`;
 function formReponse(q) { return `<form class="repondre" data-q="${esc(q.id)}" data-a="${esc(q.de)}" autocomplete="off"><input name="r" maxlength="1000" placeholder="Ta réponse…" aria-label="Ta réponse">${q.type === "demande" ? `<label class="plus" title="Envoyer un fichier"><input type="file" name="f" hidden>+</label>` : ""}<button type="submit" aria-label="Envoyer">↑</button></form>`; }
 function carteQuestion(q, avecQui) {
   const a = agentDe(q.de), fini = repondu(q) || q.etat !== "ouverte";
@@ -253,8 +254,7 @@ function ficheAgent(a, sansVol, mode = "profil") {
       ${outils}
       <div class="chat" style="--c:${a.p.couleur}"><div class="fil" id="fil">${filHtml(a)}</div>
         <form class="ecrire" id="ecrire" autocomplete="off"><div class="rang"><label class="plus" title="Envoyer des fichiers"><input type="file" id="fichiers" multiple hidden>+</label><input id="msg" maxlength="1000" placeholder="Écrire à ${esc(a.nom)}…" aria-label="Message"><button type="submit" aria-label="Envoyer">↑</button></div></form>
-        <div class="depot">Dépose tes fichiers ici</div></div>
-      <p class="fine">${esc(a.nom)} reçoit ton message tout de suite : Max répond ici en quelques minutes.</p>`, true);
+        <div class="depot">Dépose tes fichiers ici</div></div>`, true);
     const f = $("#fil"); f.scrollTop = f.scrollHeight; if (matchMedia("(hover:hover)").matches) $("#msg").focus({ preventScroll: true });
     marquerLu(a);
   } else {
