@@ -1,5 +1,7 @@
 # Qui viser en premier ? Proposition du pôle Prospection
 
+> **Remplacée (2026-12-03)** : Lucas a choisi de commencer par les taxis, les particuliers et les agences avec voitures en leasing. Voir cerveau/offre/cible.md.
+
 Auteur : Hugo · 3 décembre 2026 · **Statut : proposition, à valider par Lucas**
 
 ## En une phrase

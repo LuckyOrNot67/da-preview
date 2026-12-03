@@ -1,34 +1,31 @@
 # Cible : qui prospecter
 
-**Cibles de départ choisies par Lucas** (2026-12-03) : taxis, particuliers, et entreprises/agences qui ont des voitures en leasing (= une flotte).
-Remplace l'ordre proposé avant (PME à camionnettes en n°1). Ancienne proposition et sources légales : livrables/prospection/2026-12-03-cible/proposition-cible.md
+**Décision de Lucas (2026-12-03)** : on commence par
+1. **les chauffeurs de taxi** (sociétés de taxi et chauffeurs),
+2. **les particuliers**,
+3. **les agences / entreprises qui ont des voitures en leasing** (une flotte).
 
-Connu : toute la Belgique. Prix définitifs : **pas encore** (Lucas). Tout prix dans un e-mail ou une fiche = « X ».
-Deux contacts chauds : des particuliers, futurs conducteurs (CRM conducteurs).
+Remplace la proposition de Hugo du même jour (PME avec camionnettes en n°1), gardée pour mémoire : livrables/prospection/2026-12-03-cible/proposition-cible.md
+Prix : **pas de prix définitif** (décision 2026-12-03) → aucun prix ferme dans les e-mails, « X » ou « sur devis ».
 
-## Les 3 cibles de départ
+## Point à clarifier avec Lucas (question ouverte : `q-cibles-role`)
+Pour ces trois cibles : est-ce qu'on leur **vend** la pub (ils paient adsmove), ou est-ce que **leur voiture porte la pub** d'autres marques (adsmove les paie) ?
+Ça change tout : l'e-mail, l'offre, et même le pôle (porter la pub = recrutement de conducteurs).
 
-1. **Entreprises et agences avec voitures en leasing (flotte)** : agences immobilières, agences d'intérim, assurances, commerciaux itinérants, auto-écoles…
-   On habille leurs propres voitures à leurs couleurs. Livrable tout de suite (pas besoin de conducteurs). → **Premier lot de Léa.**
-   Point à vérifier avant de vendre : une voiture en leasing appartient à la société de leasing ; l'habillage demande en général son accord
-   (adhésif amovible, retiré en fin de contrat). Règles exactes par société de leasing : X. On le dit honnêtement au prospect.
-2. **Taxis** : sociétés de taxis et centrales (entreprises). Deux rôles possibles : habiller leurs voitures à leurs couleurs (flotte),
-   ou porter la pub d'autres annonceurs (diffusion, rémunérée). Rôle voulu par Lucas : X (question posée).
-   Chauffeurs indépendants = personnes : pas d'e-mail de prospection à froid vers eux, pas de nom dans le dépôt.
-3. **Particuliers** : uniquement comme **conducteurs** (ils portent la pub et sont payés), pas comme clients qui paient.
-   Interdit de leur écrire un e-mail commercial sans leur accord préalable (art. XII.13 CDE). Donc pas de prospection par e-mail :
-   ils viennent d'eux-mêmes (site, réseaux, bouche-à-oreille) → Nino / Tom / phase Conducteurs. Jamais dans `crm/prospects.csv`.
+## Comment on peut les contacter (règles, voir [[regles]])
+- **Sociétés de taxi, agences, entreprises avec flotte** (personnes morales) : e-mail possible vers une adresse **générique** (info@, contact@), désinscription dans chaque e-mail, liste « ne plus contacter ». Elles vont dans `crm/prospects.csv` (entreprise seulement).
+- **Chauffeur de taxi indépendant** (personne physique) et **particuliers** : ce sont des personnes. **Pas d'e-mail à froid** (consentement préalable obligatoire en Belgique), **pas de données dans ce dépôt public**, pas de scraping.
+  On les fait venir à nous : site (formulaire), réseaux (Instagram, LinkedIn), bouche-à-oreille, et les 2 contacts chauds de Lucas (futurs conducteurs). Lucas les contacte lui-même.
+- **Leasing** : le contrat de leasing peut exiger l'accord du loueur avant un covering. À vérifier au cas par cas (X). Ne jamais écrire « partenaire » d'un loueur (jamais « partenaire Ayvens »).
 
-## Ce qui change pour l'équipe
+## Toujours vrai
+- Aucun conducteur pour l'instant : on ne promet ni date ni nombre de voitures en diffusion.
+- Zone : toute la Belgique. Rien n'est envoyé sans validation de Lucas.
+- La prospection attend que la phase Identité soit validée (décision 2026-12-03), sauf accord de Lucas pour préparer avant (question ouverte : `q-prepa-avant-identite`).
 
-- **Léa** : premier lot = 20 entreprises de la cible 1 (deux métiers, ex. agences immobilières + agences d'intérim), puis 10 sociétés de taxis.
-  Entreprises seulement, adresse générique (info@…) trouvée sur leur site, source notée. Aucun nom ni contact personnel. Aucun particulier dans le CRM.
-  Score : a des voitures visibles (pas que des camionnettes), roule en ville, nombre de véhicules connu ou estimé (sinon X).
-- **Inès** : deux modèles d'e-mail : (a) « vos voitures de société à vos couleurs », (b) sociétés de taxis. Aucun prix : « X » ou « devis sur mesure ».
-  Une phrase sur le leasing (« on vérifie avec vous l'accord de votre société de leasing »). Lien de désinscription dans chaque e-mail.
-  Rien n'est envoyé : tout passe par la validation de Lucas dans le QG.
-- **Hugo** : vérifie le texte officiel (AR du 4 avril 2003, art. XII.13) avant le premier envoi, et ce que disent les sociétés de leasing belges.
+## À faire côté équipe
+- **Léa** : premier lot = 20 entreprises avec voitures en leasing (deux métiers), puis 10 sociétés de taxis. Entreprises seulement, adresse générique (info@…), source notée, aucun nom ni contact personnel.
+- **Inès** : modèles d'e-mail flotte et taxis, sans prix (« X » ou « devis sur mesure »), une phrase sur l'accord de la société de leasing, désinscription dans chaque e-mail. Rien n'envoyé sans validation de Lucas.
+- **Hugo** : lire le texte officiel (AR du 4 avril 2003, art. XII.13 CDE) avant le premier envoi.
 
-Bloquants avant le premier e-mail : prix (X), prix du poseur (X), rôle des taxis (X), adresse d'envoi validée (voir [[email]]).
-
-Voir : [[offre]] · [[prix]] · [[crm]] · [[regles]] · [[conducteurs]]
+Voir : [[offre]] · [[prix]] · [[crm]] · [[regles]] · [[decisions]]

@@ -24,6 +24,11 @@ jobs:
         run: |
           if [ -z "$T" ]; then echo "Secret CLAUDE_CODE_OAUTH_TOKEN absent."; exit 0; fi
           if [ "$EV" = "schedule" ] && ! python3 outils/qg.py rappels --dus --genre auto; then echo "Rien de prévu."; exit 0; fi
+          if [ "$EV" = "push" ]; then
+            # Laisse 3 min au Max du Mac (outils/local.py) : s'il a traité le message, la boîte est vidée sur main et on ne fait rien.
+            sleep 180
+            git pull -q --ff-only origin main || true
+          fi
           if [ "$EV" = "push" ] && ! ls entreprise/boite/*.json >/dev/null 2>&1; then echo "Boîte vide (déjà traitée, sans doute sur le Mac)."; exit 0; fi
           echo ok=1 >> "$GITHUB_OUTPUT"
       - if: steps.go.outputs.ok

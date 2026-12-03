@@ -2,10 +2,12 @@
 
 Ce que Hugo a appris et fait, le plus récent en haut.
 
-## 2026-12-03 · Cibles de départ (décision de Lucas)
-- Lucas : pas de prix définitif ; on commence par taxis, particuliers, entreprises/agences avec voitures en leasing. cible.md réécrite.
-- Lecture : entreprises en leasing = flotte, premier lot de Léa (livrable sans conducteurs). Particuliers = conducteurs seulement, jamais d'e-mail à froid (consentement obligatoire). Taxis : rôle (client ou support) demandé à Lucas.
-- À vérifier : accord de la société de leasing pour habiller une voiture (règles exactes : X).
+## 2026-12-03 · Cibles de départ décidées par Lucas
+- Lucas : pas de prix définitif ; on commence par taxis, particuliers, agences/entreprises avec voitures en leasing (flotte). Rangé dans decisions.md, cible.md, prix.md.
+- Ma proposition (PME camionnettes) est remplacée.
+- À clarifier : ces cibles paient la pub ou portent la pub ? (q-cibles-role). Identité pas finie (8 étapes cochées sur 24) → préparer avant ? (q-prepa-avant-identite).
+- Appris / rappel : particuliers et chauffeurs indépendants = des personnes → ni e-mail à froid ni données dans le dépôt public ; on les fait venir (site, réseaux). Seules les sociétés (taxi, agences, flottes) vont dans le CRM.
+- Aussi noté côté version en ligne : habiller une voiture en leasing demande l'accord de la société de leasing (règles exactes : X) ; texte officiel (AR du 4 avril 2003, art. XII.13 CDE) à lire avant le premier envoi.
 
 ## 2026-12-03 · Choix de la cible
 - Proposé : segment 1 = PME avec camionnettes en offre « flotte » (seule offre livrable sans conducteurs). Fichier : livrables/prospection/2026-12-03-cible/proposition-cible.md

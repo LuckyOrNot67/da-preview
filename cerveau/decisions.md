@@ -2,7 +2,9 @@
 
 Chaque décision de Lucas, datée. La plus récente en haut. Un agent ne revient pas sur une décision notée ici.
 
-- 2026-12-03 : prospection : prix définitifs pas encore fixés (tout prix = « X »). Cibles de départ : taxis, particuliers, et entreprises/agences avec voitures en leasing (flotte). Voir [[cible]].
+- 2026-12-03 : prix : **pas encore de prix définitif**. Les prix du site restent indicatifs ; aucun prix ferme dans un e-mail (X) tant que Lucas ne l'a pas fixé.
+- 2026-12-03 : cibles de départ de la prospection = **chauffeurs de taxi, particuliers, et agences/entreprises qui ont des voitures en leasing (une flotte)**.
+  Remplace la proposition de Hugo (PME avec camionnettes en n°1). Voir [[cible]].
 - 2026-12-03 : règle du bureau (QG) : un agent qui travaille est toujours au bureau. À une demande, il répond d'abord « je vais au bureau et je travaille », puis n'envoie ses réponses qu'une fois arrivé. Il ne quitte le bureau qu'après 10 minutes sans travail ni réponse. Confié à Sam (Technique).
 - 2026-12-03 : e-mail : Lucas ne valide pas global@adsmove.be tant qu'on n'est pas sûr que l'envoi depuis les alias marche chez Hostinger. Vérification confiée à Malo, puis explication simple à Lucas.
 - 2026-12-03 : hébergement du site : on **reste sur GitHub Pages** pour l'instant. Cloudflare peut-être plus tard (pas encore sûr).
