@@ -23,7 +23,7 @@ const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // ---------- Le dépôt privé : lecture et écriture avec la clé de Lucas ----------
 const API = "https://api.github.com/repos/LuckyOrNot67/da-preview/contents/", enLocal = ["localhost", "127.0.0.1"].includes(location.hostname);
 // sur le Mac de Lucas (python3 outils/local.py) : tout passe en direct, sans GitHub ni clé
-let maxOccupe = false;
+let maxOccupe = false, maxPour = [];
 const LOCAL = enLocal && (await fetch("/api/etat", { cache: "no-store" }).then((r) => r.ok).catch(() => false));
 let CLE = (() => { try { return localStorage.getItem("adsmove-qg-cle") || ""; } catch { return ""; } })();
 async function api(chemin, o = {}) {
@@ -251,7 +251,7 @@ function bulleHtml(x) {
   if (x.type === "message" || x.type === "rapport") return `<div class="msg agent${x.type === "message" ? " glissable" : ""}" ${x.type === "message" ? `data-d="${esc(x.date)}"` : ""}>${x.type === "rapport" ? `<small class="de">Rapport de ${esc(nomDe(x.de))}</small>` : ""}${citeHtml(x)}<p>${esc(x.texte)}</p>${lien(x.fichier)}<time>${jourHeure(x.date)}</time></div>`;
   return `<div class="msg sys">${x.etat === "en cours" ? "Commence" : x.etat === "fait" ? "Terminé" : x.etat === "bloqué" ? "Bloqué" : esc(x.etat)} : ${esc(x.texte)} ${lien(x.fichier)} · ${jourHeure(x.date)}</div>`;
 }
-const filHtml = (a) => { const f = fil(a).map(bulleHtml).join("") + (maxOccupe ? `<div class="msg sys ecrit">Max travaille sur ton message…</div>` : ""); return f || `<div class="vide-b">Pas encore d'échange avec ${esc(a.nom)}. Écris-lui en dessous ou glisse un fichier : ${esc(a.nom)} le recevra tout de suite.</div>`; };
+const filHtml = (a) => { const f = fil(a).map(bulleHtml).join("") + (maxOccupe && maxPour.includes(a.id) ? `<div class="msg sys ecrit">${esc(a.nom)} travaille sur ton message…</div>` : ""); return f || `<div class="vide-b">Pas encore d'échange avec ${esc(a.nom)}. Écris-lui en dessous ou glisse un fichier : ${esc(a.nom)} le recevra tout de suite.</div>`; };
 function marquerLu(a) { lu[a.id] = new Date().toISOString(); garder(); majBadges(); }
 function infoBulle(t, ok = true) { const n = document.createElement("div"); n.className = "notif info" + (ok ? "" : " rouge"); n.innerHTML = `<span><b>${ok ? "Envoyé" : "Oups"}</b><small>${esc(t)}</small></span>`; pile.prepend(n); setTimeout(() => { n.classList.add("part"); setTimeout(() => n.remove(), 400); }, 6000); }
 // la mise à jour automatique ne doit jamais effacer ce que Lucas est en train d'écrire
@@ -436,7 +436,7 @@ let vus = new Set(ETAT.journal.map((x) => x.date + x.de + x.texte));
 let signature = "";
 async function rafraichir() {
   try {
-    if (LOCAL) { const o = (await (await fetch("/api/etat", { cache: "no-store" })).json()).occupe; if (o !== maxOccupe) { maxOccupe = o; signature = ""; } }
+    if (LOCAL) { const s = await (await fetch("/api/etat", { cache: "no-store" })).json(), o = !!s.occupe, p = Array.isArray(s.pour) ? s.pour : []; if (o !== maxOccupe || p.join() !== maxPour.join()) { maxOccupe = o; maxPour = p; signature = ""; } }
     const e = await charger(), sig = `${e.journal.length}|${e.journal.at(-1)?.date}|${e.notes.length}|${maxOccupe}|${(e.courriers ?? []).map((c) => c.id + c.etat + (c.erreur ?? "")).join(",")}`;
     if (sig === signature) return; // rien de neuf : on ne touche pas à l'écran
     signature = sig; ETAT.journal = e.journal; ETAT.notes = e.notes; ETAT.plan = e.plan; ETAT.courriers = e.courriers ?? []; recalculer();

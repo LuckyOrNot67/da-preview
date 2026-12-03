@@ -26,7 +26,20 @@ OUTILS = ("Read,Write,Edit,Glob,Grep,Task,Agent,Bash(python3 outils/*),Bash(bash
           "Bash(git status:*),Bash(git log:*),Bash(ls:*)")
 
 reveil = threading.Event()
-etat = {"occupe": False, "depuis": None, "dernier": None}
+etat = {"occupe": False, "depuis": None, "dernier": None, "pour": []}
+
+
+def destinataires():
+    """À qui Lucas a écrit (champ « a » des messages en attente dans la boîte), pour n'afficher « Max travaille » que dans ces conversations."""
+    pour = []
+    for f in BOITE.glob("*.json"):
+        try:
+            a = json.loads(f.read_text(encoding="utf8")).get("a")
+        except Exception:  # noqa: BLE001
+            continue
+        if isinstance(a, str) and a and a not in pour:
+            pour.append(a)
+    return pour
 
 
 def trouver_claude():
@@ -49,7 +62,7 @@ def max_travaille():
         reveil.wait()
         reveil.clear()
         while list(BOITE.glob("*.json")):
-            etat.update(occupe=True, depuis=time.time())
+            etat.update(occupe=True, depuis=time.time(), pour=destinataires())
             journal("Message reçu : Max se met au travail…")
             r = None
             env = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY",)}  # jamais de clé API : l'abonnement seulement
@@ -65,7 +78,7 @@ def max_travaille():
                 journal(f"Impossible de lancer Claude : {e}")
                 time.sleep(10)
             subprocess.run(["python3", "outils/qg.py", "construire"], cwd=RACINE, capture_output=True)
-            etat.update(occupe=False, dernier=time.time())
+            etat.update(occupe=False, dernier=time.time(), pour=[])
             if list(BOITE.glob("*.json")) and (r is None or r.returncode != 0):
                 break  # évite une boucle infinie si Claude échoue : on réessaiera au prochain message
 
