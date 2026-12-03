@@ -176,7 +176,8 @@ const tete = (eye) => `<div class="p-haut"><p class="eye">${eye}</p><button type
 const agentDe = (id) => AGENTS.find((a) => a.id === id);
 const lien = (f) => (f ? `<a class="fichier" href="https://github.com/LuckyOrNot67/da-preview/blob/main/${encodeURI(f)}" target="_blank" rel="noopener">${esc(f.split("/").pop())}</a>` : "");
 const ligneTache = (x) => { const a = agentDe(x.de); return `<button type="button" data-act="conv" data-id="${x.de}" style="--c:${a?.p.couleur ?? "#A2A2A8"}"><i class="pt"></i><span><b>${esc(x.texte)}</b><small>${esc(a?.nom ?? x.de)} · ${esc(a?.p.nom ?? "")}${x.fichier ? " · fichier prêt" : ""}</small></span><em class="${x.etat === "bloqué" ? "rouge" : ""}">${x.etat === "fait" ? jourHeure(x.date) : esc(x.etat)}</em></button>`; };
-function ouvrir(html, conv) { P.classList.toggle("conv", !!conv); P.innerHTML = html; P.hidden = false; P.style.animation = "none"; void P.offsetWidth; P.style.animation = ""; }
+let discret = false; // mise à jour silencieuse : pas d'animation d'ouverture
+function ouvrir(html, conv) { P.classList.toggle("conv", !!conv); P.innerHTML = html; P.hidden = false; if (discret) return; P.style.animation = "none"; void P.offsetWidth; P.style.animation = ""; }
 function fermer() { P.hidden = true; P.classList.remove("conv"); ouvert = null; if (vue !== "bureau") onglet("bureau", true); }
 
 // ---------- Discussion ----------
@@ -197,7 +198,16 @@ function bulleHtml(x) {
 const filHtml = (a) => { const f = fil(a).map(bulleHtml).join(""); return f || `<div class="vide-b">Pas encore d'échange avec ${esc(a.nom)}. Écris-lui en dessous ou glisse un fichier : ${esc(a.nom)} le recevra tout de suite.</div>`; };
 function marquerLu(a) { lu[a.id] = new Date().toISOString(); garder(); majBadges(); }
 function infoBulle(t, ok = true) { const n = document.createElement("div"); n.className = "notif info" + (ok ? "" : " rouge"); n.innerHTML = `<span><b>${ok ? "Envoyé" : "Oups"}</b><small>${esc(t)}</small></span>`; pile.prepend(n); setTimeout(() => { n.classList.add("part"); setTimeout(() => n.remove(), 400); }, 6000); }
+// la mise à jour automatique ne doit jamais effacer ce que Lucas est en train d'écrire
 function rafraichirVue() {
+  const cle = (i) => i.closest("form")?.dataset.q || i.id, actif = document.activeElement;
+  const saisies = [...P.querySelectorAll("input[name=r], #msg")].filter((i) => i.value || i === actif).map((i) => ({ k: cle(i), v: i.value, f: i === actif, d: i.selectionStart }));
+  const haut = P.scrollTop;
+  discret = true; try { rafraichirVue0(); } finally { discret = false; }
+  P.scrollTop = haut;
+  for (const x of saisies) { const i = [...P.querySelectorAll("input[name=r], #msg")].find((j) => cle(j) === x.k); if (!i) continue; i.value = x.v; if (x.f) { i.focus({ preventScroll: true }); try { i.setSelectionRange(x.d, x.d); } catch {} } }
+}
+function rafraichirVue0() {
   if (ouvert?.obj && vueA === "conv" && !P.hidden) { const f = $("#fil"), bas = f.scrollHeight - f.scrollTop - f.clientHeight < 40; f.innerHTML = filHtml(ouvert); if (bas) f.scrollTop = f.scrollHeight; }
   else if (vue === "plan") panneauPlan(); else if (vue === "taches") panneauTaches(); else if (vue === "messages") panneauMessages();
 }
