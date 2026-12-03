@@ -208,7 +208,7 @@ function rafraichirVue() {
   for (const x of saisies) { const i = [...P.querySelectorAll("input[name=r], #msg")].find((j) => cle(j) === x.k); if (!i) continue; i.value = x.v; if (x.f) { i.focus({ preventScroll: true }); try { i.setSelectionRange(x.d, x.d); } catch {} } }
 }
 function rafraichirVue0() {
-  if (ouvert?.obj && vueA === "conv" && !P.hidden) { const f = $("#fil"), bas = f.scrollHeight - f.scrollTop - f.clientHeight < 40; f.innerHTML = filHtml(ouvert); if (bas) f.scrollTop = f.scrollHeight; }
+  if (ouvert?.obj && vueA === "conv" && !P.hidden && $("#fil")) { const f = $("#fil"), bas = f.scrollHeight - f.scrollTop - f.clientHeight < 40; f.innerHTML = filHtml(ouvert); if (bas) f.scrollTop = f.scrollHeight; }
   else if (vue === "plan") panneauPlan(); else if (vue === "taches") panneauTaches(); else if (vue === "messages") panneauMessages();
 }
 async function ecrireA(a, texte) { await boiter({ type: "message", a: a.id, texte }); rafraichirVue(); infoBulle(`${a.id === "max" ? "Max le lira" : `Max transmettra à ${a.nom}`} dans quelques minutes.`); }
@@ -293,8 +293,8 @@ addEventListener("dragover", (e) => e.preventDefault()); addEventListener("drop"
 let vus = new Set(ETAT.journal.map((x) => x.date + x.de + x.texte));
 async function rafraichir() {
   try { const e = await charger(); ETAT.journal = e.journal; ETAT.notes = e.notes; ETAT.plan = e.plan; recalculer();
-    for (const x of ETAT.journal) { const k = x.date + x.de + x.texte; if (!vus.has(k)) { vus.add(k); const a = agentDe(x.de); if (a && pourLucas(x) && !(ouvert === a && vueA === "conv" && !P.hidden)) notifier(x); } }
-    majBadges(); rafraichirVue(); if (ouvert?.obj && vueA === "conv" && !P.hidden) marquerLu(ouvert);
+    for (const x of ETAT.journal) { const k = x.date + x.de + x.texte; if (!vus.has(k)) { vus.add(k); const a = agentDe(x.de); if (a && pourLucas(x) && !(ouvert === a && vueA === "conv" && !P.hidden && $("#fil"))) notifier(x); } }
+    majBadges(); rafraichirVue(); if (ouvert?.obj && vueA === "conv" && !P.hidden && $("#fil")) marquerLu(ouvert);
   } catch {}
 }
 setInterval(rafraichir, 20000); addEventListener("focus", rafraichir);

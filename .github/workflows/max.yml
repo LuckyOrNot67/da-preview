@@ -36,7 +36,10 @@ jobs:
           EV: ${{ github.event_name }}
         run: |
           claude -p "$CONSIGNE" --output-format text \
-            --allowedTools "Read,Write,Edit,Glob,Grep,Task,Agent,Bash(python3 outils/*),Bash(git add:*),Bash(git commit:*),Bash(git pull:*),Bash(git push origin main),Bash(git status:*),Bash(ls:*)"
+            --allowedTools "Read,Write,Edit,Glob,Grep,Task,Agent,Bash(python3 outils/*),Bash(bash outils/publier.sh:*),Bash(git status:*),Bash(git log:*),Bash(ls:*)"
+      - if: always() && steps.go.outputs.ok
+        name: Publier ce qui reste
+        run: bash outils/publier.sh "Max - QG (fin)"
         # consigne donnée à Claude
     env:
       CONSIGNE: |
@@ -46,7 +49,7 @@ jobs:
             - Sinon, Lucas vient d'écrire dans le QG :
               0. Lucas attend : s'il a juste dit bonjour ou posé une question simple, réponds tout de suite (étapes 1, 4, 5 et la fin).
                  Si le travail prendra plus d'une minute, poste d'abord un court « Reçu, je lance Iris dessus » (étape 4), puis
-                 construire, commit et push, et seulement ensuite fais travailler les agents et pousse le résultat.
+                 `bash outils/publier.sh`, et seulement ensuite fais travailler les agents et pousse le résultat.
               1. `python3 outils/qg.py boite` pour récupérer ce qu'il a envoyé (messages, réponses, cases cochées, fichiers dans entreprise/recus/).
               2. Comprends-le comme un humain : il peut répondre « je ne sais pas encore », « dans 2 semaines », donner du contexte.
                  Range ses réponses dans le cerveau et cerveau/decisions.md, coche ce qui doit l'être, lance les agents concernés (.claude/agents/) en parallèle.
@@ -55,6 +58,5 @@ jobs:
               4. Réponds-lui DANS le QG : `python3 outils/qg.py ajouter --type message --de max --a lucas --texte "…"` (court, simple, tutoiement).
                  Si un agent doit lui répondre, il le fait aussi dans le journal (--de <agent> --a lucas). Pas de bruit interne vers Lucas.
               5. `python3 outils/qg.py traite`.
-            Toujours à la fin : `python3 outils/qg.py construire`, `git add -A`, `git commit -m "Max : QG"`, `git pull --rebase origin main`,
-            `git push origin main` (réessaie si refusé).
+            Pour publier (et donc que Lucas voie ta réponse dans le QG) : `bash outils/publier.sh "Max : …"`. Fais-le après l'accusé de réception et à la fin.
             Respecte cerveau/regles/regles.md : rien d'envoyé ni publié hors du dépôt sans accord de Lucas, rien d'inventé, aucun secret.
