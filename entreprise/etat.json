@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-03T17:26:58+01:00",
+ "maj": "2026-12-03T17:28:16+01:00",
  "poles": [
   {
    "id": "direction",
@@ -2162,6 +2162,21 @@
    "id": "explication-doublon",
    "etat": "fait",
    "texte": "Expliquer à Lucas le doublon"
+  },
+  {
+   "date": "2026-12-03T17:28:01+01:00",
+   "type": "message",
+   "de": "malo",
+   "a": "lucas",
+   "texte": "La sauvegarde en ligne est bloquée : deux sauvegardes sont parties en même temps et la deuxième s'est arrêtée au milieu. Rien n'est perdu. Pour la débloquer, il me faut ton accord pour lancer moi-même les commandes de sauvegarde. Sinon, tape ceci dans le Terminal, dans le dossier adsmove : GIT_EDITOR=true git rebase --continue && bash outils/publier.sh \"Max : déblocage\". Ensuite j'ajoute une protection pour que ça ne se reproduise pas."
+  },
+  {
+   "date": "2026-12-03T16:27:21.135Z",
+   "type": "message",
+   "a": "malo",
+   "texte": "ok merci !",
+   "de": "lucas",
+   "en_attente": true
   }
  ],
  "courriers": []
