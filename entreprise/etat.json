@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-03T16:53:53+01:00",
+ "maj": "2026-12-03T16:54:18+01:00",
  "poles": [
   {
    "id": "direction",
@@ -1591,6 +1591,21 @@
    "de": "max",
    "a": "lucas",
    "texte": "Petit souci technique : la sauvegarde sur GitHub est bloquée (deux versions à finir de fusionner) et je n'ai pas le droit de lancer la commande qui débloque. Tout est bien sur ton Mac, rien n'est perdu. Pour débloquer : ouvre le Terminal dans le dossier adsmove et tape   git rebase --continue   puis   bash outils/publier.sh"
+  },
+  {
+   "date": "2026-12-03T15:54:06.264Z",
+   "type": "message",
+   "a": "max",
+   "texte": "c'est good pour le soucis technique ?",
+   "de": "lucas",
+   "en_attente": true
+  },
+  {
+   "date": "2026-12-03T16:54:17+01:00",
+   "type": "message",
+   "de": "max",
+   "a": "lucas",
+   "texte": "Oui, c'est réglé 👍 La fusion est terminée et ton Mac est de nouveau à jour avec GitHub. Rien n'a été perdu. La sauvegarde remarche."
   }
  ],
  "courriers": []
