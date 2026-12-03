@@ -20,7 +20,7 @@ const LARGEURS = [512, 1024, 2048];
       await page.locator('#l').screenshot({ path: path.join(KIT, 'png', `${base}-${L}.png`), omitBackground: true });
     }
     // PDF : 1 unité du dessin = 1 point (le logo horizontal fait ~29 cm de large, à réduire librement : c'est vectoriel).
-    await page.setContent(`<html><head><style>@page{size:${w}pt ${h}pt;margin:0}html,body{margin:0}</style></head><body>
+    await page.setContent(`<html><head><style>@page{size:${Math.ceil(w/0.75)}px ${Math.ceil(h/0.75)}px;margin:0}html,body{margin:0}</style></head><body>
       ${svg.replace('<svg ', `<svg width="${w}pt" height="${h}pt" style="display:block" `)}</body></html>`);
     await page.pdf({ path: path.join(KIT, 'pdf', `${base}.pdf`), preferCSSPageSize: true, printBackground: false });
     console.log('ok', base);
