@@ -2,6 +2,7 @@
 
 Chaque décision de Lucas, datée. La plus récente en haut. Un agent ne revient pas sur une décision notée ici.
 
+- 2026-12-03 : le site n'est **pas** hébergé chez Hostinger (Hostinger = domaine adsmove.be + e-mails seulement). Où l'héberger : à confirmer par Lucas (piste proposée : GitHub Pages, gratuit, déjà en place, avec adsmove.be pointé dessus).
 - 2026-12-03 : infos légales (nom officiel, forme, adresse, n° d'entreprise, TVA, IBAN) : pas avant ~2 semaines (réponse de Lucas à Iris). Les X restent dans les modèles en attendant. Rappel au 2026-12-17.
 
 ## 2026-12-03 (suite, réponses de Lucas)
