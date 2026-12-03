@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-03T07:20:52+01:00",
+ "maj": "2026-12-03T07:39:21+01:00",
  "poles": [
   {
    "id": "direction",
@@ -1225,6 +1225,21 @@
    "de": "max",
    "a": "lucas",
    "texte": "C'est en place : je passe dans le QG toutes les heures (à h 20). Tu écris ici, je lis, je fais travailler l'équipe et je te réponds ici. Pour envoyer, le QG te demandera une seule fois ta clé GitHub."
+  },
+  {
+   "date": "2026-12-03T06:34:48.525Z",
+   "type": "message",
+   "a": "max",
+   "texte": "hey",
+   "de": "lucas",
+   "en_attente": true
+  },
+  {
+   "date": "2026-12-03T07:39:21+01:00",
+   "type": "message",
+   "de": "max",
+   "a": "lucas",
+   "texte": "Salut Lucas, bien reçu ! Le QG marche dans les deux sens. Dernière étape pour que je réponde en quelques minutes à chaque message : ajouter ta clé Claude dans GitHub (je te donne les 3 étapes dans le chat, une seule fois). D'ici là, je passe toutes les heures."
   }
  ]
 }
