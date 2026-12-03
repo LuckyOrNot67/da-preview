@@ -1,18 +1,17 @@
-// QG adsmove · données de la maquette. La ville est ronde : le cerveau au centre, 6 terrains sur la première couronne (les pôles),
-// 12 sur la couronne extérieure. Pour ajouter un pôle, on lui donne un terrain libre.
-// Rien n'est encore branché : les agents ne travaillent pas pour de vrai, leur activité est simulée.
+// QG adsmove · données de la maquette. La ville est une île : le cerveau au centre, les pôles serrés autour, les terrains à bâtir plus loin.
+// Pour ajouter un pôle, on lui donne un terrain libre. Rien n'est encore branché : l'activité des agents est simulée.
 
-// terrain : [couronne, rang]. Couronne 1 : rang 0 devant à droite, puis dans le sens des aiguilles vu du ciel… jusqu'à 5 devant à gauche.
+// terrain : [x, z] en mètres depuis le cerveau (z positif = vers nous). Un terrain fait 20 × 16 m ; laisser au moins 3 m entre deux.
 const libre = (t, i) => ({ id: "libre" + (i + 1), nom: "Terrain libre", couleur: "#6B6B71", terrain: t, vide: true, role: "Terrain à bâtir : prêt pour un futur pôle (facturation, conducteurs, poseurs…)." });
 export const POLES = [
-  { id: "direction", nom: "Direction", couleur: "#F4F4F2", terrain: [1, 3], role: "Reçoit vos missions et les répartit entre les pôles." },
-  { id: "prospection", nom: "Prospection", couleur: "#8B6CFF", terrain: [1, 4], role: "Trouve et qualifie les annonceurs, prépare les e-mails que vous validez." },
-  { id: "identite", nom: "Identité", couleur: "#FF7A45", terrain: [1, 1], role: "Logo, site, application, réseaux : garde l'image d'adsmove cohérente partout." },
-  { id: "cafe", nom: "Cafétéria", couleur: "#3DDC97", terrain: [1, 5], role: "Les agents sans tâche attendent ici.", cafe: true },
-  ...[[1, 0], [1, 2], [2, 1], [2, 2], [2, 4], [2, 5], [2, 7], [2, 8], [2, 10], [2, 11]].map(libre),
+  { id: "direction", nom: "Direction", couleur: "#F4F4F2", terrain: [-6, -21], role: "Reçoit vos missions et les répartit entre les pôles." },
+  { id: "prospection", nom: "Prospection", couleur: "#8B6CFF", terrain: [-25, 2], role: "Trouve et qualifie les annonceurs, prépare les e-mails que vous validez." },
+  { id: "identite", nom: "Identité", couleur: "#FF7A45", terrain: [25, -3], role: "Logo, site, application, réseaux : garde l'image d'adsmove cohérente partout." },
+  { id: "cafe", nom: "Cafétéria", couleur: "#3DDC97", terrain: [5, 21], role: "Les agents sans tâche attendent ici.", cafe: true },
+  ...[[17, -24], [-29, -17], [-20, 23], [29, 18], [-52, -15], [47, -19], [22, -45], [-28, -40], [2, 43], [-24, 45], [-46, 27], [52, 24]].map(libre),
 ];
-// le reste de la couronne extérieure : parcs et parking (décor)
-export const DECOR = [{ genre: "parc", terrain: [2, 0] }, { genre: "parc", terrain: [2, 6] }, { genre: "parc", terrain: [2, 9] }, { genre: "parking", terrain: [2, 3] }];
+// parcs et parking (décor)
+export const DECOR = [{ genre: "parc", terrain: [-52, 6] }, { genre: "parc", terrain: [52, 2] }, { genre: "parc", terrain: [28, 40] }, { genre: "parking", terrain: [-3, -42] }];
 
 export const AGENTS = [
   { id: "max", nom: "Max", pole: "direction", titre: "Chef d'orchestre", modele: "Opus 5.5",
