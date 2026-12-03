@@ -71,7 +71,9 @@ demander avant toute action irréversible ou tout achat ; jamais « partenaire A
 - Dépôt **public** `LuckyOrNot67/da-preview` (Lucas l'a repassé en public le 2026-12-03), publié par GitHub Pages depuis `main`.
   Le QG se lit sans clé ; la clé GitHub de Lucas (dans son navigateur) ne sert qu'à envoyer.
 - **Mode local (principal)** : sur le Mac de Lucas, `python3 outils/local.py` sert le QG sur http://localhost:4400/qg/ et lance `claude -p`
-  avec `outils/consigne-max.md` dès qu'il écrit (réponse en quelques secondes, sans clé GitHub).
+  avec `outils/consigne-max.md` dès qu'il écrit (réponse en quelques secondes, sans clé GitHub). Le Mac est la source : la sauvegarde
+  GitHub (`outils/publier.sh`, sans jamais laisser de rebase bloqué) se fait au démarrage et après le travail si la dernière date d'1 h ou plus,
+  ou quand Lucas clique le voyant « GitHub » du QG. Les agents ne lancent pas publier.sh eux-mêmes en local.
 - Secours en ligne : `.github/workflows/max.yml` lance Max (Claude Code, abonnement Max via le secret CLAUDE_CODE_OAUTH_TOKEN, installé par Lucas) dès qu'un fichier arrive dans `entreprise/boite/`. Dans ce mode, réponds toujours dans le QG, jamais ailleurs.
 - Vérification locale (dans le cloud) : `python3 -m http.server 4400` à la racine, puis Playwright (Chromium déjà installé ;
   pour le QG en 3D : `--use-gl=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`).

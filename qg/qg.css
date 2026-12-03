@@ -204,3 +204,13 @@ button.maquette { cursor: pointer; background: none; }
 .refus input { flex: 1; min-width: 0; min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(244, 244, 242, 0.2); background: #0B0B0D; color: var(--fg); font: inherit; }
 .refus button { min-width: 40px; min-height: 40px; display: grid; place-items: center; border-radius: 10px; background: var(--fg); color: var(--bg); font-weight: 800; cursor: pointer; }
 .msg.sys.ecrit { animation: ecrit 1.2s ease-in-out infinite alternate; } @keyframes ecrit { from { opacity: 0.45; } to { opacity: 1; } }
+/* voyants de synchro (mode local) */
+.synchro { display: flex; gap: 6px; align-items: center; margin-left: auto; }
+.synchro > * { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(244, 244, 242, 0.14); color: var(--mut); white-space: nowrap; background: none; font-family: inherit; }
+#sy-github { cursor: pointer; } #sy-github:hover { color: var(--fg); }
+.synchro i { width: 7px; height: 7px; border-radius: 50%; background: #3DDC97; flex: none; }
+.synchro i.ko { background: #FF5C7A; }
+.synchro i.roue { width: 10px; height: 10px; background: none; border: 2px solid rgba(244, 244, 242, 0.25); border-top-color: var(--fg); animation: roue 0.8s linear infinite; }
+@keyframes roue { to { transform: rotate(360deg); } }
+@media (max-width: 900px) { .synchro { display: none; } }
+.synchro + .etat { margin-left: 4px; }

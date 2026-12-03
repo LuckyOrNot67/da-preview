@@ -440,9 +440,19 @@ function panneauEmails() {
 // rechargement du journal toutes les 60 s : les nouveautés deviennent des notifications
 let vus = new Set(ETAT.journal.map((x) => x.date + x.de + x.texte));
 let signature = "";
+// voyants en haut à droite (mode local) : mise à jour locale + sauvegarde GitHub (clic = sauvegarder maintenant)
+const hhmm = (t) => (t ? new Date(t * 1000).toLocaleTimeString("fr-BE", { hour: "2-digit", minute: "2-digit" }) : "jamais");
+function majSynchro(s) {
+  const b = $("#synchro"); if (!b) return; b.hidden = false; const g = s.sauvegarde || {};
+  $("#sy-local").innerHTML = `<i class="ok"></i>Local à jour · ${hhmm(s.maj_locale)}`;
+  const gh = $("#sy-github"); gh.classList.toggle("tourne", !!g.en_cours); gh.classList.toggle("ko", !!g.erreur && !g.en_cours);
+  gh.innerHTML = g.en_cours ? `<i class="roue"></i>GitHub · sauvegarde…` : `<i class="${g.erreur ? "ko" : "ok"}"></i>GitHub · ${g.erreur ? "à refaire" : hhmm(g.derniere)}`;
+  gh.title = g.erreur ? `Dernière sauvegarde impossible : ${g.erreur}. Clique pour réessayer.` : "Sauvegardé automatiquement au plus une fois par heure quand tu travailles. Clique pour sauvegarder maintenant.";
+}
+document.addEventListener("click", (e) => { if (e.target.closest("#sy-github")) fetch("/api/sauver", { method: "POST" }).then(() => infoBulle("Sauvegarde GitHub lancée.")); });
 async function rafraichir() {
   try {
-    if (LOCAL) { const s = await (await fetch("/api/etat", { cache: "no-store" })).json(), o = !!s.occupe, p = Array.isArray(s.pour) ? s.pour : []; if (o !== maxOccupe || p.join() !== maxPour.join()) { maxOccupe = o; maxPour = p; signature = ""; } }
+    if (LOCAL) { const s = await (await fetch("/api/etat", { cache: "no-store" })).json(); majSynchro(s); const o = !!s.occupe, p = Array.isArray(s.pour) ? s.pour : []; if (o !== maxOccupe || p.join() !== maxPour.join()) { maxOccupe = o; maxPour = p; signature = ""; } }
     const e = await charger(), sig = `${e.journal.length}|${e.journal.at(-1)?.date}|${e.notes.length}|${maxOccupe}|${(e.courriers ?? []).map((c) => c.id + c.etat + (c.erreur ?? "")).join(",")}`;
     if (sig === signature) return; // rien de neuf : on ne touche pas à l'écran
     signature = sig; ETAT.journal = e.journal; ETAT.notes = e.notes; ETAT.plan = e.plan; ETAT.courriers = e.courriers ?? []; recalculer();

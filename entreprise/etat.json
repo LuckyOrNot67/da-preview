@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-03T18:26:00+01:00",
+ "maj": "2026-12-03T18:38:49+01:00",
  "poles": [
   {
    "id": "direction",
@@ -2362,6 +2362,31 @@
    "id": "malo-reponse-terminal",
    "etat": "fait",
    "texte": "Réponse à Lucas : que faire dans le Terminal"
+  },
+  {
+   "date": "2026-12-03T18:38:49+01:00",
+   "type": "question",
+   "de": "malo",
+   "a": "lucas",
+   "id": "git-rebase-bloque",
+   "etat": "réglée",
+   "texte": "Sauvegarde GitHub réparée."
+  },
+  {
+   "date": "2026-12-03T18:38:49+01:00",
+   "type": "question",
+   "de": "malo",
+   "a": "lucas",
+   "id": "autoriser-test-publication",
+   "etat": "réglée",
+   "texte": "Test fait, correctif branché."
+  },
+  {
+   "date": "2026-12-03T18:38:49+01:00",
+   "type": "message",
+   "de": "malo",
+   "a": "lucas",
+   "texte": "C'est réglé, tu n'as rien à taper dans le Terminal. La sauvegarde GitHub ne peut plus se bloquer (testée avec des changements des deux côtés en même temps). Pour l'avoir : ferme le QG dans le Terminal (Ctrl+C), puis relance : cd ~/adsmove && git pull && python3 outils/local.py"
   }
  ],
  "courriers": []

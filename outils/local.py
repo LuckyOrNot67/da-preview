@@ -22,10 +22,36 @@ RACINE = Path(__file__).resolve().parent.parent
 BOITE, RECUS = RACINE / "entreprise" / "boite", RACINE / "entreprise" / "recus"
 CONSIGNE = RACINE / "outils" / "consigne-max.md"
 PORT = int(os.environ.get("PORT", "4400"))
-OUTILS = ("Read,Write,Edit,Glob,Grep,Task,Agent,Bash(python3 outils/*),Bash(bash outils/publier.sh:*),"
+OUTILS = ("Read,Write,Edit,Glob,Grep,Task,Agent,Bash(python3 outils/*),Bash(bash outils/*),"
           "Bash(git status:*),Bash(git log:*),Bash(ls:*)")
 
+TRACE = RACINE / "entreprise" / ".sauvegarde"  # heure de la dernière sauvegarde GitHub (non versionné)
+INTERVALLE = 3600  # on sauvegarde au plus une fois par heure, et seulement quand on travaille
+sauvegarde = {"en_cours": False, "derniere": float(TRACE.read_text()) if TRACE.exists() else None, "erreur": None}
+verrou = threading.Lock()
 reveil = threading.Event()
+
+
+def sauver(force=False):
+    """Sauvegarde sur GitHub si la dernière date de plus d'une heure (ou si Lucas clique). Ne bloque jamais le QG."""
+    if sauvegarde["en_cours"] or (not force and sauvegarde["derniere"] and time.time() - sauvegarde["derniere"] < INTERVALLE):
+        return
+
+    def tache():
+        with verrou:
+            sauvegarde["en_cours"] = True
+            journal("Sauvegarde sur GitHub…")
+            r = subprocess.run(["bash", "outils/publier.sh", "Sauvegarde du QG (Mac)"], cwd=RACINE, capture_output=True, text=True,
+                               env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
+            if r.returncode == 0:
+                sauvegarde.update(derniere=time.time(), erreur=None)
+                TRACE.write_text(str(sauvegarde["derniere"]))
+                journal("Sauvegarde GitHub OK.")
+            else:
+                sauvegarde["erreur"] = (r.stdout + r.stderr).strip()[-300:] or "échec"
+                journal(f"Sauvegarde GitHub impossible : {sauvegarde['erreur']}")
+            sauvegarde["en_cours"] = False
+    threading.Thread(target=tache, daemon=True).start()
 etat = {"occupe": False, "depuis": None, "dernier": None, "pour": []}
 
 
@@ -79,6 +105,7 @@ def max_travaille():
                 time.sleep(10)
             subprocess.run(["python3", "outils/qg.py", "construire"], cwd=RACINE, capture_output=True)
             etat.update(occupe=False, dernier=time.time(), pour=[])
+            sauver()
             if list(BOITE.glob("*.json")) and (r is None or r.returncode != 0):
                 break  # évite une boucle infinie si Claude échoue : on réessaiera au prochain message
 
@@ -119,7 +146,9 @@ class QG(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         if urlparse(self.path).path == "/api/etat":
-            return self.repondre(200, {"local": True, **etat, "en_attente": len(list(BOITE.glob("*.json")))})
+            maj = RACINE / "entreprise" / "etat.json"
+            return self.repondre(200, {"local": True, **etat, "en_attente": len(list(BOITE.glob("*.json"))),
+                                       "maj_locale": maj.stat().st_mtime if maj.exists() else None, "sauvegarde": sauvegarde})
         return super().do_GET()
 
     def do_POST(self):
@@ -128,6 +157,9 @@ class QG(SimpleHTTPRequestHandler):
         u = urlparse(self.path)
         corps = self.rfile.read(int(self.headers.get("Content-Length", 0)))
         horo = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H-%M-%S-%f")
+        if u.path == "/api/sauver":  # clic de Lucas sur le voyant GitHub
+            sauver(force=True)
+            return self.repondre(202, {"ok": True})
         if u.path == "/api/boite":
             x = json.loads(corps)
             BOITE.mkdir(parents=True, exist_ok=True)
@@ -160,8 +192,8 @@ class QG(SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     os.chdir(RACINE)
-    subprocess.run(["git", "pull", "-q", "--rebase", "origin", "main"], cwd=RACINE)
     subprocess.run(["python3", "outils/qg.py", "construire"], cwd=RACINE, capture_output=True)
+    sauver()  # au démarrage : récupère et sauvegarde si la dernière fois date de plus d'une heure
     if subprocess.run(["git", "push", "--dry-run", "-q", "origin", "main"], cwd=RACINE, capture_output=True,
                       env={**os.environ, "GIT_TERMINAL_PROMPT": "0"}).returncode != 0:
         print("  (Info) La sauvegarde sur GitHub ne marche pas encore depuis ce Mac : tout fonctionne quand même en local.\n"
