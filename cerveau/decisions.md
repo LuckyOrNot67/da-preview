@@ -2,6 +2,7 @@
 
 Chaque décision de Lucas, datée. La plus récente en haut. Un agent ne revient pas sur une décision notée ici.
 
+- 2026-12-03 : hébergement du site : on **reste sur GitHub Pages** pour l'instant. Cloudflare peut-être plus tard (pas encore sûr).
 - 2026-12-03 : le site n'est **pas** hébergé chez Hostinger (Hostinger = domaine adsmove.be + e-mails seulement). Où l'héberger : à confirmer par Lucas (piste proposée : GitHub Pages, gratuit, déjà en place, avec adsmove.be pointé dessus).
 - 2026-12-03 : infos légales (nom officiel, forme, adresse, n° d'entreprise, TVA, IBAN) : pas avant ~2 semaines (réponse de Lucas à Iris). Les X restent dans les modèles en attendant. Rappel au 2026-12-17.
 
@@ -41,3 +42,5 @@ Chaque décision de Lucas, datée. La plus récente en haut. Un agent ne revient
 - 2026-12-03 : Instagram : nom « adsmove » OK si disponible (sinon « adsmove.be »). Bios : on met adsmove.be même avant la mise en ligne du site.
 - 2026-12-03 : IBAN : à ajouter plus tard (X sur les devis en attendant). Validité du devis : 30 jours (cadre légal).
 - 2026-12-03 : paiement : pas encore tranché. Pistes de Lucas : (a) acompte au premier mois puis paiement mensuel ; (b) 3 tranches : validation du projet, juste avant la pose, ~80 % de la campagne (pour la dépose). X sur le devis en attendant.
+- 2026-12-03 : e-mail (organisation) : Lucas veut tout recevoir dans Gmail et pouvoir répondre depuis chaque alias. Plan proposé : boîte principale global@adsmove.be chez Hostinger (à confirmer, q-boite-principale), alias créés dans hPanel, transfert automatique vers Gmail + « Envoyer en tant que » (SMTP Hostinger) pour chaque alias. Max n'a pas accès à Gmail.
+- 2026-12-03 : envoi des e-mails : Lucas veut voir dans le QG les e-mails préparés et cliquer « OK » pour que Max les envoie à sa place. Ce clic vaut validation. Envoi uniquement en mode local, depuis son Mac (SMTP Hostinger, mot de passe dans le trousseau macOS, jamais dans le dépôt), copie dans sa boîte. Construction confiée à Zoé, avec « glisser vers la droite pour répondre » dans le QG.

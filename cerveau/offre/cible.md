@@ -2,7 +2,7 @@
 
 **Proposition, à valider par Lucas** (Hugo, 2026-12-03). Détail et sources : livrables/prospection/2026-12-03-cible/proposition-cible.md
 
-Connu : toute la Belgique. Deux contacts chauds (détails à donner par Lucas) : à traiter en premier.
+Connu : toute la Belgique. Deux contacts chauds : des particuliers, **futurs conducteurs** (pas des annonceurs) → pour la phase Conducteurs.
 Contrainte : aucun conducteur → la diffusion (particuliers, taxis) n'est pas livrable aujourd'hui. Seule l'offre « flotte » l'est.
 
 Segments proposés, dans l'ordre :

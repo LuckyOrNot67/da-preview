@@ -15,6 +15,9 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import courriers  # e-mails à valider ; l'envoi n'a lieu qu'ici, sur le Mac de Lucas
+
 RACINE = Path(__file__).resolve().parent.parent
 BOITE, RECUS = RACINE / "entreprise" / "boite", RACINE / "entreprise" / "recus"
 CONSIGNE = RACINE / "outils" / "consigne-max.md"
@@ -67,6 +70,17 @@ def max_travaille():
                 break  # évite une boucle infinie si Claude échoue : on réessaiera au prochain message
 
 
+def envoi_en_attente():
+    """Toutes les 20 s : envoie les e-mails validés par Lucas qui attendent (ex. mot de passe rangé depuis, ou validé en ligne)."""
+    while True:
+        time.sleep(20)
+        try:
+            if courriers.envoyer_en_attente():
+                subprocess.run(["python3", "outils/qg.py", "construire"], cwd=RACINE, capture_output=True)
+        except Exception as e:  # noqa: BLE001
+            journal(f"Envoi des e-mails : {type(e).__name__}")
+
+
 def nom_sur(n):
     return re.sub(r"[^\w.-]+", "-", n.strip())[:120] or "fichier"
 
@@ -108,6 +122,18 @@ class QG(SimpleHTTPRequestHandler):
             journal(f"Lucas → {x.get('a', '?')} : {x.get('type')} « {str(x.get('texte', ''))[:80]} »")
             reveil.set()
             return self.repondre(201, {"ok": True})
+        if u.path == "/api/courrier":  # clic de Lucas sur un e-mail : « valide » (puis envoi) ou « refuse » (avec un petit mot)
+            x = json.loads(corps)
+            try:
+                c = courriers.decider(str(x.get("id", "")), x.get("decision", ""), x.get("mot", ""))
+            except (ValueError, OSError, KeyError, json.JSONDecodeError):
+                return self.repondre(404, {"erreur": "e-mail inconnu"})
+            journal(f"Lucas → e-mail {c['id']} : {c['etat']}")
+            if c["etat"] == "valide":
+                courriers.envoyer(c["id"])  # seulement ici, après son clic
+                c = courriers.lire(c["id"])
+            subprocess.run(["python3", "outils/qg.py", "construire"], cwd=RACINE, capture_output=True)
+            return self.repondre(200, c)
         if u.path == "/api/fichier":
             if len(corps) > 50e6:
                 return self.repondre(413, {"erreur": "trop gros"})
@@ -128,6 +154,7 @@ if __name__ == "__main__":
         print("  (Info) La sauvegarde sur GitHub ne marche pas encore depuis ce Mac : tout fonctionne quand même en local.\n"
               "  Pour l'activer une fois : tape  git push  dans ce dossier et connecte-toi à GitHub.", flush=True)
     threading.Thread(target=max_travaille, daemon=True).start()
+    threading.Thread(target=envoi_en_attente, daemon=True).start()
     if list(BOITE.glob("*.json")):
         reveil.set()
     print(f"\n  QG adsmove en local : http://localhost:{PORT}/qg/\n  Max répond ici en quelques secondes. Laisse cette fenêtre ouverte (Ctrl+C pour arrêter).\n", flush=True)

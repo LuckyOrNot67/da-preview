@@ -8,4 +8,4 @@ export const LIBRES = [[-20, 23], [17, -24], [-29, -17], [-52, -15], [47, -19], 
 export const CAFE = { id: "cafe", nom: "Cafétéria", couleur: "#3DDC97", cafe: true, role: "Quand un agent n'a pas de tâche en cours, il fait une pause ici ou va relire le cerveau." };
 export const DECOR = [{ genre: "parc", terrain: [-52, 6] }, { genre: "parc", terrain: [52, 2] }, { genre: "parc", terrain: [28, 40] }, { genre: "parking", terrain: [-3, -42] }];
 // catégories du cerveau = sous-dossiers de cerveau/
-export const CATEGORIES = { racine: ["Racine", "#F4F4F2"], marque: ["Marque", "#FF7A45"], offre: ["Offre", "#8B6CFF"], regles: ["Règles", "#FF5C7A"], projets: ["Projets", "#3DA9FC"], agents: ["Agents", "#3DDC97"] };
+export const CATEGORIES = { racine: ["Racine", "#F4F4F2"], marque: ["Marque", "#FF7A45"], offre: ["Offre", "#8B6CFF"], regles: ["Règles", "#FF5C7A"], projets: ["Projets", "#3DA9FC"], agents: ["Agents", "#3DDC97"], outils: ["Outils", "#FFC24B"] };

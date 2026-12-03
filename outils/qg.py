@@ -9,6 +9,9 @@
     python3 outils/qg.py ajouter --type question --de max --a lucas --id q-email --etat ouverte --texte "Quelle est ton adresse pro exacte ?" [--pourquoi "…"]
   Cocher une étape du plan (entreprise/plan.json) :   python3 outils/qg.py cocher identite/kit-logo --par iris   (--non pour décocher)
   Ce que Lucas a écrit dans le QG (boîte de réception) : python3 outils/qg.py boite      puis, une fois traité : python3 outils/qg.py traite
+  Répondre à un message précis de Lucas :  … ajouter --type message … --reponse_a <date du message de Lucas>
+  Déposer un e-mail à faire valider (rien ne part sans le clic de Lucas dans le QG) :
+    python3 outils/qg.py courrier --de info@adsmove.be --a destinataire@entreprise.be --objet "…" --corps "…" --agent ines
   Reconstruire seulement :  python3 outils/qg.py construire
 
 Types : tache (etat : en cours | fait | bloqué | annulé), message, demande (etat : ouverte | reçue | annulée | plus tard),
@@ -19,6 +22,9 @@ Le QG écrit chaque action de Lucas dans entreprise/boite/ (un fichier par actio
 import argparse, datetime, json, re, sys
 from pathlib import Path
 from zoneinfo import ZoneInfo
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import courriers  # e-mails à valider (entreprise/courriers/)
 
 RACINE = Path(__file__).resolve().parent.parent
 JOURNAL = RACINE / "entreprise" / "journal.jsonl"
@@ -102,7 +108,8 @@ def construire():
             e["fait"] = bool(c and c["fait"])
             if c:
                 e["par"], e["date"] = c["par"], c["date"]
-    etat = {"maj": maintenant(), "poles": poles, "agents": ags, "notes": notes(), "plan": plan, "journal": journal}
+    etat = {"maj": maintenant(), "poles": poles, "agents": ags, "notes": notes(), "plan": plan, "journal": journal,
+            "courriers": courriers.tous()}
     SORTIE.write_text(json.dumps(etat, ensure_ascii=False, indent=1), encoding="utf8")
     for e in e1 + e2:
         print("ATTENTION :", e, file=sys.stderr)
@@ -127,6 +134,12 @@ def boite():
             continue
         x.update({"de": "lucas", "a_traiter": True})
         x.setdefault("date", maintenant())
+        if x.get("type") == "courrier":  # clic de Lucas sur un e-mail (QG en ligne) : on applique la décision au fichier
+            try:
+                courriers.decider(str(x.get("id", "")), x.get("decision", ""), x.get("mot", ""))
+            except (ValueError, OSError, KeyError, json.JSONDecodeError) as e:
+                print("ATTENTION : décision d'e-mail ignorée :", e, file=sys.stderr)
+            x.setdefault("texte", f"E-mail {x.get('id')} : {x.get('decision')}")
         ecrire(x)
         f.unlink()
     journal, _ = lire_journal()
@@ -192,7 +205,21 @@ def main():
     a.add_argument("--texte", required=True)
     for k in ("id", "etat", "fichier", "pourquoi"):
         a.add_argument("--" + k)
+    a.add_argument("--reponse_a", help="date (horodatage) du message auquel tu réponds : le QG affiche la citation")
+    m = sp.add_parser("courrier", help="déposer un e-mail à faire valider par Lucas (rien ne part sans son clic)")
+    for k in ("de", "a", "objet", "corps", "agent"):
+        m.add_argument("--" + k, required=True)
+    m.add_argument("--id")
     x = p.parse_args()
+    if x.cmd == "courrier":
+        try:
+            c = courriers.deposer(x.de, x.a, x.objet, x.corps, x.agent, x.id)
+        except ValueError as e:
+            p.error(str(e))
+        ecrire({"date": maintenant(), "type": "message", "de": x.agent, "a": "lucas",
+                "texte": f"Un e-mail attend ta validation (onglet E-mails) : {c['objet']}"})
+        print(f"E-mail déposé : {c['id']} (à valider par Lucas)")
+        sys.exit(0 if construire() else 1)
     if x.cmd == "boite":
         return boite()
     if x.cmd == "traite":
@@ -215,6 +242,11 @@ def main():
         for k, v in (("a", x.vers), ("id", x.id), ("etat", x.etat), ("texte", x.texte), ("fichier", x.fichier), ("pourquoi", x.pourquoi)):
             if v:
                 ligne[k] = v
+        if x.reponse_a:
+            cite = next((y for y in lire_journal()[0] if y.get("date") == x.reponse_a and y.get("texte")), None)
+            ligne["reponse_a"] = x.reponse_a
+            if cite:
+                ligne["citation"] = cite["texte"][:140]
         ecrire(ligne)
     sys.exit(0 if construire() else 1)
 

@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-03T16:40:09+01:00",
+ "maj": "2026-12-03T16:50:20+01:00",
  "poles": [
   {
    "id": "direction",
@@ -289,7 +289,7 @@
     "qg.md",
     "rappels.md"
    ],
-   "t": "# Décisions\n\nChaque décision de Lucas, datée. La plus récente en haut. Un agent ne revient pas sur une décision notée ici.\n\n- 2026-12-03 : le site n'est **pas** hébergé chez Hostinger (Hostinger = domaine adsmove.be + e-mails seulement). Où l'héberger : à confirmer par Lucas (piste proposée : GitHub Pages, gratuit, déjà en place, avec adsmove.be pointé dessus).\n- 2026-12-03 : infos légales (nom officiel, forme, adresse, n° d'entreprise, TVA, IBAN) : pas avant ~2 semaines (réponse de Lucas à Iris). Les X restent dans les modèles en attendant. Rappel au 2026-12-17.\n\n## 2026-12-03 (suite, réponses de Lucas)\n- Le dépôt GitHub est maintenant **privé**. Le site et le QG doivent être hébergés ailleurs que GitHub Pages (voir [[qg]]).\n- On travaille **dans le QG** : les questions de Max et des agents, les réponses de Lucas, les fichiers et le plan de suivi se font là-bas, pas dans le chat.\n- Ordre de travail : 1. Identité, 2. Prospection, 3. Suivi commercial, 4. Conducteurs. On ne passe à l'étape suivante qu'une fois la précédente cochée.\n  La prospection (lot d'entreprises, kit de vente) attend que l'identité soit faite.\n- Logo officiel : le « o » normal. La variante « ov » (o et v liés) est abandonnée.\n- Prix d'habillage d'un véhicule client : à travailler au cas par cas, pas forcément ceux du site. Une camionnette n'a pas le même prix qu'une voiture.\n- Lucas a déjà un imprimeur-poseur (délai : disponible tout le temps). Ses prix ne sont pas encore connus.\n- Zone : peu importe.\n- Les deux contacts chauds sont des particuliers.\n- E-mail : hébergé chez Hostinger, domaine adsmove.be. E-mail de contact = l'adresse pro adsmove de Lucas (adresse exacte : X). Téléphone de contact = celui de Lucas (numéro : X).\n- Lucas peut faire des photos d'une vraie voiture, plus tard. Il crée lui-même la page LinkedIn et le compte Instagram quand il le faut.\n\n## 2026-12-03\n- Les agents tournent uniquement sur l'abonnement Claude Max de Lucas. Jamais de clé API, jamais de crédit prépayé.\n  Plus tard, d'autres agents pourront tourner sur d'autres abonnements (ChatGPT, Gemini) : pas maintenant.\n- Premiers pôles : Identité, Prospection, Suivi commercial. Conducteurs : plus tard (aucun conducteur pour l'instant). Facturation : à la main par Lucas.\n- Chaque pôle a un manager qui répartit le travail. On peut parler directement à un agent ; il fait alors un rapport à son manager et à Max.\n- Le cerveau est tenu par les agents (Lucas ne l'édite pas). Pas d'Obsidian.\n- Tout reste dans le dépôt GitHub actuel (da-preview) pour l'instant, même public : aucune donnée client à ce jour.\n- Zone de prospection : toute la Belgique.\n- Pas de CRM existant : adsmove en crée un (voir [[crm]]).\n- Pas de limite au nombre d'e-mails par semaine. Chaque e-mail reste validé par Lucas avant envoi.\n- Les fichiers produits (posts, visuels…) sont rangés dans un dossier, et Lucas est prévenu quand ils sont prêts. C'est lui qui publie.\n- Prénoms des agents : libres.\n\n- 2026-12-03 : dépôt remis en public (le passage en privé était une erreur). Lucas ne passe plus par le chat : tout se fait dans le QG. Max relève le QG automatiquement toutes les heures, sur l'abonnement Claude Max.\n- 2026-12-03 : e-mail : une boîte principale qui reçoit tout, et des alias (info@, factures@, info-conducteur@…) qui arrivent dedans. Le nom de la boîte principale n'est pas encore choisi (adresse globale ou prénom). Téléphone pas encore fixé. Entreprise déposée dans environ 2 semaines.\n- 2026-12-03 : rappels : ceux pour Lucas sont donnés quand il écrit (le jour J ou après) ; ceux des agents (relances…) sont programmés à l'heure. Voir [[rappels]].\n- 2026-12-03 : e-mail (précision) : domaine adsmove.be acheté chez Hostinger. Idée de Lucas : boîte principale type global@adsmove.be (nom pas encore figé, jamais vu des clients) + alias (info@…). Exigence : un e-mail reçu sur un alias reçoit une réponse envoyée depuis ce même alias (piste : boîte branchée sur Gmail/Apple Mail avec les alias en « adresse d'envoi »), à tester une fois la boîte créée. Envoi direct par Max : pas maintenant, Lucas valide et envoie ; plus tard, possible dépôt de brouillons dans sa boîte (aucun mot de passe dans le dépôt).\n- 2026-12-03 : téléphone : pas de numéro pour l'instant. Le site et les modèles n'affichent pas de téléphone (ou « X ») en attendant. La réponse « alias » (q-alias) est la même que q-email, déjà traitée.\n- 2026-12-03 : poseur : il veut recevoir un **BAT** (bon à tirer) = le projet en photo (véhicule avec le covering) + des infos en plus si besoin. Cotes, fond perdu et format de fichier exacts : X (à lui demander seulement si besoin).\n- 2026-12-03 : les 2 contacts chauds = de futurs conducteurs (CRM conducteurs, pas annonceurs).\n- 2026-12-03 : Instagram : nom « adsmove » OK si disponible (sinon « adsmove.be »). Bios : on met adsmove.be même avant la mise en ligne du site.\n- 2026-12-03 : IBAN : à ajouter plus tard (X sur les devis en attendant). Validité du devis : 30 jours (cadre légal).\n- 2026-12-03 : paiement : pas encore tranché. Pistes de Lucas : (a) acompte au premier mois puis paiement mensuel ; (b) 3 tranches : validation du projet, juste avant la pose, ~80 % de la campagne (pour la dépose). X sur le devis en attendant.\n"
+   "t": "# Décisions\n\nChaque décision de Lucas, datée. La plus récente en haut. Un agent ne revient pas sur une décision notée ici.\n\n- 2026-12-03 : hébergement du site : on **reste sur GitHub Pages** pour l'instant. Cloudflare peut-être plus tard (pas encore sûr).\n- 2026-12-03 : le site n'est **pas** hébergé chez Hostinger (Hostinger = domaine adsmove.be + e-mails seulement). Où l'héberger : à confirmer par Lucas (piste proposée : GitHub Pages, gratuit, déjà en place, avec adsmove.be pointé dessus).\n- 2026-12-03 : infos légales (nom officiel, forme, adresse, n° d'entreprise, TVA, IBAN) : pas avant ~2 semaines (réponse de Lucas à Iris). Les X restent dans les modèles en attendant. Rappel au 2026-12-17.\n\n## 2026-12-03 (suite, réponses de Lucas)\n- Le dépôt GitHub est maintenant **privé**. Le site et le QG doivent être hébergés ailleurs que GitHub Pages (voir [[qg]]).\n- On travaille **dans le QG** : les questions de Max et des agents, les réponses de Lucas, les fichiers et le plan de suivi se font là-bas, pas dans le chat.\n- Ordre de travail : 1. Identité, 2. Prospection, 3. Suivi commercial, 4. Conducteurs. On ne passe à l'étape suivante qu'une fois la précédente cochée.\n  La prospection (lot d'entreprises, kit de vente) attend que l'identité soit faite.\n- Logo officiel : le « o » normal. La variante « ov » (o et v liés) est abandonnée.\n- Prix d'habillage d'un véhicule client : à travailler au cas par cas, pas forcément ceux du site. Une camionnette n'a pas le même prix qu'une voiture.\n- Lucas a déjà un imprimeur-poseur (délai : disponible tout le temps). Ses prix ne sont pas encore connus.\n- Zone : peu importe.\n- Les deux contacts chauds sont des particuliers.\n- E-mail : hébergé chez Hostinger, domaine adsmove.be. E-mail de contact = l'adresse pro adsmove de Lucas (adresse exacte : X). Téléphone de contact = celui de Lucas (numéro : X).\n- Lucas peut faire des photos d'une vraie voiture, plus tard. Il crée lui-même la page LinkedIn et le compte Instagram quand il le faut.\n\n## 2026-12-03\n- Les agents tournent uniquement sur l'abonnement Claude Max de Lucas. Jamais de clé API, jamais de crédit prépayé.\n  Plus tard, d'autres agents pourront tourner sur d'autres abonnements (ChatGPT, Gemini) : pas maintenant.\n- Premiers pôles : Identité, Prospection, Suivi commercial. Conducteurs : plus tard (aucun conducteur pour l'instant). Facturation : à la main par Lucas.\n- Chaque pôle a un manager qui répartit le travail. On peut parler directement à un agent ; il fait alors un rapport à son manager et à Max.\n- Le cerveau est tenu par les agents (Lucas ne l'édite pas). Pas d'Obsidian.\n- Tout reste dans le dépôt GitHub actuel (da-preview) pour l'instant, même public : aucune donnée client à ce jour.\n- Zone de prospection : toute la Belgique.\n- Pas de CRM existant : adsmove en crée un (voir [[crm]]).\n- Pas de limite au nombre d'e-mails par semaine. Chaque e-mail reste validé par Lucas avant envoi.\n- Les fichiers produits (posts, visuels…) sont rangés dans un dossier, et Lucas est prévenu quand ils sont prêts. C'est lui qui publie.\n- Prénoms des agents : libres.\n\n- 2026-12-03 : dépôt remis en public (le passage en privé était une erreur). Lucas ne passe plus par le chat : tout se fait dans le QG. Max relève le QG automatiquement toutes les heures, sur l'abonnement Claude Max.\n- 2026-12-03 : e-mail : une boîte principale qui reçoit tout, et des alias (info@, factures@, info-conducteur@…) qui arrivent dedans. Le nom de la boîte principale n'est pas encore choisi (adresse globale ou prénom). Téléphone pas encore fixé. Entreprise déposée dans environ 2 semaines.\n- 2026-12-03 : rappels : ceux pour Lucas sont donnés quand il écrit (le jour J ou après) ; ceux des agents (relances…) sont programmés à l'heure. Voir [[rappels]].\n- 2026-12-03 : e-mail (précision) : domaine adsmove.be acheté chez Hostinger. Idée de Lucas : boîte principale type global@adsmove.be (nom pas encore figé, jamais vu des clients) + alias (info@…). Exigence : un e-mail reçu sur un alias reçoit une réponse envoyée depuis ce même alias (piste : boîte branchée sur Gmail/Apple Mail avec les alias en « adresse d'envoi »), à tester une fois la boîte créée. Envoi direct par Max : pas maintenant, Lucas valide et envoie ; plus tard, possible dépôt de brouillons dans sa boîte (aucun mot de passe dans le dépôt).\n- 2026-12-03 : téléphone : pas de numéro pour l'instant. Le site et les modèles n'affichent pas de téléphone (ou « X ») en attendant. La réponse « alias » (q-alias) est la même que q-email, déjà traitée.\n- 2026-12-03 : poseur : il veut recevoir un **BAT** (bon à tirer) = le projet en photo (véhicule avec le covering) + des infos en plus si besoin. Cotes, fond perdu et format de fichier exacts : X (à lui demander seulement si besoin).\n- 2026-12-03 : les 2 contacts chauds = de futurs conducteurs (CRM conducteurs, pas annonceurs).\n- 2026-12-03 : Instagram : nom « adsmove » OK si disponible (sinon « adsmove.be »). Bios : on met adsmove.be même avant la mise en ligne du site.\n- 2026-12-03 : IBAN : à ajouter plus tard (X sur les devis en attendant). Validité du devis : 30 jours (cadre légal).\n- 2026-12-03 : paiement : pas encore tranché. Pistes de Lucas : (a) acompte au premier mois puis paiement mensuel ; (b) 3 tranches : validation du projet, juste avant la pose, ~80 % de la campagne (pour la dépose). X sur le devis en attendant.\n- 2026-12-03 : e-mail (organisation) : Lucas veut tout recevoir dans Gmail et pouvoir répondre depuis chaque alias. Plan proposé : boîte principale global@adsmove.be chez Hostinger (à confirmer, q-boite-principale), alias créés dans hPanel, transfert automatique vers Gmail + « Envoyer en tant que » (SMTP Hostinger) pour chaque alias. Max n'a pas accès à Gmail.\n- 2026-12-03 : envoi des e-mails : Lucas veut voir dans le QG les e-mails préparés et cliquer « OK » pour que Max les envoie à sa place. Ce clic vaut validation. Envoi uniquement en mode local, depuis son Mac (SMTP Hostinger, mot de passe dans le trousseau macOS, jamais dans le dépôt), copie dans sa boîte. Construction confiée à Zoé, avec « glisser vers la droite pour répondre » dans le QG.\n"
   },
   {
    "f": "fichiers-de-marque.md",
@@ -329,7 +329,7 @@
     "prix.md",
     "regles.md"
    ],
-   "t": "# Cible : qui prospecter\n\n**Proposition, à valider par Lucas** (Hugo, 2026-12-03). Détail et sources : livrables/prospection/2026-12-03-cible/proposition-cible.md\n\nConnu : toute la Belgique. Deux contacts chauds (détails à donner par Lucas) : à traiter en premier.\nContrainte : aucun conducteur → la diffusion (particuliers, taxis) n'est pas livrable aujourd'hui. Seule l'offre « flotte » l'est.\n\nSegments proposés, dans l'ordre :\n1. **PME de terrain avec camionnettes** (installateurs, artisans, nettoyage, paysagistes…) → offre flotte, Classique ou Medium. Recommandé n°1.\n2. **Commerces et services locaux qui roulent en ville** (auto-écoles, agences immobilières, livraisons locales…) → flotte, Classique. Deuxième lot.\n3. **Marques et enseignes** (ouvertures, chaînes régionales) → particuliers ou taxis. Pas avant d'avoir des conducteurs.\n\nBloquants avant le premier e-mail : prix flotte (X), poseur/imprimeur (X), prix camionnette vs voiture (X), région du lot test (X).\nPremier lot test proposé : 20 entreprises du segment 1, une région, 2 types de métier.\n\nRègles e-mail (à confirmer sur le texte officiel) : écrire seulement à des adresses génériques d'entreprise (info@…),\ndésinscription dans chaque e-mail, liste « ne plus contacter » dans le CRM. Voir la proposition pour les sources et ce qui reste à vérifier.\n\nVoir : [[offre]] · [[prix]] · [[crm]] · [[regles]]\n"
+   "t": "# Cible : qui prospecter\n\n**Proposition, à valider par Lucas** (Hugo, 2026-12-03). Détail et sources : livrables/prospection/2026-12-03-cible/proposition-cible.md\n\nConnu : toute la Belgique. Deux contacts chauds : des particuliers, **futurs conducteurs** (pas des annonceurs) → pour la phase Conducteurs.\nContrainte : aucun conducteur → la diffusion (particuliers, taxis) n'est pas livrable aujourd'hui. Seule l'offre « flotte » l'est.\n\nSegments proposés, dans l'ordre :\n1. **PME de terrain avec camionnettes** (installateurs, artisans, nettoyage, paysagistes…) → offre flotte, Classique ou Medium. Recommandé n°1.\n2. **Commerces et services locaux qui roulent en ville** (auto-écoles, agences immobilières, livraisons locales…) → flotte, Classique. Deuxième lot.\n3. **Marques et enseignes** (ouvertures, chaînes régionales) → particuliers ou taxis. Pas avant d'avoir des conducteurs.\n\nBloquants avant le premier e-mail : prix flotte (X), poseur/imprimeur (X), prix camionnette vs voiture (X), région du lot test (X).\nPremier lot test proposé : 20 entreprises du segment 1, une région, 2 types de métier.\n\nRègles e-mail (à confirmer sur le texte officiel) : écrire seulement à des adresses génériques d'entreprise (info@…),\ndésinscription dans chaque e-mail, liste « ne plus contacter » dans le CRM. Voir la proposition pour les sources et ce qui reste à vérifier.\n\nVoir : [[offre]] · [[prix]] · [[crm]] · [[regles]]\n"
   },
   {
    "f": "conducteurs.md",
@@ -360,6 +360,16 @@
     "offre.md"
    ],
    "t": "# Prix (indicatifs, devis final sur demande)\n\n- Pose par voiture : Classique 800 € · Medium 1 250 € · Complet 2 400 €\n- Diffusion : 525 à 650 € par voiture et par mois, selon la durée\n- Flottes d'entreprise (véhicules du client) : prix travaillé au cas par cas. Camionnette ≠ voiture. Base : prix de l'imprimeur-poseur de Lucas (inconnus, X)\n- Rémunération conducteur : Classique 50–100 € · Medium 75–150 € · Complet 100–200 € par mois\n\nNe jamais annoncer un autre prix sans accord de Lucas. Voir [[offre]].\n"
+  },
+  {
+   "f": "envoi-emails.md",
+   "chemin": "cerveau/outils/envoi-emails.md",
+   "cat": "outils",
+   "liens": [
+    "regles.md",
+    "ton-et-interdits.md"
+   ],
+   "t": "# Envoi des e-mails depuis le QG\n\nLes agents préparent les e-mails ; **rien ne part sans le clic de Lucas** (voir [[regles]]).\n\n## Comment ça marche\n\n1. Un agent dépose un e-mail : `python3 outils/qg.py courrier --de info@adsmove.be --a … --objet … --corps … --agent …`.\n   Il apparaît dans l'onglet **E-mails** du QG (fichier dans `entreprise/courriers/`).\n2. Lucas lit, puis clique **OK, envoie** (deux appuis, pour éviter une erreur) ou **Non / à revoir** (avec un petit mot pour l'agent).\n3. L'envoi se fait **seulement** depuis le Mac de Lucas, quand `python3 outils/local.py` tourne. Si Lucas valide depuis le QG en ligne,\n   l'e-mail reste « validé » et part dès que le QG local est ouvert.\n4. L'e-mail part par le serveur d'envoi Hostinger (`smtp.hostinger.com`, port 465, chiffré). L'adresse affichée comme expéditeur est\n   l'alias choisi (ex. `info@adsmove.be`). Une copie cachée (Bcc) arrive dans la boîte principale : Lucas la voit dans Gmail.\n5. Si le texte change après le clic de Lucas, l'e-mail revient à « à valider ».\n\n## Ranger le mot de passe (une seule fois, sur le Mac)\n\nLe mot de passe de la boîte principale ne va **jamais** dans le dépôt ni dans un fichier. Il se range dans le trousseau du Mac.\nDans le Terminal, tape cette commande (elle te demande le mot de passe, il ne s'affiche pas et n'est pas écrit dans la commande) :\n\n```\nsecurity add-generic-password -s adsmove-smtp -a global@adsmove.be -w\n```\n\n- Si tu changes le mot de passe plus tard : ajoute `-U` après `add-generic-password`.\n- Tant que ce n'est pas fait, le QG affiche « mot de passe pas encore configuré » et **rien n'est envoyé**.\n- L'adresse d'identifiant (provisoirement `global@adsmove.be`) est dans `outils/entreprise.json`, champ `smtp_identifiant`. Vide = pas d'envoi.\n- La première fois, macOS peut demander l'autorisation de lire le trousseau : choisis « Toujours autoriser » pour `python3`.\n\n## Tests\n\nSans toucher à la vraie boîte : lancer un faux serveur (`python3 -m aiosmtpd -n -l localhost:1025`) puis\n`ADSMOVE_SMTP_TEST=localhost:1025 python3 outils/local.py`. L'e-mail est reçu par le faux serveur, pas envoyé.\n\nVoir aussi : [[ton-et-interdits]]\n"
   },
   {
    "f": "application.md",
@@ -1462,6 +1472,119 @@
    "de": "max",
    "a": "lucas",
    "texte": "Reçu, tout est noté : contacts chauds = futurs conducteurs ; Instagram « adsmove » si dispo ; adresse adsmove.be dans les bios ; devis valable 30 jours ; IBAN plus tard. Paiement : je garde tes 2 pistes (mensuel, ou 3 tranches : validation / avant la pose / à 80 % de la campagne). On tranchera quand tu seras prêt, X sur le devis en attendant. Rien à faire pour toi."
+  },
+  {
+   "date": "2026-12-03T16:40:17+01:00",
+   "type": "question",
+   "de": "max",
+   "a": "lucas",
+   "id": "q-contacts-chauds",
+   "etat": "répondue",
+   "texte": "Contacts chauds = futurs conducteurs (noté)."
+  },
+  {
+   "date": "2026-12-03T16:40:17+01:00",
+   "type": "question",
+   "de": "nino",
+   "a": "lucas",
+   "id": "q-insta-nom",
+   "etat": "répondue",
+   "texte": "Instagram : « adsmove » si dispo (noté)."
+  },
+  {
+   "date": "2026-12-03T16:40:17+01:00",
+   "type": "question",
+   "de": "nino",
+   "a": "lucas",
+   "id": "q-bio-site",
+   "etat": "répondue",
+   "texte": "Bios : adsmove.be affiché (noté)."
+  },
+  {
+   "date": "2026-12-03T16:40:17+01:00",
+   "type": "question",
+   "de": "iris",
+   "a": "lucas",
+   "id": "q-iban",
+   "etat": "répondue",
+   "texte": "IBAN : plus tard, X en attendant (noté)."
+  },
+  {
+   "date": "2026-12-03T16:40:17+01:00",
+   "type": "question",
+   "de": "iris",
+   "a": "lucas",
+   "id": "q-devis-validite",
+   "etat": "répondue",
+   "texte": "Devis valable 30 jours (mis sur le modèle)."
+  },
+  {
+   "date": "2026-12-03T16:40:17+01:00",
+   "type": "question",
+   "de": "iris",
+   "a": "lucas",
+   "id": "q-paiement",
+   "etat": "ouverte",
+   "texte": "Paiement : je te propose 3 fois, comme ton idée : 40 % à la signature, 40 % juste avant la pose, 20 % à 80 % de la campagne. Ça te va ? (ou tu préfères acompte + chaque mois)",
+   "pourquoi": "Les 40 % du début couvrent l'imprimeur avant qu'il travaille. Pas urgent : le devis garde X en attendant."
+  },
+  {
+   "date": "2026-12-03T15:39:48.595Z",
+   "type": "reponse",
+   "id": "q-hebergeur-site",
+   "a": "max",
+   "texte": "on fera peut-^etre via cloudfare !! mais pas encore sure !! on laisse en github pour l'instant !",
+   "de": "lucas",
+   "en_attente": true
+  },
+  {
+   "date": "2026-12-03T16:41:28+01:00",
+   "type": "question",
+   "de": "max",
+   "a": "lucas",
+   "id": "q-hebergeur-site",
+   "etat": "répondue",
+   "texte": "Site : on reste sur GitHub Pages pour l'instant, Cloudflare peut-être plus tard (noté)."
+  },
+  {
+   "date": "2026-12-03T16:41:32+01:00",
+   "type": "message",
+   "de": "max",
+   "a": "lucas",
+   "texte": "Noté aussi : le site reste sur GitHub pour l'instant, Cloudflare peut-être plus tard. Et pour le paiement, Iris t'a mis une proposition simple dans tes questions (pas urgent)."
+  },
+  {
+   "date": "2026-12-03T15:45:11.688Z",
+   "type": "message",
+   "a": "max",
+   "texte": "donne moi l'email de la boite principal et dis moi comment je vais créé les aliase et comment je mets tt sur gmail et comment je te donne la mains !! sur gmail !! pour que tu ais tout !! toi il faudras que tu fasse un agent ou un truc dans le site ici qui permets de voir tout les email préparer et prêt a envoyer ! j'aurais juste cliquer sur ok ou c'est bon pour moi et toi tu auras l'autorisation pour envoyer a ma place !! (autre info il faut que quand tu m'envoie un msg ici je puisse le faire glisser un peut vers la droite comme pour apple pour répondre a se message)",
+   "de": "lucas",
+   "en_attente": true
+  },
+  {
+   "date": "2026-12-03T16:45:49+01:00",
+   "type": "message",
+   "de": "max",
+   "a": "lucas",
+   "texte": "Reçu ! Voilà le plan, simple :\n\n1) Boîte principale : je te propose global@adsmove.be (ton idée, jamais montrée aux clients). Tu la crées chez Hostinger : hPanel → E-mails → adsmove.be → Créer un compte. Le mot de passe, tu le gardes pour toi (jamais dans le QG).\n\n2) Alias : hPanel → E-mails → ta boîte → « Alias » → ajoute info@, factures@, conducteurs@ (ce que tu veux). Si tu ne vois pas « Alias », ton offre n'en a pas : dis-le-moi.\n\n3) Tout dans Gmail : chez Hostinger, mets un transfert automatique de global@ vers ton Gmail (Gmail ne va plus « chercher » lui-même les autres boîtes depuis 2026, donc on fait l'inverse). Puis Gmail → Paramètres → Comptes → « Envoyer des e-mails en tant que » → ajoute chaque alias (serveur smtp.hostinger.com, port 465, identifiant global@adsmove.be + ton mot de passe) et coche « répondre depuis l'adresse à laquelle le message a été envoyé ». Comme ça, un mail reçu sur info@ repart de info@.\n\n4) Me donner la main : je n'ai pas accès à ton Gmail, et c'est mieux. À la place : je prépare les e-mails, ils s'affichent dans le QG avec un bouton « OK, envoie ». Tu cliques → ton Mac les envoie depuis la bonne adresse adsmove, avec une copie dans ta boîte. Rien ne part sans ton clic. Le mot de passe sera rangé dans le trousseau de ton Mac, jamais dans le dépôt. Je lance la construction maintenant.\n\n5) Glisser un message vers la droite pour répondre : noté, je le fais aussi."
+  },
+  {
+   "date": "2026-12-03T16:45:49+01:00",
+   "type": "question",
+   "de": "max",
+   "a": "lucas",
+   "id": "q-boite-principale",
+   "etat": "ouverte",
+   "texte": "On part sur global@adsmove.be comme boîte principale ? Dis-moi aussi quand elle est créée.",
+   "pourquoi": "Pour brancher Gmail, les alias et l'envoi depuis le QG."
+  },
+  {
+   "date": "2026-12-03T16:50:19+01:00",
+   "type": "message",
+   "de": "max",
+   "a": "lucas",
+   "texte": "Zoé a écrit les deux nouveautés : glisser un message vers la droite pour y répondre, et un onglet « E-mails » avec un bouton « OK, envoie ». Honnête : elle n'a pas encore pu les tester. Quand tu relances le QG sur ton Mac (python3 outils/local.py), regarde si le glisser marche et si l'onglet E-mails s'affiche, et dis-moi si quelque chose cloche. Pour l'envoi, rien ne partira tant que la boîte global@ n'existe pas et que son mot de passe n'est pas rangé dans ton Mac (je t'expliquerai la commande le moment venu)."
   }
- ]
+ ],
+ "courriers": []
 }
