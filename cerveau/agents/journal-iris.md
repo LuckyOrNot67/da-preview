@@ -2,6 +2,14 @@
 
 Ce que Iris a appris et fait, le plus récent en haut.
 
+## 2026-12-03 · Modèle de BAT (gabarit véhicule)
+- Le poseur de Lucas veut un BAT : la maquette du véhicule habillé + des infos. Le « gabarit véhicule » du plan devient donc un modèle de BAT.
+- Fait : livrables/identite/2026-12-03-bat/ : bat-voiture.html et bat-camionnette.html (A4 paysage, même famille que le devis), bat.css, bat.js, pdf.cjs.
+  Contenu : grande zone « le projet en photo », 4 schémas (gauche, droite, arrière, avant) avec zones Z1 à Z4 numérotées, fiche (client, véhicule, format Classique/Medium/Complet, cotes des zones Z1 à Z5, vinyle, finition, couleurs, fichier, date de pose, remarques), bon pour accord client + poseur.
+- Choix : schémas génériques dessinés en SVG, « indicatifs, pas à l'échelle » : on ne prétend pas connaître le modèle exact. Les images se posent par clic ou glisser-déposer, rien n'est envoyé.
+- Choix : pas de question au poseur maintenant ; cotes, vinyle, format et fond perdu se remplissent projet par projet (X dans le modèle).
+- Appris : dans cette session, Node, Playwright et le serveur local demandent une autorisation : rendu non contrôlé à l'écran. Estimation des hauteurs faite à la main (tient dans l'A4 avec ~3 mm de marge). À vérifier avec pdf.cjs.
+
 ## 2026-12-03 · Kit logo, charte v2, modèle de document
 - Fait : kit logo (8 SVG, 24 PNG, 8 PDF) depuis les tracés de site/img/logo/ (« o » normal), avec une forme empilée nouvelle pour les formats carrés.
 - Fait : charte v2 (HTML + PDF), modèle de devis et de lettre (HTML modifiable dans le navigateur + PDF A4), X partout où l'info manque.

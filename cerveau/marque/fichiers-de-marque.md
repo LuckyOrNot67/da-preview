@@ -19,6 +19,7 @@ Détail et plan : livrables/identite/2026-12-03-etat-des-lieux/etat-des-lieux.md
 | Kit logo : horizontal, empilé, picto, mot × noir #0B0B0D / blanc cassé #F4F4F2 | SVG (8), PNG transparent 512/1024/2048 (24), PDF vectoriel (8) | livrables/identite/2026-12-03-kit-logo/ (aperçu : index.html) | site, réseaux, documents, imprimeur | OK. Refaire : outil/fabriquer_svg.py puis outil/rendre.cjs |
 | Charte v2 | HTML (+ PDF d'impression) | livrables/identite/2026-12-03-charte/index.html, charte-adsmove.pdf | référence unique : nom, logo, couleurs, polices, interdits, ton | OK. Source : modele.html → fabriquer.py |
 | Modèle de document : devis, lettre | HTML modifiable + PDF A4 | livrables/identite/2026-12-03-modele-document/ (devis.html, lettre.html, modele.css, *-modele.pdf) | devis, lettres, PDF | OK, avec X : infos légales, e-mail, téléphone, IBAN, validité, paiement |
+| Modèle de BAT (bon à tirer) : voiture, camionnette | HTML modifiable (A4 paysage, images par clic ou glisser-déposer) → PDF | livrables/identite/2026-12-03-bat/ (bat-voiture.html, bat-camionnette.html, bat.css, bat.js ; PDF et aperçus : node pdf.cjs) | à envoyer au poseur et au client avant chaque pose | Fait le 3 déc. Cotes, vinyle, finition, format et fond perdu = X par projet (à remplir avec le poseur). Rendu à contrôler (PDF pas encore généré) |
 | Icônes du site (favicon, iPhone, appli) | PNG, ICO, SVG | site/img/icones/ | site | OK (Tom) |
 | Kit réseaux : profil, bannière LinkedIn, bios | PNG, MD | livrables/identite/2026-12-03-kit-reseaux/ | LinkedIn, Instagram | OK (Nino), contrôlé par Iris |
 | Charte v1 (8 nov.) | HTML | da-adsmove/index.html | — | PÉRIMÉE, remplacée par la charte v2 |
@@ -37,7 +38,7 @@ Ancien favicon jaune non utilisé : shared/favicon.svg.
 | Couleurs d'impression CMJN / vinyle | valeurs | véhicules, imprimés | imprimeur (via Lucas, demande specs-poseur) |
 | IBAN, validité du devis, conditions de paiement | texte | devis | Lucas (questions q-iban, q-devis-validite, q-paiement) |
 | Coordonnées : e-mail pro, téléphone, infos officielles (domaine : adsmove.be) | texte | partout | Lucas (questions q-email, q-telephone, q-infos-legales) |
-| Cahier des charges du poseur/imprimeur | PDF ou e-mail | gabarit voiture et camionnette | Lucas (demande specs-poseur) |
+| Specs du poseur : format de fichier, fond perdu, vinyle | texte | à reporter dans chaque BAT | à demander au poseur au premier vrai projet (Lucas a répondu : il veut un BAT) |
 | Photos d'une vraie voiture | JPG original | première maquette sur vraie voiture | Lucas, plus tard |
 | Portrait de Lucas | JPG ≥ 2000 px | LinkedIn, plaquette | Lucas, plus tard |
 

@@ -1,0 +1,75 @@
+/* BAT adsmove (A4 paysage) : même famille que le modèle de document (2026-12-03-modele-document/modele.css). */
+@import url("../../../site/fonts/polices.css");
+:root{--noir:#0B0B0D;--gris:#6E6E75;--trait:#D9D9D5;--fond:#F4F4F2}
+*{box-sizing:border-box}
+@page{size:A4 landscape;margin:0}
+html{background:#E6E6E2}
+body{margin:0;color:var(--noir);font:8pt/1.4 Inter,Arial,sans-serif}
+.aide{max-width:297mm;margin:16px auto 0;padding:10px 14px;background:var(--noir);color:#F4F4F2;border-radius:8px;font-size:13px;line-height:1.5}
+.aide b{color:#fff}
+.page{position:relative;width:297mm;height:210mm;margin:16px auto;background:#fff;padding:9mm 12mm 0;box-shadow:0 2px 12px rgba(0,0,0,.12);overflow:hidden}
+
+/* En-tête */
+.entete{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:3mm;border-bottom:1.5pt solid var(--noir)}
+.entete img{width:40mm;height:auto;display:block}
+.entete h1{font-family:'Inter Tight',Inter,Arial,sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:-.02em;font-size:18pt;line-height:1;margin:0 0 1mm;text-align:right}
+.entete .ref{text-align:right;font-size:8pt;color:var(--gris);line-height:1.5}
+.entete .ref b{color:var(--noir)}
+
+/* Corps : à gauche le visuel, à droite la fiche */
+.corps{display:grid;grid-template-columns:1fr 92mm;gap:7mm;margin-top:4mm}
+h2{font-family:'Inter Tight',Inter,Arial,sans-serif;font-weight:800;text-transform:uppercase;font-size:7.5pt;letter-spacing:.02em;margin:0 0 1.2mm}
+h2 span{font-family:Inter,Arial,sans-serif;font-weight:400;text-transform:none;color:var(--gris);letter-spacing:0}
+
+/* Emplacements d'image (clic ou glisser-déposer) */
+.slot{position:relative;border:.75pt dashed #9A9AA0;border-radius:1.5mm;background:#FAFAF8 center/contain no-repeat;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--gris);font-size:7.5pt;line-height:1.3;padding:1mm}
+.slot.plein{border-style:solid;border-color:var(--trait);background-color:#fff}
+.slot.plein>span{display:none}
+.slot.survol{border-color:var(--noir);background-color:#EFEFEA}
+.photo{height:58mm;margin-bottom:3.5mm;background-size:contain}
+.photo span b{display:block;color:var(--noir);font-size:9pt;margin-bottom:1mm}
+
+/* Vues du véhicule */
+.vues{display:grid;grid-template-columns:1.35fr 1fr;gap:3mm 5mm}
+.vue h2{margin-bottom:.8mm}
+.dessin{position:relative;width:max-content;margin:0 auto}
+.cote svg{height:36mm}
+.face svg{height:38mm}
+.dessin svg{display:block;width:auto;fill:#fff;stroke:var(--noir);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+.dessin svg .fin{stroke-width:.8;fill:none}
+.dessin svg .vitre{fill:#EDEDEA;stroke-width:1}
+.dessin svg .pneu{fill:var(--noir);stroke:none}
+.dessin svg .jante{fill:#fff;stroke:none}
+.dessin .slot{position:absolute;border-color:var(--noir);background-color:rgba(255,255,255,.75);font-size:6.5pt;padding:.5mm}
+.dessin .slot i{position:absolute;left:-.75pt;top:-.75pt;background:var(--noir);color:#fff;font-style:normal;font-weight:700;font-size:6pt;line-height:1;padding:.6mm 1mm;border-radius:1.5mm 0 1mm 0}
+.dessin .slot.plein{background-color:transparent;border:.5pt dashed var(--noir)}
+.miroir svg{transform:scaleX(-1)}
+.vues .petit{grid-column:1/-1;margin:0;color:var(--gris);font-size:7pt}
+
+/* Fiche */
+.fiche table{width:100%;border-collapse:collapse;margin-bottom:2.6mm}
+.fiche td,.fiche th{padding:.75mm 1mm;border-bottom:.5pt solid var(--trait);vertical-align:top;text-align:left}
+.fiche th{font-weight:400;color:var(--gris);width:36mm;white-space:nowrap}
+.fiche thead th{font-size:6.5pt;text-transform:uppercase;letter-spacing:.05em;font-weight:600;border-bottom:1pt solid var(--noir);width:auto}
+.fiche .z{display:inline-block;min-width:5mm;font-weight:700}
+.n{text-align:right;white-space:nowrap}
+.case{display:inline-block;width:2.6mm;height:2.6mm;border:.75pt solid var(--noir);border-radius:.4mm;vertical-align:-.3mm;margin:0 .8mm 0 2mm;cursor:pointer}
+.case:first-child{margin-left:0}
+.case.coche{background:var(--noir)}
+.pastille{display:inline-block;width:3mm;height:3mm;border:.5pt solid var(--trait);border-radius:50%;vertical-align:-.5mm;margin-right:1mm;background:#fff}
+
+/* Bon pour accord */
+.accord{font-size:7pt;color:#3A3A40;margin:0 0 1.5mm}
+.signer{display:grid;grid-template-columns:1fr 1fr;gap:3mm}
+.signer div{border:.75pt solid var(--noir);border-radius:1.5mm;padding:1.6mm 2mm;height:21mm;font-size:7pt;color:var(--gris);line-height:1.5}
+.signer b{display:block;color:var(--noir);font-size:7.5pt;text-transform:uppercase;letter-spacing:.04em}
+
+/* Pied */
+.pied{position:absolute;left:12mm;right:12mm;bottom:5mm;border-top:.5pt solid var(--trait);padding-top:1.8mm;display:flex;justify-content:space-between;gap:6mm;font-size:6.5pt;color:var(--gris)}
+.pied b{color:var(--noir);font-weight:600}
+
+.x{background:#FFF3B0}
+[contenteditable]:focus{outline:1px dashed var(--gris)}
+@media print{html{background:#fff}.aide{display:none}.page{margin:0;box-shadow:none}.x{background:none}.slot.survol{background-color:#FAFAF8}}
+@media screen and (max-width:1160px){body{zoom:.8}}
+@media screen and (max-width:900px){body{zoom:.55}.aide{font-size:20px}}
