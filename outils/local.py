@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""QG en local sur le Mac de Lucas : réponse de Max en quelques secondes.
+
+Lancer depuis le dossier da-preview :  python3 outils/local.py
+Puis ouvrir http://localhost:4400/qg/
+
+- Sert le site et le QG (comme GitHub Pages, mais sans cache).
+- Le QG y dépose les messages de Lucas directement dans entreprise/boite/ (pas besoin de clé GitHub).
+- Dès qu'un message arrive, lance Claude Code (`claude -p`, abonnement Claude Max de Lucas) avec outils/consigne-max.md.
+  Un seul Max à la fois ; ce qui arrive pendant qu'il travaille est traité juste après.
+- Max sauvegarde ensuite sur GitHub (outils/publier.sh).
+"""
+import datetime, json, os, re, shutil, subprocess, sys, threading, time
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+RACINE = Path(__file__).resolve().parent.parent
+BOITE, RECUS = RACINE / "entreprise" / "boite", RACINE / "entreprise" / "recus"
+CONSIGNE = RACINE / "outils" / "consigne-max.md"
+PORT = int(os.environ.get("PORT", "4400"))
+OUTILS = ("Read,Write,Edit,Glob,Grep,Task,Agent,Bash(python3 outils/*),Bash(bash outils/publier.sh:*),"
+          "Bash(git status:*),Bash(git log:*),Bash(ls:*)")
+
+reveil = threading.Event()
+etat = {"occupe": False, "depuis": None, "dernier": None}
+
+
+def trouver_claude():
+    for c in (shutil.which("claude"), Path.home() / ".local/bin/claude", Path.home() / ".claude/local/claude", "/opt/homebrew/bin/claude", "/usr/local/bin/claude"):
+        if c and Path(c).exists():
+            return str(c)
+    sys.exit("Claude Code introuvable. Installe-le : curl -fsSL https://claude.ai/install.sh | bash")
+
+
+CLAUDE = trouver_claude()
+
+
+def journal(t):
+    print(f"[{datetime.datetime.now():%H:%M:%S}] {t}", flush=True)
+
+
+def max_travaille():
+    """Boucle : dès qu'il y a quelque chose dans la boîte, Max (Claude) s'en occupe."""
+    while True:
+        reveil.wait()
+        reveil.clear()
+        while list(BOITE.glob("*.json")):
+            etat.update(occupe=True, depuis=time.time())
+            journal("Message reçu : Max se met au travail…")
+            r = None
+            env = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY",)}  # jamais de clé API : l'abonnement seulement
+            env["GIT_TERMINAL_PROMPT"] = "0"  # git ne doit jamais bloquer en demandant un mot de passe
+            try:
+                r = subprocess.run([CLAUDE, "-p", CONSIGNE.read_text(encoding="utf8").replace("{declencheur}", "QG local"),
+                                    "--output-format", "text", "--allowedTools", OUTILS],
+                                   cwd=RACINE, env=env, capture_output=True, text=True, timeout=3600)
+                journal("Max a fini." if r.returncode == 0 else f"Max a eu un problème : {r.stderr.strip()[-400:]}")
+                if r.stdout.strip():
+                    print(r.stdout.strip()[-1500:], flush=True)
+            except Exception as e:  # noqa: BLE001
+                journal(f"Impossible de lancer Claude : {e}")
+                time.sleep(10)
+            subprocess.run(["python3", "outils/qg.py", "construire"], cwd=RACINE, capture_output=True)
+            etat.update(occupe=False, dernier=time.time())
+            if list(BOITE.glob("*.json")) and (r is None or r.returncode != 0):
+                break  # évite une boucle infinie si Claude échoue : on réessaiera au prochain message
+
+
+def nom_sur(n):
+    return re.sub(r"[^\w.-]+", "-", n.strip())[:120] or "fichier"
+
+
+class QG(SimpleHTTPRequestHandler):
+    def __init__(self, *a, **k):
+        super().__init__(*a, directory=str(RACINE), **k)
+
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
+    def log_message(self, *a):
+        pass
+
+    def repondre(self, code, obj):
+        b = json.dumps(obj).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(b)))
+        self.end_headers()
+        self.wfile.write(b)
+
+    def do_GET(self):
+        if urlparse(self.path).path == "/api/etat":
+            return self.repondre(200, {"local": True, **etat, "en_attente": len(list(BOITE.glob("*.json")))})
+        return super().do_GET()
+
+    def do_POST(self):
+        if not self.client_address[0].startswith("127.") and self.client_address[0] != "::1":
+            return self.repondre(403, {"erreur": "local seulement"})
+        u = urlparse(self.path)
+        corps = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+        horo = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H-%M-%S-%f")
+        if u.path == "/api/boite":
+            x = json.loads(corps)
+            BOITE.mkdir(parents=True, exist_ok=True)
+            (BOITE / f"{horo}.json").write_text(json.dumps(x, ensure_ascii=False, indent=1), encoding="utf8")
+            journal(f"Lucas → {x.get('a', '?')} : {x.get('type')} « {str(x.get('texte', ''))[:80]} »")
+            reveil.set()
+            return self.repondre(201, {"ok": True})
+        if u.path == "/api/fichier":
+            if len(corps) > 50e6:
+                return self.repondre(413, {"erreur": "trop gros"})
+            nom = nom_sur(parse_qs(u.query).get("nom", ["fichier"])[0])
+            RECUS.mkdir(parents=True, exist_ok=True)
+            chemin = RECUS / f"{datetime.date.today()}-{nom}"
+            chemin.write_bytes(corps)
+            return self.repondre(201, {"chemin": str(chemin.relative_to(RACINE))})
+        return self.repondre(404, {"erreur": "inconnu"})
+
+
+if __name__ == "__main__":
+    os.chdir(RACINE)
+    subprocess.run(["git", "pull", "-q", "--rebase", "origin", "main"], cwd=RACINE)
+    subprocess.run(["python3", "outils/qg.py", "construire"], cwd=RACINE, capture_output=True)
+    if subprocess.run(["git", "push", "--dry-run", "-q", "origin", "main"], cwd=RACINE, capture_output=True,
+                      env={**os.environ, "GIT_TERMINAL_PROMPT": "0"}).returncode != 0:
+        print("  (Info) La sauvegarde sur GitHub ne marche pas encore depuis ce Mac : tout fonctionne quand même en local.\n"
+              "  Pour l'activer une fois : tape  git push  dans ce dossier et connecte-toi à GitHub.", flush=True)
+    threading.Thread(target=max_travaille, daemon=True).start()
+    if list(BOITE.glob("*.json")):
+        reveil.set()
+    print(f"\n  QG adsmove en local : http://localhost:{PORT}/qg/\n  Max répond ici en quelques secondes. Laisse cette fenêtre ouverte (Ctrl+C pour arrêter).\n", flush=True)
+    ThreadingHTTPServer(("127.0.0.1", PORT), QG).serve_forever()

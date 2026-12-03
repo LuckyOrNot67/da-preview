@@ -175,3 +175,4 @@ button.maquette { cursor: pointer; background: none; }
 .attente { color: #FFC24B !important; }
 .depot { display: none; } .glisse .depot { display: grid; place-items: center; position: absolute; inset: 0; border: 2px dashed var(--fg); border-radius: 16px; background: rgba(11, 11, 13, 0.85); font-weight: 700; pointer-events: none; }
 .connexion[hidden] { display: none; }
+.msg.sys.ecrit { animation: ecrit 1.2s ease-in-out infinite alternate; } @keyframes ecrit { from { opacity: 0.45; } to { opacity: 1; } }

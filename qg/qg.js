@@ -20,13 +20,16 @@ const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // ---------- Le dépôt privé : lecture et écriture avec la clé de Lucas ----------
 const API = "https://api.github.com/repos/LuckyOrNot67/da-preview/contents/", enLocal = ["localhost", "127.0.0.1"].includes(location.hostname);
+// sur le Mac de Lucas (python3 outils/local.py) : tout passe en direct, sans GitHub ni clé
+let maxOccupe = false;
+const LOCAL = enLocal && (await fetch("/api/etat", { cache: "no-store" }).then((r) => r.ok).catch(() => false));
 let CLE = (() => { try { return localStorage.getItem("adsmove-qg-cle") || ""; } catch { return ""; } })();
 async function api(chemin, o = {}) {
   const r = await fetch(API + chemin.split("/").map(encodeURIComponent).join("/"), { ...o, cache: "no-store", headers: { Authorization: `Bearer ${CLE}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", ...o.headers } });
   if (!r.ok) throw Object.assign(new Error(`GitHub ${r.status}`), { status: r.status });
   return r;
 }
-const lireTexte = async (chemin) => (!CLE ? (await fetch(`../${chemin}?${Date.now()}`, { cache: "no-store" })).text() : (await api(chemin, { headers: { Accept: "application/vnd.github.raw+json" } })).text());
+const lireTexte = async (chemin) => (!CLE || LOCAL ? (await fetch(`../${chemin}?${Date.now()}`, { cache: "no-store" })).text() : (await api(chemin, { headers: { Accept: "application/vnd.github.raw+json" } })).text());
 const b64 = (octets) => { let t = ""; for (let i = 0; i < octets.length; i += 0x8000) t += String.fromCharCode(...octets.subarray(i, i + 0x8000)); return btoa(t); };
 const deposer = (chemin, octets, message) => api(chemin, { method: "PUT", body: JSON.stringify({ message, content: b64(octets) }) });
 const tampon = () => `${new Date().toISOString().replace(/[:.]/g, "-")}-${Math.random().toString(36).slice(2, 7)}`;
@@ -35,6 +38,11 @@ const envoyes = []; // ce que Lucas a envoyé depuis l'ouverture de la page (au 
 async function boiter(x) {
   x = { date: new Date().toISOString(), ...x, de: "lucas", en_attente: true };
   ETAT.journal.push(x); envoyes.push(x); recalculer();
+  if (LOCAL) {
+    const r = await fetch("/api/boite", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(x) }).catch(() => null);
+    if (!r?.ok) { ETAT.journal.splice(ETAT.journal.indexOf(x), 1); envoyes.splice(envoyes.indexOf(x), 1); recalculer(); infoBulle("Le serveur local ne répond pas : relance python3 outils/local.py.", false); throw new Error("local"); }
+    return x;
+  }
   if (!CLE) { await demanderCle("", true); if (!CLE) { ETAT.journal.splice(ETAT.journal.indexOf(x), 1); envoyes.splice(envoyes.indexOf(x), 1); recalculer(); throw new Error("pas de clé"); } }
   try { await deposer(`entreprise/boite/${tampon()}.json`, new TextEncoder().encode(JSON.stringify(x, null, 1)), `QG : ${x.type} de Lucas`); }
   catch (e) { ETAT.journal.splice(ETAT.journal.indexOf(x), 1); envoyes.splice(envoyes.indexOf(x), 1); recalculer(); infoBulle(`Envoi impossible (${e.message}). Vérifie ta connexion ou ta clé.`, false); throw e; }
@@ -42,11 +50,13 @@ async function boiter(x) {
 }
 async function envoyerFichier(f) {
   if (f.size > 20e6) { infoBulle(`${f.name} dépasse 20 Mo : dépose-le plutôt sur Google Drive et envoie le lien.`, false); return null; }
+  if (LOCAL) { const r = await fetch(`/api/fichier?nom=${encodeURIComponent(f.name)}`, { method: "POST", body: f }); if (!r.ok) throw new Error("fichier"); return (await r.json()).chemin; }
   const chemin = `entreprise/recus/${new Date().toISOString().slice(0, 10)}-${f.name.normalize("NFD").replace(/[^\w.-]+/g, "-")}`;
   await deposer(chemin, new Uint8Array(await f.arrayBuffer()), `QG : fichier de Lucas (${f.name})`);
   return chemin;
 }
 async function lireBoite() {
+  if (LOCAL) return []; // en local, Max vide la boîte lui-même ; ce qui est en route est dans « envoyes »
   if (!CLE) return [];
   try { const l = (await (await api("entreprise/boite")).json()).filter((x) => x.name.endsWith(".json")); return await Promise.all(l.map(async (x) => ({ ...JSON.parse(await lireTexte(x.path)), de: "lucas", en_attente: true }))); } catch { return []; }
 }
@@ -195,7 +205,7 @@ function bulleHtml(x) {
   if (x.type === "message" || x.type === "rapport") return `<div class="msg agent">${x.type === "rapport" ? `<small class="de">Rapport de ${esc(nomDe(x.de))}</small>` : ""}<p>${esc(x.texte)}</p>${lien(x.fichier)}<time>${jourHeure(x.date)}</time></div>`;
   return `<div class="msg sys">${x.etat === "en cours" ? "Commence" : x.etat === "fait" ? "Terminé" : x.etat === "bloqué" ? "Bloqué" : esc(x.etat)} : ${esc(x.texte)} ${lien(x.fichier)} · ${jourHeure(x.date)}</div>`;
 }
-const filHtml = (a) => { const f = fil(a).map(bulleHtml).join(""); return f || `<div class="vide-b">Pas encore d'échange avec ${esc(a.nom)}. Écris-lui en dessous ou glisse un fichier : ${esc(a.nom)} le recevra tout de suite.</div>`; };
+const filHtml = (a) => { const f = fil(a).map(bulleHtml).join("") + (maxOccupe ? `<div class="msg sys ecrit">Max travaille sur ton message…</div>` : ""); return f || `<div class="vide-b">Pas encore d'échange avec ${esc(a.nom)}. Écris-lui en dessous ou glisse un fichier : ${esc(a.nom)} le recevra tout de suite.</div>`; };
 function marquerLu(a) { lu[a.id] = new Date().toISOString(); garder(); majBadges(); }
 function infoBulle(t, ok = true) { const n = document.createElement("div"); n.className = "notif info" + (ok ? "" : " rouge"); n.innerHTML = `<span><b>${ok ? "Envoyé" : "Oups"}</b><small>${esc(t)}</small></span>`; pile.prepend(n); setTimeout(() => { n.classList.add("part"); setTimeout(() => n.remove(), 400); }, 6000); }
 // la mise à jour automatique ne doit jamais effacer ce que Lucas est en train d'écrire
@@ -291,13 +301,18 @@ P.addEventListener("drop", (e) => { if (!ouvert?.obj) return; e.preventDefault()
 addEventListener("dragover", (e) => e.preventDefault()); addEventListener("drop", (e) => e.preventDefault());
 // rechargement du journal toutes les 60 s : les nouveautés deviennent des notifications
 let vus = new Set(ETAT.journal.map((x) => x.date + x.de + x.texte));
+let signature = "";
 async function rafraichir() {
-  try { const e = await charger(); ETAT.journal = e.journal; ETAT.notes = e.notes; ETAT.plan = e.plan; recalculer();
+  try {
+    if (LOCAL) { const o = (await (await fetch("/api/etat", { cache: "no-store" })).json()).occupe; if (o !== maxOccupe) { maxOccupe = o; signature = ""; } }
+    const e = await charger(), sig = `${e.journal.length}|${e.journal.at(-1)?.date}|${e.notes.length}|${maxOccupe}`;
+    if (sig === signature) return; // rien de neuf : on ne touche pas à l'écran
+    signature = sig; ETAT.journal = e.journal; ETAT.notes = e.notes; ETAT.plan = e.plan; recalculer();
     for (const x of ETAT.journal) { const k = x.date + x.de + x.texte; if (!vus.has(k)) { vus.add(k); const a = agentDe(x.de); if (a && pourLucas(x) && !(ouvert === a && vueA === "conv" && !P.hidden && $("#fil"))) notifier(x); } }
     majBadges(); rafraichirVue(); if (ouvert?.obj && vueA === "conv" && !P.hidden && $("#fil")) marquerLu(ouvert);
   } catch {}
 }
-setInterval(rafraichir, 20000); addEventListener("focus", rafraichir);
+setInterval(rafraichir, LOCAL ? 2000 : 20000); addEventListener("focus", rafraichir);
 // au chargement : les non-lus en notification (les 3 plus récents)
 setTimeout(() => AGENTS.flatMap((a) => fil(a).filter((x) => pourLucas(x) && (!lu[a.id] || quand(x) > new Date(lu[a.id])))).sort((a, b) => quand(a) - quand(b)).slice(-3).forEach(notifier), 1200);
 function fichePole(p) {
