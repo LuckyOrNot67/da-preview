@@ -2,6 +2,8 @@
 
 Chaque décision de Lucas, datée. La plus récente en haut. Un agent ne revient pas sur une décision notée ici.
 
+- 2026-12-03 : infos légales (nom officiel, forme, adresse, n° d'entreprise, TVA, IBAN) : pas avant ~2 semaines (réponse de Lucas à Iris). Les X restent dans les modèles en attendant. Rappel au 2026-12-17.
+
 ## 2026-12-03 (suite, réponses de Lucas)
 - Le dépôt GitHub est maintenant **privé**. Le site et le QG doivent être hébergés ailleurs que GitHub Pages (voir [[qg]]).
 - On travaille **dans le QG** : les questions de Max et des agents, les réponses de Lucas, les fichiers et le plan de suivi se font là-bas, pas dans le chat.
