@@ -1,6 +1,6 @@
 # Fichiers de marque
 
-Inventaire tenu par Iris (manager Identité). Vérifié le 3 décembre 2026 (fichiers ouverts un par un).
+Inventaire tenu par Iris (manager Identité). Mis à jour le 3 décembre 2026 (kit logo, charte v2, modèle de document).
 Détail et plan : livrables/identite/2026-12-03-etat-des-lieux/etat-des-lieux.md
 
 ## Existe
@@ -16,7 +16,12 @@ Détail et plan : livrables/identite/2026-12-03-etat-des-lieux/etat-des-lieux.md
 | Visuels site et appli | WebP | site/img/, site/application/img/ | site, appli | Tous créés par IA, aucun client réel |
 | Bases de voitures détourées + masques | WebP | assets/golf_white.webp + golf_mask.webp, assets/r5_*, shared/img/car_base.webp, shared/img/v2_template.webp | base des maquettes prospects | IA, réutilisables |
 | PDF d'exemple (bilan, bon) | PDF | site/application/docs/ | démo appli | données fictives |
-| Charte v1 (8 nov.) | HTML | da-adsmove/index.html | — | PÉRIMÉE (autre picto, Archivo/Anton, jaune) |
+| Kit logo : horizontal, empilé, picto, mot × noir #0B0B0D / blanc cassé #F4F4F2 | SVG (8), PNG transparent 512/1024/2048 (24), PDF vectoriel (8) | livrables/identite/2026-12-03-kit-logo/ (aperçu : index.html) | site, réseaux, documents, imprimeur | OK. Refaire : outil/fabriquer_svg.py puis outil/rendre.cjs |
+| Charte v2 | HTML (+ PDF d'impression) | livrables/identite/2026-12-03-charte/index.html, charte-adsmove.pdf | référence unique : nom, logo, couleurs, polices, interdits, ton | OK. Source : modele.html → fabriquer.py |
+| Modèle de document : devis, lettre | HTML modifiable + PDF A4 | livrables/identite/2026-12-03-modele-document/ (devis.html, lettre.html, modele.css, *-modele.pdf) | devis, lettres, PDF | OK, avec X : infos légales, e-mail, téléphone, IBAN, validité, paiement |
+| Icônes du site (favicon, iPhone, appli) | PNG, ICO, SVG | site/img/icones/ | site | OK (Tom) |
+| Kit réseaux : profil, bannière LinkedIn, bios | PNG, MD | livrables/identite/2026-12-03-kit-reseaux/ | LinkedIn, Instagram | OK (Nino), contrôlé par Iris |
+| Charte v1 (8 nov.) | HTML | da-adsmove/index.html | — | PÉRIMÉE, remplacée par la charte v2 |
 
 Archives de recherche : da-logo/, da-logos-adsmove/, da-typos-adsmove/, da-intertight/, da-nom/, moodboard/, directions/, premium-v2/, archive/.
 Ancien favicon jaune non utilisé : shared/favicon.svg.
@@ -26,13 +31,11 @@ Ancien favicon jaune non utilisé : shared/favicon.svg.
 | Fichier | Format voulu | Usage | Qui |
 |---|---|---|---|
 | Fichier source du logo | .ai | confort seulement : les SVG suffisent | Lucas, s'il l'a (question) |
-| Kit logo : noir, blanc, picto | PNG transparent 512/1024/2048, PDF vectoriel | plaquette, réseaux, signature, impression | équipe (Iris) |
-| Favicon PNG 32, icône iPhone 180, icône appli 512 | PNG | site, appli | équipe (Iris → Tom, Zoé) |
-| Charte courte v2 | 1 page | référence unique | équipe (Iris) |
 | Gabarit de maquette prospect | fichier modifiable + PNG | kit de vente | équipe (Iris, Nino) |
 | Plaquette annonceur | PDF 4-6 pages | prospection, rendez-vous | équipe (Iris) |
-| Signature e-mail, modèle de devis | HTML, PDF | prospection, vente | équipe (Iris, Paul) |
-| Bannière et photo de profil réseaux | PNG | LinkedIn, Instagram | équipe (Nino) |
+| Signature e-mail | HTML | prospection, vente | équipe (Iris), attend e-mail et téléphone |
+| Couleurs d'impression CMJN / vinyle | valeurs | véhicules, imprimés | imprimeur (via Lucas, demande specs-poseur) |
+| IBAN, validité du devis, conditions de paiement | texte | devis | Lucas (questions q-iban, q-devis-validite, q-paiement) |
 | Coordonnées : e-mail pro, téléphone, infos officielles (domaine : adsmove.be) | texte | partout | Lucas (questions q-email, q-telephone, q-infos-legales) |
 | Cahier des charges du poseur/imprimeur | PDF ou e-mail | gabarit voiture et camionnette | Lucas (demande specs-poseur) |
 | Photos d'une vraie voiture | JPG original | première maquette sur vraie voiture | Lucas, plus tard |

@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-03T07:02:38+01:00",
+ "maj": "2026-12-03T07:07:32+01:00",
  "poles": [
   {
    "id": "direction",
@@ -269,7 +269,7 @@
    "liens": [
     "fichiers-de-marque.md"
    ],
-   "t": "# Journal de Iris\n\nCe que Iris a appris et fait, le plus récent en haut.\n\n## 2026-12-03 · État des lieux de l'identité\n- Fait : livrables/identite/2026-12-03-etat-des-lieux/etat-des-lieux.md ; inventaire [[fichiers-de-marque]] refait.\n- Appris : le logo existe en SVG vectorisé (export Illustrator FR, calques « Calque_1 ») : suffisant pour tout décliner, le .ai n'est pas bloquant.\n- Appris : la charte v1 (da-adsmove/, 8 nov.) ne correspond plus au site (picto, polices, jaune). La vérité, c'est site/site.css + site/img/logo/.\n- Appris : variante de logo « ov » prête mais désactivée (data-ov=\"non\") : décision de Lucas.\n- Appris : tous les visuels sont IA ; des bases de voitures détourées avec masques existent (assets/).\n- Priorité n°1 choisie : kit de vente annonceur (maquette « votre marque sur une voiture » + plaquette PDF). Avant : kit logo + charte courte.\n- Demandé à Lucas : coordonnées, cahier des charges du poseur, photos d'une vraie voiture, portrait (hors dépôt).\n- Prochain : kit logo dès que Lucas choisit « o » ou « ov ».\n\n\n## 2026-12-03 : plan de l'identité\n- Lucas veut finir l'identité avant la prospection, et tout suivre dans le QG. Plan en 25 étapes dans entreprise/plan.json (phase identite).\n- Plaquette et maquettes de prospects sortent de l'identité : elles relèvent du kit de vente (phase prospection).\n- Coordonnées découpées en questions simples (une idée chacune) : Lucas répond mieux comme ça.\n- Portrait et photos de voiture : « plus tard ».\n"
+   "t": "# Journal de Iris\n\nCe que Iris a appris et fait, le plus récent en haut.\n\n## 2026-12-03 · Kit logo, charte v2, modèle de document\n- Fait : kit logo (8 SVG, 24 PNG, 8 PDF) depuis les tracés de site/img/logo/ (« o » normal), avec une forme empilée nouvelle pour les formats carrés.\n- Fait : charte v2 (HTML + PDF), modèle de devis et de lettre (HTML modifiable dans le navigateur + PDF A4), X partout où l'info manque.\n- Choix : logo blanc = blanc cassé #F4F4F2 (pas de 4ᵉ couleur). CMJN non inventé : à fixer avec l'imprimeur sur épreuve.\n- Appris : Chromium (Playwright, en Node : /opt/node-tools) rend PNG transparents et PDF vectoriels sans autre outil ; pas de cairosvg ni Python-Playwright ici.\n- Appris : un devis A4 tient sur une page si le titre « Devis » est dans l'en-tête et le tableau sans ligne vide.\n- Contrôlé : icônes de Tom et kit réseaux de Nino : conformes à la charte.\n- Demandé à Lucas (QG) : IBAN, validité du devis, conditions de paiement.\n- Prochain : signature e-mail (dès e-mail et téléphone connus), gabarit véhicule (attend le poseur), kit final.\n\n## 2026-12-03 · État des lieux de l'identité\n- Fait : livrables/identite/2026-12-03-etat-des-lieux/etat-des-lieux.md ; inventaire [[fichiers-de-marque]] refait.\n- Appris : le logo existe en SVG vectorisé (export Illustrator FR, calques « Calque_1 ») : suffisant pour tout décliner, le .ai n'est pas bloquant.\n- Appris : la charte v1 (da-adsmove/, 8 nov.) ne correspond plus au site (picto, polices, jaune). La vérité, c'est site/site.css + site/img/logo/.\n- Appris : variante de logo « ov » prête mais désactivée (data-ov=\"non\") : décision de Lucas.\n- Appris : tous les visuels sont IA ; des bases de voitures détourées avec masques existent (assets/).\n- Priorité n°1 choisie : kit de vente annonceur (maquette « votre marque sur une voiture » + plaquette PDF). Avant : kit logo + charte courte.\n- Demandé à Lucas : coordonnées, cahier des charges du poseur, photos d'une vraie voiture, portrait (hors dépôt).\n- Prochain : kit logo dès que Lucas choisit « o » ou « ov ».\n\n\n## 2026-12-03 : plan de l'identité\n- Lucas veut finir l'identité avant la prospection, et tout suivre dans le QG. Plan en 25 étapes dans entreprise/plan.json (phase identite).\n- Plaquette et maquettes de prospects sortent de l'identité : elles relèvent du kit de vente (phase prospection).\n- Coordonnées découpées en questions simples (une idée chacune) : Lucas répond mieux comme ça.\n- Portrait et photos de voiture : « plus tard ».\n"
   },
   {
    "f": "journal-nino.md",
@@ -297,7 +297,7 @@
    "liens": [
     "identite.md"
    ],
-   "t": "# Fichiers de marque\n\nInventaire tenu par Iris (manager Identité). Vérifié le 3 décembre 2026 (fichiers ouverts un par un).\nDétail et plan : livrables/identite/2026-12-03-etat-des-lieux/etat-des-lieux.md\n\n## Existe\n\n| Fichier | Format | Emplacement | Usage | État |\n|---|---|---|---|---|\n| Logo horizontal (picto + mot) | SVG vectorisé | site/img/logo/adsmove.svg (copies : site/application/img/logo.svg, lancement/img/logo.svg) | site, application | OK. Couleur interne #0E0E0E (charte : #0B0B0D) |\n| Picto seul | SVG vectorisé | site/img/logo/picto.svg (copie : site/application/img/picto.svg) | favicon site et appli | OK |\n| Mot seul | SVG vectorisé | site/img/logo/typo.svg | non utilisé | OK |\n| Variante « ov » (o et v fusionnés) | SVG | site/img/logo/adsmove-ov.svg, typo-ov.svg | désactivée (data-ov=\"non\") | abandonnée : Lucas garde le « o » normal (3 déc.) |\n| Polices Inter, Inter Tight | WOFF2 (web seulement) | site/fonts/ | site, appli | OK. Versions bureau gratuites (OFL), à télécharger par l'équipe |\n| Image de partage | JPG 1200×630 | site/img/partage.jpg | aperçu des liens | OK |\n| Visuels site et appli | WebP | site/img/, site/application/img/ | site, appli | Tous créés par IA, aucun client réel |\n| Bases de voitures détourées + masques | WebP | assets/golf_white.webp + golf_mask.webp, assets/r5_*, shared/img/car_base.webp, shared/img/v2_template.webp | base des maquettes prospects | IA, réutilisables |\n| PDF d'exemple (bilan, bon) | PDF | site/application/docs/ | démo appli | données fictives |\n| Charte v1 (8 nov.) | HTML | da-adsmove/index.html | — | PÉRIMÉE (autre picto, Archivo/Anton, jaune) |\n\nArchives de recherche : da-logo/, da-logos-adsmove/, da-typos-adsmove/, da-intertight/, da-nom/, moodboard/, directions/, premium-v2/, archive/.\nAncien favicon jaune non utilisé : shared/favicon.svg.\n\n## Manque\n\n| Fichier | Format voulu | Usage | Qui |\n|---|---|---|---|\n| Fichier source du logo | .ai | confort seulement : les SVG suffisent | Lucas, s'il l'a (question) |\n| Kit logo : noir, blanc, picto | PNG transparent 512/1024/2048, PDF vectoriel | plaquette, réseaux, signature, impression | équipe (Iris) |\n| Favicon PNG 32, icône iPhone 180, icône appli 512 | PNG | site, appli | équipe (Iris → Tom, Zoé) |\n| Charte courte v2 | 1 page | référence unique | équipe (Iris) |\n| Gabarit de maquette prospect | fichier modifiable + PNG | kit de vente | équipe (Iris, Nino) |\n| Plaquette annonceur | PDF 4-6 pages | prospection, rendez-vous | équipe (Iris) |\n| Signature e-mail, modèle de devis | HTML, PDF | prospection, vente | équipe (Iris, Paul) |\n| Bannière et photo de profil réseaux | PNG | LinkedIn, Instagram | équipe (Nino) |\n| Coordonnées : e-mail pro, téléphone, infos officielles (domaine : adsmove.be) | texte | partout | Lucas (questions q-email, q-telephone, q-infos-legales) |\n| Cahier des charges du poseur/imprimeur | PDF ou e-mail | gabarit voiture et camionnette | Lucas (demande specs-poseur) |\n| Photos d'une vraie voiture | JPG original | première maquette sur vraie voiture | Lucas, plus tard |\n| Portrait de Lucas | JPG ≥ 2000 px | LinkedIn, plaquette | Lucas, plus tard |\n\nOrdre de travail : phase « identite » de entreprise/plan.json (visible et cochable dans le QG).\n\nVoir [[identite]].\n"
+   "t": "# Fichiers de marque\n\nInventaire tenu par Iris (manager Identité). Mis à jour le 3 décembre 2026 (kit logo, charte v2, modèle de document).\nDétail et plan : livrables/identite/2026-12-03-etat-des-lieux/etat-des-lieux.md\n\n## Existe\n\n| Fichier | Format | Emplacement | Usage | État |\n|---|---|---|---|---|\n| Logo horizontal (picto + mot) | SVG vectorisé | site/img/logo/adsmove.svg (copies : site/application/img/logo.svg, lancement/img/logo.svg) | site, application | OK. Couleur interne #0E0E0E (charte : #0B0B0D) |\n| Picto seul | SVG vectorisé | site/img/logo/picto.svg (copie : site/application/img/picto.svg) | favicon site et appli | OK |\n| Mot seul | SVG vectorisé | site/img/logo/typo.svg | non utilisé | OK |\n| Variante « ov » (o et v fusionnés) | SVG | site/img/logo/adsmove-ov.svg, typo-ov.svg | désactivée (data-ov=\"non\") | abandonnée : Lucas garde le « o » normal (3 déc.) |\n| Polices Inter, Inter Tight | WOFF2 (web seulement) | site/fonts/ | site, appli | OK. Versions bureau gratuites (OFL), à télécharger par l'équipe |\n| Image de partage | JPG 1200×630 | site/img/partage.jpg | aperçu des liens | OK |\n| Visuels site et appli | WebP | site/img/, site/application/img/ | site, appli | Tous créés par IA, aucun client réel |\n| Bases de voitures détourées + masques | WebP | assets/golf_white.webp + golf_mask.webp, assets/r5_*, shared/img/car_base.webp, shared/img/v2_template.webp | base des maquettes prospects | IA, réutilisables |\n| PDF d'exemple (bilan, bon) | PDF | site/application/docs/ | démo appli | données fictives |\n| Kit logo : horizontal, empilé, picto, mot × noir #0B0B0D / blanc cassé #F4F4F2 | SVG (8), PNG transparent 512/1024/2048 (24), PDF vectoriel (8) | livrables/identite/2026-12-03-kit-logo/ (aperçu : index.html) | site, réseaux, documents, imprimeur | OK. Refaire : outil/fabriquer_svg.py puis outil/rendre.cjs |\n| Charte v2 | HTML (+ PDF d'impression) | livrables/identite/2026-12-03-charte/index.html, charte-adsmove.pdf | référence unique : nom, logo, couleurs, polices, interdits, ton | OK. Source : modele.html → fabriquer.py |\n| Modèle de document : devis, lettre | HTML modifiable + PDF A4 | livrables/identite/2026-12-03-modele-document/ (devis.html, lettre.html, modele.css, *-modele.pdf) | devis, lettres, PDF | OK, avec X : infos légales, e-mail, téléphone, IBAN, validité, paiement |\n| Icônes du site (favicon, iPhone, appli) | PNG, ICO, SVG | site/img/icones/ | site | OK (Tom) |\n| Kit réseaux : profil, bannière LinkedIn, bios | PNG, MD | livrables/identite/2026-12-03-kit-reseaux/ | LinkedIn, Instagram | OK (Nino), contrôlé par Iris |\n| Charte v1 (8 nov.) | HTML | da-adsmove/index.html | — | PÉRIMÉE, remplacée par la charte v2 |\n\nArchives de recherche : da-logo/, da-logos-adsmove/, da-typos-adsmove/, da-intertight/, da-nom/, moodboard/, directions/, premium-v2/, archive/.\nAncien favicon jaune non utilisé : shared/favicon.svg.\n\n## Manque\n\n| Fichier | Format voulu | Usage | Qui |\n|---|---|---|---|\n| Fichier source du logo | .ai | confort seulement : les SVG suffisent | Lucas, s'il l'a (question) |\n| Gabarit de maquette prospect | fichier modifiable + PNG | kit de vente | équipe (Iris, Nino) |\n| Plaquette annonceur | PDF 4-6 pages | prospection, rendez-vous | équipe (Iris) |\n| Signature e-mail | HTML | prospection, vente | équipe (Iris), attend e-mail et téléphone |\n| Couleurs d'impression CMJN / vinyle | valeurs | véhicules, imprimés | imprimeur (via Lucas, demande specs-poseur) |\n| IBAN, validité du devis, conditions de paiement | texte | devis | Lucas (questions q-iban, q-devis-validite, q-paiement) |\n| Coordonnées : e-mail pro, téléphone, infos officielles (domaine : adsmove.be) | texte | partout | Lucas (questions q-email, q-telephone, q-infos-legales) |\n| Cahier des charges du poseur/imprimeur | PDF ou e-mail | gabarit voiture et camionnette | Lucas (demande specs-poseur) |\n| Photos d'une vraie voiture | JPG original | première maquette sur vraie voiture | Lucas, plus tard |\n| Portrait de Lucas | JPG ≥ 2000 px | LinkedIn, plaquette | Lucas, plus tard |\n\nOrdre de travail : phase « identite » de entreprise/plan.json (visible et cochable dans le QG).\n\nVoir [[identite]].\n"
   },
   {
    "f": "identite.md",
@@ -307,7 +307,7 @@
     "fichiers-de-marque.md",
     "ton-et-interdits.md"
    ],
-   "t": "# Identité visuelle\n\nÉtat : direction artistique utilisée sur le site et l'application. Aucun fichier source officiel (voir [[fichiers-de-marque]]).\n\n- Nom toujours en minuscules : adsmove\n- Logo officiel : le « o » normal (décision du 3 décembre 2026). La variante « ov » n'est plus utilisée.\n- Couleurs : noir #0B0B0D, blanc cassé #F4F4F2, gris #A2A2A8\n- Titres : Inter Tight ExtraBold, en capitales\n- Texte : Inter\n- Site et application : toujours en mode nuit (fond noir)\n- Logo actuel : site/img/logo/adsmove.svg, pictogramme site/img/logo/picto.svg (fichiers web, pas de source Illustrator)\n- Charte v1 (da-adsmove/) périmée : autre picto, Archivo/Anton, jaune. Ne pas s'en servir comme référence.\n- Bases de maquettes voitures : assets/golf_white.webp + golf_mask.webp (IA)\n- Recherches de marque passées dans le dépôt : da-logo/, da-logos-adsmove/, da-typos-adsmove/, da-nom/, da-intertight/, moodboard/\n\nVoir aussi : [[ton-et-interdits]] · [[fichiers-de-marque]]\n"
+   "t": "# Identité visuelle\n\nÉtat : charte v2 et kit logo faits le 3 décembre 2026 (voir [[fichiers-de-marque]]).\n\n- Charte de référence : livrables/identite/2026-12-03-charte/index.html\n- Kit logo : livrables/identite/2026-12-03-kit-logo/ (horizontal, empilé, picto, mot ; noir et blanc cassé ; SVG, PNG, PDF)\n- Modèle de document (devis, lettre) : livrables/identite/2026-12-03-modele-document/\n\n- Nom toujours en minuscules : adsmove\n- Logo officiel : le « o » normal (décision du 3 décembre 2026). La variante « ov » n'est plus utilisée.\n- Couleurs : noir #0B0B0D, blanc cassé #F4F4F2, gris #A2A2A8\n- Titres : Inter Tight ExtraBold, en capitales\n- Texte : Inter\n- Site et application : toujours en mode nuit (fond noir)\n- Logo actuel : site/img/logo/adsmove.svg, pictogramme site/img/logo/picto.svg (fichiers web, pas de source Illustrator)\n- Logo blanc = blanc cassé #F4F4F2. Pas de couleur d'accent. Espace libre = ½ hauteur du picto. Taille mini : horizontal 120 px / 30 mm, picto 16 px / 6 mm.\n- Si Inter manque (e-mail, Word) : Arial.\n- Charte v1 (da-adsmove/) périmée : autre picto, Archivo/Anton, jaune. Ne pas s'en servir comme référence.\n- Bases de maquettes voitures : assets/golf_white.webp + golf_mask.webp (IA)\n- Recherches de marque passées dans le dépôt : da-logo/, da-logos-adsmove/, da-typos-adsmove/, da-nom/, da-intertight/, moodboard/\n\nVoir aussi : [[ton-et-interdits]] · [[fichiers-de-marque]]\n"
   },
   {
    "f": "ton-et-interdits.md",
@@ -464,14 +464,18 @@
       "texte": "Préparer le logo dans tous les formats",
       "qui": "iris",
       "detail": "Noir, blanc et picto seul, en SVG, PNG transparent et PDF, pour le site, les réseaux, les documents et l'imprimeur.",
-      "fait": false
+      "fait": true,
+      "par": "iris",
+      "date": "2026-12-03T07:07:18+01:00"
      },
      {
       "id": "charte",
       "texte": "Écrire la charte en 1 page",
       "qui": "iris",
       "detail": "Comment utiliser le logo, les couleurs et les polices, avec ce qu'il ne faut pas faire.",
-      "fait": false
+      "fait": true,
+      "par": "iris",
+      "date": "2026-12-03T07:07:18+01:00"
      },
      {
       "id": "email-pro",
@@ -557,7 +561,9 @@
       "texte": "Créer le modèle de document adsmove (en-tête et pied de page)",
       "qui": "iris",
       "detail": "La base commune du devis, des lettres et des PDF.",
-      "fait": false
+      "fait": true,
+      "par": "iris",
+      "date": "2026-12-03T07:07:18+01:00"
      },
      {
       "id": "specs-poseur",
@@ -1135,6 +1141,74 @@
    "de": "tom",
    "a": "max",
    "texte": "Fait : icônes (fond #0B0B0D, picto blanc cassé du « o ») dans site/img/icones, manifest site/manifest.webmanifest, balises ajoutées via outils/construire.py. Charte vérifiée sur 5 pages (PC + téléphone) : conforme, sans erreur ni défilement horizontal. E-mail et téléphone restent X."
+  },
+  {
+   "date": "2026-12-03T07:07:18+01:00",
+   "type": "question",
+   "de": "iris",
+   "a": "lucas",
+   "id": "q-iban",
+   "etat": "ouverte",
+   "texte": "Quel compte bancaire (IBAN) mettre sur les devis ?",
+   "pourquoi": "Le client doit savoir où payer. Si tu n'as pas encore de compte pro, dis-le : on laisse X."
+  },
+  {
+   "date": "2026-12-03T07:07:18+01:00",
+   "type": "question",
+   "de": "iris",
+   "a": "lucas",
+   "id": "q-devis-validite",
+   "etat": "ouverte",
+   "texte": "Un devis reste valable combien de temps ? (par exemple 30 jours)",
+   "pourquoi": "C'est écrit sur chaque devis : après cette date, tu peux changer le prix."
+  },
+  {
+   "date": "2026-12-03T07:07:18+01:00",
+   "type": "question",
+   "de": "iris",
+   "a": "lucas",
+   "id": "q-paiement",
+   "etat": "ouverte",
+   "texte": "Comment le client paie-t-il ? (un acompte à la signature ? le reste sous combien de jours ?)",
+   "pourquoi": "C'est écrit sur le devis. Un acompte te protège : tu ne paies pas l'imprimeur avant d'avoir été payé."
+  },
+  {
+   "date": "2026-12-03T07:07:18+01:00",
+   "type": "coche",
+   "de": "iris",
+   "id": "identite/kit-logo",
+   "fait": true
+  },
+  {
+   "date": "2026-12-03T07:07:18+01:00",
+   "type": "coche",
+   "de": "iris",
+   "id": "identite/charte",
+   "fait": true
+  },
+  {
+   "date": "2026-12-03T07:07:18+01:00",
+   "type": "coche",
+   "de": "iris",
+   "id": "identite/modele-document",
+   "fait": true
+  },
+  {
+   "date": "2026-12-03T07:07:18+01:00",
+   "type": "tache",
+   "de": "iris",
+   "id": "identite-kit-charte-modele",
+   "etat": "fait",
+   "texte": "Kit logo (SVG, PNG, PDF), charte v2 et modèle de devis/lettre prêts. Les X attendent tes réponses dans le QG.",
+   "fichier": "livrables/identite/2026-12-03-charte/index.html"
+  },
+  {
+   "date": "2026-12-03T07:07:18+01:00",
+   "type": "message",
+   "de": "iris",
+   "a": "lucas",
+   "texte": "Le logo est prêt dans tous les formats, la charte tient sur une page, et tu as un modèle de devis et de lettre : ouvre-les, clique pour écrire, puis Ctrl+P pour en faire un PDF. Les X se rempliront avec tes réponses (e-mail, téléphone, infos officielles, IBAN, conditions).",
+   "fichier": "livrables/identite/2026-12-03-kit-logo/index.html"
   }
  ]
 }

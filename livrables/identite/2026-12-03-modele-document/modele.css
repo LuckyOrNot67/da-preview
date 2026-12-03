@@ -1,0 +1,40 @@
+/* Modèle de document adsmove (A4) : en-tête, pied de page, styles communs. Base du devis, des lettres et des PDF. */
+@import url("../../../site/fonts/polices.css");
+:root{--noir:#0B0B0D;--gris:#6E6E75;--trait:#D9D9D5;--fond:#F4F4F2}
+*{box-sizing:border-box}
+@page{size:A4;margin:0}
+html{background:#E6E6E2}
+body{margin:0;color:var(--noir);font:10pt/1.5 Inter,Arial,sans-serif}
+.aide{max-width:210mm;margin:16px auto 0;padding:10px 14px;background:var(--noir);color:#F4F4F2;border-radius:8px;font-size:13px}
+.aide b{color:#fff}
+.page{position:relative;width:210mm;min-height:297mm;margin:16px auto;background:#fff;padding:14mm 18mm 30mm;box-shadow:0 2px 12px rgba(0,0,0,.12)}
+.entete{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:6mm;border-bottom:1.5pt solid var(--noir)}
+.entete img{width:52mm;height:auto;display:block}
+.entete .ref{text-align:right;font-size:9pt;color:var(--gris);line-height:1.6}
+.entete .ref b{color:var(--noir)}
+h1{font-family:'Inter Tight',Inter,Arial,sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:-.02em;font-size:22pt;line-height:1;margin:7mm 0 4mm}
+h2{font-family:'Inter Tight',Inter,Arial,sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:0;font-size:9pt;margin:5mm 0 1.5mm;color:var(--noir)}
+.nom{text-transform:none}
+.blocs{display:grid;grid-template-columns:1fr 1fr;gap:8mm}
+.bloc{font-size:9.5pt;line-height:1.55}
+.bloc .titre{font-size:8pt;text-transform:uppercase;letter-spacing:.06em;color:var(--gris);margin-bottom:1.5mm}
+table{width:100%;border-collapse:collapse;font-size:9.5pt;margin-top:2mm}
+th{font-size:8pt;text-transform:uppercase;letter-spacing:.05em;color:var(--gris);font-weight:600;text-align:left;padding:2.5mm 2mm;border-bottom:1pt solid var(--noir)}
+td{padding:2.2mm 2mm;border-bottom:.5pt solid var(--trait);vertical-align:top}
+.n{text-align:right;white-space:nowrap}
+.petit{font-size:8.5pt;color:var(--gris)}
+.totaux{margin-left:auto;width:75mm;margin-top:2mm}
+.totaux td{padding:2mm}
+.totaux tr:last-child td{border-bottom:none;border-top:1.5pt solid var(--noir);font-weight:700;font-size:11pt}
+.conditions{font-size:8.5pt;color:#3A3A40;line-height:1.55}
+.conditions li{margin-bottom:1mm}
+.signer{display:grid;grid-template-columns:1fr 1fr;gap:8mm;margin-top:5mm}
+.signer div{border:.5pt solid var(--trait);border-radius:2mm;padding:3mm;height:18mm;font-size:8.5pt;color:var(--gris)}
+.lettre p{margin:0 0 4mm;max-width:150mm;font-size:10.5pt}
+.pied{position:absolute;left:18mm;right:18mm;bottom:10mm;border-top:.5pt solid var(--trait);padding-top:3mm;display:flex;justify-content:space-between;gap:6mm;font-size:7.5pt;line-height:1.5;color:var(--gris)}
+.pied img{width:6mm;height:auto;margin-top:.5mm}
+.pied b{color:var(--noir);font-weight:600}
+.x{background:#FFF3B0}
+[contenteditable]:focus{outline:1px dashed var(--gris)}
+@media print{html{background:#fff}.aide{display:none}.page{margin:0;box-shadow:none;height:297mm;overflow:hidden}.x{background:none}}
+@media screen and (max-width:820px){.page{width:auto;min-height:0;margin:16px;padding:20px 16px 160px;overflow-x:auto}.entete img{width:40mm}th{font-size:7pt}.blocs,.signer{grid-template-columns:1fr}.aide{margin:16px}}

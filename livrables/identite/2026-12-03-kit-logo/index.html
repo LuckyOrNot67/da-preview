@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kit logo adsmove</title>
+<link rel="stylesheet" href="../../../site/fonts/polices.css">
+<style>
+:root{--noir:#0B0B0D;--blanc:#F4F4F2;--gris:#A2A2A8;--carte:#141417;--ligne:#2A2A31}
+*{box-sizing:border-box}
+body{margin:0;background:var(--noir);color:var(--blanc);font:16px/1.55 Inter,system-ui,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:48px 16px 80px}
+h1,h2{font-family:'Inter Tight',Inter,sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:-.01em;margin:0 0 12px}
+h1{font-size:clamp(30px,5vw,48px)}h2{font-size:20px;margin-top:48px}
+p{color:var(--gris);max-width:68ch}
+.grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px;margin-top:16px}
+.carte{border:1px solid var(--ligne);border-radius:12px;overflow:hidden;background:var(--carte)}
+.apercu{display:flex;gap:0}
+.apercu div{flex:1;height:170px;display:flex;align-items:center;justify-content:center;padding:28px}
+.apercu .clair{background:var(--blanc)}.apercu .fonce{background:var(--noir)}
+.apercu img{max-width:100%;max-height:100%}
+.info{padding:14px 16px}
+.info b{font-family:'Inter Tight',Inter,sans-serif;text-transform:uppercase;font-size:14px;letter-spacing:.02em}
+.info p{margin:4px 0 10px;font-size:14px}
+.liens{display:flex;flex-wrap:wrap;gap:6px}
+.liens a{font-size:13px;color:var(--blanc);text-decoration:none;border:1px solid var(--ligne);border-radius:6px;padding:3px 8px}
+.liens a:hover{border-color:var(--gris)}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:12px}
+td,th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--ligne);vertical-align:top}
+th{color:var(--gris);font-weight:500}
+.nom{text-transform:none}
+code{font-size:13px;color:var(--blanc)}
+</style>
+</head>
+<body>
+<main>
+<h1>Kit logo <span class="nom">adsmove</span></h1>
+<p>Le logo officiel (« o » normal), en 4 formes et 2 couleurs. Tous les fichiers sont tirés des tracés vectoriels du site : aucune perte de qualité. Règles d'usage : voir la <a href="../2026-12-03-charte/index.html" style="color:var(--blanc)">charte</a>.</p>
+
+<div class="grille" id="grille"></div>
+
+<h2>Quel fichier pour quel usage</h2>
+<table>
+<tr><th>Format</th><th>Pour quoi</th></tr>
+<tr><td><code>svg/</code></td><td>Site, application, Figma, Canva. Se redimensionne sans perte. Le fichier à donner en premier.</td></tr>
+<tr><td><code>pdf/</code></td><td>Imprimeur, poseur, documents. Vectoriel. Couleurs en RVB : l'imprimeur les convertit (voir la charte).</td></tr>
+<tr><td><code>png/</code> 512 · 1024 · 2048</td><td>Réseaux, signature e-mail, PowerPoint, Word. Fond transparent. 512 pour l'écran, 2048 pour une grande image.</td></tr>
+</table>
+
+<h2>Les 4 formes</h2>
+<table>
+<tr><th>Forme</th><th>Quand l'utiliser</th></tr>
+<tr><td>Horizontal</td><td>Le logo principal : en-tête de site, documents, signature, côté d'un véhicule.</td></tr>
+<tr><td>Empilé</td><td>Formats carrés ou hauts : photo de profil, affiche, autocollant.</td></tr>
+<tr><td>Picto seul</td><td>Petits espaces : icône d'onglet, icône d'application, tampon. Jamais à la place du logo dans un premier contact.</td></tr>
+<tr><td>Mot seul</td><td>Quand le picto apparaît déjà ailleurs sur la même page, ou dans une ligne de texte très étroite.</td></tr>
+</table>
+
+<h2>Refaire les fichiers</h2>
+<p>Si le logo change dans <code>site/img/logo/</code> : <code>python3 livrables/identite/2026-12-03-kit-logo/outil/fabriquer_svg.py</code> puis <code>node livrables/identite/2026-12-03-kit-logo/outil/rendre.cjs</code>.</p>
+</main>
+<script>
+const formes=[['horizontal','Horizontal','Logo principal.'],['empile','Empilé','Formats carrés.'],['picto','Picto seul','Petits espaces.'],['mot','Mot seul','Sans picto.']];
+const g=document.getElementById('grille');
+for(const [id,nom,txt] of formes){
+  const l=c=>`<a href="svg/adsmove-${id}-${c}.svg">SVG ${c}</a><a href="pdf/adsmove-${id}-${c}.pdf">PDF ${c}</a>`+[512,1024,2048].map(w=>`<a href="png/adsmove-${id}-${c}-${w}.png">PNG ${c} ${w}</a>`).join('');
+  g.insertAdjacentHTML('beforeend',`<div class="carte"><div class="apercu"><div class="clair"><img src="svg/adsmove-${id}-noir.svg" alt="adsmove ${nom} noir"></div><div class="fonce"><img src="svg/adsmove-${id}-blanc.svg" alt="adsmove ${nom} blanc"></div></div><div class="info"><b>${nom}</b><p>${txt}</p><div class="liens">${l('noir')}${l('blanc')}</div></div></div>`);
+}
+</script>
+</body>
+</html>
