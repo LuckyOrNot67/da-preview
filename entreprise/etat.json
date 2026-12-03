@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-03T06:49:26+01:00",
+ "maj": "2026-12-03T07:01:20+01:00",
  "poles": [
   {
    "id": "direction",
@@ -990,6 +990,36 @@
    "de": "max",
    "a": "lucas",
    "texte": "Le dépôt est privé : le QG demande maintenant ta clé GitHub (elle reste dans ton navigateur). Tout se passe ici : réponds aux questions dans l'onglet Plan, coche les étapes, glisse tes fichiers dans les discussions. On fait l'identité d'abord ; la prospection attend."
+  },
+  {
+   "date": "2026-12-03T07:01:16+01:00",
+   "type": "tache",
+   "de": "iris",
+   "id": "identite-kit-charte-modele",
+   "etat": "en cours",
+   "texte": "Je prépare le kit logo, la charte et le modèle de document (devis, lettre)."
+  },
+  {
+   "date": "2026-12-03T07:01:20+01:00",
+   "type": "tache",
+   "de": "tom",
+   "id": "icones",
+   "etat": "en cours",
+   "texte": "Icônes du site (favicon, apple-touch-icon, manifest) + contrôle de la charte"
+  },
+  {
+   "date": "2026-12-03T07:01:20+01:00",
+   "type": "rapport",
+   "de": "tom",
+   "a": "iris",
+   "texte": "Je démarre : icônes du site à partir du logo « o », puis contrôle de la charte sur toutes les pages. E-mail et téléphone restent X."
+  },
+  {
+   "date": "2026-12-03T07:01:20+01:00",
+   "type": "rapport",
+   "de": "tom",
+   "a": "max",
+   "texte": "Je démarre : icônes du site puis contrôle de la charte (demande d'Iris)."
   }
  ]
 }
