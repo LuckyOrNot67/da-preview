@@ -119,3 +119,6 @@
 {"date": "2026-12-03T17:11:28+01:00", "type": "question", "de": "max", "a": "lucas", "id": "q-installer-pole-technique", "etat": "répondue", "texte": "Axel, Sam et Malo sont installés."}
 {"date": "2026-12-03T17:11:28+01:00", "type": "message", "de": "max", "a": "lucas", "texte": "Super, c'est bon : Axel, Sam et Malo sont bien embauchés, je les vois dans l'équipe. Le pôle Technique est opérationnel.", "reponse_a": "2026-12-03T16:11:02.932Z", "citation": "fais"}
 {"date": "2026-12-03T17:11:34+01:00", "type": "message", "de": "max", "a": "lucas", "texte": "Petit rappel : la sauvegarde sur GitHub est toujours bloquée. Il reste juste la ligne à coller dans le Terminal (question « finir la sauvegarde » dans le QG), puis réponds « fait »."}
+{"date": "2026-12-03T16:13:48.837Z", "type": "reponse", "id": "q-finir-sauvegarde", "a": "max", "texte": "fait", "de": "lucas", "en_attente": true}
+{"date": "2026-12-03T17:14:01+01:00", "type": "question", "de": "max", "a": "lucas", "id": "q-finir-sauvegarde", "etat": "répondue", "texte": "Sauvegarde réparée."}
+{"date": "2026-12-03T17:14:01+01:00", "type": "message", "de": "max", "a": "lucas", "texte": "Parfait, merci ! J'ai vérifié : la sauvegarde sur GitHub remarche, tout est à jour."}
