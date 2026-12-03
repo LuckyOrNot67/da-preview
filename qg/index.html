@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'self'">
 <title>adsmove · QG</title>
 <link rel="icon" href="../site/img/logo/picto.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../site/fonts/polices.css">
@@ -17,12 +17,13 @@
   <span class="lg" role="img" aria-label="adsmove"></span><b class="qg">QG</b>
   <nav class="onglets" aria-label="Vues">
     <button type="button" data-vue="bureau" class="on">Bureau</button>
-    <button type="button" data-vue="taches">Tâches<em class="pastille" id="nb-dem" hidden></em></button>
+    <button type="button" data-vue="plan">Plan<em class="pastille" id="nb-plan" hidden></em></button>
+    <button type="button" data-vue="taches">Tâches</button>
     <button type="button" data-vue="cerveau">Cerveau</button>
     <button type="button" data-vue="messages">Messages<em class="pastille" id="nb-msg" hidden></em></button>
   </nav>
   <span class="etat"><i></i><span id="compte"></span></span>
-  <span class="maquette">Journal réel · déplacements animés</span>
+  <button type="button" class="maquette" id="deconnexion" title="Oublier la clé GitHub sur cet appareil">Se déconnecter</button>
 </header>
 
 <nav class="poles" id="poles" aria-label="Pôles"></nav>
@@ -34,6 +35,17 @@
 </form>
 <p class="aide">Glisser : se déplacer · molette ou pincer : zoomer · clic droit : tourner · clic sur une zone : s'approcher · clic sur un agent : lui parler</p>
 <div class="bulle" id="bulle" hidden></div>
+<div class="connexion" id="connexion" hidden><form id="cle-form" autocomplete="off">
+  <span class="lg" role="img" aria-label="adsmove"></span>
+  <h2>Entrer au QG</h2>
+  <p>Le dépôt est privé : le QG lit et écrit avec ta clé GitHub. Elle reste seulement dans ce navigateur.</p>
+  <ol><li>Ouvre <b>github.com → Settings → Developer settings → Fine-grained tokens → Generate new token</b>.</li>
+  <li>Repository access : <b>Only select repositories → da-preview</b>.</li>
+  <li>Permissions : <b>Contents → Read and write</b>. Génère, copie, colle ici.</li></ol>
+  <input id="cle" type="password" placeholder="github_pat_…" required aria-label="Clé GitHub">
+  <p class="rouge-t" id="cle-erreur" role="alert"></p>
+  <button type="submit" class="btn">Entrer</button>
+</form></div>
 <noscript>Activez JavaScript pour voir le QG.</noscript>
 <script type="module" src="qg.js"></script>
 </body>

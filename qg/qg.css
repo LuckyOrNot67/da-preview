@@ -143,3 +143,35 @@ pre.note { white-space: pre-wrap; padding: 14px; border-radius: 14px; background
 .liste em.rouge, .notif.rouge small { color: #FF5C7A; }
 .notif.info { box-shadow: inset 0 0 0 1px var(--edge), inset 3px 0 0 #3DDC97, 0 20px 40px -14px rgba(0, 0, 0, 0.9); }
 h3 .pastille { margin-left: 6px; vertical-align: 1px; }
+
+/* connexion (dépôt privé) */
+.connexion { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(11, 11, 13, 0.92); backdrop-filter: blur(8px); }
+.connexion form { width: min(460px, 100%); display: grid; gap: 12px; padding: 24px; border-radius: 20px; background: #141417; border: 1px solid rgba(244, 244, 242, 0.12); }
+.connexion h2 { margin: 0; font-family: "Inter Tight", sans-serif; font-weight: 800; text-transform: uppercase; }
+.connexion p, .connexion ol { margin: 0; color: var(--mut); font-size: 14px; line-height: 1.5; }
+.connexion ol { padding-left: 18px; } .connexion b { color: var(--fg); }
+.connexion input { min-height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(244, 244, 242, 0.2); background: #0B0B0D; color: var(--fg); font: inherit; }
+.rouge-t { color: #FF5C7A !important; min-height: 1em; }
+button.maquette { cursor: pointer; background: none; }
+/* plan */
+.phase { margin: 10px 0; border: 1px solid rgba(244, 244, 242, 0.1); border-radius: 14px; padding: 4px 12px; border-left: 3px solid var(--c); }
+.phase summary { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 10px 0; list-style: none; }
+.phase summary em { margin-left: auto; font-style: normal; font-size: 12px; color: var(--mut); white-space: nowrap; }
+.barre-p { flex: 1; max-width: 90px; height: 4px; border-radius: 4px; background: rgba(244, 244, 242, 0.1); overflow: hidden; } .barre-p i { display: block; height: 100%; background: var(--c); }
+.etapes { display: grid; gap: 6px; padding-bottom: 10px; }
+.etape { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border-radius: 10px; background: rgba(244, 244, 242, 0.04); cursor: pointer; }
+.etape input { margin-top: 3px; width: 18px; height: 18px; accent-color: #3DDC97; flex: none; }
+.etape span { flex: 1; display: grid; gap: 2px; } .etape small { color: var(--mut); font-size: 12px; }
+.etape.faite b { text-decoration: line-through; color: var(--mut); }
+.etape.a-toi { outline: 1px solid rgba(255, 92, 122, 0.5); }
+.resp { font-style: normal; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: color-mix(in srgb, var(--c) 22%, transparent); color: var(--fg); white-space: nowrap; }
+.resp.moi { --c: #FF5C7A; }
+.atoi { display: grid; gap: 8px; }
+.repondre { display: flex; gap: 6px; margin-top: 8px; }
+.repondre input { flex: 1; min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(244, 244, 242, 0.2); background: #0B0B0D; color: var(--fg); font: inherit; }
+.repondre button, .plus { min-width: 40px; min-height: 40px; display: grid; place-items: center; border-radius: 10px; background: var(--fg); color: var(--bg); font-weight: 800; cursor: pointer; }
+.plus { background: rgba(244, 244, 242, 0.12); color: var(--fg); }
+.msg.reglee { opacity: 0.6; } .pq { color: var(--mut); font-size: 13px; }
+.attente { color: #FFC24B !important; }
+.depot { display: none; } .glisse .depot { display: grid; place-items: center; position: absolute; inset: 0; border: 2px dashed var(--fg); border-radius: 16px; background: rgba(11, 11, 13, 0.85); font-weight: 700; pointer-events: none; }
+.connexion[hidden] { display: none; }

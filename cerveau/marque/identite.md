@@ -3,6 +3,7 @@
 État : direction artistique utilisée sur le site et l'application. Aucun fichier source officiel (voir [[fichiers-de-marque]]).
 
 - Nom toujours en minuscules : adsmove
+- Logo officiel : le « o » normal (décision du 3 décembre 2026). La variante « ov » n'est plus utilisée.
 - Couleurs : noir #0B0B0D, blanc cassé #F4F4F2, gris #A2A2A8
 - Titres : Inter Tight ExtraBold, en capitales
 - Texte : Inter

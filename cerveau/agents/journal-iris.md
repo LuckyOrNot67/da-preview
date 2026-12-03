@@ -12,3 +12,9 @@ Ce que Iris a appris et fait, le plus récent en haut.
 - Demandé à Lucas : coordonnées, cahier des charges du poseur, photos d'une vraie voiture, portrait (hors dépôt).
 - Prochain : kit logo dès que Lucas choisit « o » ou « ov ».
 
+
+## 2026-12-03 : plan de l'identité
+- Lucas veut finir l'identité avant la prospection, et tout suivre dans le QG. Plan en 25 étapes dans entreprise/plan.json (phase identite).
+- Plaquette et maquettes de prospects sortent de l'identité : elles relèvent du kit de vente (phase prospection).
+- Coordonnées découpées en questions simples (une idée chacune) : Lucas répond mieux comme ça.
+- Portrait et photos de voiture : « plus tard ».

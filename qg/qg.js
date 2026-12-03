@@ -1,5 +1,7 @@
 // adsmove · QG des agents · ville 3D navigable.
-// Les agents, les pôles, le cerveau et le journal viennent de etat.json, fabriqué depuis le dépôt par `python3 outils/qg.py construire`.
+// Les agents, les pôles, le plan, le cerveau et le journal viennent de entreprise/etat.json, dans le dépôt GitHub privé
+// (fabriqué par `python3 outils/qg.py construire`). Le QG les lit et écrit les actions de Lucas avec SA clé GitHub,
+// gardée uniquement dans son navigateur : la page publiée ne contient aucune donnée.
 // Le journal est réel (ce que les agents ont fait, dit, demandé). Seuls les déplacements sont animés : un agent avec une tâche
 // en cours reste à son bureau ; sans tâche, il va relire le cerveau ou fait une pause.
 import { THREE, etiquette } from "./kit.js";
@@ -16,8 +18,56 @@ try { await Promise.all([document.fonts.load("800 54px 'Inter Tight'"), document
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const charger = async () => (await fetch(`etat.json?${Date.now()}`, { cache: "no-store" })).json();
-let ETAT = await charger();
+// ---------- Le dépôt privé : lecture et écriture avec la clé de Lucas ----------
+const API = "https://api.github.com/repos/LuckyOrNot67/da-preview/contents/", enLocal = ["localhost", "127.0.0.1"].includes(location.hostname);
+let CLE = (() => { try { return localStorage.getItem("adsmove-qg-cle") || ""; } catch { return ""; } })();
+async function api(chemin, o = {}) {
+  const r = await fetch(API + chemin.split("/").map(encodeURIComponent).join("/"), { ...o, cache: "no-store", headers: { Authorization: `Bearer ${CLE}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", ...o.headers } });
+  if (!r.ok) throw Object.assign(new Error(`GitHub ${r.status}`), { status: r.status });
+  return r;
+}
+const lireTexte = async (chemin) => (!CLE && enLocal ? (await fetch(`../${chemin}?${Date.now()}`, { cache: "no-store" })).text() : (await api(chemin, { headers: { Accept: "application/vnd.github.raw+json" } })).text());
+const b64 = (octets) => { let t = ""; for (let i = 0; i < octets.length; i += 0x8000) t += String.fromCharCode(...octets.subarray(i, i + 0x8000)); return btoa(t); };
+const deposer = (chemin, octets, message) => api(chemin, { method: "PUT", body: JSON.stringify({ message, content: b64(octets) }) });
+const tampon = () => `${new Date().toISOString().replace(/[:.]/g, "-")}-${Math.random().toString(36).slice(2, 7)}`;
+/** une action de Lucas (message, réponse, case cochée, fichier) : un petit fichier dans entreprise/boite/, lu par Max */
+const envoyes = []; // ce que Lucas a envoyé depuis l'ouverture de la page (au cas où GitHub tarde à le renvoyer)
+async function boiter(x) {
+  x = { date: new Date().toISOString(), ...x, de: "lucas", en_attente: true };
+  ETAT.journal.push(x); envoyes.push(x); recalculer();
+  if (!CLE) { infoBulle("Pas de clé GitHub : rien n'a été envoyé.", false); return x; }
+  try { await deposer(`entreprise/boite/${tampon()}.json`, new TextEncoder().encode(JSON.stringify(x, null, 1)), `QG : ${x.type} de Lucas`); }
+  catch (e) { ETAT.journal.splice(ETAT.journal.indexOf(x), 1); envoyes.splice(envoyes.indexOf(x), 1); recalculer(); infoBulle(`Envoi impossible (${e.message}). Vérifie ta connexion ou ta clé.`, false); throw e; }
+  return x;
+}
+async function envoyerFichier(f) {
+  if (f.size > 20e6) { infoBulle(`${f.name} dépasse 20 Mo : dépose-le plutôt sur Google Drive et envoie le lien.`, false); return null; }
+  const chemin = `entreprise/recus/${new Date().toISOString().slice(0, 10)}-${f.name.normalize("NFD").replace(/[^\w.-]+/g, "-")}`;
+  await deposer(chemin, new Uint8Array(await f.arrayBuffer()), `QG : fichier de Lucas (${f.name})`);
+  return chemin;
+}
+async function lireBoite() {
+  if (!CLE) return [];
+  try { const l = (await (await api("entreprise/boite")).json()).filter((x) => x.name.endsWith(".json")); return await Promise.all(l.map(async (x) => ({ ...JSON.parse(await lireTexte(x.path)), de: "lucas", en_attente: true }))); } catch { return []; }
+}
+async function charger() {
+  const e = JSON.parse(await lireTexte("entreprise/etat.json")), b = [...await lireBoite(), ...envoyes], k = new Set(e.journal.map((x) => x.date + x.type + x.texte));
+  for (const x of b) { const c = x.date + x.type + x.texte; if (!k.has(c)) { k.add(c); e.journal.push(x); } } e.journal.sort((a, c) => new Date(a.date) - new Date(c.date));
+  return e;
+}
+// pas de clé : on la demande (une seule fois, elle reste dans ce navigateur)
+function demanderCle(erreur) {
+  return new Promise((ok) => {
+    const d = $("#connexion"); d.hidden = false; $("#cle-erreur").textContent = erreur || ""; $("#cle").value = "";
+    $("#cle-form").onsubmit = (e) => { e.preventDefault(); CLE = $("#cle").value.trim(); try { localStorage.setItem("adsmove-qg-cle", CLE); } catch {} d.hidden = true; ok(); };
+  });
+}
+let ETAT = null;
+while (!ETAT) {
+  if (!CLE && !enLocal) await demanderCle();
+  try { ETAT = await charger(); } catch (e) { CLE = ""; try { localStorage.removeItem("adsmove-qg-cle"); } catch {} await demanderCle(e.status === 401 ? "Cette clé ne marche pas (expirée ou mal copiée)." : e.status === 404 ? "Cette clé n'a pas accès au dépôt da-preview." : "Impossible de joindre GitHub. Réessaie."); }
+}
+$("#deconnexion").addEventListener("click", () => { try { localStorage.removeItem("adsmove-qg-cle"); } catch {} location.reload(); });
 const POLES = [...ETAT.poles.map((p) => ({ ...p, terrain: PLAN[p.id] ?? LIBRES.shift() })), { ...CAFE, terrain: PLAN.cafe },
   ...LIBRES.map((t, i) => ({ id: "libre" + (i + 1), nom: "Terrain libre", couleur: "#6B6B71", terrain: t, vide: true, role: "Terrain à bâtir : prêt pour le prochain pôle (conducteurs, facturation…)." }))];
 const AGENTS = ETAT.agents.map((a) => ({ ...a, fait: a.role })), NOTES = ETAT.notes;
@@ -44,12 +94,12 @@ const { noyau, cage } = ville.cerveau;
 
 // ---------- Agents ----------
 const cafe = POLES.find((p) => p.cafe).lot, pris = new Set();
-const local = (L, x, z, y = 0.22) => L.centre.clone().add(new THREE.Vector3(x, y, z));
-const dedans = (L, s) => [local(L, s.x + 0.9, s.z), local(L, s.x + 0.9, L.viaZ), local(L, 0, L.viaZ), local(L, 0, 5.7)];
+const pos = (L, x, z, y = 0.22) => L.centre.clone().add(new THREE.Vector3(x, y, z));
+const dedans = (L, s) => [pos(L, s.x + 0.9, s.z), pos(L, s.x + 0.9, L.viaZ), pos(L, 0, L.viaZ), pos(L, 0, 5.7)];
 AGENTS.forEach((a, i) => {
   const p = POLES.find((x) => x.id === a.pole), n = AGENTS.filter((x, k) => x.pole === a.pole && k < i).length;
   Object.assign(a, { p, chezLui: { L: p.lot, s: p.lot.spots[n] ?? p.lot.spots[0] }, phase: Math.random() * 6, chemin: [], etat: "travaille", minuteur: 4 + Math.random() * 18, traverse: false });
-  a.ici = a.chezLui; pris.add(a.ici.s); a.obj = personnage(i, p.couleur); a.obj.position.copy(local(a.ici.L, a.ici.s.x, a.ici.s.z)); a.obj.rotation.y = a.ici.s.rot;
+  a.ici = a.chezLui; pris.add(a.ici.s); a.obj = personnage(i, p.couleur); a.obj.position.copy(pos(a.ici.L, a.ici.s.x, a.ici.s.z)); a.obj.rotation.y = a.ici.s.rot;
   const et = etiquette([a.nom], "#F4F4F2", 0.34, "#0B0B0D", "rgba(0,0,0,.15)"); et.position.y = 2.15; a.obj.add(et);
   scene.add(a.obj);
 });
@@ -64,14 +114,25 @@ const occupe = (a) => !!tacheEnCours(a);
 const lu = (() => { try { return JSON.parse(localStorage.getItem("adsmove-qg-lu") || "{}"); } catch { return {}; } })();
 const garder = () => { try { localStorage.setItem("adsmove-qg-lu", JSON.stringify(lu)); } catch {} };
 /** le fil d'un agent : ses messages et ceux de Lucas, ses demandes, et ses étapes de travail */
-const fil = (a) => ETAT.journal.filter((x) => (x.de === a.id && (x.a === "lucas" || x.type === "tache" || x.type === "demande")) || (x.de === "lucas" && x.a === a.id) || (a.id === "max" && x.type === "rapport" && x.a === "max"));
+const fil = (a) => ETAT.journal.filter((x) => (x.de === a.id && (x.a === "lucas" || x.type === "tache")) || (x.de === "lucas" && x.a === a.id) || (a.id === "max" && x.type === "rapport" && x.a === "max"));
 const pourLucas = (x) => x.de !== "lucas" && (x.a === "lucas" || (x.type === "tache" && x.etat !== "en cours"));
+/** une question ou une demande est réglée si Lucas a répondu (même en attente de lecture par Max) */
+const repondu = (q) => ETAT.journal.some((x) => x.de === "lucas" && x.id === q.id && x.a === q.de && (x.type === "reponse" || x.type === "fichier"));
+const ouvertes = () => [...dernier("question"), ...dernier("demande")].filter((q) => q.a === "lucas" && q.etat === "ouverte" && !repondu(q)).sort((a, b) => quand(a) - quand(b));
+/** l'état des cases du plan : la dernière coche (agent ou Lucas) gagne */
+function recalculer() {
+  const c = {}; for (const x of ETAT.journal) if (x.type === "coche") c[x.id] = x;
+  for (const ph of ETAT.plan.phases) for (const e of ph.etapes) { const x = c[`${ph.id}/${e.id}`]; e.fait = !!(x && x.fait !== false); e.par = x?.de; e.date = x?.date; }
+  majBadges?.();
+}
+const phaseActive = () => ETAT.plan.phases.find((p) => p.etapes.some((e) => !e.fait)) ?? ETAT.plan.phases.at(-1);
+const aToi = () => ouvertes().length + phaseActive().etapes.filter((e) => e.qui === "lucas" && !e.fait).length;
 const nonLus = (a) => fil(a).filter((x) => pourLucas(x) && (!lu[a.id] || quand(x) > new Date(lu[a.id]))).length;
 
 function partir(a, L, s, etatRoute, etatArrivee) {
   const de = a.ici, sortie = dedans(de.L, de.s).map((v) => ({ v })), entree = dedans(L, s).reverse().map((v) => ({ v }));
   const pts = de.L === L ? [sortie[0], sortie[1], entree[2], entree[3]] : [...sortie, ...ville.route(de.L.id, L.id), ...entree];
-  pts.push({ v: local(L, s.x, s.z) });
+  pts.push({ v: pos(L, s.x, s.z) });
   pris.delete(de.s); pris.add(s); Object.assign(a, { chemin: pts, etat: etatRoute, apres: etatArrivee, ici: { L, s } });
 }
 const libre = (L) => { const l = L.spots.filter((s) => !pris.has(s)); return l[Math.floor(Math.random() * l.length)] || L.spots[0]; };
@@ -117,51 +178,82 @@ function ouvrir(html, conv) { P.classList.toggle("conv", !!conv); P.innerHTML = 
 function fermer() { P.hidden = true; P.classList.remove("conv"); ouvert = null; if (vue !== "bureau") onglet("bureau", true); }
 
 // ---------- Discussion ----------
-// Le QG est une page sans serveur : il affiche le vrai journal, mais il ne peut pas envoyer un message à Claude.
-// Lucas écrit ici, le QG prépare le message et le copie ; Lucas le colle dans sa session Claude adsmove, où Max le transmet.
+// Ce que Lucas écrit ici part dans le dépôt (entreprise/boite/). Les agents ne tournent que dans une session Claude :
+// Max lit la boîte au début de chaque session, répond et fait suivre. La réponse revient ici.
+const enAttente = `<time class="attente">envoyé · Max le lira à sa prochaine session</time>`;
+function formReponse(q) { return `<form class="repondre" data-q="${esc(q.id)}" data-a="${esc(q.de)}" autocomplete="off"><input name="r" maxlength="1000" placeholder="Ta réponse…" aria-label="Ta réponse">${q.type === "demande" ? `<label class="plus" title="Envoyer un fichier"><input type="file" name="f" hidden>+</label>` : ""}<button type="submit" aria-label="Envoyer">↑</button></form>`; }
+function carteQuestion(q, avecQui) {
+  const a = agentDe(q.de), fini = repondu(q) || q.etat !== "ouverte";
+  return `<div class="msg agent demande ${fini ? "reglee" : ""}" style="--c:${a?.p.couleur}"><small class="de">${avecQui ? esc(a?.nom ?? q.de) + " · " : ""}${q.type === "demande" ? "Fichier demandé" : "Question"}${fini ? " · " + (repondu(q) ? "répondu" : esc(q.etat)) : ""}</small><p><b>${esc(q.texte)}</b>${q.pourquoi ? `<br><span class="pq">${esc(q.pourquoi)}</span>` : ""}</p>${fini ? "" : formReponse(q)}<time>${jourHeure(q.date)}</time></div>`;
+}
 function bulleHtml(x) {
-  if (x.type === "message" || x.type === "rapport") return `<div class="msg ${x.de === "lucas" ? "moi" : "agent"}">${x.type === "rapport" ? `<small class="de">Rapport de ${esc(nomDe(x.de))}</small>` : ""}<p>${esc(x.texte)}</p>${lien(x.fichier)}<time>${jourHeure(x.date)}</time></div>`;
-  if (x.type === "demande") return `<div class="msg agent demande"><small class="de">${x.etat === "ouverte" ? "J'ai besoin de toi" : "Demande " + esc(x.etat)}</small><p><b>${esc(x.texte)}</b>${x.pourquoi ? `<br>${esc(x.pourquoi)}` : ""}</p><time>${jourHeure(x.date)}</time></div>`;
+  if (x.type === "question" || x.type === "demande") { const q = dernier(x.type).find((y) => y.id === x.id && y.de === x.de) ?? x; return x === ETAT.journal.find((y) => y.type === x.type && y.id === x.id && y.de === x.de) ? carteQuestion(q) : ""; }
+  if (x.de === "lucas") return `<div class="msg moi">${x.type === "reponse" ? `<small class="de">Réponse</small>` : ""}${x.texte && x.type !== "fichier" ? `<p>${esc(x.texte)}</p>` : ""}${x.type === "fichier" ? `<p>${esc(x.texte)}</p>${lien(x.fichier)}` : ""}${x.en_attente ? enAttente : `<time>${jourHeure(x.date)}</time>`}</div>`;
+  if (x.type === "message" || x.type === "rapport") return `<div class="msg agent">${x.type === "rapport" ? `<small class="de">Rapport de ${esc(nomDe(x.de))}</small>` : ""}<p>${esc(x.texte)}</p>${lien(x.fichier)}<time>${jourHeure(x.date)}</time></div>`;
   return `<div class="msg sys">${x.etat === "en cours" ? "Commence" : x.etat === "fait" ? "Terminé" : x.etat === "bloqué" ? "Bloqué" : esc(x.etat)} : ${esc(x.texte)} ${lien(x.fichier)} · ${jourHeure(x.date)}</div>`;
 }
-const filHtml = (a) => { const f = fil(a); return f.length ? f.map(bulleHtml).join("") : `<div class="vide-b">Pas encore d'échange avec ${esc(a.nom)}. Écris-lui en dessous : le QG prépare ton message, tu le colles dans ta session Claude adsmove.</div>`; };
+const filHtml = (a) => { const f = fil(a).map(bulleHtml).join(""); return f || `<div class="vide-b">Pas encore d'échange avec ${esc(a.nom)}. Écris-lui en dessous ou glisse un fichier : ${esc(a.nom)} le recevra à la prochaine session de travail.</div>`; };
 function marquerLu(a) { lu[a.id] = new Date().toISOString(); garder(); majBadges(); }
-async function copier(texte) { try { await navigator.clipboard.writeText(texte); return true; } catch { const t = document.createElement("textarea"); t.value = texte; document.body.append(t); t.select(); const ok = document.execCommand("copy"); t.remove(); return ok; } }
-async function preparer(a, texte) {
-  const m = a.id === "max" ? texte : `${a.nom}, ${texte}`;
-  const ok = await copier(m);
-  infoBulle(ok ? `Copié. Colle-le dans ta session Claude adsmove : ${a.id === "max" ? "Max s'en occupe" : `Max le transmet à ${a.nom}`}.` : "Copie impossible : sélectionne le texte et copie-le à la main.", ok);
+function infoBulle(t, ok = true) { const n = document.createElement("div"); n.className = "notif info" + (ok ? "" : " rouge"); n.innerHTML = `<span><b>${ok ? "Envoyé" : "Oups"}</b><small>${esc(t)}</small></span>`; pile.prepend(n); setTimeout(() => { n.classList.add("part"); setTimeout(() => n.remove(), 400); }, 6000); }
+function rafraichirVue() {
+  if (ouvert?.obj && vueA === "conv" && !P.hidden) { const f = $("#fil"), bas = f.scrollHeight - f.scrollTop - f.clientHeight < 40; f.innerHTML = filHtml(ouvert); if (bas) f.scrollTop = f.scrollHeight; }
+  else if (vue === "plan") panneauPlan(); else if (vue === "taches") panneauTaches(); else if (vue === "messages") panneauMessages();
 }
-function infoBulle(t, ok = true) { const n = document.createElement("div"); n.className = "notif info" + (ok ? "" : " rouge"); n.innerHTML = `<span><b>${ok ? "Message prêt" : "Oups"}</b><small>${esc(t)}</small></span>`; pile.prepend(n); setTimeout(() => { n.classList.add("part"); setTimeout(() => n.remove(), 400); }, 6000); }
+async function ecrireA(a, texte) { await boiter({ type: "message", a: a.id, texte }); rafraichirVue(); infoBulle(`${a.id === "max" ? "Max" : `Max transmettra à ${a.nom}`} à sa prochaine session de travail.`); }
+async function fichiersA(a, liste, id) {
+  for (const f of liste) { infoBulle(`Envoi de ${f.name}…`); try { const c = await envoyerFichier(f); if (c) await boiter({ type: "fichier", a: a.id, id, texte: f.name, fichier: c }); } catch {} }
+  rafraichirVue();
+}
 // notifications : au chargement et à chaque mise à jour du journal
 const pile = document.createElement("div"); pile.className = "notifs"; pile.setAttribute("aria-live", "polite"); document.body.append(pile);
 function notifier(x) {
   const a = agentDe(x.de); if (!a) return;
   const n = document.createElement("button"); n.type = "button"; n.className = "notif"; n.dataset.act = "conv"; n.dataset.id = a.id; n.style.setProperty("--c", a.p.couleur);
-  const t = x.type === "demande" ? `J'ai besoin de toi : ${x.texte}` : x.type === "tache" ? `${x.etat === "fait" ? "Terminé" : "Bloqué"} : ${x.texte}` : x.texte;
+  const t = x.type === "demande" ? `Fichier demandé : ${x.texte}` : x.type === "question" ? `Question : ${x.texte}` : x.type === "tache" ? `${x.etat === "fait" ? "Terminé" : "Bloqué"} : ${x.texte}` : x.texte;
   n.innerHTML = `<b class="av">${esc(a.nom[0])}</b><span><b>${esc(a.nom)}</b><small>${esc(t)}</small></span>`;
   pile.prepend(n); while (pile.children.length > 3) pile.lastChild.remove();
   setTimeout(() => { n.classList.add("part"); setTimeout(() => n.remove(), 400); }, 9000);
 }
 function majBadges() {
+  if (!AGENTS?.[0]?.p) return;
   const total = AGENTS.reduce((s, a) => s + nonLus(a), 0), b = $("#nb-msg");
   b.textContent = total; b.hidden = !total; document.title = (total ? `(${total}) ` : "") + "adsmove · QG";
   const c = $("#nb-conv"); if (c && ouvert?.obj) { const n = nonLus(ouvert); c.textContent = n || ""; c.hidden = !n; }
-  const d = ETAT.journal.length ? dernier("demande").filter((x) => x.etat === "ouverte").length : 0, bd = $("#nb-dem"); if (bd) { bd.textContent = d; bd.hidden = !d; }
+  const n = aToi(), bp = $("#nb-plan"); bp.textContent = n; bp.hidden = !n;
 }
 function panneauMessages() {
   const der = (a) => fil(a).at(-1), L = [...AGENTS].sort((x, y) => (der(y) ? quand(der(y)) : 0) - (der(x) ? quand(der(x)) : 0));
-  ouvrir(`${tete("Messages")}<h2>Discussions</h2><p class="lead">Une discussion par agent : leurs messages, leurs demandes et leurs étapes de travail. Les nouveautés arrivent en notification.</p>
+  ouvrir(`${tete("Messages")}<h2>Discussions</h2><p class="lead">Une discussion par agent : leurs messages, leurs questions et leurs étapes de travail. Les nouveautés arrivent en notification.</p>
     <div class="liste convs">${L.map((a) => { const m = der(a), n = nonLus(a); return `<button type="button" data-act="conv" data-id="${a.id}" style="--c:${a.p.couleur}"><b class="av">${esc(a.nom[0])}</b><span><b>${esc(a.nom)}</b><small>${m ? esc((m.de === "lucas" ? "Toi : " : "") + m.texte) : esc(a.titre)}</small></span>${n ? `<em class="pastille">${n}</em>` : m ? `<em>${jourHeure(m.date)}</em>` : ""}</button>`; }).join("")}</div>`);
 }
+// ---------- Plan de suivi ----------
+const quiHtml = (q) => { const a = agentDe(q); return q === "lucas" ? `<em class="resp moi">Toi</em>` : `<em class="resp" style="--c:${a?.p.couleur ?? "#A2A2A8"}">${esc(a?.nom ?? q)}</em>`; };
+function etapeHtml(ph, e) {
+  return `<label class="etape ${e.fait ? "faite" : ""} ${e.qui === "lucas" && !e.fait ? "a-toi" : ""}"><input type="checkbox" data-coche="${esc(ph.id)}/${esc(e.id)}" ${e.fait ? "checked" : ""}><span><b>${esc(e.texte)}</b>${e.detail ? `<small>${esc(e.detail)}</small>` : ""}${e.fait && e.par ? `<small class="par">Coché par ${esc(nomDe(e.par))} · ${jourHeure(e.date)}</small>` : ""}</span>${quiHtml(e.qui)}</label>`;
+}
+function panneauPlan() {
+  const Q = ouvertes(), act = phaseActive(), miennes = act.etapes.filter((e) => e.qui === "lucas" && !e.fait);
+  ouvrir(`${tete("Plan de suivi")}<h2>Plan</h2><p class="lead">Une phase après l'autre. Coche quand c'est fait : les agents cochent aussi leurs étapes.</p>
+    <h3>À toi maintenant <em class="pastille" ${Q.length + miennes.length ? "" : "hidden"}>${Q.length + miennes.length}</em></h3>
+    ${Q.length || miennes.length ? `<div class="atoi">${Q.map((q) => carteQuestion(q, true)).join("")}${miennes.length ? `<div class="etapes">${miennes.map((e) => etapeHtml(act, e)).join("")}</div>` : ""}</div>` : `<div class="vide-b">Rien à faire de ton côté pour l'instant.</div>`}
+    ${ETAT.plan.phases.map((ph, i) => { const n = ph.etapes.filter((e) => e.fait).length, t = ph.etapes.length, p = POLES.find((x) => x.id === ph.pole);
+      return `<details class="phase" ${ph === act ? "open" : ""} style="--c:${p?.couleur ?? "#6B6B71"}"><summary><b>${i + 1}. ${esc(ph.nom)}</b><span class="barre-p"><i style="width:${t ? (n / t) * 100 : 0}%"></i></span><em>${ph === act ? "en cours · " : n === t && t ? "fait · " : "à venir · "}${n}/${t}</em></summary><p class="fine">${esc(ph.but ?? "")}</p><div class="etapes">${ph.etapes.map((e) => etapeHtml(ph, e)).join("")}</div></details>`; }).join("")}`);
+}
+P.addEventListener("change", async (e) => {
+  const c = e.target.closest("[data-coche]");
+  if (c) { try { await boiter({ type: "coche", id: c.dataset.coche, fait: c.checked }); } catch { c.checked = !c.checked; } rafraichirVue(); return; }
+  if (e.target.name === "f") { const f = e.target.closest("form.repondre"); await fichiersA(agentDe(f.dataset.a), [...e.target.files], f.dataset.q); }
+  if (e.target.id === "fichiers") { await fichiersA(ouvert, [...e.target.files]); e.target.value = ""; }
+});
 function ficheAgent(a, sansVol, mode = "profil") {
   ouvert = a; vueA = mode; const t = dernier("tache").filter((x) => x.de === a.id).slice(0, 6), outils = `<div class="tags">${a.outils.map((o) => `<span class="tag">${esc(o)}</span>`).join("")}<span class="tag mono">${esc(a.modele)}</span></div>`;
   if (mode === "conv") {
     ouvrir(`<div class="c-haut" style="--c:${a.p.couleur}"><button type="button" class="fermer" data-act="profil" data-id="${a.id}" aria-label="Retour au profil">←</button><b class="av">${esc(a.nom[0])}</b><span><b>${esc(a.nom)}</b><small id="etat-a">${esc(a.titre)} · ${esc(lieu(a))}</small></span><button type="button" class="fermer" data-act="fermer" aria-label="Fermer">×</button></div>
       ${outils}
       <div class="chat" style="--c:${a.p.couleur}"><div class="fil" id="fil">${filHtml(a)}</div>
-        <form class="ecrire" id="ecrire" autocomplete="off"><div class="rang"><input id="msg" maxlength="1000" placeholder="Écrire à ${esc(a.nom)}…" aria-label="Message"><button type="submit" aria-label="Préparer le message">↑</button></div></form></div>
-      <p class="fine">Le QG ne peut pas encore parler à Claude directement (il faudrait un serveur). Ton message est copié : colle-le dans ta session Claude adsmove. Les fichiers aussi se déposent là-bas.</p>`, true);
+        <form class="ecrire" id="ecrire" autocomplete="off"><div class="rang"><label class="plus" title="Envoyer des fichiers"><input type="file" id="fichiers" multiple hidden>+</label><input id="msg" maxlength="1000" placeholder="Écrire à ${esc(a.nom)}…" aria-label="Message"><button type="submit" aria-label="Envoyer">↑</button></div></form>
+        <div class="depot">Dépose tes fichiers ici</div></div>
+      <p class="fine">${esc(a.nom)} reçoit ton message à la prochaine session de travail (quand tu ouvres Claude et dis « Max, au travail »).</p>`, true);
     const f = $("#fil"); f.scrollTop = f.scrollHeight; if (matchMedia("(hover:hover)").matches) $("#msg").focus({ preventScroll: true });
     marquerLu(a);
   } else {
@@ -177,16 +269,24 @@ function ficheAgent(a, sansVol, mode = "profil") {
   }
   majBadges(); suivi = a; if (!sansVol) viser(a.obj.position, 16);
 }
-P.addEventListener("submit", (e) => { if (e.target.id !== "ecrire") return; e.preventDefault(); const t = $("#msg").value.trim(); if (!t) return; $("#msg").value = ""; preparer(ouvert, t); });
+P.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (e.target.id === "ecrire") { const t = $("#msg").value.trim(); if (!t) return; $("#msg").value = ""; await ecrireA(ouvert, t); }
+  if (e.target.matches("form.repondre")) { const t = e.target.r.value.trim(); if (!t) return; e.target.r.disabled = true; try { await boiter({ type: "reponse", id: e.target.dataset.q, a: e.target.dataset.a, texte: t }); infoBulle(`Réponse envoyée à ${nomDe(e.target.dataset.a)}.`); } catch {} rafraichirVue(); }
+});
+for (const ev of ["dragenter", "dragover"]) P.addEventListener(ev, (e) => { if (!ouvert?.obj) return; e.preventDefault(); P.classList.add("glisse"); });
+P.addEventListener("dragleave", (e) => { if (!P.contains(e.relatedTarget)) P.classList.remove("glisse"); });
+P.addEventListener("drop", (e) => { if (!ouvert?.obj) return; e.preventDefault(); P.classList.remove("glisse"); if (vueA !== "conv") ficheAgent(ouvert, true, "conv"); fichiersA(ouvert, [...e.dataTransfer.files]); });
+addEventListener("dragover", (e) => e.preventDefault()); addEventListener("drop", (e) => e.preventDefault());
 // rechargement du journal toutes les 60 s : les nouveautés deviennent des notifications
 let vus = new Set(ETAT.journal.map((x) => x.date + x.de + x.texte));
 async function rafraichir() {
-  try { const e = await charger(); if (e.maj === ETAT.maj) return; ETAT.journal = e.journal; ETAT.notes = e.notes;
+  try { const e = await charger(); ETAT.journal = e.journal; ETAT.notes = e.notes; ETAT.plan = e.plan; recalculer();
     for (const x of ETAT.journal) { const k = x.date + x.de + x.texte; if (!vus.has(k)) { vus.add(k); const a = agentDe(x.de); if (a && pourLucas(x) && !(ouvert === a && vueA === "conv" && !P.hidden)) notifier(x); } }
-    majBadges(); if (ouvert?.obj && vueA === "conv" && !P.hidden) { const f = $("#fil"); f.innerHTML = filHtml(ouvert); f.scrollTop = f.scrollHeight; marquerLu(ouvert); } else if (vue === "taches") panneauTaches(); else if (vue === "messages") panneauMessages();
+    majBadges(); rafraichirVue(); if (ouvert?.obj && vueA === "conv" && !P.hidden) marquerLu(ouvert);
   } catch {}
 }
-setInterval(rafraichir, 60000); addEventListener("focus", rafraichir);
+setInterval(rafraichir, 30000); addEventListener("focus", rafraichir);
 // au chargement : les non-lus en notification (les 3 plus récents)
 setTimeout(() => AGENTS.flatMap((a) => fil(a).filter((x) => pourLucas(x) && (!lu[a.id] || quand(x) > new Date(lu[a.id])))).sort((a, b) => quand(a) - quand(b)).slice(-3).forEach(notifier), 1200);
 function fichePole(p) {
@@ -200,7 +300,7 @@ function fichePole(p) {
 function panneauTaches() {
   const T = dernier("tache"), D = dernier("demande").filter((x) => x.etat === "ouverte"), enCours = T.filter((x) => x.etat === "en cours" || x.etat === "bloqué"), finies = T.filter((x) => x.etat === "fait" || x.etat === "annulé");
   ouvrir(`${tete("Journal réel")}<h2>Tâches</h2><p class="lead">Ce que font vraiment les agents, d'après leur journal. Clique une ligne pour ouvrir la discussion.</p>
-    <h3>Ce qu'on attend de toi <em class="pastille" ${D.length ? "" : "hidden"}>${D.length}</em></h3>${D.length ? `<div class="liste">${D.map((x) => { const a = agentDe(x.de); return `<button type="button" data-act="conv" data-id="${x.de}" style="--c:${a?.p.couleur}"><i class="pt"></i><span><b>${esc(x.texte)}</b><small>${esc(a?.nom ?? x.de)}${x.pourquoi ? " · " + esc(x.pourquoi) : ""}</small></span><em>${jourHeure(x.date)}</em></button>`; }).join("")}</div>` : `<div class="vide-b">Rien pour l'instant.</div>`}
+    <button type="button" class="btn sec" data-vue="plan">Ce qu'on attend de toi : ${aToi()}</button>
     <h3>En cours</h3>${enCours.length ? `<div class="liste">${enCours.map(ligneTache).join("")}</div>` : `<div class="vide-b">Aucune tâche en cours.</div>`}
     <h3>Terminées</h3>${finies.length ? `<div class="liste">${finies.map(ligneTache).join("")}</div>` : `<div class="vide-b">Rien de terminé pour l'instant.</div>`}`);
 }
@@ -225,7 +325,7 @@ function graphe(actif) {
 function onglet(v, silencieux) {
   vue = v; document.querySelectorAll(".onglets button").forEach((b) => b.classList.toggle("on", b.dataset.vue === v));
   if (silencieux) return;
-  if (v === "taches") panneauTaches(); else if (v === "messages") panneauMessages(); else if (v === "cerveau") panneauCerveau(); else { P.hidden = true; ouvert = null; suivi = null; viser(new THREE.Vector3(0, 0, 6), 185); }
+  if (v === "taches") panneauTaches(); else if (v === "plan") panneauPlan(); else if (v === "messages") panneauMessages(); else if (v === "cerveau") panneauCerveau(); else { P.hidden = true; ouvert = null; suivi = null; viser(new THREE.Vector3(0, 0, 6), 185); }
 }
 // la caméra glisse vers un point ; « suivi » : elle accompagne un agent qui marche
 let vol = null, suivi = null;
@@ -250,8 +350,8 @@ document.addEventListener("click", (e) => {
   if (a === "note") { onglet("cerveau", true); panneauCerveau(el.dataset.n); }
 });
 // barre du bas : un message pour Max, qui le confie au bon agent
-$("#mission").addEventListener("submit", (e) => { e.preventDefault(); const t = $("#m-texte").value.trim(); if (!t) return; $("#m-texte").value = ""; preparer(agentDe("max"), t); });
-majBadges();
+$("#mission").addEventListener("submit", async (e) => { e.preventDefault(); const t = $("#m-texte").value.trim(); if (!t) return; $("#m-texte").value = ""; const m = agentDe("max"); onglet("bureau", true); ficheAgent(m, false, "conv"); await ecrireA(m, t); });
+recalculer();
 
 // clic et survol dans la scène
 const rayon = new THREE.Raycaster(), souris = new THREE.Vector2(), bulle = $("#bulle"), ecran = new THREE.Vector3(); let bas = null, vise = null;

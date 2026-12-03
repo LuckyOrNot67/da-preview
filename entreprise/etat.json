@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-03T06:15:18+01:00",
+ "maj": "2026-12-03T06:49:26+01:00",
  "poles": [
   {
    "id": "direction",
@@ -269,16 +269,17 @@
    "liens": [
     "fichiers-de-marque.md"
    ],
-   "t": "# Journal de Iris\n\nCe que Iris a appris et fait, le plus récent en haut.\n\n## 2026-12-03 · État des lieux de l'identité\n- Fait : livrables/identite/2026-12-03-etat-des-lieux/etat-des-lieux.md ; inventaire [[fichiers-de-marque]] refait.\n- Appris : le logo existe en SVG vectorisé (export Illustrator FR, calques « Calque_1 ») : suffisant pour tout décliner, le .ai n'est pas bloquant.\n- Appris : la charte v1 (da-adsmove/, 8 nov.) ne correspond plus au site (picto, polices, jaune). La vérité, c'est site/site.css + site/img/logo/.\n- Appris : variante de logo « ov » prête mais désactivée (data-ov=\"non\") : décision de Lucas.\n- Appris : tous les visuels sont IA ; des bases de voitures détourées avec masques existent (assets/).\n- Priorité n°1 choisie : kit de vente annonceur (maquette « votre marque sur une voiture » + plaquette PDF). Avant : kit logo + charte courte.\n- Demandé à Lucas : coordonnées, cahier des charges du poseur, photos d'une vraie voiture, portrait (hors dépôt).\n- Prochain : kit logo dès que Lucas choisit « o » ou « ov ».\n\n"
+   "t": "# Journal de Iris\n\nCe que Iris a appris et fait, le plus récent en haut.\n\n## 2026-12-03 · État des lieux de l'identité\n- Fait : livrables/identite/2026-12-03-etat-des-lieux/etat-des-lieux.md ; inventaire [[fichiers-de-marque]] refait.\n- Appris : le logo existe en SVG vectorisé (export Illustrator FR, calques « Calque_1 ») : suffisant pour tout décliner, le .ai n'est pas bloquant.\n- Appris : la charte v1 (da-adsmove/, 8 nov.) ne correspond plus au site (picto, polices, jaune). La vérité, c'est site/site.css + site/img/logo/.\n- Appris : variante de logo « ov » prête mais désactivée (data-ov=\"non\") : décision de Lucas.\n- Appris : tous les visuels sont IA ; des bases de voitures détourées avec masques existent (assets/).\n- Priorité n°1 choisie : kit de vente annonceur (maquette « votre marque sur une voiture » + plaquette PDF). Avant : kit logo + charte courte.\n- Demandé à Lucas : coordonnées, cahier des charges du poseur, photos d'une vraie voiture, portrait (hors dépôt).\n- Prochain : kit logo dès que Lucas choisit « o » ou « ov ».\n\n\n## 2026-12-03 : plan de l'identité\n- Lucas veut finir l'identité avant la prospection, et tout suivre dans le QG. Plan en 25 étapes dans entreprise/plan.json (phase identite).\n- Plaquette et maquettes de prospects sortent de l'identité : elles relèvent du kit de vente (phase prospection).\n- Coordonnées découpées en questions simples (une idée chacune) : Lucas répond mieux comme ça.\n- Portrait et photos de voiture : « plus tard ».\n"
   },
   {
    "f": "decisions.md",
    "chemin": "cerveau/decisions.md",
    "cat": "racine",
    "liens": [
-    "crm.md"
+    "crm.md",
+    "qg.md"
    ],
-   "t": "# Décisions\n\nChaque décision de Lucas, datée. La plus récente en haut. Un agent ne revient pas sur une décision notée ici.\n\n## 2026-12-03\n- Les agents tournent uniquement sur l'abonnement Claude Max de Lucas. Jamais de clé API, jamais de crédit prépayé.\n  Plus tard, d'autres agents pourront tourner sur d'autres abonnements (ChatGPT, Gemini) : pas maintenant.\n- Premiers pôles : Identité, Prospection, Suivi commercial. Conducteurs : plus tard (aucun conducteur pour l'instant). Facturation : à la main par Lucas.\n- Chaque pôle a un manager qui répartit le travail. On peut parler directement à un agent ; il fait alors un rapport à son manager et à Max.\n- Le cerveau est tenu par les agents (Lucas ne l'édite pas). Pas d'Obsidian.\n- Tout reste dans le dépôt GitHub actuel (da-preview) pour l'instant, même public : aucune donnée client à ce jour.\n- Zone de prospection : toute la Belgique.\n- Pas de CRM existant : adsmove en crée un (voir [[crm]]).\n- Pas de limite au nombre d'e-mails par semaine. Chaque e-mail reste validé par Lucas avant envoi.\n- Les fichiers produits (posts, visuels…) sont rangés dans un dossier, et Lucas est prévenu quand ils sont prêts. C'est lui qui publie.\n- Prénoms des agents : libres.\n"
+   "t": "# Décisions\n\nChaque décision de Lucas, datée. La plus récente en haut. Un agent ne revient pas sur une décision notée ici.\n\n## 2026-12-03 (suite, réponses de Lucas)\n- Le dépôt GitHub est maintenant **privé**. Le site et le QG doivent être hébergés ailleurs que GitHub Pages (voir [[qg]]).\n- On travaille **dans le QG** : les questions de Max et des agents, les réponses de Lucas, les fichiers et le plan de suivi se font là-bas, pas dans le chat.\n- Ordre de travail : 1. Identité, 2. Prospection, 3. Suivi commercial, 4. Conducteurs. On ne passe à l'étape suivante qu'une fois la précédente cochée.\n  La prospection (lot d'entreprises, kit de vente) attend que l'identité soit faite.\n- Logo officiel : le « o » normal. La variante « ov » (o et v liés) est abandonnée.\n- Prix d'habillage d'un véhicule client : à travailler au cas par cas, pas forcément ceux du site. Une camionnette n'a pas le même prix qu'une voiture.\n- Lucas a déjà un imprimeur-poseur (délai : disponible tout le temps). Ses prix ne sont pas encore connus.\n- Zone : peu importe.\n- Les deux contacts chauds sont des particuliers.\n- E-mail : hébergé chez Hostinger, domaine adsmove.be. E-mail de contact = l'adresse pro adsmove de Lucas (adresse exacte : X). Téléphone de contact = celui de Lucas (numéro : X).\n- Lucas peut faire des photos d'une vraie voiture, plus tard. Il crée lui-même la page LinkedIn et le compte Instagram quand il le faut.\n\n## 2026-12-03\n- Les agents tournent uniquement sur l'abonnement Claude Max de Lucas. Jamais de clé API, jamais de crédit prépayé.\n  Plus tard, d'autres agents pourront tourner sur d'autres abonnements (ChatGPT, Gemini) : pas maintenant.\n- Premiers pôles : Identité, Prospection, Suivi commercial. Conducteurs : plus tard (aucun conducteur pour l'instant). Facturation : à la main par Lucas.\n- Chaque pôle a un manager qui répartit le travail. On peut parler directement à un agent ; il fait alors un rapport à son manager et à Max.\n- Le cerveau est tenu par les agents (Lucas ne l'édite pas). Pas d'Obsidian.\n- Tout reste dans le dépôt GitHub actuel (da-preview) pour l'instant, même public : aucune donnée client à ce jour.\n- Zone de prospection : toute la Belgique.\n- Pas de CRM existant : adsmove en crée un (voir [[crm]]).\n- Pas de limite au nombre d'e-mails par semaine. Chaque e-mail reste validé par Lucas avant envoi.\n- Les fichiers produits (posts, visuels…) sont rangés dans un dossier, et Lucas est prévenu quand ils sont prêts. C'est lui qui publie.\n- Prénoms des agents : libres.\n"
   },
   {
    "f": "fichiers-de-marque.md",
@@ -287,7 +288,7 @@
    "liens": [
     "identite.md"
    ],
-   "t": "# Fichiers de marque\n\nInventaire tenu par Iris (manager Identité). Vérifié le 3 décembre 2026 (fichiers ouverts un par un).\nDétail et plan : livrables/identite/2026-12-03-etat-des-lieux/etat-des-lieux.md\n\n## Existe\n\n| Fichier | Format | Emplacement | Usage | État |\n|---|---|---|---|---|\n| Logo horizontal (picto + mot) | SVG vectorisé | site/img/logo/adsmove.svg (copies : site/application/img/logo.svg, lancement/img/logo.svg) | site, application | OK. Couleur interne #0E0E0E (charte : #0B0B0D) |\n| Picto seul | SVG vectorisé | site/img/logo/picto.svg (copie : site/application/img/picto.svg) | favicon site et appli | OK |\n| Mot seul | SVG vectorisé | site/img/logo/typo.svg | non utilisé | OK |\n| Variante « ov » (o et v fusionnés) | SVG | site/img/logo/adsmove-ov.svg, typo-ov.svg | prévue, désactivée (data-ov=\"non\") | choix à faire par Lucas |\n| Polices Inter, Inter Tight | WOFF2 (web seulement) | site/fonts/ | site, appli | OK. Versions bureau gratuites (OFL), à télécharger par l'équipe |\n| Image de partage | JPG 1200×630 | site/img/partage.jpg | aperçu des liens | OK |\n| Visuels site et appli | WebP | site/img/, site/application/img/ | site, appli | Tous créés par IA, aucun client réel |\n| Bases de voitures détourées + masques | WebP | assets/golf_white.webp + golf_mask.webp, assets/r5_*, shared/img/car_base.webp, shared/img/v2_template.webp | base des maquettes prospects | IA, réutilisables |\n| PDF d'exemple (bilan, bon) | PDF | site/application/docs/ | démo appli | données fictives |\n| Charte v1 (8 nov.) | HTML | da-adsmove/index.html | — | PÉRIMÉE (autre picto, Archivo/Anton, jaune) |\n\nArchives de recherche : da-logo/, da-logos-adsmove/, da-typos-adsmove/, da-intertight/, da-nom/, moodboard/, directions/, premium-v2/, archive/.\nAncien favicon jaune non utilisé : shared/favicon.svg.\n\n## Manque\n\n| Fichier | Format voulu | Usage | Qui |\n|---|---|---|---|\n| Fichier source du logo | .ai | confort seulement : les SVG suffisent | Lucas, s'il l'a (question) |\n| Kit logo : noir, blanc, picto | PNG transparent 512/1024/2048, PDF vectoriel | plaquette, réseaux, signature, impression | équipe (Iris) |\n| Favicon PNG 32, icône iPhone 180, icône appli 512 | PNG | site, appli | équipe (Iris → Tom, Zoé) |\n| Charte courte v2 | 1 page | référence unique | équipe (Iris) |\n| Gabarit de maquette prospect | fichier modifiable + PNG | kit de vente | équipe (Iris, Nino) |\n| Plaquette annonceur | PDF 4-6 pages | prospection, rendez-vous | équipe (Iris) |\n| Signature e-mail, modèle de devis | HTML, PDF | prospection, vente | équipe (Iris, Paul) |\n| Bannière et photo de profil réseaux | PNG | LinkedIn, Instagram | équipe (Nino) |\n| Coordonnées (domaine, e-mail, téléphone) | texte | partout | Lucas (demandé) |\n| Cahier des charges du poseur/imprimeur | PDF ou e-mail | gabarits aux bonnes cotes | Lucas (demandé) |\n| Photos d'une vraie voiture | JPG original | première maquette sur vraie voiture | Lucas (demandé) |\n| Portrait de Lucas | JPG ≥ 2000 px, hors dépôt public | LinkedIn, plaquette | Lucas (demandé) |\n\nVoir [[identite]].\n"
+   "t": "# Fichiers de marque\n\nInventaire tenu par Iris (manager Identité). Vérifié le 3 décembre 2026 (fichiers ouverts un par un).\nDétail et plan : livrables/identite/2026-12-03-etat-des-lieux/etat-des-lieux.md\n\n## Existe\n\n| Fichier | Format | Emplacement | Usage | État |\n|---|---|---|---|---|\n| Logo horizontal (picto + mot) | SVG vectorisé | site/img/logo/adsmove.svg (copies : site/application/img/logo.svg, lancement/img/logo.svg) | site, application | OK. Couleur interne #0E0E0E (charte : #0B0B0D) |\n| Picto seul | SVG vectorisé | site/img/logo/picto.svg (copie : site/application/img/picto.svg) | favicon site et appli | OK |\n| Mot seul | SVG vectorisé | site/img/logo/typo.svg | non utilisé | OK |\n| Variante « ov » (o et v fusionnés) | SVG | site/img/logo/adsmove-ov.svg, typo-ov.svg | désactivée (data-ov=\"non\") | abandonnée : Lucas garde le « o » normal (3 déc.) |\n| Polices Inter, Inter Tight | WOFF2 (web seulement) | site/fonts/ | site, appli | OK. Versions bureau gratuites (OFL), à télécharger par l'équipe |\n| Image de partage | JPG 1200×630 | site/img/partage.jpg | aperçu des liens | OK |\n| Visuels site et appli | WebP | site/img/, site/application/img/ | site, appli | Tous créés par IA, aucun client réel |\n| Bases de voitures détourées + masques | WebP | assets/golf_white.webp + golf_mask.webp, assets/r5_*, shared/img/car_base.webp, shared/img/v2_template.webp | base des maquettes prospects | IA, réutilisables |\n| PDF d'exemple (bilan, bon) | PDF | site/application/docs/ | démo appli | données fictives |\n| Charte v1 (8 nov.) | HTML | da-adsmove/index.html | — | PÉRIMÉE (autre picto, Archivo/Anton, jaune) |\n\nArchives de recherche : da-logo/, da-logos-adsmove/, da-typos-adsmove/, da-intertight/, da-nom/, moodboard/, directions/, premium-v2/, archive/.\nAncien favicon jaune non utilisé : shared/favicon.svg.\n\n## Manque\n\n| Fichier | Format voulu | Usage | Qui |\n|---|---|---|---|\n| Fichier source du logo | .ai | confort seulement : les SVG suffisent | Lucas, s'il l'a (question) |\n| Kit logo : noir, blanc, picto | PNG transparent 512/1024/2048, PDF vectoriel | plaquette, réseaux, signature, impression | équipe (Iris) |\n| Favicon PNG 32, icône iPhone 180, icône appli 512 | PNG | site, appli | équipe (Iris → Tom, Zoé) |\n| Charte courte v2 | 1 page | référence unique | équipe (Iris) |\n| Gabarit de maquette prospect | fichier modifiable + PNG | kit de vente | équipe (Iris, Nino) |\n| Plaquette annonceur | PDF 4-6 pages | prospection, rendez-vous | équipe (Iris) |\n| Signature e-mail, modèle de devis | HTML, PDF | prospection, vente | équipe (Iris, Paul) |\n| Bannière et photo de profil réseaux | PNG | LinkedIn, Instagram | équipe (Nino) |\n| Coordonnées : e-mail pro, téléphone, infos officielles (domaine : adsmove.be) | texte | partout | Lucas (questions q-email, q-telephone, q-infos-legales) |\n| Cahier des charges du poseur/imprimeur | PDF ou e-mail | gabarit voiture et camionnette | Lucas (demande specs-poseur) |\n| Photos d'une vraie voiture | JPG original | première maquette sur vraie voiture | Lucas, plus tard |\n| Portrait de Lucas | JPG ≥ 2000 px | LinkedIn, plaquette | Lucas, plus tard |\n\nOrdre de travail : phase « identite » de entreprise/plan.json (visible et cochable dans le QG).\n\nVoir [[identite]].\n"
   },
   {
    "f": "identite.md",
@@ -297,7 +298,7 @@
     "fichiers-de-marque.md",
     "ton-et-interdits.md"
    ],
-   "t": "# Identité visuelle\n\nÉtat : direction artistique utilisée sur le site et l'application. Aucun fichier source officiel (voir [[fichiers-de-marque]]).\n\n- Nom toujours en minuscules : adsmove\n- Couleurs : noir #0B0B0D, blanc cassé #F4F4F2, gris #A2A2A8\n- Titres : Inter Tight ExtraBold, en capitales\n- Texte : Inter\n- Site et application : toujours en mode nuit (fond noir)\n- Logo actuel : site/img/logo/adsmove.svg, pictogramme site/img/logo/picto.svg (fichiers web, pas de source Illustrator)\n- Charte v1 (da-adsmove/) périmée : autre picto, Archivo/Anton, jaune. Ne pas s'en servir comme référence.\n- Bases de maquettes voitures : assets/golf_white.webp + golf_mask.webp (IA)\n- Recherches de marque passées dans le dépôt : da-logo/, da-logos-adsmove/, da-typos-adsmove/, da-nom/, da-intertight/, moodboard/\n\nVoir aussi : [[ton-et-interdits]] · [[fichiers-de-marque]]\n"
+   "t": "# Identité visuelle\n\nÉtat : direction artistique utilisée sur le site et l'application. Aucun fichier source officiel (voir [[fichiers-de-marque]]).\n\n- Nom toujours en minuscules : adsmove\n- Logo officiel : le « o » normal (décision du 3 décembre 2026). La variante « ov » n'est plus utilisée.\n- Couleurs : noir #0B0B0D, blanc cassé #F4F4F2, gris #A2A2A8\n- Titres : Inter Tight ExtraBold, en capitales\n- Texte : Inter\n- Site et application : toujours en mode nuit (fond noir)\n- Logo actuel : site/img/logo/adsmove.svg, pictogramme site/img/logo/picto.svg (fichiers web, pas de source Illustrator)\n- Charte v1 (da-adsmove/) périmée : autre picto, Archivo/Anton, jaune. Ne pas s'en servir comme référence.\n- Bases de maquettes voitures : assets/golf_white.webp + golf_mask.webp (IA)\n- Recherches de marque passées dans le dépôt : da-logo/, da-logos-adsmove/, da-typos-adsmove/, da-nom/, da-intertight/, moodboard/\n\nVoir aussi : [[ton-et-interdits]] · [[fichiers-de-marque]]\n"
   },
   {
    "f": "ton-et-interdits.md",
@@ -348,7 +349,7 @@
    "liens": [
     "offre.md"
    ],
-   "t": "# Prix (indicatifs, devis final sur demande)\n\n- Pose par voiture : Classique 800 € · Medium 1 250 € · Complet 2 400 €\n- Diffusion : 525 à 650 € par voiture et par mois, selon la durée\n- Flottes d'entreprise (véhicules du client) : prix non défini — à décider avec Lucas\n- Rémunération conducteur : Classique 50–100 € · Medium 75–150 € · Complet 100–200 € par mois\n\nNe jamais annoncer un autre prix sans accord de Lucas. Voir [[offre]].\n"
+   "t": "# Prix (indicatifs, devis final sur demande)\n\n- Pose par voiture : Classique 800 € · Medium 1 250 € · Complet 2 400 €\n- Diffusion : 525 à 650 € par voiture et par mois, selon la durée\n- Flottes d'entreprise (véhicules du client) : prix travaillé au cas par cas. Camionnette ≠ voiture. Base : prix de l'imprimeur-poseur de Lucas (inconnus, X)\n- Rémunération conducteur : Classique 50–100 € · Medium 75–150 € · Complet 100–200 € par mois\n\nNe jamais annoncer un autre prix sans accord de Lucas. Voir [[offre]].\n"
   },
   {
    "f": "application.md",
@@ -379,7 +380,7 @@
     "crm.md",
     "site.md"
    ],
-   "t": "# E-mail\n\nLe nom de domaine est choisi et les adresses existent. Fournisseur de messagerie : X (à demander à Lucas). Domaine : X.\nBesoin exprimé par Lucas :\n- des alias (ex. info-conducteur@…) qui arrivent tous dans la boîte principale ;\n- répondre depuis l'alias qui a reçu le message, dans le même fil, pour que la personne voie sa question puis la réponse.\nFaisable avec la plupart des messageries pro (ex. Google Workspace : alias + « Envoyer en tant que » + « répondre depuis l'adresse qui a reçu le message »).\nLe fil reste groupé tant qu'on répond au message (et pas en écrivant un nouveau). Réglage exact : dépend du fournisseur.\n\nVoir : [[crm]] · [[site]]\n"
+   "t": "# E-mail\n\nLe nom de domaine est choisi et les adresses existent. Fournisseur de messagerie : Hostinger. Domaine : adsmove.be. Adresse principale : X.\nBesoin exprimé par Lucas :\n- des alias (ex. info-conducteur@…) qui arrivent tous dans la boîte principale ;\n- répondre depuis l'alias qui a reçu le message, dans le même fil, pour que la personne voie sa question puis la réponse.\nFaisable avec la plupart des messageries pro (ex. Google Workspace : alias + « Envoyer en tant que » + « répondre depuis l'adresse qui a reçu le message »).\nLe fil reste groupé tant qu'on répond au message (et pas en écrivant un nouveau). Réglage exact : dépend du fournisseur.\n\nVoir : [[crm]] · [[site]]\n"
   },
   {
    "f": "qg.md",
@@ -422,6 +423,274 @@
    "t": "# Règles non négociables\n\n1. Aucun envoi automatique : Lucas valide chaque e-mail, chaque publication, chaque message externe.\n2. Ne rien inventer : clients, chiffres, prix, partenaires, témoignages. Inconnu = « X » + question à Lucas.\n3. Pas de GPS. Aucune donnée par conducteur dans les bilans annonceurs.\n4. RGPD : consentement actif, pas de collecte à l'insu des gens, pas de scraping de données personnelles.\n   Tant que le dépôt est public : aucun nom, e-mail ou téléphone de personne dans le dépôt (entreprises seulement).\n   Règles belges d'e-mail de prospection entre entreprises : à vérifier avant le premier envoi.\n5. Aucun secret (mot de passe, clé) dans le dépôt ni dans le chat.\n6. Avant toute action irréversible (suppression, achat, publication, envoi), demander à Lucas.\n7. Aucun abonnement ou achat sans accord écrit de Lucas. Les agents tournent sur l'abonnement Claude Max, jamais par clé API.\n8. Jamais « partenaire Ayvens ». Aucune marque partenaire non signée.\n\nVoir : [[organisation]] · [[ton-et-interdits]]\n"
   }
  ],
+ "plan": {
+  "_lisez_moi": "Plan de suivi d'adsmove. Une phase à la fois, dans l'ordre. Chaque étape est cochée par l'agent qui l'a faite (python3 outils/qg.py cocher <phase>/<étape> --par <agent>) ou par Lucas dans le QG. qui = celui qui doit agir.",
+  "phases": [
+   {
+    "id": "identite",
+    "nom": "Identité",
+    "pole": "identite",
+    "etat": "en cours",
+    "but": "Une marque complète et prête : tout ce qu'il faut pour se présenter à un client.",
+    "etapes": [
+     {
+      "id": "logo-officiel",
+      "texte": "Choisir le logo officiel",
+      "qui": "lucas",
+      "fait": true,
+      "par": "lucas",
+      "date": "2026-12-03T06:45:03+01:00"
+     },
+     {
+      "id": "couleurs-polices",
+      "texte": "Fixer les couleurs et les polices de la marque",
+      "qui": "iris",
+      "detail": "Noir #0B0B0D, blanc cassé #F4F4F2, gris #A2A2A8 ; titres Inter Tight, texte Inter.",
+      "fait": true,
+      "par": "iris",
+      "date": "2026-12-03T06:46:25+01:00"
+     },
+     {
+      "id": "kit-logo",
+      "texte": "Préparer le logo dans tous les formats",
+      "qui": "iris",
+      "detail": "Noir, blanc et picto seul, en SVG, PNG transparent et PDF, pour le site, les réseaux, les documents et l'imprimeur.",
+      "fait": false
+     },
+     {
+      "id": "charte",
+      "texte": "Écrire la charte en 1 page",
+      "qui": "iris",
+      "detail": "Comment utiliser le logo, les couleurs et les polices, avec ce qu'il ne faut pas faire.",
+      "fait": false
+     },
+     {
+      "id": "email-pro",
+      "texte": "Donner ton adresse e-mail pro exacte",
+      "qui": "lucas",
+      "detail": "Elle ira sur le site, la signature et les documents.",
+      "fait": false
+     },
+     {
+      "id": "telephone",
+      "texte": "Donner le numéro à afficher",
+      "qui": "lucas",
+      "fait": false
+     },
+     {
+      "id": "alias-email",
+      "texte": "Choisir les adresses e-mail à créer en plus (ou aucune)",
+      "qui": "lucas",
+      "fait": false
+     },
+     {
+      "id": "creer-alias",
+      "texte": "Créer ces adresses dans Hostinger",
+      "qui": "lucas",
+      "detail": "C'est toi qui le fais : nous n'avons pas accès à ton compte.",
+      "fait": false
+     },
+     {
+      "id": "infos-legales",
+      "texte": "Donner les infos officielles de l'entreprise",
+      "qui": "lucas",
+      "detail": "Nom officiel, forme, adresse, numéro d'entreprise et TVA : obligatoires sur le site et les devis.",
+      "fait": false
+     },
+     {
+      "id": "icones",
+      "texte": "Faire les petites icônes du site (onglet du navigateur, écran d'accueil du téléphone)",
+      "qui": "tom",
+      "fait": false
+     },
+     {
+      "id": "coordonnees-site",
+      "texte": "Mettre tes coordonnées et les infos officielles sur le site",
+      "qui": "tom",
+      "fait": false
+     },
+     {
+      "id": "appli",
+      "texte": "Mettre l'icône et les coordonnées dans l'application",
+      "qui": "zoe",
+      "fait": false
+     },
+     {
+      "id": "site-adsmove-be",
+      "texte": "Préparer le site pour qu'il s'ouvre sur adsmove.be",
+      "qui": "tom",
+      "detail": "Hébergement chez Hostinger si ton offre le permet : la mise en ligne attend ton accord.",
+      "fait": false
+     },
+     {
+      "id": "mise-en-ligne",
+      "texte": "Valider et mettre le site en ligne sur adsmove.be",
+      "qui": "lucas",
+      "fait": false
+     },
+     {
+      "id": "signature-email",
+      "texte": "Créer la signature e-mail adsmove",
+      "qui": "iris",
+      "fait": false
+     },
+     {
+      "id": "installer-signature",
+      "texte": "Installer la signature dans ta boîte e-mail",
+      "qui": "lucas",
+      "detail": "On te donne le pas-à-pas, 2 minutes.",
+      "fait": false
+     },
+     {
+      "id": "modele-document",
+      "texte": "Créer le modèle de document adsmove (en-tête et pied de page)",
+      "qui": "iris",
+      "detail": "La base commune du devis, des lettres et des PDF.",
+      "fait": false
+     },
+     {
+      "id": "specs-poseur",
+      "texte": "Demander à ton poseur quel fichier il veut recevoir",
+      "qui": "lucas",
+      "detail": "Format, taille et marges : pour que nos fichiers s'impriment sans retouche.",
+      "fait": false
+     },
+     {
+      "id": "gabarit-vehicule",
+      "texte": "Préparer le gabarit voiture et camionnette où l'on pose la marque d'un client",
+      "qui": "iris",
+      "detail": "La base de toutes les maquettes : on y glisse le logo d'un client en quelques minutes.",
+      "fait": false
+     },
+     {
+      "id": "kit-reseaux",
+      "texte": "Préparer la photo de profil, la bannière et la bio pour LinkedIn et Instagram",
+      "qui": "nino",
+      "fait": false
+     },
+     {
+      "id": "creer-reseaux",
+      "texte": "Créer la page LinkedIn et le compte Instagram",
+      "qui": "lucas",
+      "fait": false
+     },
+     {
+      "id": "premiers-posts",
+      "texte": "Préparer les 3 premiers posts",
+      "qui": "nino",
+      "detail": "Tu les relis ; rien n'est publié sans ton accord.",
+      "fait": false
+     },
+     {
+      "id": "publier-posts",
+      "texte": "Valider et publier les premiers posts",
+      "qui": "lucas",
+      "fait": false
+     },
+     {
+      "id": "kit-final",
+      "texte": "Ranger tout le kit de marque dans un seul dossier et tout vérifier",
+      "qui": "iris",
+      "fait": false
+     },
+     {
+      "id": "validation-identite",
+      "texte": "Valider l'identité complète",
+      "qui": "lucas",
+      "detail": "Une fois cochée, on passe à la prospection.",
+      "fait": false
+     }
+    ]
+   },
+   {
+    "id": "prospection",
+    "nom": "Prospection",
+    "pole": "prospection",
+    "etat": "à venir",
+    "but": "Savoir qui contacter et avoir des e-mails prêts, validés par Lucas.",
+    "etapes": [
+     {
+      "id": "cible",
+      "texte": "Valider la cible : qui on contacte en premier",
+      "qui": "lucas",
+      "fait": false
+     },
+     {
+      "id": "regles-email",
+      "texte": "Vérifier les règles belges de l'e-mail de prospection",
+      "qui": "hugo",
+      "fait": false
+     },
+     {
+      "id": "premier-lot",
+      "texte": "Trouver et noter un premier lot de 20 entreprises",
+      "qui": "lea",
+      "fait": false
+     },
+     {
+      "id": "emails",
+      "texte": "Écrire les e-mails du premier lot",
+      "qui": "ines",
+      "fait": false
+     },
+     {
+      "id": "validation",
+      "texte": "Relire et valider les e-mails, puis les envoyer",
+      "qui": "lucas",
+      "fait": false
+     }
+    ]
+   },
+   {
+    "id": "suivi",
+    "nom": "Suivi commercial",
+    "pole": "suivi",
+    "etat": "à venir",
+    "but": "Transformer une réponse en devis signé.",
+    "etapes": [
+     {
+      "id": "prix-poseur",
+      "texte": "Obtenir les prix de l'imprimeur-poseur (voiture, camionnette, par format)",
+      "qui": "lucas",
+      "fait": false
+     },
+     {
+      "id": "grille",
+      "texte": "Construire la grille de prix adsmove",
+      "qui": "paul",
+      "fait": false
+     },
+     {
+      "id": "devis",
+      "texte": "Préparer le modèle de devis",
+      "qui": "paul",
+      "fait": false
+     },
+     {
+      "id": "relances",
+      "texte": "Mettre en place les relances dans le CRM",
+      "qui": "lina",
+      "fait": false
+     }
+    ]
+   },
+   {
+    "id": "conducteurs",
+    "nom": "Conducteurs",
+    "pole": null,
+    "etat": "à venir",
+    "but": "Avoir des conducteurs prêts pour les campagnes sur voitures de particuliers.",
+    "etapes": [
+     {
+      "id": "pole",
+      "texte": "Créer le pôle Conducteurs et son équipe",
+      "qui": "max",
+      "fait": false
+     }
+    ]
+   }
+  ]
+ },
  "journal": [
   {
    "date": "2026-12-03T06:11:04+01:00",
@@ -557,6 +826,170 @@
    "de": "max",
    "a": "lucas",
    "texte": "L'entreprise est en place : 10 agents, le cerveau, le CRM et le journal. Iris et Hugo ont rendu leurs premières missions. Il me manque tes réponses pour lancer la suite : je te les pose dans Claude."
+  },
+  {
+   "date": "2026-12-03T06:45:03+01:00",
+   "type": "coche",
+   "de": "lucas",
+   "id": "identite/logo-officiel",
+   "fait": true
+  },
+  {
+   "date": "2026-12-03T06:46:09+01:00",
+   "type": "tache",
+   "de": "iris",
+   "id": "plan-identite",
+   "etat": "en cours",
+   "texte": "Plan complet de l'identité dans le QG"
+  },
+  {
+   "date": "2026-12-03T06:46:20+01:00",
+   "type": "demande",
+   "de": "iris",
+   "a": "lucas",
+   "id": "portrait-lucas",
+   "etat": "plus tard",
+   "texte": "Une photo de toi (portrait)",
+   "pourquoi": "Pas utile pour l'identité maintenant : on en reparlera pour LinkedIn ou une plaquette."
+  },
+  {
+   "date": "2026-12-03T06:46:20+01:00",
+   "type": "demande",
+   "de": "iris",
+   "a": "lucas",
+   "id": "photos-voiture",
+   "etat": "plus tard",
+   "texte": "Photos d'une vraie voiture : 4 côtés + 3/4 avant",
+   "pourquoi": "Tu les feras plus tard (ta réponse du 3 déc.). En attendant, on travaille sur nos bases de voitures."
+  },
+  {
+   "date": "2026-12-03T06:46:20+01:00",
+   "type": "demande",
+   "de": "iris",
+   "a": "lucas",
+   "id": "coordonnees",
+   "etat": "annulée",
+   "texte": "Coordonnées à afficher",
+   "pourquoi": "Le domaine est réglé (adsmove.be). Le reste est découpé en questions simples : e-mail, téléphone, infos officielles."
+  },
+  {
+   "date": "2026-12-03T06:46:20+01:00",
+   "type": "demande",
+   "de": "iris",
+   "a": "lucas",
+   "id": "specs-poseur",
+   "etat": "ouverte",
+   "texte": "Ce que ton poseur veut recevoir comme fichier (son e-mail ou son PDF tel quel)",
+   "pourquoi": "Pour faire le gabarit voiture et camionnette aux bonnes tailles, et des fichiers qu'il imprime sans retouche. Tu peux glisser son e-mail ou son PDF ici, ou écrire « il ne sait pas »."
+  },
+  {
+   "date": "2026-12-03T06:46:20+01:00",
+   "type": "question",
+   "de": "iris",
+   "a": "lucas",
+   "id": "q-email",
+   "etat": "ouverte",
+   "texte": "Quelle est ton adresse e-mail pro exacte (en @adsmove.be) ?",
+   "pourquoi": "Elle ira sur le site, dans la signature e-mail et sur les documents."
+  },
+  {
+   "date": "2026-12-03T06:46:20+01:00",
+   "type": "question",
+   "de": "iris",
+   "a": "lucas",
+   "id": "q-telephone",
+   "etat": "ouverte",
+   "texte": "Quel numéro de téléphone veux-tu afficher ?",
+   "pourquoi": "Site, signature e-mail et devis. Il sera visible par tout le monde."
+  },
+  {
+   "date": "2026-12-03T06:46:20+01:00",
+   "type": "question",
+   "de": "iris",
+   "a": "lucas",
+   "id": "q-alias",
+   "etat": "ouverte",
+   "texte": "Veux-tu d'autres adresses e-mail que la tienne (par exemple une adresse « contact » ou « factures ») ? Si oui, lesquelles ?",
+   "pourquoi": "Une adresse générale permet de changer de boîte plus tard sans changer le site. Une seule adresse suffit aussi pour démarrer."
+  },
+  {
+   "date": "2026-12-03T06:46:20+01:00",
+   "type": "question",
+   "de": "iris",
+   "a": "lucas",
+   "id": "q-infos-legales",
+   "etat": "ouverte",
+   "texte": "Ton entreprise est-elle déjà enregistrée ? Si oui : nom officiel, forme (indépendant, SRL…), adresse, numéro d'entreprise et TVA.",
+   "pourquoi": "Obligatoire en Belgique sur le site et les devis. Aujourd'hui le site affiche « X »."
+  },
+  {
+   "date": "2026-12-03T06:46:20+01:00",
+   "type": "question",
+   "de": "iris",
+   "a": "lucas",
+   "id": "q-hostinger-site",
+   "etat": "ouverte",
+   "texte": "Ton offre Hostinger peut-elle aussi héberger le site, ou seulement les e-mails ?",
+   "pourquoi": "Le dépôt est devenu privé : le site doit être mis en ligne ailleurs, idéalement sur adsmove.be. Si tu ne sais pas, dis-moi le nom de ton offre."
+  },
+  {
+   "date": "2026-12-03T06:46:20+01:00",
+   "type": "tache",
+   "de": "iris",
+   "id": "plan-identite",
+   "etat": "fait",
+   "texte": "Plan complet de l'identité dans le QG",
+   "fichier": "entreprise/plan.json"
+  },
+  {
+   "date": "2026-12-03T06:46:25+01:00",
+   "type": "coche",
+   "de": "iris",
+   "id": "identite/couleurs-polices",
+   "fait": true
+  },
+  {
+   "date": "2026-12-03T06:46:25+01:00",
+   "type": "message",
+   "de": "iris",
+   "a": "lucas",
+   "texte": "Le plan de l'identité est prêt dans le QG : 25 étapes, du logo aux premiers posts, et on coche au fur et à mesure. Pour démarrer, réponds-moi juste à deux choses : ton adresse e-mail pro exacte et le numéro à afficher.",
+   "fichier": "entreprise/plan.json"
+  },
+  {
+   "date": "2026-12-03T06:46:26+01:00",
+   "type": "rapport",
+   "de": "iris",
+   "a": "max",
+   "texte": "Phase identité remplie dans entreprise/plan.json (25 étapes, logo-officiel gardé, couleurs-polices cochée). Demandes : portrait et photos-voiture en « plus tard », coordonnees remplacée par 5 questions (q-email, q-telephone, q-alias, q-infos-legales, q-hostinger-site), specs-poseur gardée ouverte. À lancer maintenant sans attendre Lucas : Iris kit-logo + charte + modele-document ; Tom icones ; Nino kit-reseaux. Plaquette et maquettes prospects : à mettre dans la phase prospection (kit de vente), pas dans l'identité.",
+   "fichier": "entreprise/plan.json"
+  },
+  {
+   "date": "2026-12-03T06:49:26+01:00",
+   "type": "question",
+   "de": "max",
+   "a": "lucas",
+   "id": "q-contacts-chauds",
+   "etat": "ouverte",
+   "texte": "Tes 2 contacts chauds (des particuliers) : ce sont de futurs conducteurs (qui mettraient la pub sur leur voiture) ou des personnes qui pourraient acheter de la pub ?",
+   "pourquoi": "Pour savoir si on les range dans le CRM conducteurs ou annonceurs. Pas urgent : l'identité passe d'abord."
+  },
+  {
+   "date": "2026-12-03T06:49:26+01:00",
+   "type": "question",
+   "de": "max",
+   "a": "lucas",
+   "id": "q-max-auto",
+   "etat": "ouverte",
+   "texte": "Veux-tu que je passe automatiquement toutes les heures lire tes réponses et faire avancer les agents ? (ça tourne sur ton abonnement Claude, 0 € en plus)",
+   "pourquoi": "Sinon, ce que tu écris dans le QG attend que tu ouvres une session Claude et dises « Max, au travail »."
+  },
+  {
+   "date": "2026-12-03T06:49:26+01:00",
+   "type": "message",
+   "de": "max",
+   "a": "lucas",
+   "texte": "Le dépôt est privé : le QG demande maintenant ta clé GitHub (elle reste dans ton navigateur). Tout se passe ici : réponds aux questions dans l'onglet Plan, coche les étapes, glisse tes fichiers dans les discussions. On fait l'identité d'abord ; la prospection attend."
   }
  ]
 }

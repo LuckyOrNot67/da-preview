@@ -1,6 +1,6 @@
 # E-mail
 
-Le nom de domaine est choisi et les adresses existent. Fournisseur de messagerie : X (à demander à Lucas). Domaine : X.
+Le nom de domaine est choisi et les adresses existent. Fournisseur de messagerie : Hostinger. Domaine : adsmove.be. Adresse principale : X.
 Besoin exprimé par Lucas :
 - des alias (ex. info-conducteur@…) qui arrivent tous dans la boîte principale ;
 - répondre depuis l'alias qui a reçu le message, dans le même fil, pour que la personne voie sa question puis la réponse.

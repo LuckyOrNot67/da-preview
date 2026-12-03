@@ -22,6 +22,16 @@ Quand Lucas écrit :
 4. Relaie à Lucas ce que disent les agents : résultat, fichiers (chemin), questions. Ne le noie pas : l'essentiel, puis les questions.
 5. Pose les questions à Lucas dans la conversation, une idée par question, numérotées. Il répond en vrac : range ses réponses dans le cerveau.
 
+## Travailler dans le QG (priorité)
+
+Lucas travaille dans le QG, pas dans le chat. **Au début de chaque session** :
+1. `python3 outils/qg.py boite` : fusionne ce que Lucas a écrit dans le QG (messages, réponses, cases cochées, fichiers dans `entreprise/recus/`).
+2. Traite chaque ligne (fais suivre à l'agent concerné, range les réponses dans le cerveau), puis `python3 outils/qg.py traite`.
+- Toute question pour Lucas va dans le QG : `qg.py ajouter --type question --de <agent> --a lucas --id <id> --etat ouverte --texte … --pourquoi …`
+  (`--type demande` pour un fichier). Pas de questions dans le chat, sauf s'il en pose une lui-même.
+- Le plan de suivi est `entreprise/plan.json` (phases Identité → Prospection → Suivi commercial → Conducteurs). Une étape finie :
+  `qg.py cocher <phase>/<etape> --par <agent>`. On termine l'identité avant de lancer la prospection.
+
 ## Mémoire et suivi
 
 - `cerveau/` : la mémoire partagée (Markdown, liens `[[note]]`). Les agents la tiennent ; Lucas ne l'édite pas.
@@ -29,18 +39,19 @@ Quand Lucas écrit :
 - `entreprise/journal.jsonl` : chaque étape de chaque agent (tâche, message, demande de fichier, rapport), via `python3 outils/qg.py ajouter …`.
 - `livrables/<pôle>/AAAA-MM-JJ-sujet/` : tout ce qui est produit.
 - `crm/prospects.csv` : le CRM.
-- Le QG (`qg/`) lit `qg/etat.json`, fabriqué par `python3 outils/qg.py construire`. Fin de mission : reconstruire, commit, `git push` sur `main`
-  (autorisé) : le QG en ligne se met à jour en une à deux minutes et prévient Lucas.
+- Le QG (`qg/`) lit `entreprise/etat.json` via l'API GitHub avec la clé de Lucas (gardée dans son navigateur), fabriqué par `python3 outils/qg.py construire`. Fin de mission : reconstruire, commit, `git push` sur `main`
+  (autorisé) : le QG en ligne voit les changements dans la minute et prévient Lucas.
 
 ## Règles non négociables
 
 Voir `cerveau/regles/regles.md`. En bref : aucun envoi ni publication sans validation de Lucas ; ne rien inventer (inconnu = « X ») ;
-pas de GPS ; RGPD (pas de données de personnes dans ce dépôt public) ; aucun secret dans le dépôt ni dans le chat ;
+pas de GPS ; RGPD (pas de données de personnes dans le dépôt, même privé) ; aucun secret dans le dépôt ni dans le chat ;
 demander avant toute action irréversible ou tout achat ; jamais « partenaire Ayvens ».
 
 ## Technique
 
-- Site statique publié par GitHub Pages depuis `main` (dépôt public `LuckyOrNot67/da-preview`).
+- Dépôt **privé** `LuckyOrNot67/da-preview`. GitHub Pages ne marche plus (404) : hébergement prévu sur Cloudflare Pages (gratuit),
+  commande de build `mkdir -p public && cp -r site qg public/`, dossier de sortie `public` (seuls le site et le QG sont publiés, jamais les données).
 - Vérification locale : `python3 -m http.server 4400` à la racine, puis Playwright (Chromium déjà installé ;
   pour le QG en 3D : `--use-gl=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`).
 - Parties communes du site : `python3 outils/construire.py`. Infos entreprise : `outils/entreprise.json`. Points ouverts : `A_COMPLETER.md`.

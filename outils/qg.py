@@ -6,10 +6,15 @@
     python3 outils/qg.py ajouter --type message --de iris --a lucas --texte "J'ai besoin de…" [--fichier livrables/…]
     python3 outils/qg.py ajouter --type demande --de iris --a lucas --id logo-source --etat ouverte --texte "Logo en SVG" --pourquoi "…"
     python3 outils/qg.py ajouter --type rapport --de lea --a max --texte "Lucas m'a demandé… J'ai fait…"
+    python3 outils/qg.py ajouter --type question --de max --a lucas --id q-email --etat ouverte --texte "Quelle est ton adresse pro exacte ?" [--pourquoi "…"]
+  Cocher une étape du plan (entreprise/plan.json) :   python3 outils/qg.py cocher identite/kit-logo --par iris   (--non pour décocher)
+  Ce que Lucas a écrit dans le QG (boîte de réception) : python3 outils/qg.py boite      puis, une fois traité : python3 outils/qg.py traite
   Reconstruire seulement :  python3 outils/qg.py construire
 
-Types : tache (etat : en cours | fait | bloqué | annulé), message, demande (etat : ouverte | reçue | annulée), rapport.
-Pour une tâche ou une demande, la dernière ligne avec le même id donne l'état actuel.
+Types : tache (etat : en cours | fait | bloqué | annulé), message, demande (etat : ouverte | reçue | annulée | plus tard),
+question (etat : ouverte | répondue | annulée), rapport, coche (posé par `cocher` ou par Lucas), reponse et fichier (posés par Lucas depuis le QG).
+Pour une tâche, une demande ou une question, la dernière ligne avec le même id donne l'état actuel.
+Le QG écrit chaque action de Lucas dans entreprise/boite/ (un fichier par action) ; `boite` les verse dans le journal.
 """
 import argparse, datetime, json, re, sys
 from pathlib import Path
@@ -17,8 +22,10 @@ from zoneinfo import ZoneInfo
 
 RACINE = Path(__file__).resolve().parent.parent
 JOURNAL = RACINE / "entreprise" / "journal.jsonl"
-SORTIE = RACINE / "qg" / "etat.json"
-TYPES = {"tache", "message", "demande", "rapport"}
+SORTIE = RACINE / "entreprise" / "etat.json"
+BOITE = RACINE / "entreprise" / "boite"
+PLAN = RACINE / "entreprise" / "plan.json"
+TYPES = {"tache", "message", "demande", "rapport", "question", "coche"}
 
 
 def lire_journal():
@@ -84,12 +91,60 @@ def construire():
     poles = json.loads((RACINE / "entreprise" / "poles.json").read_text(encoding="utf8"))
     ags, e1 = agents({p["id"] for p in poles})
     journal, e2 = lire_journal()
-    etat = {"maj": maintenant(), "poles": poles, "agents": ags, "notes": notes(), "journal": journal}
+    plan = json.loads(PLAN.read_text(encoding="utf8")) if PLAN.exists() else {"phases": []}
+    coches = {}
+    for x in journal:
+        if x.get("type") == "coche":
+            coches[x["id"]] = {"fait": x.get("fait", True), "par": x["de"], "date": x["date"]}
+    for ph in plan["phases"]:
+        for e in ph["etapes"]:
+            c = coches.get(f"{ph['id']}/{e['id']}")
+            e["fait"] = bool(c and c["fait"])
+            if c:
+                e["par"], e["date"] = c["par"], c["date"]
+    etat = {"maj": maintenant(), "poles": poles, "agents": ags, "notes": notes(), "plan": plan, "journal": journal}
     SORTIE.write_text(json.dumps(etat, ensure_ascii=False, indent=1), encoding="utf8")
     for e in e1 + e2:
         print("ATTENTION :", e, file=sys.stderr)
     print(f"QG reconstruit : {len(ags)} agents, {len(etat['notes'])} notes, {len(journal)} lignes de journal.")
     return not (e1 or e2)
+
+
+def ecrire(ligne):
+    JOURNAL.parent.mkdir(exist_ok=True)
+    with JOURNAL.open("a", encoding="utf8") as f:
+        f.write(json.dumps(ligne, ensure_ascii=False) + "\n")
+
+
+def boite():
+    """Verse dans le journal ce que Lucas a fait dans le QG, puis liste tout ce qui attend une réponse de Max."""
+    BOITE.mkdir(exist_ok=True)
+    for f in sorted(BOITE.glob("*.json")):
+        try:
+            x = json.loads(f.read_text(encoding="utf8"))
+        except json.JSONDecodeError:
+            print("ATTENTION : boîte illisible", f.name, file=sys.stderr)
+            continue
+        x.update({"de": "lucas", "a_traiter": True})
+        x.setdefault("date", maintenant())
+        ecrire(x)
+        f.unlink()
+    journal, _ = lire_journal()
+    a_faire = [x for x in journal if x.get("a_traiter")]
+    if not a_faire:
+        print("Rien de nouveau de Lucas.")
+    for x in a_faire:
+        cible = x.get("a") or x.get("id") or ""
+        print(f"- {x['date']} · {x['type']} → {cible} : {x.get('texte', '')}" + (f" [fichier : {x['fichier']}]" if x.get("fichier") else ""))
+    construire()
+
+
+def traite():
+    journal, _ = lire_journal()
+    for x in journal:
+        x.pop("a_traiter", None)
+    JOURNAL.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in journal), encoding="utf8")
+    construire()
 
 
 def maintenant():
@@ -100,6 +155,12 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = p.add_subparsers(dest="cmd", required=True)
     sp.add_parser("construire")
+    sp.add_parser("boite")
+    sp.add_parser("traite")
+    c = sp.add_parser("cocher")
+    c.add_argument("id")
+    c.add_argument("--par", required=True)
+    c.add_argument("--non", action="store_true")
     a = sp.add_parser("ajouter")
     a.add_argument("--type", required=True, choices=sorted(TYPES))
     a.add_argument("--de", required=True)
@@ -108,16 +169,25 @@ def main():
     for k in ("id", "etat", "fichier", "pourquoi"):
         a.add_argument("--" + k)
     x = p.parse_args()
+    if x.cmd == "boite":
+        return boite()
+    if x.cmd == "traite":
+        return traite()
+    if x.cmd == "cocher":
+        ph, _, et = x.id.partition("/")
+        plan = json.loads(PLAN.read_text(encoding="utf8"))
+        if not any(p["id"] == ph and any(e["id"] == et for e in p["etapes"]) for p in plan["phases"]):
+            p.error(f"étape inconnue : {x.id}")
+        ecrire({"date": maintenant(), "type": "coche", "de": x.par, "id": x.id, "fait": not x.non})
+        sys.exit(0 if construire() else 1)
     if x.cmd == "ajouter":
-        if x.type in ("tache", "demande") and not (x.id and x.etat):
-            p.error("une tâche ou une demande a besoin de --id et --etat")
+        if x.type in ("tache", "demande", "question") and not (x.id and x.etat):
+            p.error("une tâche, une demande ou une question a besoin de --id et --etat")
         ligne = {"date": maintenant(), "type": x.type, "de": x.de}
         for k, v in (("a", x.vers), ("id", x.id), ("etat", x.etat), ("texte", x.texte), ("fichier", x.fichier), ("pourquoi", x.pourquoi)):
             if v:
                 ligne[k] = v
-        JOURNAL.parent.mkdir(exist_ok=True)
-        with JOURNAL.open("a", encoding="utf8") as f:
-            f.write(json.dumps(ligne, ensure_ascii=False) + "\n")
+        ecrire(ligne)
     sys.exit(0 if construire() else 1)
 
 

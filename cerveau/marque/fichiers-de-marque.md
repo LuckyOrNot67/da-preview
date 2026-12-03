@@ -10,7 +10,7 @@ Détail et plan : livrables/identite/2026-12-03-etat-des-lieux/etat-des-lieux.md
 | Logo horizontal (picto + mot) | SVG vectorisé | site/img/logo/adsmove.svg (copies : site/application/img/logo.svg, lancement/img/logo.svg) | site, application | OK. Couleur interne #0E0E0E (charte : #0B0B0D) |
 | Picto seul | SVG vectorisé | site/img/logo/picto.svg (copie : site/application/img/picto.svg) | favicon site et appli | OK |
 | Mot seul | SVG vectorisé | site/img/logo/typo.svg | non utilisé | OK |
-| Variante « ov » (o et v fusionnés) | SVG | site/img/logo/adsmove-ov.svg, typo-ov.svg | prévue, désactivée (data-ov="non") | choix à faire par Lucas |
+| Variante « ov » (o et v fusionnés) | SVG | site/img/logo/adsmove-ov.svg, typo-ov.svg | désactivée (data-ov="non") | abandonnée : Lucas garde le « o » normal (3 déc.) |
 | Polices Inter, Inter Tight | WOFF2 (web seulement) | site/fonts/ | site, appli | OK. Versions bureau gratuites (OFL), à télécharger par l'équipe |
 | Image de partage | JPG 1200×630 | site/img/partage.jpg | aperçu des liens | OK |
 | Visuels site et appli | WebP | site/img/, site/application/img/ | site, appli | Tous créés par IA, aucun client réel |
@@ -33,9 +33,11 @@ Ancien favicon jaune non utilisé : shared/favicon.svg.
 | Plaquette annonceur | PDF 4-6 pages | prospection, rendez-vous | équipe (Iris) |
 | Signature e-mail, modèle de devis | HTML, PDF | prospection, vente | équipe (Iris, Paul) |
 | Bannière et photo de profil réseaux | PNG | LinkedIn, Instagram | équipe (Nino) |
-| Coordonnées (domaine, e-mail, téléphone) | texte | partout | Lucas (demandé) |
-| Cahier des charges du poseur/imprimeur | PDF ou e-mail | gabarits aux bonnes cotes | Lucas (demandé) |
-| Photos d'une vraie voiture | JPG original | première maquette sur vraie voiture | Lucas (demandé) |
-| Portrait de Lucas | JPG ≥ 2000 px, hors dépôt public | LinkedIn, plaquette | Lucas (demandé) |
+| Coordonnées : e-mail pro, téléphone, infos officielles (domaine : adsmove.be) | texte | partout | Lucas (questions q-email, q-telephone, q-infos-legales) |
+| Cahier des charges du poseur/imprimeur | PDF ou e-mail | gabarit voiture et camionnette | Lucas (demande specs-poseur) |
+| Photos d'une vraie voiture | JPG original | première maquette sur vraie voiture | Lucas, plus tard |
+| Portrait de Lucas | JPG ≥ 2000 px | LinkedIn, plaquette | Lucas, plus tard |
+
+Ordre de travail : phase « identite » de entreprise/plan.json (visible et cochable dans le QG).
 
 Voir [[identite]].

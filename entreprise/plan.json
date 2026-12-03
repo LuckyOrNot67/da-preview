@@ -1,0 +1,229 @@
+{
+ "_lisez_moi": "Plan de suivi d'adsmove. Une phase à la fois, dans l'ordre. Chaque étape est cochée par l'agent qui l'a faite (python3 outils/qg.py cocher <phase>/<étape> --par <agent>) ou par Lucas dans le QG. qui = celui qui doit agir.",
+ "phases": [
+  {
+   "id": "identite",
+   "nom": "Identité",
+   "pole": "identite",
+   "etat": "en cours",
+   "but": "Une marque complète et prête : tout ce qu'il faut pour se présenter à un client.",
+   "etapes": [
+    {
+     "id": "logo-officiel",
+     "texte": "Choisir le logo officiel",
+     "qui": "lucas"
+    },
+    {
+     "id": "couleurs-polices",
+     "texte": "Fixer les couleurs et les polices de la marque",
+     "qui": "iris",
+     "detail": "Noir #0B0B0D, blanc cassé #F4F4F2, gris #A2A2A8 ; titres Inter Tight, texte Inter."
+    },
+    {
+     "id": "kit-logo",
+     "texte": "Préparer le logo dans tous les formats",
+     "qui": "iris",
+     "detail": "Noir, blanc et picto seul, en SVG, PNG transparent et PDF, pour le site, les réseaux, les documents et l'imprimeur."
+    },
+    {
+     "id": "charte",
+     "texte": "Écrire la charte en 1 page",
+     "qui": "iris",
+     "detail": "Comment utiliser le logo, les couleurs et les polices, avec ce qu'il ne faut pas faire."
+    },
+    {
+     "id": "email-pro",
+     "texte": "Donner ton adresse e-mail pro exacte",
+     "qui": "lucas",
+     "detail": "Elle ira sur le site, la signature et les documents."
+    },
+    {
+     "id": "telephone",
+     "texte": "Donner le numéro à afficher",
+     "qui": "lucas"
+    },
+    {
+     "id": "alias-email",
+     "texte": "Choisir les adresses e-mail à créer en plus (ou aucune)",
+     "qui": "lucas"
+    },
+    {
+     "id": "creer-alias",
+     "texte": "Créer ces adresses dans Hostinger",
+     "qui": "lucas",
+     "detail": "C'est toi qui le fais : nous n'avons pas accès à ton compte."
+    },
+    {
+     "id": "infos-legales",
+     "texte": "Donner les infos officielles de l'entreprise",
+     "qui": "lucas",
+     "detail": "Nom officiel, forme, adresse, numéro d'entreprise et TVA : obligatoires sur le site et les devis."
+    },
+    {
+     "id": "icones",
+     "texte": "Faire les petites icônes du site (onglet du navigateur, écran d'accueil du téléphone)",
+     "qui": "tom"
+    },
+    {
+     "id": "coordonnees-site",
+     "texte": "Mettre tes coordonnées et les infos officielles sur le site",
+     "qui": "tom"
+    },
+    {
+     "id": "appli",
+     "texte": "Mettre l'icône et les coordonnées dans l'application",
+     "qui": "zoe"
+    },
+    {
+     "id": "site-adsmove-be",
+     "texte": "Préparer le site pour qu'il s'ouvre sur adsmove.be",
+     "qui": "tom",
+     "detail": "Hébergement chez Hostinger si ton offre le permet : la mise en ligne attend ton accord."
+    },
+    {
+     "id": "mise-en-ligne",
+     "texte": "Valider et mettre le site en ligne sur adsmove.be",
+     "qui": "lucas"
+    },
+    {
+     "id": "signature-email",
+     "texte": "Créer la signature e-mail adsmove",
+     "qui": "iris"
+    },
+    {
+     "id": "installer-signature",
+     "texte": "Installer la signature dans ta boîte e-mail",
+     "qui": "lucas",
+     "detail": "On te donne le pas-à-pas, 2 minutes."
+    },
+    {
+     "id": "modele-document",
+     "texte": "Créer le modèle de document adsmove (en-tête et pied de page)",
+     "qui": "iris",
+     "detail": "La base commune du devis, des lettres et des PDF."
+    },
+    {
+     "id": "specs-poseur",
+     "texte": "Demander à ton poseur quel fichier il veut recevoir",
+     "qui": "lucas",
+     "detail": "Format, taille et marges : pour que nos fichiers s'impriment sans retouche."
+    },
+    {
+     "id": "gabarit-vehicule",
+     "texte": "Préparer le gabarit voiture et camionnette où l'on pose la marque d'un client",
+     "qui": "iris",
+     "detail": "La base de toutes les maquettes : on y glisse le logo d'un client en quelques minutes."
+    },
+    {
+     "id": "kit-reseaux",
+     "texte": "Préparer la photo de profil, la bannière et la bio pour LinkedIn et Instagram",
+     "qui": "nino"
+    },
+    {
+     "id": "creer-reseaux",
+     "texte": "Créer la page LinkedIn et le compte Instagram",
+     "qui": "lucas"
+    },
+    {
+     "id": "premiers-posts",
+     "texte": "Préparer les 3 premiers posts",
+     "qui": "nino",
+     "detail": "Tu les relis ; rien n'est publié sans ton accord."
+    },
+    {
+     "id": "publier-posts",
+     "texte": "Valider et publier les premiers posts",
+     "qui": "lucas"
+    },
+    {
+     "id": "kit-final",
+     "texte": "Ranger tout le kit de marque dans un seul dossier et tout vérifier",
+     "qui": "iris"
+    },
+    {
+     "id": "validation-identite",
+     "texte": "Valider l'identité complète",
+     "qui": "lucas",
+     "detail": "Une fois cochée, on passe à la prospection."
+    }
+   ]
+  },
+  {
+   "id": "prospection",
+   "nom": "Prospection",
+   "pole": "prospection",
+   "etat": "à venir",
+   "but": "Savoir qui contacter et avoir des e-mails prêts, validés par Lucas.",
+   "etapes": [
+    {
+     "id": "cible",
+     "texte": "Valider la cible : qui on contacte en premier",
+     "qui": "lucas"
+    },
+    {
+     "id": "regles-email",
+     "texte": "Vérifier les règles belges de l'e-mail de prospection",
+     "qui": "hugo"
+    },
+    {
+     "id": "premier-lot",
+     "texte": "Trouver et noter un premier lot de 20 entreprises",
+     "qui": "lea"
+    },
+    {
+     "id": "emails",
+     "texte": "Écrire les e-mails du premier lot",
+     "qui": "ines"
+    },
+    {
+     "id": "validation",
+     "texte": "Relire et valider les e-mails, puis les envoyer",
+     "qui": "lucas"
+    }
+   ]
+  },
+  {
+   "id": "suivi",
+   "nom": "Suivi commercial",
+   "pole": "suivi",
+   "etat": "à venir",
+   "but": "Transformer une réponse en devis signé.",
+   "etapes": [
+    {
+     "id": "prix-poseur",
+     "texte": "Obtenir les prix de l'imprimeur-poseur (voiture, camionnette, par format)",
+     "qui": "lucas"
+    },
+    {
+     "id": "grille",
+     "texte": "Construire la grille de prix adsmove",
+     "qui": "paul"
+    },
+    {
+     "id": "devis",
+     "texte": "Préparer le modèle de devis",
+     "qui": "paul"
+    },
+    {
+     "id": "relances",
+     "texte": "Mettre en place les relances dans le CRM",
+     "qui": "lina"
+    }
+   ]
+  },
+  {
+   "id": "conducteurs",
+   "nom": "Conducteurs",
+   "pole": null,
+   "etat": "à venir",
+   "but": "Avoir des conducteurs prêts pour les campagnes sur voitures de particuliers.",
+   "etapes": [
+    {
+     "id": "pole",
+     "texte": "Créer le pôle Conducteurs et son équipe",
+     "qui": "max"
+    }
+   ]
+  }
+ ]
+}
