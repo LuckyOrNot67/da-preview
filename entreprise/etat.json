@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-03T16:50:20+01:00",
+ "maj": "2026-12-03T16:51:05+01:00",
  "poles": [
   {
    "id": "direction",
@@ -1584,6 +1584,13 @@
    "de": "max",
    "a": "lucas",
    "texte": "Zoé a écrit les deux nouveautés : glisser un message vers la droite pour y répondre, et un onglet « E-mails » avec un bouton « OK, envoie ». Honnête : elle n'a pas encore pu les tester. Quand tu relances le QG sur ton Mac (python3 outils/local.py), regarde si le glisser marche et si l'onglet E-mails s'affiche, et dis-moi si quelque chose cloche. Pour l'envoi, rien ne partira tant que la boîte global@ n'existe pas et que son mot de passe n'est pas rangé dans ton Mac (je t'expliquerai la commande le moment venu)."
+  },
+  {
+   "date": "2026-12-03T16:50:58+01:00",
+   "type": "message",
+   "de": "max",
+   "a": "lucas",
+   "texte": "Petit souci technique : la sauvegarde sur GitHub est bloquée (deux versions à finir de fusionner) et je n'ai pas le droit de lancer la commande qui débloque. Tout est bien sur ton Mac, rien n'est perdu. Pour débloquer : ouvre le Terminal dans le dossier adsmove et tape   git rebase --continue   puis   bash outils/publier.sh"
   }
  ],
  "courriers": []
