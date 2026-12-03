@@ -2,9 +2,11 @@
 // Les agents, les pôles, le plan, le cerveau et le journal viennent de entreprise/etat.json, dans le dépôt GitHub privé
 // (fabriqué par `python3 outils/qg.py construire`). Le QG les lit et écrit les actions de Lucas avec SA clé GitHub,
 // gardée uniquement dans son navigateur : la page publiée ne contient aucune donnée.
-// Le journal est réel (ce que les agents ont fait, dit, demandé). Seuls les déplacements sont animés : un agent avec une tâche
-// en cours reste à son bureau ; sans tâche, il va relire le cerveau ou fait une pause.
-import { THREE, etiquette } from "./kit.js";
+// Le journal est réel (ce que les agents ont fait, dit, demandé). Seuls les déplacements sont animés. Règle du bureau (Lucas) :
+// un agent au travail (tâche en cours, ou activité dans le journal depuis moins de 10 minutes) va à son bureau et y reste ;
+// s'il était dehors, il dit « Je vais au bureau et je travaille » et ses messages pour Lucas n'apparaissent qu'à son arrivée.
+// Après 10 minutes sans rien, il peut aller relire le cerveau ou faire une pause.
+import { THREE, etiquette, bulleParole } from "./kit.js";
 import { OrbitControls } from "./vendor/OrbitControls.js";
 import { EffectComposer } from "./vendor/postprocessing/EffectComposer.js";
 import { RenderPass } from "./vendor/postprocessing/RenderPass.js";
@@ -112,6 +114,7 @@ AGENTS.forEach((a, i) => {
   Object.assign(a, { p, chezLui: { L: p.lot, s: p.lot.spots[n] ?? p.lot.spots[0] }, phase: Math.random() * 6, chemin: [], etat: "travaille", minuteur: 4 + Math.random() * 18, traverse: false });
   a.ici = a.chezLui; pris.add(a.ici.s); a.obj = personnage(i, p.couleur); a.obj.position.copy(pos(a.ici.L, a.ici.s.x, a.ici.s.z)); a.obj.rotation.y = a.ici.s.rot;
   const et = etiquette([a.nom], "#F4F4F2", 0.34, "#0B0B0D", "rgba(0,0,0,.15)"); et.position.y = 2.15; a.obj.add(et);
+  a.parole = bulleParole("Je vais au bureau et je travaille"); a.parole.position.y = 2.4; a.parole.visible = false; a.obj.add(a.parole);
   scene.add(a.obj);
 });
 // ---------- Le journal réel ----------
@@ -121,21 +124,36 @@ const nomDe = (id) => (id === "lucas" ? "Toi" : AGENTS.find((a) => a.id === id)?
 function dernier(type) { const m = new Map(); for (const x of ETAT.journal) if (x.type === type && x.id) m.set(`${x.de}:${x.id}`, { ...m.get(`${x.de}:${x.id}`), ...x, debut: m.get(`${x.de}:${x.id}`)?.debut ?? x.date }); return [...m.values()].sort((a, b) => quand(b) - quand(a)); }
 const tacheEnCours = (a) => dernier("tache").find((t) => t.de === a.id && t.etat === "en cours");
 const occupe = (a) => !!tacheEnCours(a);
+// ---------- Le bureau : qui est au travail ----------
+const DIX_MIN = 10 * 60 * 1000, ACTIVITE = new Map(); // id d'agent → date (ms) de sa dernière activité dans le journal
+/** activité = tout ce qu'un agent fait ou reçoit (tâche, message, rapport, demande, question, réponse de Lucas…) */
+function majActivite() {
+  ACTIVITE.clear(); const ids = new Set(AGENTS.map((a) => a.id));
+  for (const x of ETAT.journal) { const t = +quand(x); if (!t) continue; for (const id of [x.de, ...String(x.a ?? "").split(",")]) if (ids.has(id) && !(ACTIVITE.get(id) >= t)) ACTIVITE.set(id, t); }
+  for (const a of AGENTS) a.enCours = occupe(a);
+}
+/** au travail : une tâche « en cours », ou une activité depuis moins de 10 minutes */
+const auTravail = (a) => !!a.enCours || Date.now() - (ACTIVITE.get(a.id) ?? 0) < DIX_MIN;
+const auBureau = (a) => !a.chemin.length && a.ici.s === a.chezLui.s;
+// messages pour Lucas gardés de côté tant que leur agent n'est pas arrivé au bureau (clé du journal → { x, a, depuis })
+const retenus = new Map(), cleJ = (x) => x.date + x.de + x.texte;
+let derniereImage = 0; // la 3D tourne-t-elle ? (onglet caché, téléphone en veille… : on n'attend pas l'agent)
+const troisD = () => !document.hidden && performance.now() - derniereImage < 2000;
 // ce que Lucas a déjà vu (gardé dans ce navigateur)
 const lu = (() => { try { return JSON.parse(localStorage.getItem("adsmove-qg-lu") || "{}"); } catch { return {}; } })();
 const garder = () => { try { localStorage.setItem("adsmove-qg-lu", JSON.stringify(lu)); } catch {} };
 /** le fil d'un agent : ses messages et ceux de Lucas, ses demandes, et ses étapes de travail */
 // la discussion ne montre que ce qui s'adresse à Lucas : le travail interne (tâches, rapports entre agents) reste dans l'onglet Tâches
-const fil = (a) => ETAT.journal.filter((x) => (x.de === a.id && x.a === "lucas" && x.type !== "tache" && x.type !== "rapport") || (x.de === "lucas" && x.a === a.id && x.type !== "coche"));
+const fil = (a) => ETAT.journal.filter((x) => (x.de === a.id && x.a === "lucas" && x.type !== "tache" && x.type !== "rapport" && !retenus.has(cleJ(x))) || (x.de === "lucas" && x.a === a.id && x.type !== "coche"));
 const pourLucas = (x) => x.de !== "lucas" && x.a === "lucas" && x.type !== "tache" && x.type !== "rapport";
 /** une question ou une demande est réglée si Lucas a répondu (même en attente de lecture par Max) */
 const repondu = (q) => ETAT.journal.some((x) => x.de === "lucas" && x.id === q.id && x.a === q.de && (x.type === "reponse" || x.type === "fichier"));
-const ouvertes = () => [...dernier("question"), ...dernier("demande")].filter((q) => q.a === "lucas" && q.etat === "ouverte" && !repondu(q)).sort((a, b) => quand(a) - quand(b));
+const ouvertes = () => [...dernier("question"), ...dernier("demande")].filter((q) => q.a === "lucas" && q.etat === "ouverte" && !repondu(q) && !(retenus.size && ETAT.journal.some((x) => x.type === q.type && x.id === q.id && x.de === q.de && retenus.has(cleJ(x))))).sort((a, b) => quand(a) - quand(b));
 /** l'état des cases du plan : la dernière coche (agent ou Lucas) gagne */
 function recalculer() {
   const c = {}; for (const x of ETAT.journal) if (x.type === "coche") c[x.id] = x;
   for (const ph of ETAT.plan.phases) for (const e of ph.etapes) { const x = c[`${ph.id}/${e.id}`]; e.fait = !!(x && x.fait !== false); e.par = x?.de; e.date = x?.date; }
-  majBadges?.();
+  majActivite(); majBadges?.();
 }
 const phaseActive = () => ETAT.plan.phases.find((p) => p.etapes.some((e) => !e.fait)) ?? ETAT.plan.phases.at(-1);
 const aToi = () => ouvertes().length + phaseActive().etapes.filter((e) => e.qui === "lucas" && !e.fait).length;
@@ -148,39 +166,51 @@ function partir(a, L, s, etatRoute, etatArrivee) {
   pris.delete(de.s); pris.add(s); Object.assign(a, { chemin: pts, etat: etatRoute, apres: etatArrivee, ici: { L, s } });
 }
 const libre = (L) => { const l = L.spots.filter((s) => !pris.has(s)); return l[Math.floor(Math.random() * l.length)] || L.spots[0]; };
+/** du travail arrive alors que l'agent est dehors : « Je vais au bureau et je travaille », et il y file */
+function appeler(a) {
+  if (a.appele || auBureau(a)) return;
+  a.appele = true; a.parole.visible = true;
+  if (a.ici.s === a.chezLui.s) return; // déjà en route vers son bureau
+  if (a.chemin.length) a.rappel = true; // il finit son pas en cours, puis repart vers le bureau
+  else partir(a, a.chezLui.L, a.chezLui.s, "va au bureau", "travaille");
+}
+/** l'agent est à son bureau : ses messages gardés de côté s'affichent */
+function liberer(a) {
+  let n = 0;
+  for (const [k, r] of retenus) if (!a || r.a === a) { retenus.delete(k); n++; if (!(ouvert === r.a && vueA === "conv" && !P.hidden && $("#fil"))) notifier(r.x); }
+  if (!n) return; majBadges(); rafraichirVue(); if (ouvert?.obj && vueA === "conv" && !P.hidden && $("#fil")) marquerLu(ouvert);
+}
 function arrive(a) {
   a.etat = a.apres; a.obj.rotation.y = a.ici.s.rot; a.obj.position.y = 0.22 + (a.ici.s.y || 0);
+  if (a.ici.s === a.chezLui.s) { a.appele = a.rappel = false; a.parole.visible = false; a.etat = "travaille"; liberer(a); }
+  else if (a.rappel) { a.rappel = false; return partir(a, a.chezLui.L, a.chezLui.s, "va au bureau", "travaille"); }
   if (a.etat === "consulte le cerveau") a.minuteur = 5 + Math.random() * 4;
-  if (a.etat === "en pause") a.minuteur = occupe(a) ? 0 : 10 + Math.random() * 14;
-  if (a.etat === "travaille") a.minuteur = occupe(a) ? 30 : 12 + Math.random() * 20;
+  if (a.etat === "en pause") a.minuteur = auTravail(a) ? 0 : 10 + Math.random() * 14;
+  if (a.etat === "travaille") a.minuteur = auTravail(a) ? 5 : 12 + Math.random() * 20;
 }
 function vivre(a, dt, t) {
+  if (auTravail(a) && !a.appele && !auBureau(a)) appeler(a);
   const o = a.obj, w = a.chemin[0];
   if (w) {
-    const d = w.v.clone().sub(o.position); d.y = 0; const L = d.length(), pas = 3.3 * dt;
+    const d = w.v.clone().sub(o.position); d.y = 0; const L = d.length(), pas = (a.appele ? 5 : 3.3) * dt;
     if (L <= pas) { o.position.x = w.v.x; o.position.z = w.v.z; a.chemin.shift(); if (!a.chemin.length) return arrive(a); }
     else { d.multiplyScalar(pas / L); o.position.add(d); const cap = Math.atan2(d.x, d.z); o.rotation.y += ((((cap - o.rotation.y) % 6.283) + 9.425) % 6.283 - Math.PI) * Math.min(1, dt * 9); o.position.y += (w.v.y - o.position.y) * Math.min(1, dt * 8); }
     return o.pose("marche", t, a.phase);
   }
   o.pose(a.etat === "travaille" ? "tape" : a.etat === "consulte le cerveau" ? "lit" : a.ici.s.mode === "assis" ? "assis" : "debout", t, a.phase);
-  const chezSoi = a.ici.s === a.chezLui.s;
-  // au travail : au bureau tout de suite ; il ne le quitte qu'après 10 minutes sans rien (ni tâche, ni message)
-  if (occupe(a)) { a.dernier = Date.now(); if (!chezSoi) a.minuteur = 0; }
-  else if (a.etat === "travaille" && chezSoi) {
-    const j = ETAT.journal.filter((x) => x.de === a.id).reduce((m, x) => Math.max(m, +quand(x)), 0);
-    a.dernier = Math.max(a.dernier ?? 0, j);
-    if (Date.now() - a.dernier < 600000) { a.minuteur = Math.max(a.minuteur, 5); return; }
-  }
   if ((a.minuteur -= dt) > 0) return;
-  if (occupe(a)) { if (chezSoi) { a.etat = "travaille"; a.minuteur = 30; } else partir(a, a.chezLui.L, a.chezLui.s, "retourne à son poste", "travaille"); return; }
+  const chezSoi = a.ici.s === a.chezLui.s;
+  if (auTravail(a)) { if (chezSoi) { a.etat = "travaille"; a.minuteur = 5; } else appeler(a); return; } // au travail : il ne quitte pas son bureau
   if (a.etat === "travaille") Math.random() < 0.5 ? partir(a, ville.C, libre(ville.C), "va relire le cerveau", "consulte le cerveau") : partir(a, cafe, libre(cafe), "va en pause", "en pause");
   else partir(a, a.chezLui.L, a.chezLui.s, "retourne à son poste", "travaille");
 }
 /** où est l'agent, en mots */
 function lieu(a) {
   const t = tacheEnCours(a);
+  if (a.appele) return "va au bureau pour travailler";
   if (a.chemin.length) return a.ici.s === a.chezLui.s ? "rejoint son bureau" : a.ici.L === cafe ? "va en pause" : "va relire le cerveau";
   if (t) return `travaille : ${t.texte}`;
+  if (auTravail(a) && a.ici.s === a.chezLui.s) return "à son bureau, au travail";
   return a.ici.s === a.chezLui.s ? "à son bureau, disponible" : a.ici.L === cafe ? "en pause, disponible" : "relit le cerveau, disponible";
 }
 
@@ -410,11 +440,15 @@ async function rafraichir() {
     const e = await charger(), sig = `${e.journal.length}|${e.journal.at(-1)?.date}|${e.notes.length}|${maxOccupe}|${(e.courriers ?? []).map((c) => c.id + c.etat + (c.erreur ?? "")).join(",")}`;
     if (sig === signature) return; // rien de neuf : on ne touche pas à l'écran
     signature = sig; ETAT.journal = e.journal; ETAT.notes = e.notes; ETAT.plan = e.plan; ETAT.courriers = e.courriers ?? []; recalculer();
-    for (const x of ETAT.journal) { const k = x.date + x.de + x.texte; if (!vus.has(k)) { vus.add(k); const a = agentDe(x.de); if (a && pourLucas(x) && !(ouvert === a && vueA === "conv" && !P.hidden && $("#fil"))) notifier(x); } }
+    for (const x of ETAT.journal) { const k = cleJ(x); if (!vus.has(k)) { vus.add(k); const a = agentDe(x.de); if (!a || !pourLucas(x)) continue;
+      if (troisD() && !auBureau(a)) { retenus.set(k, { x, a, depuis: Date.now() }); appeler(a); continue; } // il répond une fois arrivé au bureau
+      if (!(ouvert === a && vueA === "conv" && !P.hidden && $("#fil"))) notifier(x); } }
     majBadges(); rafraichirVue(); if (ouvert?.obj && vueA === "conv" && !P.hidden && $("#fil")) marquerLu(ouvert);
   } catch {}
 }
 setInterval(rafraichir, LOCAL ? 2000 : 20000); addEventListener("focus", rafraichir);
+// filet de sécurité : un message gardé de côté s'affiche quand même si la 3D s'arrête (onglet caché, veille) ou au bout de 2 minutes
+setInterval(() => { const L = new Set([...retenus.values()].filter((r) => auBureau(r.a) || !troisD() || Date.now() - r.depuis > 120000).map((r) => r.a)); L.forEach(liberer); }, 1000);
 // au chargement : les non-lus en notification (les 3 plus récents)
 setTimeout(() => AGENTS.flatMap((a) => fil(a).filter((x) => pourLucas(x) && (!lu[a.id] || quand(x) > new Date(lu[a.id])))).sort((a, b) => quand(a) - quand(b)).slice(-3).forEach(notifier), 1200);
 function fichePole(p) {
@@ -422,7 +456,7 @@ function fichePole(p) {
   const liste = p.cafe ? ici : A;
   ouvrir(`${tete(p.vide ? "Terrain" : "Pôle")}<h2>${esc(p.nom)}</h2><p class="lead">${esc(p.role)}</p>
     ${p.vide ? `<div class="vide-b"><b>Terrain à bâtir</b>Dis à Max quel pôle créer ici : il construit le bâtiment et y installe l'équipe.</div>`
-      : `<h3>${p.cafe ? "Ici maintenant" : "Équipe"}</h3>${liste.length ? `<div class="liste">${liste.map((a) => `<button type="button" data-act="agent" data-id="${a.id}" style="--c:${a.p.couleur}"><i class="pt"></i><span><b>${esc(a.nom)}${a.manager ? " · manager" : ""}</b><small>${esc(a.titre)}</small></span><em>${occupe(a) ? "au travail" : "disponible"}</em></button>`).join("")}</div>` : `<div class="vide-b">Personne pour l'instant.</div>`}`}`);
+      : `<h3>${p.cafe ? "Ici maintenant" : "Équipe"}</h3>${liste.length ? `<div class="liste">${liste.map((a) => `<button type="button" data-act="agent" data-id="${a.id}" style="--c:${a.p.couleur}"><i class="pt"></i><span><b>${esc(a.nom)}${a.manager ? " · manager" : ""}</b><small>${esc(a.titre)}</small></span><em>${auTravail(a) ? "au travail" : "disponible"}</em></button>`).join("")}</div>` : `<div class="vide-b">Personne pour l'instant.</div>`}`}`);
   suivi = null; viser(p.lot.centre, 34);
 }
 function panneauTaches() {
@@ -525,7 +559,7 @@ function taille() { const w = innerWidth, h = innerHeight; rendu.setSize(w, h, f
 addEventListener("resize", taille); taille();
 const horloge = new THREE.Clock(), decal = new THREE.Vector3(); let compteVu = "";
 function boucle() {
-  const dt = Math.min(horloge.getDelta(), 0.05), t = horloge.elapsedTime;
+  const dt = Math.min(horloge.getDelta(), 0.05), t = horloge.elapsedTime; derniereImage = performance.now();
   if (!calme) { noyau.rotation.y = t * 0.35; noyau.rotation.x = t * 0.18; cage.rotation.y = -t * 0.12; noyau.position.y = cage.position.y = 2.9 + Math.sin(t * 1.1) * 0.12; }
   for (const a of AGENTS) vivre(a, dt, t);
   ville.circuler(dt, AGENTS); clavier(dt);
@@ -536,11 +570,11 @@ function boucle() {
   // on reste dans le périmètre de la ville, sans jamais changer l'angle de vue : la caméra suit le même décalage que son point de visée
   { const c = ctrl.target, r = Math.hypot(c.x, c.z), k = r > ville.R ? ville.R / r : 1; decal.set(c.x * k - c.x, (vol ? c.y : 0.8) - c.y, c.z * k - c.z); if (decal.lengthSq() > 1e-8) { c.add(decal); cam.position.add(decal); } }
   const cible = vise ?? (ouvert?.obj ? ouvert : null); halo.visible = !!cible; if (cible) { halo.position.set(cible.obj.position.x, cible.obj.position.y + 0.025, cible.obj.position.z); halo.scale.setScalar(vise ? 1.15 + Math.sin(t * 5) * 0.08 : 1); }
-  const actifs = AGENTS.filter(occupe).length, txt = `${AGENTS.length} agents · ${actifs} au travail`;
+  const actifs = AGENTS.filter(auTravail).length, txt = `${AGENTS.length} agents · ${actifs} au travail`;
   if (txt !== compteVu) { $("#compte").textContent = compteVu = txt; if (ouvert?.cafe) fichePole(ouvert); }
   if (ouvert?.obj) { const e = $("#etat-a"), v = `${ouvert.titre} · ${lieu(ouvert)}`; if (e && e.textContent !== v) e.textContent = v; }
   if (compo) compo.render(); else rendu.render(scene, cam);
   requestAnimationFrame(boucle);
 }
 boucle();
-window.__qg = { AGENTS, partir, ville, cam, ctrl, libre, cafe, pas: (n) => { let t = horloge.elapsedTime; for (let i = 0; i < n; i++) { t += 0.05; for (const a of AGENTS) vivre(a, 0.05, t); ville.circuler(0.05, AGENTS); } } };
+window.__qg = { AGENTS, ETAT, partir, ville, cam, ctrl, libre, cafe, retenus, auTravail, auBureau, appeler, rafraichir, recalculer, pas: (n) => { let t = horloge.elapsedTime; for (let i = 0; i < n; i++) { t += 0.05; for (const a of AGENTS) vivre(a, 0.05, t); ville.circuler(0.05, AGENTS); } } };

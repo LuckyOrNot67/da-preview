@@ -44,6 +44,16 @@ export function etiquette(lignes, fond, taille = 1, texte = "#FFFFFF", contour =
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true })); s.scale.set((w / H) * taille, taille, 1); s.renderOrder = 10; return s;
 }
+/** bulle de parole (bande dessinée) au-dessus d'un agent : texte foncé sur fond clair, petite pointe en bas */
+export function bulleParole(texte, taille = 0.5) {
+  const c = document.createElement("canvas"), g = c.getContext("2d"), H = 120, P = 26; g.font = "700 48px Inter, sans-serif";
+  const w = Math.ceil(g.measureText(texte).width) + 80; c.width = w; c.height = H + P;
+  g.fillStyle = "#F4F4F2"; g.beginPath(); g.roundRect(4, 4, w - 8, H - 8, 40); g.fill();
+  g.beginPath(); g.moveTo(w / 2 - 22, H - 6); g.lineTo(w / 2, H + P - 4); g.lineTo(w / 2 + 22, H - 6); g.closePath(); g.fill();
+  g.fillStyle = "#0B0B0D"; g.font = "700 48px Inter, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(texte, w / 2, H / 2 + 2);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true })); s.scale.set((w / (H + P)) * taille, taille, 1); s.center.set(0.5, 0); s.renderOrder = 11; return s;
+}
 /** enseigne : texte clair sur fond noir, liseré à la couleur du pôle */
 export const enseigne = (txt, accent, w = 512, h = 96) => tex(w, h, (g) => { g.fillStyle = "#0B0B0D"; g.fillRect(0, 0, w, h); g.fillStyle = accent; g.fillRect(0, h - 10, w, 10); g.fillStyle = "#F4F4F2"; g.font = `800 ${h * 0.5}px 'Inter Tight', sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt.toUpperCase(), w / 2, h / 2 - 4); });
 let graine = 11; export const alea = () => { graine = (graine * 1664525 + 1013904223) % 4294967296; return graine / 4294967296; };

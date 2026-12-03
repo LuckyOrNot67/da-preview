@@ -2,6 +2,8 @@
 
 Chaque décision de Lucas, datée. La plus récente en haut. Un agent ne revient pas sur une décision notée ici.
 
+- 2026-12-03 : règle du bureau (QG) : un agent qui travaille est toujours au bureau. À une demande, il répond d'abord « je vais au bureau et je travaille », puis n'envoie ses réponses qu'une fois arrivé. Il ne quitte le bureau qu'après 10 minutes sans travail ni réponse. Confié à Sam (Technique).
+- 2026-12-03 : e-mail : Lucas ne valide pas global@adsmove.be tant qu'on n'est pas sûr que l'envoi depuis les alias marche chez Hostinger. Vérification confiée à Malo, puis explication simple à Lucas.
 - 2026-12-03 : hébergement du site : on **reste sur GitHub Pages** pour l'instant. Cloudflare peut-être plus tard (pas encore sûr).
 - 2026-12-03 : le site n'est **pas** hébergé chez Hostinger (Hostinger = domaine adsmove.be + e-mails seulement). Où l'héberger : à confirmer par Lucas (piste proposée : GitHub Pages, gratuit, déjà en place, avec adsmove.be pointé dessus).
 - 2026-12-03 : infos légales (nom officiel, forme, adresse, n° d'entreprise, TVA, IBAN) : pas avant ~2 semaines (réponse de Lucas à Iris). Les X restent dans les modèles en attendant. Rappel au 2026-12-17.

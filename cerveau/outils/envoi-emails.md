@@ -32,4 +32,38 @@ security add-generic-password -s adsmove-smtp -a global@adsmove.be -w
 Sans toucher à la vraie boîte : lancer un faux serveur (`python3 -m aiosmtpd -n -l localhost:1025`) puis
 `ADSMOVE_SMTP_TEST=localhost:1025 python3 outils/local.py`. L'e-mail est reçu par le faux serveur, pas envoyé.
 
+## Ce qui est vérifié (Malo, 2026-12-03)
+
+**Sources en ligne : PAS vérifiées aujourd'hui.** L'accès au web (recherche et lecture de pages) a été refusé à Malo pendant cette mission.
+Rien ci-dessous ne vient donc d'une source lue ce jour. Pages à relire dès que l'accès web est ouvert :
+- Hostinger, alias : https://support.hostinger.com/en/articles/1583295-how-to-create-an-email-alias-at-hostinger
+- Hostinger, réglages IMAP/SMTP : https://support.hostinger.com/en/articles/1575756-how-to-get-email-account-configuration-details-for-hostinger-email
+- Gmail, « Envoyer en tant que » : https://support.google.com/mail/answer/22370
+- Gmail, « Consulter d'autres comptes » (POP, Gmailify) : https://support.google.com/mail/answer/21289
+
+| Point | État | Ce qu'on croit (à confirmer) |
+|---|---|---|
+| Alias sur une boîte Hostinger | pas confirmé | Oui, créés dans hPanel ; nombre max selon le forfait : X |
+| Envoyer depuis un alias (webmail Hostinger) | pas confirmé | Probable |
+| Envoyer depuis un alias via smtp.hostinger.com connecté avec la boîte principale | pas confirmé | Probable (l'alias appartient à la boîte) ; risque : refus ou expéditeur réécrit |
+| Gmail « Envoyer en tant que » via SMTP Hostinger + « répondre depuis l'adresse qui a reçu le message » | pas confirmé | Réglage Gmail connu, toujours proposé à notre connaissance |
+| Réception dans Gmail | pas confirmé | Utiliser le **transfert automatique Hostinger → Gmail**, pas le POP : Google a annoncé fin 2025 l'arrêt de « Consulter d'autres comptes » (POP) et de Gmailify dans Gmail en 2026 (date exacte : X) |
+
+**Code (`outils/courriers.py`), relu ligne à ligne (test automatique pas lancé : commande refusée pendant la mission) :**
+- connexion : `smtp.hostinger.com:465` chiffré, identifiant = `smtp_identifiant` (boîte principale), mot de passe lu dans le trousseau : OK ;
+- en-tête `From` = l'alias choisi : OK ; pas de `Reply-To` : pas nécessaire, la réponse du client va au `From`, donc à l'alias ;
+- copie cachée vers la boîte principale (pas d'en-tête Bcc) : OK ;
+- l'« enveloppe » (adresse technique de retour, visible seulement dans les détails techniques de l'e-mail) = boîte principale.
+  Si Lucas veut que `global@` n'apparaisse nulle part, on pourra mettre l'alias à la place, une fois le test 2 réussi ;
+- pas encore géré : répondre « dans le fil » depuis le QG (en-têtes `In-Reply-To` / `References`). Pour l'instant, les réponses dans le fil se font depuis Gmail.
+
+**Le test de 2 minutes (une fois la boîte et un alias `info@` créés), AVANT de bâtir le reste :**
+1. Webmail Hostinger : écrire depuis `info@` vers son Gmail perso. Dans Gmail, « Afficher l'original » : l'expéditeur est-il bien `info@` ?
+2. Depuis le QG (mode local) : un e-mail de test `info@` → Gmail perso. Même contrôle. Réussi = le QG marche avec les alias.
+3. Gmail : ajouter `info@` dans « Envoyer en tant que » (serveur smtp.hostinger.com, port 465, SSL, identifiant = boîte principale),
+   cocher « Répondre à partir de l'adresse à laquelle le message a été envoyé ». Envoyer un e-mail à `info@` depuis le Gmail perso, répondre : la réponse part-elle de `info@` ?
+
+**Plan B si un test échoue :** créer de vraies boîtes (une par adresse : `info@`, `factures@`…), chacune avec son mot de passe, chacune transférée vers Gmail.
+Coût : selon le forfait (souvent plusieurs boîtes incluses, nombre : X). Le QG suit : il faudra un mot de passe par adresse dans le trousseau (Malo adapte `courriers.py`).
+
 Voir aussi : [[ton-et-interdits]]
