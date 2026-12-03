@@ -1,15 +1,20 @@
-// QG adsmove · données de la maquette. Pour ajouter un pôle ou un agent : une ligne ici, la carte suit.
+// QG adsmove · données de la maquette. La ville est un quadrillage de terrains : pour ajouter un pôle, on lui donne un terrain libre.
 // Rien n'est encore branché : les agents ne travaillent pas pour de vrai, leur activité est simulée.
 
-// Six emplacements autour du cerveau (0 = à droite, puis dans le sens des aiguilles d'une montre).
+// Quadrillage : COLONNES × RANGS terrains. Pour agrandir la ville, augmenter ces deux nombres.
+export const COLONNES = 5, RANGS = 3;
+export const CERVEAU = [2, 1];
+
+// terrain : [colonne, rang] en partant du coin en haut à gauche.
 export const POLES = [
-  { id: "direction", nom: "Direction", couleur: "#F4F4F2", place: 4, role: "Reçoit vos missions et les répartit entre les pôles." },
-  { id: "prospection", nom: "Prospection", couleur: "#8B6CFF", place: 5, role: "Trouve et qualifie les annonceurs, prépare les e-mails que vous validez." },
-  { id: "identite", nom: "Identité", couleur: "#FF7A45", place: 0, role: "Logo, site, application, réseaux : garde l'image d'adsmove cohérente partout." },
-  { id: "cafe", nom: "Cafétéria", couleur: "#3DDC97", place: 2, role: "Les agents sans tâche attendent ici.", cafe: true },
-  { id: "libre1", nom: "Emplacement libre", couleur: "#55555C", place: 1, vide: true, role: "Prêt pour un futur pôle (facturation, conducteurs, poseurs…)." },
-  { id: "libre2", nom: "Emplacement libre", couleur: "#55555C", place: 3, vide: true, role: "Prêt pour un futur pôle." },
+  { id: "direction", nom: "Direction", couleur: "#F4F4F2", terrain: [2, 0], role: "Reçoit vos missions et les répartit entre les pôles." },
+  { id: "prospection", nom: "Prospection", couleur: "#8B6CFF", terrain: [1, 1], role: "Trouve et qualifie les annonceurs, prépare les e-mails que vous validez." },
+  { id: "identite", nom: "Identité", couleur: "#FF7A45", terrain: [3, 1], role: "Logo, site, application, réseaux : garde l'image d'adsmove cohérente partout." },
+  { id: "cafe", nom: "Cafétéria", couleur: "#3DDC97", terrain: [2, 2], role: "Les agents sans tâche attendent ici.", cafe: true },
+  ...[[1, 0], [3, 0], [0, 1], [4, 1], [4, 2]].map((t, i) => ({ id: "libre" + (i + 1), nom: "Terrain libre", couleur: "#6B6B71", terrain: t, vide: true, role: "Terrain à bâtir : prêt pour un futur pôle (facturation, conducteurs, poseurs…)." })),
 ];
+// le reste de la ville : parcs et parkings (décor)
+export const DECOR = [{ genre: "parc", terrain: [0, 0] }, { genre: "parking", terrain: [4, 0] }, { genre: "parking", terrain: [0, 2] }, { genre: "parc", terrain: [1, 2] }, { genre: "parc", terrain: [3, 2] }];
 
 export const AGENTS = [
   { id: "max", nom: "Max", pole: "direction", titre: "Chef d'orchestre", modele: "Opus 5.5",
