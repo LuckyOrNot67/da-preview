@@ -27,3 +27,5 @@ Chaque décision de Lucas, datée. La plus récente en haut. Un agent ne revient
 - Pas de limite au nombre d'e-mails par semaine. Chaque e-mail reste validé par Lucas avant envoi.
 - Les fichiers produits (posts, visuels…) sont rangés dans un dossier, et Lucas est prévenu quand ils sont prêts. C'est lui qui publie.
 - Prénoms des agents : libres.
+
+- 2026-12-03 : dépôt remis en public (le passage en privé était une erreur). Lucas ne passe plus par le chat : tout se fait dans le QG. Max relève le QG automatiquement toutes les heures, sur l'abonnement Claude Max.

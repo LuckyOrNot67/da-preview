@@ -37,14 +37,15 @@
 <div class="bulle" id="bulle" hidden></div>
 <div class="connexion" id="connexion" hidden><form id="cle-form" autocomplete="off">
   <span class="lg" role="img" aria-label="adsmove"></span>
-  <h2>Entrer au QG</h2>
-  <p>Le dépôt est privé : le QG lit et écrit avec ta clé GitHub. Elle reste seulement dans ce navigateur.</p>
+  <h2>Parler aux agents</h2>
+  <p>Pour envoyer un message, une réponse ou un fichier, le QG a besoin de ta clé GitHub. Une seule fois : elle reste seulement dans ce navigateur.</p>
   <ol><li>Ouvre <b>github.com → Settings → Developer settings → Fine-grained tokens → Generate new token</b>.</li>
   <li>Repository access : <b>Only select repositories → da-preview</b>.</li>
   <li>Permissions : <b>Contents → Read and write</b>. Génère, copie, colle ici.</li></ol>
   <input id="cle" type="password" placeholder="github_pat_…" required aria-label="Clé GitHub">
   <p class="rouge-t" id="cle-erreur" role="alert"></p>
-  <button type="submit" class="btn">Entrer</button>
+  <button type="submit" class="btn">Enregistrer la clé</button>
+  <button type="button" class="btn sec" id="cle-plus-tard">Plus tard</button>
 </form></div>
 <noscript>Activez JavaScript pour voir le QG.</noscript>
 <script type="module" src="qg.js"></script>

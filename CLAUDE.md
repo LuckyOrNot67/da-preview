@@ -45,13 +45,14 @@ Lucas travaille dans le QG, pas dans le chat. **Au début de chaque session** :
 ## Règles non négociables
 
 Voir `cerveau/regles/regles.md`. En bref : aucun envoi ni publication sans validation de Lucas ; ne rien inventer (inconnu = « X ») ;
-pas de GPS ; RGPD (pas de données de personnes dans le dépôt, même privé) ; aucun secret dans le dépôt ni dans le chat ;
+pas de GPS ; RGPD (pas de données de personnes dans ce dépôt public) ; aucun secret dans le dépôt ni dans le chat ;
 demander avant toute action irréversible ou tout achat ; jamais « partenaire Ayvens ».
 
 ## Technique
 
-- Dépôt **privé** `LuckyOrNot67/da-preview`. GitHub Pages ne marche plus (404) : hébergement prévu sur Cloudflare Pages (gratuit),
-  commande de build `mkdir -p public && cp -r site qg public/`, dossier de sortie `public` (seuls le site et le QG sont publiés, jamais les données).
+- Dépôt **public** `LuckyOrNot67/da-preview` (Lucas l'a repassé en public le 2026-12-03), publié par GitHub Pages depuis `main`.
+  Le QG se lit sans clé ; la clé GitHub de Lucas (dans son navigateur) ne sert qu'à envoyer.
+- Relève automatique : une tâche programmée relance Max dans cette session toutes les heures (h 20) pour traiter la boîte du QG.
 - Vérification locale : `python3 -m http.server 4400` à la racine, puis Playwright (Chromium déjà installé ;
   pour le QG en 3D : `--use-gl=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`).
 - Parties communes du site : `python3 outils/construire.py`. Infos entreprise : `outils/entreprise.json`. Points ouverts : `A_COMPLETER.md`.

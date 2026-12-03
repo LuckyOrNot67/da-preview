@@ -26,7 +26,7 @@ async function api(chemin, o = {}) {
   if (!r.ok) throw Object.assign(new Error(`GitHub ${r.status}`), { status: r.status });
   return r;
 }
-const lireTexte = async (chemin) => (!CLE && enLocal ? (await fetch(`../${chemin}?${Date.now()}`, { cache: "no-store" })).text() : (await api(chemin, { headers: { Accept: "application/vnd.github.raw+json" } })).text());
+const lireTexte = async (chemin) => (!CLE ? (await fetch(`../${chemin}?${Date.now()}`, { cache: "no-store" })).text() : (await api(chemin, { headers: { Accept: "application/vnd.github.raw+json" } })).text());
 const b64 = (octets) => { let t = ""; for (let i = 0; i < octets.length; i += 0x8000) t += String.fromCharCode(...octets.subarray(i, i + 0x8000)); return btoa(t); };
 const deposer = (chemin, octets, message) => api(chemin, { method: "PUT", body: JSON.stringify({ message, content: b64(octets) }) });
 const tampon = () => `${new Date().toISOString().replace(/[:.]/g, "-")}-${Math.random().toString(36).slice(2, 7)}`;
@@ -35,7 +35,7 @@ const envoyes = []; // ce que Lucas a envoyé depuis l'ouverture de la page (au 
 async function boiter(x) {
   x = { date: new Date().toISOString(), ...x, de: "lucas", en_attente: true };
   ETAT.journal.push(x); envoyes.push(x); recalculer();
-  if (!CLE) { infoBulle("Pas de clé GitHub : rien n'a été envoyé.", false); return x; }
+  if (!CLE) { await demanderCle("", true); if (!CLE) { ETAT.journal.splice(ETAT.journal.indexOf(x), 1); envoyes.splice(envoyes.indexOf(x), 1); recalculer(); throw new Error("pas de clé"); } }
   try { await deposer(`entreprise/boite/${tampon()}.json`, new TextEncoder().encode(JSON.stringify(x, null, 1)), `QG : ${x.type} de Lucas`); }
   catch (e) { ETAT.journal.splice(ETAT.journal.indexOf(x), 1); envoyes.splice(envoyes.indexOf(x), 1); recalculer(); infoBulle(`Envoi impossible (${e.message}). Vérifie ta connexion ou ta clé.`, false); throw e; }
   return x;
@@ -56,17 +56,18 @@ async function charger() {
   return e;
 }
 // pas de clé : on la demande (une seule fois, elle reste dans ce navigateur)
-function demanderCle(erreur) {
+function demanderCle(erreur, envoi) {
   return new Promise((ok) => {
     const d = $("#connexion"); d.hidden = false; $("#cle-erreur").textContent = erreur || ""; $("#cle").value = "";
-    $("#cle-form").onsubmit = (e) => { e.preventDefault(); CLE = $("#cle").value.trim(); try { localStorage.setItem("adsmove-qg-cle", CLE); } catch {} d.hidden = true; ok(); };
+    $("#cle-plus-tard").onclick = () => { d.hidden = true; ok(); };
+    $("#cle-form").onsubmit = (e) => { e.preventDefault(); CLE = $("#cle").value.trim(); try { localStorage.setItem("adsmove-qg-cle", CLE); } catch {} $("#deconnexion").hidden = !CLE; d.hidden = true; ok(); };
   });
 }
 let ETAT = null;
 while (!ETAT) {
-  if (!CLE && !enLocal) await demanderCle();
   try { ETAT = await charger(); } catch (e) { CLE = ""; try { localStorage.removeItem("adsmove-qg-cle"); } catch {} await demanderCle(e.status === 401 ? "Cette clé ne marche pas (expirée ou mal copiée)." : e.status === 404 ? "Cette clé n'a pas accès au dépôt da-preview." : "Impossible de joindre GitHub. Réessaie."); }
 }
+$("#deconnexion").hidden = !CLE;
 $("#deconnexion").addEventListener("click", () => { try { localStorage.removeItem("adsmove-qg-cle"); } catch {} location.reload(); });
 const POLES = [...ETAT.poles.map((p) => ({ ...p, terrain: PLAN[p.id] ?? LIBRES.shift() })), { ...CAFE, terrain: PLAN.cafe },
   ...LIBRES.map((t, i) => ({ id: "libre" + (i + 1), nom: "Terrain libre", couleur: "#6B6B71", terrain: t, vide: true, role: "Terrain à bâtir : prêt pour le prochain pôle (conducteurs, facturation…)." }))];
@@ -180,7 +181,7 @@ function fermer() { P.hidden = true; P.classList.remove("conv"); ouvert = null; 
 // ---------- Discussion ----------
 // Ce que Lucas écrit ici part dans le dépôt (entreprise/boite/). Les agents ne tournent que dans une session Claude :
 // Max lit la boîte au début de chaque session, répond et fait suivre. La réponse revient ici.
-const enAttente = `<time class="attente">envoyé · Max le lira à sa prochaine session</time>`;
+const enAttente = `<time class="attente">envoyé · Max passe toutes les heures (à h 20)</time>`;
 function formReponse(q) { return `<form class="repondre" data-q="${esc(q.id)}" data-a="${esc(q.de)}" autocomplete="off"><input name="r" maxlength="1000" placeholder="Ta réponse…" aria-label="Ta réponse">${q.type === "demande" ? `<label class="plus" title="Envoyer un fichier"><input type="file" name="f" hidden>+</label>` : ""}<button type="submit" aria-label="Envoyer">↑</button></form>`; }
 function carteQuestion(q, avecQui) {
   const a = agentDe(q.de), fini = repondu(q) || q.etat !== "ouverte";
@@ -192,14 +193,14 @@ function bulleHtml(x) {
   if (x.type === "message" || x.type === "rapport") return `<div class="msg agent">${x.type === "rapport" ? `<small class="de">Rapport de ${esc(nomDe(x.de))}</small>` : ""}<p>${esc(x.texte)}</p>${lien(x.fichier)}<time>${jourHeure(x.date)}</time></div>`;
   return `<div class="msg sys">${x.etat === "en cours" ? "Commence" : x.etat === "fait" ? "Terminé" : x.etat === "bloqué" ? "Bloqué" : esc(x.etat)} : ${esc(x.texte)} ${lien(x.fichier)} · ${jourHeure(x.date)}</div>`;
 }
-const filHtml = (a) => { const f = fil(a).map(bulleHtml).join(""); return f || `<div class="vide-b">Pas encore d'échange avec ${esc(a.nom)}. Écris-lui en dessous ou glisse un fichier : ${esc(a.nom)} le recevra à la prochaine session de travail.</div>`; };
+const filHtml = (a) => { const f = fil(a).map(bulleHtml).join(""); return f || `<div class="vide-b">Pas encore d'échange avec ${esc(a.nom)}. Écris-lui en dessous ou glisse un fichier : ${esc(a.nom)} le recevra à la prochaine relève de Max (toutes les heures).</div>`; };
 function marquerLu(a) { lu[a.id] = new Date().toISOString(); garder(); majBadges(); }
 function infoBulle(t, ok = true) { const n = document.createElement("div"); n.className = "notif info" + (ok ? "" : " rouge"); n.innerHTML = `<span><b>${ok ? "Envoyé" : "Oups"}</b><small>${esc(t)}</small></span>`; pile.prepend(n); setTimeout(() => { n.classList.add("part"); setTimeout(() => n.remove(), 400); }, 6000); }
 function rafraichirVue() {
   if (ouvert?.obj && vueA === "conv" && !P.hidden) { const f = $("#fil"), bas = f.scrollHeight - f.scrollTop - f.clientHeight < 40; f.innerHTML = filHtml(ouvert); if (bas) f.scrollTop = f.scrollHeight; }
   else if (vue === "plan") panneauPlan(); else if (vue === "taches") panneauTaches(); else if (vue === "messages") panneauMessages();
 }
-async function ecrireA(a, texte) { await boiter({ type: "message", a: a.id, texte }); rafraichirVue(); infoBulle(`${a.id === "max" ? "Max" : `Max transmettra à ${a.nom}`} à sa prochaine session de travail.`); }
+async function ecrireA(a, texte) { await boiter({ type: "message", a: a.id, texte }); rafraichirVue(); infoBulle(`${a.id === "max" ? "Max le lira" : `Max transmettra à ${a.nom}`} à sa prochaine relève (toutes les heures, à h 20).`); }
 async function fichiersA(a, liste, id) {
   for (const f of liste) { infoBulle(`Envoi de ${f.name}…`); try { const c = await envoyerFichier(f); if (c) await boiter({ type: "fichier", a: a.id, id, texte: f.name, fichier: c }); } catch {} }
   rafraichirVue();
@@ -253,7 +254,7 @@ function ficheAgent(a, sansVol, mode = "profil") {
       <div class="chat" style="--c:${a.p.couleur}"><div class="fil" id="fil">${filHtml(a)}</div>
         <form class="ecrire" id="ecrire" autocomplete="off"><div class="rang"><label class="plus" title="Envoyer des fichiers"><input type="file" id="fichiers" multiple hidden>+</label><input id="msg" maxlength="1000" placeholder="Écrire à ${esc(a.nom)}…" aria-label="Message"><button type="submit" aria-label="Envoyer">↑</button></div></form>
         <div class="depot">Dépose tes fichiers ici</div></div>
-      <p class="fine">${esc(a.nom)} reçoit ton message à la prochaine session de travail (quand tu ouvres Claude et dis « Max, au travail »).</p>`, true);
+      <p class="fine">${esc(a.nom)} reçoit ton message à la prochaine relève : Max passe toutes les heures (à h 20).</p>`, true);
     const f = $("#fil"); f.scrollTop = f.scrollHeight; if (matchMedia("(hover:hover)").matches) $("#msg").focus({ preventScroll: true });
     marquerLu(a);
   } else {
