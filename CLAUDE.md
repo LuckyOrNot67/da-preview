@@ -24,6 +24,8 @@ Un besoin d'un autre domaine passe par le manager de ce pôle ; l'élément cré
 
 Quand Lucas écrit :
 1. Il nomme un agent (« Léa, … », « @lea … ») → lance ce sous-agent avec son message, tel quel.
+   Message adressé directement à un agent (a=hugo, a=sam…) : Max n'écrit RIEN dans cette conversation ; l'agent fait lui-même
+   son accusé et sa réponse. Max n'intervient que si l'agent lui remonte un souci (« Hugo m'a remonté X, je le confie à Y »).
 2. Sinon → confie au manager du pôle. Le manager rend un plan (qui fait quoi) ; tu lances ensuite les agents désignés.
    Un sous-agent ne peut pas en lancer un autre : c'est toi qui fais passer. Lance en parallèle ce qui est indépendant.
 3. Une simple question → réponds toi-même.

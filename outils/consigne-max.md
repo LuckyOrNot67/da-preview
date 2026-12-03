@@ -22,3 +22,11 @@ Respecte cerveau/regles/regles.md : rien d'envoyé ni publié hors du dépôt sa
 Règle des bureaux (Lucas) : à toute demande, 1re réponse immédiate « je vais au bureau et je travaille » et ouvre une tâche
 (`qg.py ajouter --type tache --etat "en cours"`) pour que l'agent soit à son bureau dans le QG ; réponds ensuite avec le résultat.
 Ferme la tâche à la fin : il reste 10 min au bureau avant de pouvoir partir.
+Précision (Lucas, 2026-12-03) : le « je vais au bureau » (accusé de réception) s'affiche tout de suite, PENDANT que l'agent marche
+vers son bureau ; le QG le montre sans attendre et affiche « <Agent> va au bureau… » en bas de la conversation. Une fois arrivé et
+tant que la tâche est « en cours », le QG affiche « <Agent> travaille ». Le vrai résultat n'apparaît qu'une fois l'agent arrivé.
+Écris donc l'accusé dans les premiers mots (« je vais au bureau… ») et ouvre toujours la tâche « en cours » avant de répondre.
+
+Règle (Lucas, 2026-12-03) : quand Lucas parle DIRECTEMENT à un agent (message avec a=hugo, a=sam…), Max n'écrit RIEN dans cette
+conversation (pas de « Reçu, Hugo va au bureau ») : l'agent fait lui-même son accusé et sa réponse. Max n'y intervient que si
+l'agent lui remonte un souci, sous la forme « Hugo m'a remonté X, je le confie à Y ». Cela remplace l'étape 5 pour ces messages.

@@ -136,6 +136,7 @@ function majActivite() {
 const auTravail = (a) => !!a.enCours || Date.now() - (ACTIVITE.get(a.id) ?? 0) < DIX_MIN;
 const auBureau = (a) => !a.chemin.length && a.ici.s === a.chezLui.s;
 // messages pour Lucas gardés de côté tant que leur agent n'est pas arrivé au bureau (clé du journal → { x, a, depuis })
+const ACK = /je vais (au|à mon) bureau|bien re[çc]u/i; // l'accusé « je vais au bureau » s'affiche tout de suite, pendant que l'agent marche
 const retenus = new Map(), cleJ = (x) => x.date + x.de + x.texte;
 let derniereImage = 0; // la 3D tourne-t-elle ? (onglet caché, téléphone en veille… : on n'attend pas l'agent)
 const troisD = () => !document.hidden && performance.now() - derniereImage < 2000;
@@ -251,7 +252,10 @@ function bulleHtml(x) {
   if (x.type === "message" || x.type === "rapport") return `<div class="msg agent${x.type === "message" ? " glissable" : ""}" ${x.type === "message" ? `data-d="${esc(x.date)}"` : ""}>${x.type === "rapport" ? `<small class="de">Rapport de ${esc(nomDe(x.de))}</small>` : ""}${citeHtml(x)}<p>${esc(x.texte)}</p>${lien(x.fichier)}<time>${jourHeure(x.date)}</time></div>`;
   return `<div class="msg sys">${x.etat === "en cours" ? "Commence" : x.etat === "fait" ? "Terminé" : x.etat === "bloqué" ? "Bloqué" : esc(x.etat)} : ${esc(x.texte)} ${lien(x.fichier)} · ${jourHeure(x.date)}</div>`;
 }
-const filHtml = (a) => { const f = fil(a).map(bulleHtml).join("") + (maxOccupe && maxPour.includes(a.id) ? `<div class="msg sys ecrit">${esc(a.nom)} travaille sur ton message…</div>` : ""); return f || `<div class="vide-b">Pas encore d'échange avec ${esc(a.nom)}. Écris-lui en dessous ou glisse un fichier : ${esc(a.nom)} le recevra tout de suite.</div>`; };
+// en bas de la conversation : « X va au bureau… » pendant qu'il marche, puis « X travaille » une fois à son bureau
+const statut = (a) => { const bosse = a.enCours || (maxOccupe && maxPour.includes(a.id)); if (!bosse) return ""; return auBureau(a) ? "travaille" : "va"; };
+const statutHtml = (a) => { const e = statut(a); return e ? `<div class="msg sys ecrit">${esc(a.nom)} ${e === "va" ? "va au bureau…" : "travaille"}</div>` : ""; };
+const filHtml = (a) => { const f = fil(a).map(bulleHtml).join("") + statutHtml(a); return f || `<div class="vide-b">Pas encore d'échange avec ${esc(a.nom)}. Écris-lui en dessous ou glisse un fichier : ${esc(a.nom)} le recevra tout de suite.</div>`; };
 function marquerLu(a) { lu[a.id] = new Date().toISOString(); garder(); majBadges(); }
 function infoBulle(t, ok = true) { const n = document.createElement("div"); n.className = "notif info" + (ok ? "" : " rouge"); n.innerHTML = `<span><b>${ok ? "Envoyé" : "Oups"}</b><small>${esc(t)}</small></span>`; pile.prepend(n); setTimeout(() => { n.classList.add("part"); setTimeout(() => n.remove(), 400); }, 6000); }
 // la mise à jour automatique ne doit jamais effacer ce que Lucas est en train d'écrire
@@ -441,13 +445,15 @@ async function rafraichir() {
     if (sig === signature) return; // rien de neuf : on ne touche pas à l'écran
     signature = sig; ETAT.journal = e.journal; ETAT.notes = e.notes; ETAT.plan = e.plan; ETAT.courriers = e.courriers ?? []; recalculer();
     for (const x of ETAT.journal) { const k = cleJ(x); if (!vus.has(k)) { vus.add(k); const a = agentDe(x.de); if (!a || !pourLucas(x)) continue;
-      if (troisD() && !auBureau(a)) { retenus.set(k, { x, a, depuis: Date.now() }); appeler(a); continue; } // il répond une fois arrivé au bureau
+      if (troisD() && !auBureau(a) && !ACK.test(x.texte)) { retenus.set(k, { x, a, depuis: Date.now() }); appeler(a); continue; } // il répond une fois arrivé au bureau
       if (!(ouvert === a && vueA === "conv" && !P.hidden && $("#fil"))) notifier(x); } }
     majBadges(); rafraichirVue(); if (ouvert?.obj && vueA === "conv" && !P.hidden && $("#fil")) marquerLu(ouvert);
   } catch {}
 }
 setInterval(rafraichir, LOCAL ? 2000 : 20000); addEventListener("focus", rafraichir);
 // filet de sécurité : un message gardé de côté s'affiche quand même si la 3D s'arrête (onglet caché, veille) ou au bout de 2 minutes
+let sigStatut = "";
+setInterval(() => { const sg = ouvert?.obj ? ouvert.id + statut(ouvert) : ""; if (sg !== sigStatut) { sigStatut = sg; rafraichirVue(); } }, 500);
 setInterval(() => { const L = new Set([...retenus.values()].filter((r) => auBureau(r.a) || !troisD() || Date.now() - r.depuis > 120000).map((r) => r.a)); L.forEach(liberer); }, 1000);
 // au chargement : les non-lus en notification (les 3 plus récents)
 setTimeout(() => AGENTS.flatMap((a) => fil(a).filter((x) => pourLucas(x) && (!lu[a.id] || quand(x) > new Date(lu[a.id])))).sort((a, b) => quand(a) - quand(b)).slice(-3).forEach(notifier), 1200);
