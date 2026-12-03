@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-03T17:36:14+01:00",
+ "maj": "2026-12-03T18:20:24+01:00",
  "poles": [
   {
    "id": "direction",
@@ -2280,6 +2280,32 @@
    "de": "malo",
    "a": "lucas",
    "texte": "Tu as raison : je suis déjà là, donc je réponds direct. L'accusé « je vais au bureau » ne sera dit que si je n'ai ni tâche en cours ni message depuis plus de 10 min. C'est rangé dans la règle pour tous les agents."
+  },
+  {
+   "date": "2026-12-03T17:37:37+01:00",
+   "type": "question",
+   "de": "malo",
+   "a": "lucas",
+   "id": "git-rebase-bloque",
+   "etat": "ouverte",
+   "texte": "La sauvegarde sur GitHub est bloquée depuis tout à l'heure (5 sauvegardes en attente, rien n'est perdu). Pour la débloquer, colle cette ligne dans le Terminal : cd ~/adsmove && GIT_EDITOR=true git rebase --continue && bash outils/publier.sh \"Malo : déblocage\" — puis dis-moi ce qui s'affiche.",
+   "pourquoi": "Je n'ai pas le droit de lancer cette commande moi-même depuis le QG."
+  },
+  {
+   "date": "2026-12-03T17:19:55.827Z",
+   "type": "message",
+   "a": "malo",
+   "texte": "je colle ça dans le terminal alors ? \"cd ~/adsmove && GIT_EDITOR=true git rebase --continue && bash outils/publier.sh \"Malo : déblocage\"\"",
+   "de": "lucas",
+   "en_attente": true,
+   "a_traiter": true
+  },
+  {
+   "date": "2026-12-03T18:20:15+01:00",
+   "type": "message",
+   "de": "malo",
+   "a": "lucas",
+   "texte": "Presque : j'ai vérifié, il manque un petit bout. Git refuserait à cause de 2 fichiers du QG pas encore rangés. Colle plutôt celle-ci (tout sur une ligne) : cd ~/adsmove && git add -A && GIT_EDITOR=true git rebase --continue && bash outils/publier.sh \"Malo : déblocage\" — puis dis-moi ce qui s'affiche. Rien n'est perdu."
   }
  ],
  "courriers": []
