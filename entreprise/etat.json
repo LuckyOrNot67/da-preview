@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-03T07:01:20+01:00",
+ "maj": "2026-12-03T07:02:18+01:00",
  "poles": [
   {
    "id": "direction",
@@ -270,6 +270,15 @@
     "fichiers-de-marque.md"
    ],
    "t": "# Journal de Iris\n\nCe que Iris a appris et fait, le plus récent en haut.\n\n## 2026-12-03 · État des lieux de l'identité\n- Fait : livrables/identite/2026-12-03-etat-des-lieux/etat-des-lieux.md ; inventaire [[fichiers-de-marque]] refait.\n- Appris : le logo existe en SVG vectorisé (export Illustrator FR, calques « Calque_1 ») : suffisant pour tout décliner, le .ai n'est pas bloquant.\n- Appris : la charte v1 (da-adsmove/, 8 nov.) ne correspond plus au site (picto, polices, jaune). La vérité, c'est site/site.css + site/img/logo/.\n- Appris : variante de logo « ov » prête mais désactivée (data-ov=\"non\") : décision de Lucas.\n- Appris : tous les visuels sont IA ; des bases de voitures détourées avec masques existent (assets/).\n- Priorité n°1 choisie : kit de vente annonceur (maquette « votre marque sur une voiture » + plaquette PDF). Avant : kit logo + charte courte.\n- Demandé à Lucas : coordonnées, cahier des charges du poseur, photos d'une vraie voiture, portrait (hors dépôt).\n- Prochain : kit logo dès que Lucas choisit « o » ou « ov ».\n\n\n## 2026-12-03 : plan de l'identité\n- Lucas veut finir l'identité avant la prospection, et tout suivre dans le QG. Plan en 25 étapes dans entreprise/plan.json (phase identite).\n- Plaquette et maquettes de prospects sortent de l'identité : elles relèvent du kit de vente (phase prospection).\n- Coordonnées découpées en questions simples (une idée chacune) : Lucas répond mieux comme ça.\n- Portrait et photos de voiture : « plus tard ».\n"
+  },
+  {
+   "f": "journal-nino.md",
+   "chemin": "cerveau/agents/journal-nino.md",
+   "cat": "agents",
+   "liens": [
+    "offre.md"
+   ],
+   "t": "# Journal de Nino\n\nCe que Nino a appris et fait, le plus récent en haut.\n\n## 2026-12-03 : kit réseaux\n- Fait : livrables/identite/2026-12-03-kit-reseaux/ (profil 1080 et 400, bannière LinkedIn 1128x191 et 2256x382, bios.md). Rien publié.\n- Méthode : picto.svg blanc cassé sur noir #0B0B0D, titre en Inter Tight ExtraBold majuscules, rendu par Chrome (aucune image IA, aucun coût).\n- Appris : Instagram n'a pas de bannière. La bannière LinkedIn de page entreprise fait 1128x191 et la photo de profil recouvre le bas gauche.\n- Texte repris du site (« Votre marque, en circulation. ») et de [[offre]] : aucun client ni chiffre.\n- Ouvert : site, e-mail et adresse encore « X » (voir plan, étapes de Lucas).\n"
   },
   {
    "f": "decisions.md",
@@ -566,7 +575,9 @@
       "id": "kit-reseaux",
       "texte": "Préparer la photo de profil, la bannière et la bio pour LinkedIn et Instagram",
       "qui": "nino",
-      "fait": false
+      "fait": true,
+      "par": "nino",
+      "date": "2026-12-03T07:02:06+01:00"
      },
      {
       "id": "creer-reseaux",
@@ -1020,6 +1031,78 @@
    "de": "tom",
    "a": "max",
    "texte": "Je démarre : icônes du site puis contrôle de la charte (demande d'Iris)."
+  },
+  {
+   "date": "2026-12-03T07:01:26+01:00",
+   "type": "tache",
+   "de": "nino",
+   "id": "kit-reseaux",
+   "etat": "en cours",
+   "texte": "Kit réseaux : photo de profil, bannière et bio LinkedIn + Instagram"
+  },
+  {
+   "date": "2026-12-03T07:01:26+01:00",
+   "type": "rapport",
+   "de": "nino",
+   "a": "iris",
+   "texte": "Pris en charge : kit réseaux (profil, bannière, bio LinkedIn et Instagram). Fichiers dans livrables/identite/2026-12-03-kit-reseaux/. Rien n'est publié."
+  },
+  {
+   "date": "2026-12-03T07:01:26+01:00",
+   "type": "rapport",
+   "de": "nino",
+   "a": "max",
+   "texte": "Pris en charge : kit réseaux (profil, bannière, bio LinkedIn et Instagram), à la demande d'Iris."
+  },
+  {
+   "date": "2026-12-03T07:02:06+01:00",
+   "type": "tache",
+   "de": "nino",
+   "id": "kit-reseaux",
+   "etat": "fait",
+   "texte": "Kit réseaux prêt : photo de profil, bannière LinkedIn, bios LinkedIn et Instagram. Rien n'est publié.",
+   "fichier": "livrables/identite/2026-12-03-kit-reseaux"
+  },
+  {
+   "date": "2026-12-03T07:02:06+01:00",
+   "type": "rapport",
+   "de": "nino",
+   "a": "iris",
+   "texte": "Kit réseaux terminé dans livrables/identite/2026-12-03-kit-reseaux (profil 1080/400, bannière LinkedIn 1128x191 + 2x, bios.md). Étape kit-reseaux cochée. Reste X : site, contact, adresse."
+  },
+  {
+   "date": "2026-12-03T07:02:06+01:00",
+   "type": "rapport",
+   "de": "nino",
+   "a": "max",
+   "texte": "Kit réseaux terminé dans livrables/identite/2026-12-03-kit-reseaux. Rien publié. Prochaine étape pour Lucas : créer-reseaux."
+  },
+  {
+   "date": "2026-12-03T07:02:06+01:00",
+   "type": "coche",
+   "de": "nino",
+   "id": "identite/kit-reseaux",
+   "fait": true
+  },
+  {
+   "date": "2026-12-03T07:02:18+01:00",
+   "type": "question",
+   "de": "nino",
+   "a": "lucas",
+   "id": "q-insta-nom",
+   "etat": "ouverte",
+   "texte": "Le nom « adsmove » te va pour Instagram ? (sinon je propose « adsmove.be »)",
+   "pourquoi": "Pour la bio et la photo de profil que j'ai préparées."
+  },
+  {
+   "date": "2026-12-03T07:02:18+01:00",
+   "type": "question",
+   "de": "nino",
+   "a": "lucas",
+   "id": "q-bio-site",
+   "etat": "ouverte",
+   "texte": "Dans les bios, je mets l'adresse adsmove.be même si le site n'est pas encore en ligne ?",
+   "pourquoi": "Sinon je laisse vide jusqu'à la mise en ligne."
   }
  ]
 }

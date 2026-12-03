@@ -51,7 +51,12 @@ def tete(R, titre, desc):
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="fr_BE">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="{R}img/logo/picto.svg" type="image/svg+xml">
+<link rel="icon" href="{R}img/icones/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="{R}img/icones/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="shortcut icon" href="{R}img/icones/favicon.ico">
+<link rel="apple-touch-icon" href="{R}img/icones/apple-touch-icon.png">
+<link rel="manifest" href="{R}manifest.webmanifest">
+<meta name="theme-color" content="#0B0B0D">
 <link rel="preload" href="{R}fonts/intertight-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{R}fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{R}fonts/polices.css">
