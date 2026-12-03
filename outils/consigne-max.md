@@ -26,6 +26,9 @@ Précision (Lucas, 2026-12-03) : le « je vais au bureau » (accusé de récepti
 vers son bureau ; le QG le montre sans attendre et affiche « <Agent> va au bureau… » en bas de la conversation. Une fois arrivé et
 tant que la tâche est « en cours », le QG affiche « <Agent> travaille ». Le vrai résultat n'apparaît qu'une fois l'agent arrivé.
 Écris donc l'accusé dans les premiers mots (« je vais au bureau… ») et ouvre toujours la tâche « en cours » avant de répondre.
+Précision (Lucas, 2026-12-03) : l'accusé « je vais au bureau » n'est dit QUE si l'agent n'est pas déjà au bureau (aucune tâche en cours et
+aucun message de lui depuis plus de 10 min). Si la conversation continue (tâche en cours, ou fermée / dernier message depuis moins de 10 min),
+l'agent est encore là : il répond directement, sans accusé. Il ouvre quand même une tâche « en cours » s'il travaille.
 
 Règle (Lucas, 2026-12-03) : quand Lucas parle DIRECTEMENT à un agent (message avec a=hugo, a=sam…), Max n'écrit RIEN dans cette
 conversation (pas de « Reçu, Hugo va au bureau ») : l'agent fait lui-même son accusé et sa réponse. Max n'y intervient que si

@@ -137,6 +137,8 @@ const auTravail = (a) => !!a.enCours || Date.now() - (ACTIVITE.get(a.id) ?? 0) <
 const auBureau = (a) => !a.chemin.length && a.ici.s === a.chezLui.s;
 // messages pour Lucas gardés de côté tant que leur agent n'est pas arrivé au bureau (clé du journal → { x, a, depuis })
 const ACK = /je vais (au|à mon) bureau|bien re[çc]u/i; // l'accusé « je vais au bureau » s'affiche tout de suite, pendant que l'agent marche
+/** l'agent était déjà « au bureau » quand il écrit x : tâche en cours, ou autre trace de lui dans les 10 min avant (tâche fermée, message…) → son message s'affiche tout de suite */
+const dejaAuBureau = (a, x) => { const t = +quand(x); return a.enCours || ETAT.journal.some((y) => y !== x && y.de === a.id && +quand(y) <= t && t - +quand(y) < DIX_MIN); };
 const retenus = new Map(), cleJ = (x) => x.date + x.de + x.texte;
 let derniereImage = 0; // la 3D tourne-t-elle ? (onglet caché, téléphone en veille… : on n'attend pas l'agent)
 const troisD = () => !document.hidden && performance.now() - derniereImage < 2000;
@@ -445,7 +447,7 @@ async function rafraichir() {
     if (sig === signature) return; // rien de neuf : on ne touche pas à l'écran
     signature = sig; ETAT.journal = e.journal; ETAT.notes = e.notes; ETAT.plan = e.plan; ETAT.courriers = e.courriers ?? []; recalculer();
     for (const x of ETAT.journal) { const k = cleJ(x); if (!vus.has(k)) { vus.add(k); const a = agentDe(x.de); if (!a || !pourLucas(x)) continue;
-      if (troisD() && !auBureau(a) && !ACK.test(x.texte)) { retenus.set(k, { x, a, depuis: Date.now() }); appeler(a); continue; } // il répond une fois arrivé au bureau
+      if (troisD() && !auBureau(a) && !dejaAuBureau(a, x) && !ACK.test(x.texte)) { retenus.set(k, { x, a, depuis: Date.now() }); appeler(a); continue; } // il répond une fois arrivé au bureau
       if (!(ouvert === a && vueA === "conv" && !P.hidden && $("#fil"))) notifier(x); } }
     majBadges(); rafraichirVue(); if (ouvert?.obj && vueA === "conv" && !P.hidden && $("#fil")) marquerLu(ouvert);
   } catch {}

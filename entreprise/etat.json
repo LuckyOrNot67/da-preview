@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-03T17:28:16+01:00",
+ "maj": "2026-12-03T17:36:14+01:00",
  "poles": [
   {
    "id": "direction",
@@ -369,7 +369,7 @@
     "qg.md",
     "rappels.md"
    ],
-   "t": "# Décisions\n\nChaque décision de Lucas, datée. La plus récente en haut. Un agent ne revient pas sur une décision notée ici.\n\n- 2026-12-03 : prix : **pas encore de prix définitif**. Les prix du site restent indicatifs ; aucun prix ferme dans un e-mail (X) tant que Lucas ne l'a pas fixé.\n- 2026-12-03 : cibles de départ de la prospection = **chauffeurs de taxi, particuliers, et agences/entreprises qui ont des voitures en leasing (une flotte)**.\n  Remplace la proposition de Hugo (PME avec camionnettes en n°1). Voir [[cible]].\n- 2026-12-03 : règle du bureau (QG) : un agent qui travaille est toujours au bureau. À une demande, il répond d'abord « je vais au bureau et je travaille », puis n'envoie ses réponses qu'une fois arrivé. Il ne quitte le bureau qu'après 10 minutes sans travail ni réponse. Confié à Sam (Technique).\n- 2026-12-03 : e-mail : Lucas ne valide pas global@adsmove.be tant qu'on n'est pas sûr que l'envoi depuis les alias marche chez Hostinger. Vérification confiée à Malo, puis explication simple à Lucas.\n- 2026-12-03 : hébergement du site : on **reste sur GitHub Pages** pour l'instant. Cloudflare peut-être plus tard (pas encore sûr).\n- 2026-12-03 : le site n'est **pas** hébergé chez Hostinger (Hostinger = domaine adsmove.be + e-mails seulement). Où l'héberger : à confirmer par Lucas (piste proposée : GitHub Pages, gratuit, déjà en place, avec adsmove.be pointé dessus).\n- 2026-12-03 : infos légales (nom officiel, forme, adresse, n° d'entreprise, TVA, IBAN) : pas avant ~2 semaines (réponse de Lucas à Iris). Les X restent dans les modèles en attendant. Rappel au 2026-12-17.\n\n## 2026-12-03 (suite, réponses de Lucas)\n- Le dépôt GitHub est maintenant **privé**. Le site et le QG doivent être hébergés ailleurs que GitHub Pages (voir [[qg]]).\n- On travaille **dans le QG** : les questions de Max et des agents, les réponses de Lucas, les fichiers et le plan de suivi se font là-bas, pas dans le chat.\n- Ordre de travail : 1. Identité, 2. Prospection, 3. Suivi commercial, 4. Conducteurs. On ne passe à l'étape suivante qu'une fois la précédente cochée.\n  La prospection (lot d'entreprises, kit de vente) attend que l'identité soit faite.\n- Logo officiel : le « o » normal. La variante « ov » (o et v liés) est abandonnée.\n- Prix d'habillage d'un véhicule client : à travailler au cas par cas, pas forcément ceux du site. Une camionnette n'a pas le même prix qu'une voiture.\n- Lucas a déjà un imprimeur-poseur (délai : disponible tout le temps). Ses prix ne sont pas encore connus.\n- Zone : peu importe.\n- Les deux contacts chauds sont des particuliers.\n- E-mail : hébergé chez Hostinger, domaine adsmove.be. E-mail de contact = l'adresse pro adsmove de Lucas (adresse exacte : X). Téléphone de contact = celui de Lucas (numéro : X).\n- Lucas peut faire des photos d'une vraie voiture, plus tard. Il crée lui-même la page LinkedIn et le compte Instagram quand il le faut.\n\n## 2026-12-03\n- Les agents tournent uniquement sur l'abonnement Claude Max de Lucas. Jamais de clé API, jamais de crédit prépayé.\n  Plus tard, d'autres agents pourront tourner sur d'autres abonnements (ChatGPT, Gemini) : pas maintenant.\n- Premiers pôles : Identité, Prospection, Suivi commercial. Conducteurs : plus tard (aucun conducteur pour l'instant). Facturation : à la main par Lucas.\n- Chaque pôle a un manager qui répartit le travail. On peut parler directement à un agent ; il fait alors un rapport à son manager et à Max.\n- Le cerveau est tenu par les agents (Lucas ne l'édite pas). Pas d'Obsidian.\n- Tout reste dans le dépôt GitHub actuel (da-preview) pour l'instant, même public : aucune donnée client à ce jour.\n- Zone de prospection : toute la Belgique.\n- Pas de CRM existant : adsmove en crée un (voir [[crm]]).\n- Pas de limite au nombre d'e-mails par semaine. Chaque e-mail reste validé par Lucas avant envoi.\n- Les fichiers produits (posts, visuels…) sont rangés dans un dossier, et Lucas est prévenu quand ils sont prêts. C'est lui qui publie.\n- Prénoms des agents : libres.\n\n- 2026-12-03 : dépôt remis en public (le passage en privé était une erreur). Lucas ne passe plus par le chat : tout se fait dans le QG. Max relève le QG automatiquement toutes les heures, sur l'abonnement Claude Max.\n- 2026-12-03 : e-mail : une boîte principale qui reçoit tout, et des alias (info@, factures@, info-conducteur@…) qui arrivent dedans. Le nom de la boîte principale n'est pas encore choisi (adresse globale ou prénom). Téléphone pas encore fixé. Entreprise déposée dans environ 2 semaines.\n- 2026-12-03 : rappels : ceux pour Lucas sont donnés quand il écrit (le jour J ou après) ; ceux des agents (relances…) sont programmés à l'heure. Voir [[rappels]].\n- 2026-12-03 : e-mail (précision) : domaine adsmove.be acheté chez Hostinger. Idée de Lucas : boîte principale type global@adsmove.be (nom pas encore figé, jamais vu des clients) + alias (info@…). Exigence : un e-mail reçu sur un alias reçoit une réponse envoyée depuis ce même alias (piste : boîte branchée sur Gmail/Apple Mail avec les alias en « adresse d'envoi »), à tester une fois la boîte créée. Envoi direct par Max : pas maintenant, Lucas valide et envoie ; plus tard, possible dépôt de brouillons dans sa boîte (aucun mot de passe dans le dépôt).\n- 2026-12-03 : téléphone : pas de numéro pour l'instant. Le site et les modèles n'affichent pas de téléphone (ou « X ») en attendant. La réponse « alias » (q-alias) est la même que q-email, déjà traitée.\n- 2026-12-03 : poseur : il veut recevoir un **BAT** (bon à tirer) = le projet en photo (véhicule avec le covering) + des infos en plus si besoin. Cotes, fond perdu et format de fichier exacts : X (à lui demander seulement si besoin).\n- 2026-12-03 : les 2 contacts chauds = de futurs conducteurs (CRM conducteurs, pas annonceurs).\n- 2026-12-03 : Instagram : nom « adsmove » OK si disponible (sinon « adsmove.be »). Bios : on met adsmove.be même avant la mise en ligne du site.\n- 2026-12-03 : IBAN : à ajouter plus tard (X sur les devis en attendant). Validité du devis : 30 jours (cadre légal).\n- 2026-12-03 : paiement : pas encore tranché. Pistes de Lucas : (a) acompte au premier mois puis paiement mensuel ; (b) 3 tranches : validation du projet, juste avant la pose, ~80 % de la campagne (pour la dépose). X sur le devis en attendant.\n- 2026-12-03 : e-mail (organisation) : Lucas veut tout recevoir dans Gmail et pouvoir répondre depuis chaque alias. Plan proposé : boîte principale global@adsmove.be chez Hostinger (à confirmer, q-boite-principale), alias créés dans hPanel, transfert automatique vers Gmail + « Envoyer en tant que » (SMTP Hostinger) pour chaque alias. Max n'a pas accès à Gmail.\n- 2026-12-03 : envoi des e-mails : Lucas veut voir dans le QG les e-mails préparés et cliquer « OK » pour que Max les envoie à sa place. Ce clic vaut validation. Envoi uniquement en mode local, depuis son Mac (SMTP Hostinger, mot de passe dans le trousseau macOS, jamais dans le dépôt), copie dans sa boîte. Construction confiée à Zoé, avec « glisser vers la droite pour répondre » dans le QG.\n- 2026-12-03 : « chacun son métier ». Chaque agent ne fait que son domaine ; un besoin hors domaine passe par le manager du pôle concerné, qui fait créer l'élément et le range dans le cerveau. Création du pôle **Technique** (Axel manager, Sam = QG, Malo = outils et automatisations). Le QG et l'envoi des e-mails passent de Zoé au pôle Technique ; Zoé garde l'application. Voir [[organisation]].\n- 2026-12-03 : e-mail : Lucas veut être SÛR avant de valider global@adsmove.be (risque : alias refusés = bloqué). Rien n'est validé avant un test réel (e-mail d'essai vers lui depuis un alias). Voir [[email]].\n- 2026-12-03 : Max ne traite JAMAIS lui-même un projet, un bug ou une tâche : il dispatche à l'agent compétent, qui répond lui-même à Lucas. Un sujet hors domaine est renvoyé au bon pôle. Pas d'agent pour un domaine → Max le crée, le forme, puis lui confie la tâche. Voir [[organisation]].\n- 2026-12-03 : règle des bureaux (QG) : un agent qui travaille est TOUJOURS à son bureau ; il ne part qu'après 10 min sans travail ni message. À une demande, 1re réponse « je vais au bureau et je travaille », puis il répond une fois arrivé.\n- 2026-12-03 : règle du bureau, précisée par Lucas (tous les agents) : (1) « je vais au bureau » s'affiche pendant que l'agent est dehors et marche vers son bureau, pas une fois arrivé ; (2) une fois au bureau, tant que sa tâche est « en cours », le bas de la conversation affiche « <Agent> travaille » (ex. « Hugo travaille »). Fait par Sam : qg/qg.js + outils/consigne-max.md.\n- 2026-12-03 : quand Lucas parle directement à un agent (ex. Hugo), Max n'écrit RIEN dans cette conversation : l'agent fait lui-même son accusé (« je vais au bureau… ») et sa réponse. Max n'y intervient que si l'agent lui remonte un souci, sous la forme « Hugo m'a remonté X, je le confie à Y ». Voir [[organisation]].\n"
+   "t": "# Décisions\n\nChaque décision de Lucas, datée. La plus récente en haut. Un agent ne revient pas sur une décision notée ici.\n\n- 2026-12-03 : prix : **pas encore de prix définitif**. Les prix du site restent indicatifs ; aucun prix ferme dans un e-mail (X) tant que Lucas ne l'a pas fixé.\n- 2026-12-03 : cibles de départ de la prospection = **chauffeurs de taxi, particuliers, et agences/entreprises qui ont des voitures en leasing (une flotte)**.\n  Remplace la proposition de Hugo (PME avec camionnettes en n°1). Voir [[cible]].\n- 2026-12-03 : règle du bureau (QG) : un agent qui travaille est toujours au bureau. À une demande, il répond d'abord « je vais au bureau et je travaille », puis n'envoie ses réponses qu'une fois arrivé. Il ne quitte le bureau qu'après 10 minutes sans travail ni réponse. Confié à Sam (Technique).\n- 2026-12-03 : e-mail : Lucas ne valide pas global@adsmove.be tant qu'on n'est pas sûr que l'envoi depuis les alias marche chez Hostinger. Vérification confiée à Malo, puis explication simple à Lucas.\n- 2026-12-03 : hébergement du site : on **reste sur GitHub Pages** pour l'instant. Cloudflare peut-être plus tard (pas encore sûr).\n- 2026-12-03 : le site n'est **pas** hébergé chez Hostinger (Hostinger = domaine adsmove.be + e-mails seulement). Où l'héberger : à confirmer par Lucas (piste proposée : GitHub Pages, gratuit, déjà en place, avec adsmove.be pointé dessus).\n- 2026-12-03 : infos légales (nom officiel, forme, adresse, n° d'entreprise, TVA, IBAN) : pas avant ~2 semaines (réponse de Lucas à Iris). Les X restent dans les modèles en attendant. Rappel au 2026-12-17.\n\n## 2026-12-03 (suite, réponses de Lucas)\n- Le dépôt GitHub est maintenant **privé**. Le site et le QG doivent être hébergés ailleurs que GitHub Pages (voir [[qg]]).\n- On travaille **dans le QG** : les questions de Max et des agents, les réponses de Lucas, les fichiers et le plan de suivi se font là-bas, pas dans le chat.\n- Ordre de travail : 1. Identité, 2. Prospection, 3. Suivi commercial, 4. Conducteurs. On ne passe à l'étape suivante qu'une fois la précédente cochée.\n  La prospection (lot d'entreprises, kit de vente) attend que l'identité soit faite.\n- Logo officiel : le « o » normal. La variante « ov » (o et v liés) est abandonnée.\n- Prix d'habillage d'un véhicule client : à travailler au cas par cas, pas forcément ceux du site. Une camionnette n'a pas le même prix qu'une voiture.\n- Lucas a déjà un imprimeur-poseur (délai : disponible tout le temps). Ses prix ne sont pas encore connus.\n- Zone : peu importe.\n- Les deux contacts chauds sont des particuliers.\n- E-mail : hébergé chez Hostinger, domaine adsmove.be. E-mail de contact = l'adresse pro adsmove de Lucas (adresse exacte : X). Téléphone de contact = celui de Lucas (numéro : X).\n- Lucas peut faire des photos d'une vraie voiture, plus tard. Il crée lui-même la page LinkedIn et le compte Instagram quand il le faut.\n\n## 2026-12-03\n- Les agents tournent uniquement sur l'abonnement Claude Max de Lucas. Jamais de clé API, jamais de crédit prépayé.\n  Plus tard, d'autres agents pourront tourner sur d'autres abonnements (ChatGPT, Gemini) : pas maintenant.\n- Premiers pôles : Identité, Prospection, Suivi commercial. Conducteurs : plus tard (aucun conducteur pour l'instant). Facturation : à la main par Lucas.\n- Chaque pôle a un manager qui répartit le travail. On peut parler directement à un agent ; il fait alors un rapport à son manager et à Max.\n- Le cerveau est tenu par les agents (Lucas ne l'édite pas). Pas d'Obsidian.\n- Tout reste dans le dépôt GitHub actuel (da-preview) pour l'instant, même public : aucune donnée client à ce jour.\n- Zone de prospection : toute la Belgique.\n- Pas de CRM existant : adsmove en crée un (voir [[crm]]).\n- Pas de limite au nombre d'e-mails par semaine. Chaque e-mail reste validé par Lucas avant envoi.\n- Les fichiers produits (posts, visuels…) sont rangés dans un dossier, et Lucas est prévenu quand ils sont prêts. C'est lui qui publie.\n- Prénoms des agents : libres.\n\n- 2026-12-03 : dépôt remis en public (le passage en privé était une erreur). Lucas ne passe plus par le chat : tout se fait dans le QG. Max relève le QG automatiquement toutes les heures, sur l'abonnement Claude Max.\n- 2026-12-03 : e-mail : une boîte principale qui reçoit tout, et des alias (info@, factures@, info-conducteur@…) qui arrivent dedans. Le nom de la boîte principale n'est pas encore choisi (adresse globale ou prénom). Téléphone pas encore fixé. Entreprise déposée dans environ 2 semaines.\n- 2026-12-03 : rappels : ceux pour Lucas sont donnés quand il écrit (le jour J ou après) ; ceux des agents (relances…) sont programmés à l'heure. Voir [[rappels]].\n- 2026-12-03 : e-mail (précision) : domaine adsmove.be acheté chez Hostinger. Idée de Lucas : boîte principale type global@adsmove.be (nom pas encore figé, jamais vu des clients) + alias (info@…). Exigence : un e-mail reçu sur un alias reçoit une réponse envoyée depuis ce même alias (piste : boîte branchée sur Gmail/Apple Mail avec les alias en « adresse d'envoi »), à tester une fois la boîte créée. Envoi direct par Max : pas maintenant, Lucas valide et envoie ; plus tard, possible dépôt de brouillons dans sa boîte (aucun mot de passe dans le dépôt).\n- 2026-12-03 : téléphone : pas de numéro pour l'instant. Le site et les modèles n'affichent pas de téléphone (ou « X ») en attendant. La réponse « alias » (q-alias) est la même que q-email, déjà traitée.\n- 2026-12-03 : poseur : il veut recevoir un **BAT** (bon à tirer) = le projet en photo (véhicule avec le covering) + des infos en plus si besoin. Cotes, fond perdu et format de fichier exacts : X (à lui demander seulement si besoin).\n- 2026-12-03 : les 2 contacts chauds = de futurs conducteurs (CRM conducteurs, pas annonceurs).\n- 2026-12-03 : Instagram : nom « adsmove » OK si disponible (sinon « adsmove.be »). Bios : on met adsmove.be même avant la mise en ligne du site.\n- 2026-12-03 : IBAN : à ajouter plus tard (X sur les devis en attendant). Validité du devis : 30 jours (cadre légal).\n- 2026-12-03 : paiement : pas encore tranché. Pistes de Lucas : (a) acompte au premier mois puis paiement mensuel ; (b) 3 tranches : validation du projet, juste avant la pose, ~80 % de la campagne (pour la dépose). X sur le devis en attendant.\n- 2026-12-03 : e-mail (organisation) : Lucas veut tout recevoir dans Gmail et pouvoir répondre depuis chaque alias. Plan proposé : boîte principale global@adsmove.be chez Hostinger (à confirmer, q-boite-principale), alias créés dans hPanel, transfert automatique vers Gmail + « Envoyer en tant que » (SMTP Hostinger) pour chaque alias. Max n'a pas accès à Gmail.\n- 2026-12-03 : envoi des e-mails : Lucas veut voir dans le QG les e-mails préparés et cliquer « OK » pour que Max les envoie à sa place. Ce clic vaut validation. Envoi uniquement en mode local, depuis son Mac (SMTP Hostinger, mot de passe dans le trousseau macOS, jamais dans le dépôt), copie dans sa boîte. Construction confiée à Zoé, avec « glisser vers la droite pour répondre » dans le QG.\n- 2026-12-03 : « chacun son métier ». Chaque agent ne fait que son domaine ; un besoin hors domaine passe par le manager du pôle concerné, qui fait créer l'élément et le range dans le cerveau. Création du pôle **Technique** (Axel manager, Sam = QG, Malo = outils et automatisations). Le QG et l'envoi des e-mails passent de Zoé au pôle Technique ; Zoé garde l'application. Voir [[organisation]].\n- 2026-12-03 : e-mail : Lucas veut être SÛR avant de valider global@adsmove.be (risque : alias refusés = bloqué). Rien n'est validé avant un test réel (e-mail d'essai vers lui depuis un alias). Voir [[email]].\n- 2026-12-03 : Max ne traite JAMAIS lui-même un projet, un bug ou une tâche : il dispatche à l'agent compétent, qui répond lui-même à Lucas. Un sujet hors domaine est renvoyé au bon pôle. Pas d'agent pour un domaine → Max le crée, le forme, puis lui confie la tâche. Voir [[organisation]].\n- 2026-12-03 : règle des bureaux (QG) : un agent qui travaille est TOUJOURS à son bureau ; il ne part qu'après 10 min sans travail ni message. À une demande, 1re réponse « je vais au bureau et je travaille », puis il répond une fois arrivé.\n- 2026-12-03 : règle du bureau, précisée par Lucas (tous les agents) : (1) « je vais au bureau » s'affiche pendant que l'agent est dehors et marche vers son bureau, pas une fois arrivé ; (2) une fois au bureau, tant que sa tâche est « en cours », le bas de la conversation affiche « <Agent> travaille » (ex. « Hugo travaille »). Fait par Sam : qg/qg.js + outils/consigne-max.md.\n- 2026-12-03 : quand Lucas parle directement à un agent (ex. Hugo), Max n'écrit RIEN dans cette conversation : l'agent fait lui-même son accusé (« je vais au bureau… ») et sa réponse. Max n'y intervient que si l'agent lui remonte un souci, sous la forme « Hugo m'a remonté X, je le confie à Y ». Voir [[organisation]].\n- 2026-12-03 : règle du bureau, précisée par Lucas (tous les agents) : l'accusé « je vais au bureau… » n'est dit que si l'agent n'est pas déjà au bureau (pas de tâche en cours et pas de message de lui depuis plus de 10 min). Tant que la conversation continue, il est encore là : il répond directement, sans accusé. (Malo)\n"
   },
   {
    "f": "fichiers-de-marque.md",
@@ -2177,6 +2177,109 @@
    "texte": "ok merci !",
    "de": "lucas",
    "en_attente": true
+  },
+  {
+   "date": "2026-12-03T17:29:25+01:00",
+   "type": "question",
+   "de": "malo",
+   "a": "lucas",
+   "id": "reparer-sauvegarde",
+   "etat": "ouverte",
+   "texte": "La sauvegarde sur GitHub est bloquée : une ancienne mise à jour git est restée à moitié finie. Rien n'est perdu. Je peux la réparer (3 commandes, sans rien écraser en ligne) : tu me donnes le feu vert ?",
+   "pourquoi": "Sans ça, plus rien ne part sur GitHub, et mes commandes git demandent ton accord."
+  },
+  {
+   "date": "2026-12-03T16:29:09.081Z",
+   "type": "message",
+   "a": "malo",
+   "texte": "je colle ça \"GIT_EDITOR=true git rebase --continue && bash outils/publier.sh \"Max : déblocage\"\"?",
+   "de": "lucas",
+   "en_attente": true
+  },
+  {
+   "date": "2026-12-03T17:29:43+01:00",
+   "type": "message",
+   "de": "malo",
+   "a": "lucas",
+   "texte": "Je vais au bureau et je regarde l'état du dépôt avant que tu colles quoi que ce soit."
+  },
+  {
+   "date": "2026-12-03T17:29:48+01:00",
+   "type": "tache",
+   "de": "malo",
+   "id": "deblocage-git",
+   "etat": "en cours",
+   "texte": "Débloquer le dépôt git (rebase en cours)"
+  },
+  {
+   "date": "2026-12-03T17:29:58+01:00",
+   "type": "message",
+   "de": "malo",
+   "a": "lucas",
+   "texte": "Pas tout à fait : ta commande va s'arrêter au premier pas, car deux fichiers du QG ont bougé et git refuse de continuer. Aucun conflit, rien de cassé. Colle plutôt ceci (une seule ligne) : git add entreprise/etat.json entreprise/journal.jsonl && git commit -qm 'Malo : déblocage' && GIT_EDITOR=true git rebase --continue && bash outils/publier.sh 'Malo : déblocage git'  — Je n'ai pas le droit de lancer git moi-même ici, donc c'est à toi de la coller."
+  },
+  {
+   "date": "2026-12-03T17:29:58+01:00",
+   "type": "tache",
+   "de": "malo",
+   "id": "deblocage-git",
+   "etat": "bloqué",
+   "texte": "Débloquer git : commande donnée à Lucas, mes droits git sont refusés",
+   "pourquoi": "git add/commit refusés dans mon environnement"
+  },
+  {
+   "date": "2026-12-03T16:30:27.467Z",
+   "type": "reponse",
+   "id": "reparer-sauvegarde",
+   "a": "malo",
+   "texte": "yes va y ! j'attend que tu me dise quoi faire si je dois faire un truc !!",
+   "de": "lucas",
+   "en_attente": true
+  },
+  {
+   "date": "2026-12-03T17:30:43+01:00",
+   "type": "message",
+   "de": "malo",
+   "a": "lucas",
+   "texte": "Je vais au bureau réparer la sauvegarde, je te dis ensuite si tu as quelque chose à faire."
+  },
+  {
+   "date": "2026-12-03T17:30:43+01:00",
+   "type": "tache",
+   "de": "malo",
+   "id": "deblocage-git",
+   "etat": "en cours",
+   "texte": "Réparer la sauvegarde git"
+  },
+  {
+   "date": "2026-12-03T17:30:50+01:00",
+   "type": "message",
+   "de": "malo",
+   "a": "lucas",
+   "texte": "Je n'ai pas pu réparer moi-même : mon bureau m'interdit d'enregistrer dans git. Tu as juste une chose à faire : ouvre le Terminal et colle ça : cd ~/adsmove && git add -A && git commit -m 'sauvegarde' ; GIT_EDITOR=true git rebase --continue && git status. C'est un rangement du dernier classement en cours, sans risque, rien n'est perdu. Dis-moi quand c'est fait."
+  },
+  {
+   "date": "2026-12-03T17:30:50+01:00",
+   "type": "tache",
+   "de": "malo",
+   "id": "deblocage-git",
+   "etat": "bloqué",
+   "texte": "Sauvegarde git : j'attends que Lucas colle la commande (je n'ai pas le droit de lancer git add)"
+  },
+  {
+   "date": "2026-12-03T16:34:30.007Z",
+   "type": "message",
+   "a": "malo",
+   "texte": "de + \"Je vais au bureau et je regarde l'état du dépôt avant que tu colles quoi que ce soit.\" tu me dis tt le temps ça avant un message alors que vu que on parle et que tu n'as pas eu de blanc de conversation pendant 10 minute tu es encore entrain de me parler donc voilà c'est logique",
+   "de": "lucas",
+   "en_attente": true
+  },
+  {
+   "date": "2026-12-03T17:34:59+01:00",
+   "type": "message",
+   "de": "malo",
+   "a": "lucas",
+   "texte": "Tu as raison : je suis déjà là, donc je réponds direct. L'accusé « je vais au bureau » ne sera dit que si je n'ai ni tâche en cours ni message depuis plus de 10 min. C'est rangé dans la règle pour tous les agents."
   }
  ],
  "courriers": []
