@@ -7,6 +7,7 @@ resume: Les erreurs déjà faites par l'équipe, pour ne pas les refaire (à lir
 Une ligne par erreur : date, qui, ce qui s'est passé, la bonne façon. Le détail reste dans la fiche de l'agent ([[max]], [[sam]]…).
 Chaque agent qui fait (ou voit) une erreur importante l'ajoute ici, en haut. Relire avant de dispatcher ou de commencer une tâche.
 
+- 2026-12-04 · Max : **6 décisions et des erreurs données par Lucas dans le chat jamais rangées** (retrouvées seulement par l'audit de Léo). Pour Lucas, c'est comme un employé qui oublie de rendre un travail pendant 2 semaines : inacceptable. Règle : **chaque décision, préférence ou erreur dite par Lucas est rangée dans le cerveau dans la même réponse, avant tout le reste** (archive du mois + `decisions.md`, ou `lucas.md`, ou `erreurs.md`). Rien ne reste « pour plus tard ». [[decisions]]
 - 2026-12-04 · Max : à la cafétéria, a dit « je regarde ta demande » puis « c'est envoyé » sans passer par son bureau. Incohérent : on ne dispatche pas sans son ordinateur. Il peut répondre d'où il est (« je pose mon café, je file au bureau »), mais dispatche depuis son bureau (tâche « en cours »). [[organisation]]
 - 2026-12-04 · Max : a écrit « il te répond ici ». Faux : « Je confie ça à X, il te prévient quand c'est bon ».
 - 2026-12-04 · Sam, Léo : tâches laissées « en cours » 17 et 46 min sans nouvelle ; Lucas ne savait pas si c'était cassé. Fermer sa tâche (fait, bloqué ou annulé) dès qu'on s'arrête. [[organisation]]
