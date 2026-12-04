@@ -80,22 +80,20 @@ h3 { font: 800 13px/1 var(--d); letter-spacing: 0.02em; text-transform: uppercas
 .legende i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 6px; }
 pre.note { white-space: pre-wrap; padding: 14px; border-radius: 14px; background: rgba(0, 0, 0, 0.35); font: 12.5px/1.55 ui-monospace, Menlo, monospace; color: #D8D8DC; }
 
-.mission { position: fixed; z-index: 5; left: 50%; bottom: 40px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; width: min(620px, calc(100vw - 28px)); padding: 8px; border-radius: 999px; background: var(--surf); box-shadow: inset 0 0 0 1px var(--edge), 0 20px 50px -20px rgba(0, 0, 0, 0.8); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.mission { position: fixed; z-index: 5; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; width: min(620px, calc(100vw - 28px)); padding: 8px; border-radius: 999px; background: var(--surf); box-shadow: inset 0 0 0 1px var(--edge), 0 20px 50px -20px rgba(0, 0, 0, 0.8); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
 .mission select { appearance: none; padding: 10px 14px; border-radius: 999px; border: 0; background: rgba(244, 244, 242, 0.08); font-weight: 700; }
 .mission select option { color: #000; }
 .mission input { padding-left: 16px; flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-size: 15px; }
 .mission input::placeholder { color: #6B6B71; }
 .mission button { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--fg); color: var(--bg); font-weight: 800; font-size: 18px; flex: none; }
-.aide { position: fixed; z-index: 4; left: 0; right: 0; bottom: 14px; text-align: center; font-size: 11.5px; color: #8A8A90; pointer-events: none; }
 .bulle { position: fixed; z-index: 7; padding: 6px 10px; border-radius: 10px; background: var(--fg); color: var(--bg); font-size: 12px; font-weight: 700; pointer-events: none; transform: translate(-50%, -140%); white-space: nowrap; }
 @media (max-width: 760px) {
-  .aide { display: none; }
   .barre { gap: 8px; padding: 0 10px; }
   .onglets { margin-left: 0; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
   .onglets button { white-space: nowrap; }
   .onglets button { padding: 8px 10px; font-size: 13px; }
-  .panneau { top: 76px; bottom: 100px; right: 8px; left: 8px; width: auto; }
-  .mission { bottom: 40px; }
+  .panneau { top: 76px; bottom: 84px; right: 8px; left: 8px; width: auto; }
+  .mission { bottom: 20px; }
 }
 
 /* discussion avec un agent */
@@ -124,7 +122,7 @@ pre.note { white-space: pre-wrap; padding: 14px; border-radius: 14px; background
 .pj span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 8px; background: rgba(125, 125, 135, 0.28); font-size: 12px; font-weight: 600; }
 .msg p + .pj { margin-top: 6px; }
 .pj button { font-size: 14px; line-height: 1; opacity: 0.7; }
-.ecrire { display: grid; gap: 8px; }
+.ecrire { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .rang { display: flex; align-items: center; gap: 6px; padding: 5px; border-radius: 999px; background: rgba(244, 244, 242, 0.1); box-shadow: inset 0 0 0 1.5px rgba(244, 244, 242, 0.22); }
 .rang:focus-within { box-shadow: inset 0 0 0 1.5px var(--fg); }
 .rang input:not([type=file]) { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-size: 14.5px; }
@@ -313,7 +311,7 @@ button.micro.refuse { opacity: 0.5; }
 .ville-menu .vide { color: var(--mut); }
 .ville-menu .vide i { background: none; box-shadow: inset 0 0 0 1.5px rgba(244, 244, 242, 0.3); }
 @media (max-width: 760px) {
-  .poles { top: auto; bottom: 104px; left: 8px; }
+  .poles { top: auto; bottom: 88px; left: 8px; }
   .ville-menu { top: auto; bottom: 46px; }
 }
 
@@ -390,3 +388,21 @@ button.micro.refuse { opacity: 0.5; }
 .mission { transition: opacity 0.25s ease; }
 body.barre-cachee .mission { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.2s ease, visibility 0s 0.2s; }
 @media (prefers-reduced-motion: reduce) { .mission, body.barre-cachee .mission { transition: none; } }
+
+/* nouvelle version du QG : deux flèches qui tournent doucement */
+.maj-bt { display: inline-grid; place-items: center; width: 32px; height: 32px; margin-left: auto; border-radius: 50%; background: rgba(61, 220, 151, 0.16); color: #3DDC97; cursor: pointer; flex: none; }
+.maj-bt[hidden] { display: none; }
+.maj-bt svg { animation: tourne 3.2s linear infinite; }
+.maj-bt + .voyants, .maj-bt + .voy-bt { margin-left: 6px; }
+@keyframes tourne { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .maj-bt svg { animation: none; } }
+/* échecs */
+.echecs { display: grid; gap: 8px; padding: 12px; border-radius: 16px; background: rgba(255, 92, 122, 0.07); box-shadow: inset 0 0 0 1px rgba(255, 92, 122, 0.3); }
+.echecs h3 { margin: 0; color: #FF5C7A; }
+.echec { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.echec > button:first-child { display: block; text-align: left; min-width: 0; }
+.echec b { display: block; font-size: 13px; overflow-wrap: anywhere; }
+.echec small { color: var(--mut); font-size: 11.5px; }
+.echec .relancer { padding: 7px 12px; border-radius: 999px; background: rgba(255, 92, 122, 0.2); color: #FF8AA0; font-size: 12px; font-weight: 700; cursor: pointer; }
+.echec .relancer:disabled { opacity: 0.6; cursor: default; }
+.echec .ok-r { font-size: 11.5px; color: var(--mut); }

@@ -22,8 +22,13 @@ RACINE = Path(__file__).resolve().parent.parent
 BOITE, RECUS = RACINE / "entreprise" / "boite", RACINE / "entreprise" / "recus"
 CONSIGNE = RACINE / "outils" / "consigne-max.md"
 PORT = int(os.environ.get("PORT", "4400"))
-OUTILS = ("Read,Write,Edit,Glob,Grep,Task,Agent,Bash(python3 outils/*),Bash(bash outils/*),"
-          "Bash(git status:*),Bash(git log:*),Bash(ls:*)")
+# Accès large des agents (décision de Lucas, 2026-12-04) : tout est permis SAUF les garde-fous ci-dessous.
+# Même liste dans .claude/settings.json. Jamais bypassPermissions. Le push GitHub, c'est publier.sh, lancé par ce script seulement.
+OUTILS = ("Read,Write,Edit,Glob,Grep,Task,Agent,Bash,WebFetch")
+INTERDIT = ("Bash(rm -rf:*),Bash(rm -fr:*),Bash(rm -r:*),Bash(rm -R:*),Bash(sudo:*),Bash(brew:*),"
+            "Bash(git push:*),Bash(git -C:*),Bash(git reset --hard:*),Bash(git clean:*),"
+            "Bash(pip:*),Bash(pip3:*),Bash(python3 -m pip:*),Bash(python -m pip:*),"
+            "Read(./.env*),Read(~/.ssh/**),Edit(.github/workflows/**)")
 
 TRACE = RACINE / "entreprise" / ".sauvegarde"  # heure de la dernière sauvegarde GitHub (non versionné)
 INTERVALLE = 3600  # sauvegarde complète sur GitHub toutes les heures tant que le QG tourne (et au démarrage, et au clic)
@@ -159,7 +164,8 @@ def max_travaille():
             env["GIT_TERMINAL_PROMPT"] = "0"  # git ne doit jamais bloquer en demandant un mot de passe
             try:
                 r = subprocess.run([CLAUDE, "-p", CONSIGNE.read_text(encoding="utf8").replace("{declencheur}", "QG local"),
-                                    "--model", "sonnet", "--output-format", "text", "--allowedTools", OUTILS],
+                                    "--model", "sonnet", "--output-format", "text", "--permission-mode", "acceptEdits",
+                                    "--allowedTools", OUTILS, "--disallowedTools", INTERDIT],
                                    cwd=RACINE, env=env, capture_output=True, text=True, timeout=3600)
                 journal("Max a fini." if r.returncode == 0 else f"Max a eu un problème : {r.stderr.strip()[-400:]}")
                 if r.stdout.strip():

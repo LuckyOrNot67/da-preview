@@ -159,7 +159,7 @@ const lu = (() => { try { return JSON.parse(localStorage.getItem("adsmove-qg-lu"
 const garder = () => { try { localStorage.setItem("adsmove-qg-lu", JSON.stringify(lu)); } catch {} };
 /** le fil d'un agent : ses messages et ceux de Lucas, ses demandes, et ses étapes de travail */
 // la discussion ne montre que ce qui s'adresse à Lucas : le travail interne (tâches, rapports entre agents) reste dans l'onglet Tâches
-const fil = (a) => ETAT.journal.filter((x) => (x.de === a.id && x.a === "lucas" && x.type !== "tache" && x.type !== "rapport" && !retenus.has(cleJ(x))) || (x.de === "lucas" && x.a === a.id && x.type !== "coche"));
+const fil = (a) => ETAT.journal.filter((x) => (x.de === a.id && x.a === "lucas" && x.type !== "tache" && x.type !== "rapport" && !retenus.has(cleJ(x))) || (x.de === "lucas" && x.a === a.id && x.type !== "coche" && x.type !== "relance"));
 const pourLucas = (x) => x.de !== "lucas" && x.a === "lucas" && x.type !== "tache" && x.type !== "rapport";
 /** une question ou une demande est réglée si Lucas a répondu (même en attente de lecture par Max) */
 const repondu = (q) => ETAT.journal.some((x) => x.de === "lucas" && x.id === q.id && x.a === q.de && (x.type === "reponse" || x.type === "fichier"));
@@ -567,10 +567,15 @@ function majSynchro(s) {
   gh.title = g.erreur ? `Dernière sauvegarde impossible : ${g.erreur}. Clique pour réessayer.` : "Sauvegardé automatiquement au plus une fois par heure quand tu travailles. Clique pour sauvegarder maintenant.";
 }
 document.addEventListener("click", (e) => { if (e.target.closest("#sy-github")) fetch("/api/sauver", { method: "POST" }).then(() => infoBulle("Sauvegarde GitHub lancée.")); });
+// icône « nouvelle version » : jamais de rechargement automatique, c'est Lucas qui clique
+const VERSION0 = ETAT.version_qg ?? null, relancees = new Set();
+function versionNouvelle(v) { const b = $("#maj-bt"); if (b && VERSION0 && v && v !== VERSION0) b.hidden = false; }
+$("#maj-bt")?.addEventListener("click", () => location.reload());
 async function rafraichir() {
   try {
     if (LOCAL) { const s = await (await fetch("/api/etat", { cache: "no-store" })).json(); majSynchro(s); const o = !!s.occupe, p = Array.isArray(s.pour) ? s.pour : []; if (o !== maxOccupe || p.join() !== maxPour.join()) { maxOccupe = o; maxPour = p; signature = ""; } }
-    const e = await charger(), sig = `${e.journal.length}|${e.journal.at(-1)?.date}|${e.notes.length}|${maxOccupe}|${(e.courriers ?? []).map((c) => c.id + c.etat + (c.erreur ?? "")).join(",")}`;
+    const e = await charger(); ETAT.echecs = e.echecs ?? []; versionNouvelle(e.version_qg);
+    const sig = `${(e.echecs ?? []).map((f) => f.id + f.relances).join(",")}|${e.journal.length}|${e.journal.at(-1)?.date}|${e.notes.length}|${maxOccupe}|${(e.courriers ?? []).map((c) => c.id + c.etat + (c.erreur ?? "")).join(",")}`;
     if (sig === signature) return; // rien de neuf : on ne touche pas à l'écran
     signature = sig; ETAT.journal = e.journal; ETAT.notes = e.notes; ETAT.plan = e.plan; ETAT.courriers = e.courriers ?? []; recalculer();
     for (const x of ETAT.journal) { const k = cleJ(x); if (!vus.has(k)) { vus.add(k); const a = agentDe(x.de); if (!a || !pourLucas(x)) continue;
@@ -599,7 +604,9 @@ function panneauTaches() {
   const vieille = (x) => Date.now() - quand(x) > 864e5, actifs = ouv.filter((x) => !vieille(x)), anciens = ouv.filter(vieille), finies = T.filter((x) => x.etat === "fait" || x.etat === "annulé").slice(0, 100);
   const jours = []; for (const x of finies) { const g = jours.at(-1); if (g && meme(g.d, x.date)) g.l.push(x); else jours.push({ d: x.date, l: [x] }); }
   const puces = [["tous", "Tous"], ...POLES.filter((p) => !p.vide && !p.cafe).map((p) => [p.id, p.nom])];
-  ouvrir(`${tete("Journal réel")}<h2>Tâches</h2><p class="lead">Ce que font vraiment les agents, d'après leur journal. Clique une ligne pour ouvrir la discussion.</p>
+  const E = (ETAT.echecs ?? []).filter((x) => filtrePole === "tous" || x.pole === filtrePole);
+  const blocEchecs = E.length ? `<section class="echecs" aria-label="Échecs"><h3>Échecs <em class="pastille">${E.length}</em></h3>${E.map((x) => { const a = agentDe(x.agent); return `<div class="echec"><button type="button" data-act="conv" data-id="${esc(x.agent)}"><b>${esc(x.texte)}</b><small>${esc(a?.nom ?? x.agent)} · ${esc(x.etat)} · ${esc(new Date(x.date).toLocaleDateString("fr-BE", { day: "numeric", month: "short" }))}</small></button>${relancees.has(x.id) ? `<span class="ok-r">Relance envoyée à Max</span>` : (x.relances ?? 0) >= 2 ? "" : `<button type="button" class="relancer" data-act="relancer" data-id="${esc(x.id)}">Relancer</button>`}</div>`; }).join("")}</section>` : "";
+  ouvrir(`${tete("Journal réel")}<h2>Tâches</h2><p class="lead">Ce que font vraiment les agents, d'après leur journal. Clique une ligne pour ouvrir la discussion.</p>${blocEchecs}
     <div class="filtres" role="group" aria-label="Filtrer par pôle">${puces.map(([id, n]) => `<button type="button" class="${id === filtrePole ? "on" : ""}" data-act="filtre" data-p="${esc(id)}">${esc(n)}</button>`).join("")}</div>
     <h3>Qui travaille maintenant</h3>${actifs.length ? `<div class="liste">${actifs.map((x) => ligneTache(x, x.etat === "bloqué" ? "bloqué" : `depuis ${duree(x.debut)}`)).join("")}</div>` : `<div class="vide-b">Personne ne travaille sur une tâche pour l'instant.</div>`}
     ${anciens.length ? `<details class="groupe" ${groupeOuvert ? "open" : ""}><summary><h3>Sans nouvelle depuis plus de 24 h <em class="pastille neutre">${anciens.length}</em></h3></summary><div class="liste">${anciens.map((x) => ligneTache(x, `il y a ${duree(x.date)}`)).join("")}</div></details>` : ""}
@@ -649,6 +656,7 @@ document.addEventListener("click", (e) => {
   const o = e.target.closest("[data-vue]"); if (o) return onglet(o.dataset.vue);
   const el = e.target.closest("[data-act]"); if (!el) return;
   const a = el.dataset.act;
+  if (a === "relancer") { el.disabled = true; boiter({ type: "relance", id: el.dataset.id }).then(() => { relancees.add(el.dataset.id); infoBulle("Relance envoyée à Max"); if (vue === "taches") panneauTaches(); }).catch(() => { el.disabled = false; }); }
   if (a === "filtre") { filtrePole = el.dataset.p; panneauTaches(); }
   if (a === "msg") { const ag = agentDe(el.dataset.id); if (ag) { onglet("messages", true); ficheAgent(ag, true, "conv"); } }
   if (a === "msgs-retour") { onglet("messages"); }

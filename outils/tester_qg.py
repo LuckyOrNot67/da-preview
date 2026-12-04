@@ -11,11 +11,13 @@ Usage : python3 outils/tester_qg.py
 - Options SwiftShader pour la 3D sans carte graphique (voir CLAUDE.md).
 - Résultat : livrables/technique/2026-12-04-tests-qg/ (captures + rapport.json).
 - Ne télécharge rien : si Playwright ou Chromium manquent, le script le dit et s'arrête.
+- Si `import playwright` échoue, il se relance tout seul avec ~/.adsmove-tests/bin/python (s'il existe).
 """
-import functools, http.server, json, re, shutil, socketserver, sys, tempfile, threading
+import functools, http.server, json, os, re, shutil, socketserver, sys, tempfile, threading
 from datetime import datetime
 from pathlib import Path
 
+PY_TESTS = Path.home() / ".adsmove-tests" / "bin" / "python"  # Python de test (Playwright), sur le Mac de Lucas
 RACINE = Path(__file__).resolve().parent.parent
 SORTIE = RACINE / "livrables" / "technique" / "2026-12-04-tests-qg"
 VUES = {
@@ -144,7 +146,12 @@ def main():
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
-        sys.exit("Playwright n'est pas installé : rien n'est téléchargé. Dis-le à Max (Axel le fera valider par Lucas).")
+        # Sur le Mac de Lucas, Playwright vit dans un environnement à part (pip système bloqué par Homebrew) : on s'y relance.
+        if os.path.realpath(sys.executable) != os.path.realpath(PY_TESTS) and os.access(PY_TESTS, os.X_OK) and not os.environ.get("ADSMOVE_TEST_RELANCE"):
+            os.environ["ADSMOVE_TEST_RELANCE"] = "1"  # évite toute boucle
+            os.execv(PY_TESTS, [str(PY_TESTS), *sys.argv])
+        sys.exit("Playwright est introuvable (ni ici, ni dans " + str(PY_TESTS) + "). Rien n'est téléchargé. "
+                 "Dis-le à Max : Lucas doit créer l'environnement de test (python3 -m venv ~/.adsmove-tests, puis son pip install playwright).")
     copie = Path(tempfile.mkdtemp(prefix="qg-test-"))
     shutil.copytree(RACINE / "qg", copie / "qg")
     (copie / "entreprise").mkdir()

@@ -1,0 +1,37 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Write",
+      "Edit",
+      "Glob",
+      "Grep",
+      "Task",
+      "Agent",
+      "Bash",
+      "WebFetch",
+      "Bash(~/.adsmove-tests/bin/python:*)",
+      "Bash(~/.adsmove-tests/bin/pip:*)"
+    ],
+    "deny": [
+      "Bash(rm -rf:*)",
+      "Bash(rm -fr:*)",
+      "Bash(rm -r:*)",
+      "Bash(rm -R:*)",
+      "Bash(sudo:*)",
+      "Bash(brew:*)",
+      "Bash(git push:*)",
+      "Bash(git -C:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(git clean:*)",
+      "Bash(pip:*)",
+      "Bash(pip3:*)",
+      "Bash(python3 -m pip:*)",
+      "Bash(python -m pip:*)",
+      "Read(./.env*)",
+      "Read(~/.ssh/**)",
+      "Edit(.github/workflows/**)"
+    ],
+    "defaultMode": "acceptEdits"
+  }
+}

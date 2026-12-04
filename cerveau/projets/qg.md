@@ -53,3 +53,10 @@ Règle de Lucas (2026-12-04, remplace celle du 2026-12-03), à appliquer dans la
 - `version_qg` dans `etat.json` : empreinte (sha1 tronqué, 10 car.) de `qg/*.js`, `*.css`, `*.html` seulement. Le QG compare avec celle de son chargement pour afficher « nouvelle version ». `local.py` renvoie `etat.json` tel quel (`{"local": True, **etat, …}`) : la clé arrive au navigateur sans changement.
 
 Voir : [[organisation]]
+
+## Accès des agents sur le Mac (décision de Lucas, 2026-12-04 : « tous les agents ont accès à tout, tests compris »)
+- `outils/local.py` lance Claude avec `--permission-mode acceptEdits`, `--allowedTools` large (Read, Write, Edit, Glob, Grep, Task, Agent, Bash, WebFetch) et `--disallowedTools` (garde-fous). `.claude/settings.json` porte les mêmes règles. Jamais `bypassPermissions`.
+- Interdit : `rm -r/-rf`, `sudo`, `brew`, `pip` (sauf `~/.adsmove-tests/bin/pip`), tout `git push` et `git -C`, `git reset --hard`, `git clean`, lecture de `.env*` et `~/.ssh`, modification de `.github/workflows/`. Le push GitHub = `publier.sh`, lancé par `local.py` seul.
+- Syntaxe : une règle `Write(...)` est ignorée (seul `Edit(chemin)` couvre toute écriture). Les règles du fichier ne s'appliquent que si le dossier est « de confiance » (Lucas l'a déjà accepté dans VS Code).
+- Tests : `~/.adsmove-tests/bin/python outils/tester_qg.py` (Playwright). `tester_qg.py` s'y relance seul si `import playwright` échoue.
+- Vérifié (cloud) : `claude -p` accepte les options ; `rm -rf` et `git push` refusés, `python3` autorisé ; ligne de commande exacte contrôlée avec un faux `claude`.

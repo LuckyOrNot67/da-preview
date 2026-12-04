@@ -38,6 +38,9 @@ Modèle habituel : Sonnet (fiche `.claude/agents/malo.md`). Rend compte à : Axe
 - [[decisions]] : décisions de Lucas en vigueur, à relire avant de proposer une étape.
 
 ## Ce que j'ai appris
+- 2026-12-04 : `publier.sh` bloque avant commit si un motif de secret (clé, jeton, mot de passe en clair) est dans les lignes ajoutées ; affiche le fichier, jamais le secret ; testé dans une copie avec origin nu local (propre publié, faux secret bloqué, rien poussé).
+- 2026-12-04 : ne jamais faire `cat > /tmp/x` sans fichier : ça attend l'entrée et bloque la commande (120 s). Écrire les scripts avec l'outil Write dans le scratchpad.
+- 2026-12-04 : 16 fiches `.claude/agents/` : ligne « écrire à Lucas » ajoutée après « Tu parles comme un collègue humain » (ou avant « Je progresse »), `model:` unique vérifié.
 - 2026-12-04 : migration des 17 fiches au gabarit `fiche-agent.md` (titres exacts, aucune ligne perdue, « X » retirés) ; `.claude/agents/` refusé en édition : la ligne « Ma mémoire » n'y est pas encore. Vérifier les droits sur ce dossier avant une migration.
 - 2026-12-04 : consignes « bureau seulement pendant une tâche » + A/B/C (consigne-max, organisation, projets/qg, fiches agents ; Sam et Max remplacés).
 - 2026-12-04 : tâche « alias » = d'abord vérifier ce qui existe chez Lucas (question sur les préfixes créés), puis écrire la consigne de test ; ne pas l'envoyer avant sa réponse. Une coche « créer-alias » est déclarative : rien n'est fermé avant les 3 tests.
@@ -62,6 +65,7 @@ Modèle habituel : Sonnet (fiche `.claude/agents/malo.md`). Rend compte à : Axe
 - 2026-12-04 : risque identique à Sam (durées estimées, jargon d'outils). À ne plus faire : pas de durée, pas de nom de fichier ni de commande interne dans un message à Lucas. Voir [[ecrire-a-lucas]].
 
 ## Mes 3 dernières tâches
+- 2026-12-04 : contrôle de secrets dans `outils/publier.sh` + ligne d'écriture dans les 16 fiches agents (tâche duo Technique).
 - 2026-12-04 : `qg.py` : `version_qg`, état `raté`, `echecs`, `relancer` (2 max, aussi via la boîte), tri de 3 questions techniques ; testé dans une copie du dépôt.
 - 2026-12-04 : droits de test `.claude/settings.json` : contenu prêt, écriture refusée (bloqué, tâche t-malo-droits-tests).
 - 2026-12-04 : règle « Max cohérent avec l'endroit où il est » (consigne-max, organisation, fiche Max, CLAUDE.md) ; vérif construire : OK sans code.

@@ -48,6 +48,11 @@ Modèle habituel : Sonnet (fiche `.claude/agents/leo.md`). Rend compte à : Axel
 
 - 2026-12-04 : une tâche est suspecte selon la dernière activité de SON agent (pas l'âge de la tâche) ; `QG_JOURNAL_TEST=<fichier>` fait lire un journal factice à `qg.py` (test sans toucher au vrai). Toujours fermer sa propre tâche (même « annulé » si rien n'a été prouvé).
 
+- 2026-12-04 : test réel du lot 1 de Sam (ici : Playwright pour Node dispo, pas Python ; `NODE_PATH=$(npm root -g) node t.js`). Avec swiftshader la page tourne à ~1,7 images/s : `keyboard.type` met ~1,6 s par touche (ne pas conclure à un bug), utiliser `keyboard.insertText` par morceaux. Le 404 `/api/etat` en console sur un serveur statique n'est pas un bug (le QG teste le mode local). Pour simuler un rafraîchissement : intercepter `**/entreprise/etat.json*` avec `page.route` et y ajouter une ligne de journal (sinon `__qg.rafraichir()` sort tôt, signature identique).
+- 2026-12-04 : piège CSS grille : `.ecrire { display:grid }` sans `grid-template-columns:minmax(0,1fr)` laisse la zone de texte imposer sa largeur intrinsèque et déborde sur téléphone (390 px).
+
+- 2026-12-04 : test du lot 2 de Sam (échecs/Relancer, icône `#maj-bt`, placeholder, grille) : tout OK ordinateur + téléphone. Méthode : serveur statique du dépôt (`python3 -m http.server`), `page.route` sur `**/api/etat` (fait passer LOCAL), `**/api/boite` (capture des POST) et `**/entreprise/etat.json*` (version_qg et échecs modifiables). Pour tester `local.py` : copie du dépôt sans `.git`, `publier.sh` remplacé par `exit 0`, `PORT=4431`, faux `claude` en tête du PATH ; ne jamais le lancer dans le vrai dépôt (il pousse sur GitHub). Détail cosmétique : le journal de local.py affiche « Lucas → ? : relance «  » » pour une relance (pas de champ a ni texte).
+
 ## Mes erreurs
 - 2026-12-04 : seules les commandes `python3 outils/...` simples passent en Bash : `python3 -m py_compile`, un heredoc ou `VAR=x python3 ...` sont refusés. Pour tester, `python3 outils/qg.py construire` suffit comme contrôle de syntaxe.
 - 2026-12-04 : Bash refusé à nouveau pour Léo (même `which node`) : s'arrêter, ne rien contourner, le dire à Max.
@@ -57,8 +62,10 @@ Modèle habituel : Sonnet (fiche `.claude/agents/leo.md`). Rend compte à : Axel
 - 2026-12-04 : message à Lucas avec jargon et durées « 15 à 30 min / 1 h » inventées (équipe Technique). À ne plus faire : « je te dis dès que c'est prêt », pas de nom de fichier. Voir [[ecrire-a-lucas]].
 
 ## Mes 3 dernières tâches
+- 2026-12-04 : test navigateur du lot 1 de Sam (ordinateur 1280x800 et téléphone 390x780) : places, saisie, profil, clic bulle, croix, onglets = OK ; 2 défauts d'affichage sur téléphone (voir rapport à Axel : zone de texte de la conversation qui déborde, placeholder de la barre Max coupé).
 - 2026-12-04 : relecture statique clic bulle → conversation (Sam) : logique de `retourA` / `profil-fermer` cohérente sur toutes les branches lues ; rien exécuté (Bash refusé, même `node --check`) ; aucun message à Lucas envoyé car non testé. Test navigateur à faire par quelqu'un qui a Bash.
 - 2026-12-04 : relecture statique profil + barre de Sam, champ `resume` ajouté à `qg.py` ; rien exécuté (Bash refusé).
 - 2026-12-04 : détection des tâches « en cours » sans nouvelle (`taches_suspectes` dans `qg.py`, champs dans `etat.json`) ; `construire` OK, test sur journal factice écrit mais non lancé (Bash refusé).
 - 2026-12-04 : relecture statique du QG refondu par Sam ; `outils/tester_qg.py` écrit, non lancé.
 - 2026-12-04 : gabarit `fiche-agent.md` et lecture des fiches par `qg.py` ; `construire` testé OK.
+- 2026-12-04 : accès large des agents (local.py + .claude/settings.json). Appris : `Write(...)` en deny n'est pas valide (seul `Edit(chemin)`) ; les options `--allowedTools/--disallowedTools` sont variadiques : une seule chaîne virgulée chacune, placées en dernier ; tester les refus avec un vrai `claude -p --model haiku` et un faux `claude` pour la ligne exacte.

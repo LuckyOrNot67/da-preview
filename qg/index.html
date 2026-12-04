@@ -8,7 +8,7 @@
 <title>adsmove · QG</title>
 <link rel="icon" href="../site/img/icones/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../site/fonts/polices.css">
-<link rel="stylesheet" href="qg.css?v=20261204h">
+<link rel="stylesheet" href="qg.css?v=20261204k">
 </head>
 <body>
 <canvas id="scene" aria-label="Carte du QG en 3D"></canvas>
@@ -23,6 +23,7 @@
     <button type="button" data-vue="messages">Messages<em class="pastille" id="nb-msg" hidden></em></button>
     <button type="button" data-vue="emails">E-mails<em class="pastille" id="nb-mail" hidden></em></button>
   </nav>
+  <button type="button" class="maj-bt" id="maj-bt" hidden aria-label="Nouvelle version du QG" title="Nouvelle version du QG : clique pour recharger"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4.5L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14 4.5L20 15"/><path d="M20 20v-5h-5"/></svg></button>
   <button type="button" class="voy-bt" id="voy-bt" aria-expanded="false" aria-controls="voyants" aria-label="État du QG"><i></i><span id="voy-n"></span></button>
   <div class="voyants" id="voyants">
     <span class="synchro" id="synchro" hidden><span id="sy-local"></span><button type="button" id="sy-github"></button></span>
@@ -36,10 +37,9 @@
 
 <form class="mission" id="mission" autocomplete="off">
   <label class="plus" title="Ajouter une photo, une vidéo ou un fichier"><input type="file" id="m-fichiers" multiple hidden>+</label>
-  <textarea id="m-texte" rows="1" placeholder="Écris à Max : il confie la mission au bon agent…" aria-label="Mission"></textarea>
+  <textarea id="m-texte" rows="1" placeholder="Écris à Max…" aria-label="Mission"></textarea>
   <button type="submit" aria-label="Envoyer">↑</button>
 </form>
-<p class="aide">Glisser : se déplacer · molette ou pincer : zoomer · clic droit : tourner · clic sur une zone : s'approcher · clic sur un agent : lui parler</p>
 <div class="bulle" id="bulle" hidden></div>
 <div class="connexion" id="connexion" hidden><form id="cle-form" autocomplete="off">
   <span class="lg" role="img" aria-label="adsmove"></span>
@@ -54,7 +54,7 @@
   <button type="button" class="btn sec" id="cle-plus-tard">Plus tard</button>
 </form></div>
 <noscript>Activez JavaScript pour voir le QG.</noscript>
-<script type="module" src="qg.js?v=20261204j"></script>
+<script type="module" src="qg.js?v=20261204k"></script>
 <script type="module" src="dictee.js?v=20261204d"></script>
 </body>
 </html>
