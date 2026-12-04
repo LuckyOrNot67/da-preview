@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-04T09:22:00+01:00",
+ "maj": "2026-12-04T09:26:52+01:00",
  "poles": [
   {
    "id": "direction",
@@ -1293,7 +1293,7 @@
      "Ne fait pas les scripts Python (→ Malo), les workflows GitHub, git ni l'envoi d'e-mails (→ Malo), ni un bug qui mêle écran et script (→ Léo)."
     ],
     "outils": [
-     "Claude Code, GitHub, navigateur de test : python3 -m http.server 4400 à la racine, puis Playwright (Chromium ; pour la 3D : --use-gl=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist).",
+     "Claude Code, GitHub, navigateur de test : python3 -m http.server 4400 à la racine, puis Playwright (Chromium ; pour la 3D : --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist, qui marche aussi sur Mac ; l'ancien --use-gl=swiftshader y coupe WebGL).",
      "python3 outils/apercu.py application (ou lancement) pour l'aperçu à donner à Lucas."
     ],
     "forts": [
@@ -6509,6 +6509,22 @@
    "reponse_a": "2026-12-04T09:15:42+01:00",
    "citation": "(chat cloud) Test sur le Mac : rm -rf refusé (OK) ; tester_qg échoue 2/2 (ordinateur et téléphone) sur « profil : s'ouvre », 6 clics expiren",
    "notes": []
+  },
+  {
+   "date": "2026-12-04T09:25:16+01:00",
+   "type": "message",
+   "de": "lucas",
+   "a": "max",
+   "texte": "(chat cloud) Test Mac : code 1. Au chargement, batiments.js et ville.js/donnees.js coupés (ERR_CONNECTION_RESET) → menus et onglets ne répondent pas ; profil et Messages→Sam échouent ; « modèles en clair » passe. rm -rf refusé (OK)."
+  },
+  {
+   "date": "2026-12-04T09:25:16+01:00",
+   "type": "range",
+   "de": "max",
+   "texte": "Rien à ranger : résultat de test",
+   "reponse_a": "2026-12-04T09:25:16+01:00",
+   "citation": "(chat cloud) Test Mac : code 1. Au chargement, batiments.js et ville.js/donnees.js coupés (ERR_CONNECTION_RESET) → menus et onglets ne répon",
+   "notes": []
   }
  ],
  "courriers": [],
@@ -8283,9 +8299,9 @@
    ]
   },
   "malo": {
-   "empreinte": "7d87ce32",
+   "empreinte": "a3e09b11",
    "maj": "2026-12-05",
-   "lignes": 138,
+   "lignes": 141,
    "equipe": {
     "manager": "axel",
     "brasDroit": "leo"
@@ -8397,11 +8413,11 @@
       "malo",
       "erreurs"
      ],
-     "lignes": 21,
-     "points": 11,
-     "datees": 9,
+     "lignes": 23,
+     "points": 12,
+     "datees": 10,
      "globaux": 2,
-     "octets": 2885,
+     "octets": 3260,
      "maj": "2026-12-05",
      "derniers": [
       "2026-12-05 : aucune nouvelle erreur sur la tâche « modèle de reprise » ; réflexe gardé : py_compile + essai réel de la fonction avant de dire fini.",
@@ -8497,15 +8513,15 @@
       "malo",
       "journal"
      ],
-     "lignes": 17,
-     "points": 7,
-     "datees": 7,
+     "lignes": 18,
+     "points": 8,
+     "datees": 8,
      "globaux": 0,
-     "octets": 1838,
+     "octets": 1990,
      "maj": "2026-12-05",
      "derniers": [
-      "2026-12-05 : modèles par pôle, partie 2 : reprise après coupure suit le modèle de la fiche de l'agent ; identifiant claude-opus-5-5 vérifié sur le CLI. Non com…",
-      "2026-12-04 : publier.sh : construire muet avant le pull, ATTENTION visibles après le pull et avant « Échec ». Testé à blanc (faux distant + clone) : périmé mas…"
+      "2026-12-04 : publier.sh : construire muet avant le pull, ATTENTION visibles après le pull et avant « Échec ». Testé à blanc (faux distant + clone) : périmé mas…",
+      "2026-12-04 : tester_qg.py passé sur un serveur multi-connexions (fin des RESET sur le Mac). Testé : code 0, aucun RESET. Non commité (consigne)."
      ],
      "liens": [],
      "casses": []
@@ -9026,9 +9042,9 @@
    ]
   },
   "sam": {
-   "empreinte": "3a41fb18",
+   "empreinte": "37102df6",
    "maj": "2026-12-05",
-   "lignes": 151,
+   "lignes": 153,
    "equipe": {
     "manager": "axel",
     "brasDroit": "leo"
@@ -9060,7 +9076,10 @@
     }
    ],
    "partagesTotal": 2,
-   "conseils": [],
+   "conseils": [
+    "outils.md : un point de 285 caractères (découper en sous-points)",
+    "journal.md : un point de 393 caractères (découper en sous-points)"
+   ],
    "alertes": [],
    "notes": [
     {
@@ -9149,15 +9168,15 @@
       "sam",
       "outils"
      ],
-     "lignes": 21,
-     "points": 10,
-     "datees": 3,
+     "lignes": 22,
+     "points": 11,
+     "datees": 4,
      "globaux": 2,
-     "octets": 1553,
+     "octets": 1928,
      "maj": "2026-12-04",
      "derniers": [
-      "2026-12-04 [global:qg] : avec python3 -m http.server, le QG sonde /api/etat (404 en console) : bruit du serveur de test, pas une erreur du QG ; filtrer cette U…",
-      "2026-12-04 : un h3 en majuscules CSS : innerText rend les majuscules, textContent le texte d'origine ; tester avec textContent."
+      "2026-12-04 : un h3 en majuscules CSS : innerText rend les majuscules, textContent le texte d'origine ; tester avec textContent.",
+      "2026-12-04 : sans WebGL, qg/qg.js s'arrête à la création du rendu 3D, avant les gestionnaires de clics : aucun onglet ne répond. Signature dans le test : « 6 c…"
      ],
      "liens": [
       {
@@ -9221,15 +9240,15 @@
       "sam",
       "journal"
      ],
-     "lignes": 32,
-     "points": 11,
-     "datees": 11,
+     "lignes": 33,
+     "points": 12,
+     "datees": 12,
      "globaux": 0,
-     "octets": 4740,
+     "octets": 5146,
      "maj": "2026-12-05",
      "derniers": [
-      "2026-12-05 (duo Technique, Opus 5.5) : modèles par pôle. model: claude-opus-5-5 pour les 9 agents Identité + Technique, textes des 16 fiches, organisation.md (…",
-      "2026-12-04 (Opus 5.5, étape 2 « cerveau qui s'enrichit », contrat Léo §11.0 D) : onglet Cerveau du profil :"
+      "2026-12-04 (Opus 5.5, étape 2 « cerveau qui s'enrichit », contrat Léo §11.0 D) : onglet Cerveau du profil :",
+      "2026-12-04 · relecture du test du QG (demande d'Axel, diff de Léo) : sélecteurs et bouton injecté justes (le clic remonte au gestionnaire de document). Échec s…"
      ],
      "liens": [],
      "casses": []
