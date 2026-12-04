@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-04T11:06:56+01:00",
+ "maj": "2026-12-04T11:58:13+01:00",
  "poles": [
   {
    "id": "direction",
@@ -87,25 +87,25 @@
    ],
    "tachesRecentes": [
     {
+     "id": "max-tache-figee",
+     "texte": "Tâche restée bloquée : confiée",
+     "date": "2026-12-04T11:53:54+01:00",
+     "etat": "fait",
+     "suspect": false,
+     "sans_nouvelle_min": 0
+    },
+    {
+     "id": "max-double-v",
+     "texte": "Souci du double V confié",
+     "date": "2026-12-04T11:09:38+01:00",
+     "etat": "fait",
+     "suspect": false,
+     "sans_nouvelle_min": 0
+    },
+    {
      "id": "max-qg-refresh",
      "texte": "Faire régler le rafraîchissement du QG",
      "date": "2026-12-04T10:21:04+01:00",
-     "etat": "fait",
-     "suspect": false,
-     "sans_nouvelle_min": 0
-    },
-    {
-     "id": "max-da-qg",
-     "texte": "Lancer la refonte du look du QG",
-     "date": "2026-12-04T09:56:20+01:00",
-     "etat": "fait",
-     "suspect": false,
-     "sans_nouvelle_min": 0
-    },
-    {
-     "id": "max-test-qg",
-     "texte": "Test du QG confié à la Technique.",
-     "date": "2026-12-04T08:15:31+01:00",
      "etat": "fait",
      "suspect": false,
      "sans_nouvelle_min": 0
@@ -821,11 +821,11 @@
    "tachesRecentes": [
     {
      "id": "leo-relecture-da-timer",
-     "texte": "Relecture de la nouvelle apparence du QG + chrono des tâches et icône de nouvelle version",
-     "date": "2026-12-04T10:21:12+01:00",
-     "etat": "en cours",
-     "suspect": true,
-     "sans_nouvelle_min": 45
+     "texte": "Relecture de la nouvelle apparence du QG + chrono des tâches et icône de nouvelle version (annulée par Lucas : il la fait lui-même)",
+     "date": "2026-12-04T11:07:32+01:00",
+     "etat": "annulé",
+     "suspect": false,
+     "sans_nouvelle_min": 0
     },
     {
      "id": "relecture-qg-sam",
@@ -845,10 +845,10 @@
     }
    ],
    "occupe": {
-    "oui": true,
-    "texte": "Relecture de la nouvelle apparence du QG + chrono des tâches et icône de nouvelle version",
-    "suspect": true,
-    "sans_nouvelle_min": 45
+    "oui": false,
+    "texte": "",
+    "suspect": false,
+    "sans_nouvelle_min": 0
    },
    "id": "leo",
    "nom": "Léo",
@@ -998,6 +998,14 @@
    ],
    "tachesRecentes": [
     {
+     "id": "malo-relance-apres-maj",
+     "texte": "Éviter que le QG tourne sur une ancienne version",
+     "date": "2026-12-04T11:53:53+01:00",
+     "etat": "en attente",
+     "suspect": false,
+     "sans_nouvelle_min": 0
+    },
+    {
      "id": "t-malo-cerveau-enrichi",
      "texte": "Étape 2 « cerveau qui s'enrichit » (contrat §11 A-F, scripts) : faite et testée dans une copie, sans commit.",
      "date": "2026-12-04T08:58:27+01:00",
@@ -1009,14 +1017,6 @@
      "id": "t-malo-phase-qg",
      "texte": "Plan : nouvelle phase QG (pôle Technique) en dernier, en parallèle des phases métier ; 8 étapes (5 déjà faites cochées) ; coches métier inchangées (9 avant, 9 après)",
      "date": "2026-12-04T07:21:06+01:00",
-     "etat": "fait",
-     "suspect": false,
-     "sans_nouvelle_min": 0
-    },
-    {
-     "id": "t-malo-droits-tests",
-     "texte": "Droits de tests : .claude/settings.json créé par Léo, tâche résolue",
-     "date": "2026-12-04T07:11:47+01:00",
      "etat": "fait",
      "suspect": false,
      "sans_nouvelle_min": 0
@@ -1349,25 +1349,25 @@
    ],
    "tachesRecentes": [
     {
+     "id": "sam-pastille-attente",
+     "texte": "Afficher « En attente » au lieu de « En cours »",
+     "date": "2026-12-04T11:53:58+01:00",
+     "etat": "en attente",
+     "suspect": false,
+     "sans_nouvelle_min": 0
+    },
+    {
+     "id": "sam-double-coche",
+     "texte": "Réparer la double coche de tes messages",
+     "date": "2026-12-04T11:09:37+01:00",
+     "etat": "en attente",
+     "suspect": false,
+     "sans_nouvelle_min": 0
+    },
+    {
      "id": "sam-da-qg",
      "texte": "Direction artistique du QG : un seul fond, un style commun aux panneaux, vraie page de profil (à relire par Léo)",
      "date": "2026-12-04T10:19:25+01:00",
-     "etat": "fait",
-     "suspect": false,
-     "sans_nouvelle_min": 0
-    },
-    {
-     "id": "sam-qg-refonte",
-     "texte": "Plan et Tâches refaits : phases à gauche, un bloc par phase avec étapes et questions ; Tâches en colonne fine.",
-     "date": "2026-12-04T07:27:11+01:00",
-     "etat": "fait",
-     "suspect": false,
-     "sans_nouvelle_min": 0
-    },
-    {
-     "id": "t-sam-positions-dictee",
-     "texte": "Positions dictée : code de Sam testé par Léo, OK",
-     "date": "2026-12-04T07:11:47+01:00",
      "etat": "fait",
      "suspect": false,
      "sans_nouvelle_min": 0
@@ -2206,7 +2206,7 @@
     "qg.md",
     "sam.md"
    ],
-   "t": "---\ntags: erreurs, organisation, agents, regles\nresume: Les erreurs déjà faites par l'équipe, pour ne pas les refaire (à lire avant de dispatcher ou d'agir).\n---\n# Erreurs à ne pas refaire (toute l'équipe)\n\nUne ligne par erreur : date, qui, ce qui s'est passé, la bonne façon. Le détail reste dans la fiche de l'agent ([[max]], [[sam]]…).\nChaque agent qui fait (ou voit) une erreur importante l'ajoute ici, en haut. Relire avant de dispatcher ou de commencer une tâche.\n\n- 2026-12-04 · Technique : Lucas constate que deux choses annoncées ne marchent pas : (1) le rafraîchissement des données toutes les 2 s (durée d'une tâche figée à 2 min pendant 7 min, juste après Maj+R) ; (2) l'icône de nouvelle version dans l'en-tête, qu'il ne voit pas. La bonne façon : ne dire « c'est fait » qu'après l'avoir vu marcher à l'écran, sans recharger. [[qg]]\n- 2026-12-05 · Technique + Max : Lucas a dû relancer **4 fois** la commande de test sur son Mac (test validé seulement dans le cloud, puis 3 causes découvertes une par une : réglage 3D, clics, serveur de test). Il s'est énervé. Règle : ne jamais renvoyer une commande à Lucas sans avoir cherché **toutes** les causes possibles d'un coup (différences Mac/cloud comprises) ; dire clairement quand le résultat est bon (« ça passe, tu n'as plus rien à faire »). [[lucas]]\n- 2026-12-04 · Max : **6 décisions et des erreurs données par Lucas dans le chat jamais rangées** (retrouvées seulement par l'audit de Léo). Pour Lucas, c'est comme un employé qui oublie de rendre un travail pendant 2 semaines : inacceptable. Règle : **chaque décision, préférence ou erreur dite par Lucas est rangée dans le cerveau dans la même réponse, avant tout le reste** (archive du mois + `decisions.md`, ou `lucas.md`, ou `erreurs.md`). Rien ne reste « pour plus tard ». [[decisions]]\n- 2026-12-04 · Max : à la cafétéria, a dit « je regarde ta demande » puis « c'est envoyé » sans passer par son bureau. Incohérent : on ne dispatche pas sans son ordinateur. Il peut répondre d'où il est (« je pose mon café, je file au bureau »), mais dispatche depuis son bureau (tâche « en cours »). [[organisation]]\n- 2026-12-04 · Max : a écrit « il te répond ici ». Faux : « Je confie ça à X, il te prévient quand c'est bon ».\n- 2026-12-04 · Sam, Léo : tâches laissées « en cours » 17 et 46 min sans nouvelle ; Lucas ne savait pas si c'était cassé. Fermer sa tâche (fait, bloqué ou annulé) dès qu'on s'arrête. [[organisation]]\n- 2026-12-04 · Sam : deux messages pour le même sujet (micro) ; Lucas a cru avoir deux micros. Un seul message par sujet. [[ecrire-a-lucas]]\n- 2026-12-04 · Technique : question « e-mail historique » que Lucas n'a pas pu comprendre (« j'ai pas compris quel email il y a encore »). Une question doit se comprendre sans rien savoir du chantier. [[ecrire-a-lucas]]\n- 2026-12-03 · Max : a confié le QG à Zoé (pôle Identité, application). Faux : QG = Technique ; chacun son métier. Le travail du QG a aussi été mêlé aux tâches et questions de l'Identité : le QG a maintenant son propre plan « QG ». [[organisation]]\n- 2026-12-03 · Max : a écrit dans la conversation de Lucas avec Hugo (« Hugo va au travail »). Message direct à un agent : Max n'écrit rien ; au plus « Hugo m'a remonté X, je le confie à Y ».\n- 2026-12-04 · Max : a confié la façon d'écrire des agents à l'**Identité**. Faux : Identité = la marque (logo, charte, typo, site, posts) ; QG, cerveau, fiches et règles des agents = **Technique**. Se demander « marque ou fonctionnement de l'équipe ? » avant de choisir le pôle. [[organisation]]\n- 2026-12-04 · Max : a nommé directement des employés (« Sam fait ça, Malo fait ça »). Faux : Max donne la demande au **duo manager + bras droit**, qui choisit qui fait et avec quel modèle.\n- 2026-12-04 · Sam : code envoyé sans test (même nom déclaré deux fois) → QG en écran noir. Toujours tester dans un navigateur avant de dire « c'est prêt ».\n- 2026-12-04 · agents techniques : messages à Lucas avec durées inventées et jargon. Suivre [[ecrire-a-lucas]].\n"
+   "t": "---\ntags: erreurs, organisation, agents, regles\nresume: Les erreurs déjà faites par l'équipe, pour ne pas les refaire (à lire avant de dispatcher ou d'agir).\n---\n# Erreurs à ne pas refaire (toute l'équipe)\n\nUne ligne par erreur : date, qui, ce qui s'est passé, la bonne façon. Le détail reste dans la fiche de l'agent ([[max]], [[sam]]…).\nChaque agent qui fait (ou voit) une erreur importante l'ajoute ici, en haut. Relire avant de dispatcher ou de commencer une tâche.\n\n- 2026-12-04 · Technique : Lucas voit « En cours · 41 min » sur la tâche de la double coche, alors qu'elle était « en attente » et n'avait jamais démarré. La bonne façon : l'écran dit le vrai état, et on vérifie qu'une tâche confiée démarre. [[qg]]\n- 2026-12-04 · Technique : Lucas constate que deux choses annoncées ne marchent pas : (1) le rafraîchissement des données toutes les 2 s (durée d'une tâche figée à 2 min pendant 7 min, juste après Maj+R) ; (2) l'icône de nouvelle version dans l'en-tête, qu'il ne voit pas. La bonne façon : ne dire « c'est fait » qu'après l'avoir vu marcher à l'écran, sans recharger. [[qg]]\n- 2026-12-05 · Technique + Max : Lucas a dû relancer **4 fois** la commande de test sur son Mac (test validé seulement dans le cloud, puis 3 causes découvertes une par une : réglage 3D, clics, serveur de test). Il s'est énervé. Règle : ne jamais renvoyer une commande à Lucas sans avoir cherché **toutes** les causes possibles d'un coup (différences Mac/cloud comprises) ; dire clairement quand le résultat est bon (« ça passe, tu n'as plus rien à faire »). [[lucas]]\n- 2026-12-04 · Max : **6 décisions et des erreurs données par Lucas dans le chat jamais rangées** (retrouvées seulement par l'audit de Léo). Pour Lucas, c'est comme un employé qui oublie de rendre un travail pendant 2 semaines : inacceptable. Règle : **chaque décision, préférence ou erreur dite par Lucas est rangée dans le cerveau dans la même réponse, avant tout le reste** (archive du mois + `decisions.md`, ou `lucas.md`, ou `erreurs.md`). Rien ne reste « pour plus tard ». [[decisions]]\n- 2026-12-04 · Max : à la cafétéria, a dit « je regarde ta demande » puis « c'est envoyé » sans passer par son bureau. Incohérent : on ne dispatche pas sans son ordinateur. Il peut répondre d'où il est (« je pose mon café, je file au bureau »), mais dispatche depuis son bureau (tâche « en cours »). [[organisation]]\n- 2026-12-04 · Max : a écrit « il te répond ici ». Faux : « Je confie ça à X, il te prévient quand c'est bon ».\n- 2026-12-04 · Sam, Léo : tâches laissées « en cours » 17 et 46 min sans nouvelle ; Lucas ne savait pas si c'était cassé. Fermer sa tâche (fait, bloqué ou annulé) dès qu'on s'arrête. [[organisation]]\n- 2026-12-04 · Sam : deux messages pour le même sujet (micro) ; Lucas a cru avoir deux micros. Un seul message par sujet. [[ecrire-a-lucas]]\n- 2026-12-04 · Technique : question « e-mail historique » que Lucas n'a pas pu comprendre (« j'ai pas compris quel email il y a encore »). Une question doit se comprendre sans rien savoir du chantier. [[ecrire-a-lucas]]\n- 2026-12-03 · Max : a confié le QG à Zoé (pôle Identité, application). Faux : QG = Technique ; chacun son métier. Le travail du QG a aussi été mêlé aux tâches et questions de l'Identité : le QG a maintenant son propre plan « QG ». [[organisation]]\n- 2026-12-03 · Max : a écrit dans la conversation de Lucas avec Hugo (« Hugo va au travail »). Message direct à un agent : Max n'écrit rien ; au plus « Hugo m'a remonté X, je le confie à Y ».\n- 2026-12-04 · Max : a confié la façon d'écrire des agents à l'**Identité**. Faux : Identité = la marque (logo, charte, typo, site, posts) ; QG, cerveau, fiches et règles des agents = **Technique**. Se demander « marque ou fonctionnement de l'équipe ? » avant de choisir le pôle. [[organisation]]\n- 2026-12-04 · Max : a nommé directement des employés (« Sam fait ça, Malo fait ça »). Faux : Max donne la demande au **duo manager + bras droit**, qui choisit qui fait et avec quel modèle.\n- 2026-12-04 · Sam : code envoyé sans test (même nom déclaré deux fois) → QG en écran noir. Toujours tester dans un navigateur avant de dire « c'est prêt ».\n- 2026-12-04 · agents techniques : messages à Lucas avec durées inventées et jargon. Suivre [[ecrire-a-lucas]].\n"
   },
   {
    "f": "index.md",
@@ -6750,18 +6750,264 @@
    "de": "max",
    "a": "lucas",
    "texte": "C'est fait. **Relance le QG une fois** (Ctrl+C puis bash lancer.sh).\n• Jamais deux agents sur les mêmes fichiers : l'un passe, puis l'autre. Deux sujets différents (le site et le QG) avancent en même temps.\n• Quand je suis occupé, tu vois un petit signe animé dans le chat (« Max parle avec le pôle Technique »). Tes messages partent quand même, je lis tout en revenant.\n• Une tâche qui va ensemble n'est plus coupée en deux.\nTesté de mon côté, pas encore sur ton Mac."
+  },
+  {
+   "date": "2026-12-04T09:20:09.993Z",
+   "type": "message",
+   "a": "max",
+   "texte": "ok stop n'exécute pas ça !!",
+   "de": "lucas",
+   "vu": "2026-12-04T11:06:58+01:00"
+  },
+  {
+   "date": "2026-12-04T09:20:29.709Z",
+   "type": "message",
+   "a": "max",
+   "texte": "oublie ma dernière demande ici",
+   "de": "lucas",
+   "vu": "2026-12-04T11:06:58+01:00"
+  },
+  {
+   "date": "2026-12-04T09:21:53.304Z",
+   "type": "message",
+   "a": "leo",
+   "texte": "leo stop ton travaille !",
+   "de": "lucas",
+   "vu": "2026-12-04T11:06:58+01:00"
+  },
+  {
+   "date": "2026-12-04T09:22:05.193Z",
+   "type": "message",
+   "a": "leo",
+   "texte": "annule la tache je vais la faire moi !",
+   "de": "lucas",
+   "vu": "2026-12-04T11:06:58+01:00"
+  },
+  {
+   "date": "2026-12-04T11:07:08+01:00",
+   "type": "relance",
+   "de": "local",
+   "a": "leo",
+   "id": "leo-relecture-da-timer",
+   "texte": "reprise après coupure",
+   "reprise": true
+  },
+  {
+   "date": "2026-12-04T11:07:23+01:00",
+   "type": "tache",
+   "de": "leo",
+   "id": "leo-relecture-da-timer",
+   "etat": "annulé",
+   "texte": "Relecture du nouveau look du QG arrêtée à la demande de Lucas (il la fait lui-même). Aucun fichier touché."
+  },
+  {
+   "date": "2026-12-04T11:07:23+01:00",
+   "type": "message",
+   "de": "leo",
+   "a": "lucas",
+   "texte": "C'est arrêté : j'ai annulé ma relecture du nouveau look du QG, elle est à toi.\n• Rien à faire de ton côté, je n'ai touché à rien.\n• Pour être honnête : ton message de 10 h 21 n'a été lu que maintenant, vers 11 h 07. Désolé pour l'attente."
+  },
+  {
+   "date": "2026-12-04T11:07:31+01:00",
+   "type": "range",
+   "de": "leo",
+   "texte": "Rangé : Lucas arrête et reprend lui-même la relecture DA + chrono",
+   "reponse_a": "2026-12-04T09:21:53.304Z",
+   "citation": "leo stop ton travaille !",
+   "notes": [
+    "cerveau/agents/leo/journal.md",
+    "cerveau/agents/leo/erreurs.md"
+   ]
+  },
+  {
+   "date": "2026-12-04T11:07:32+01:00",
+   "type": "range",
+   "de": "leo",
+   "texte": "Rangé : tâche leo-relecture-da-timer annulée à la demande de Lucas",
+   "reponse_a": "2026-12-04T09:22:05.193Z",
+   "citation": "annule la tache je vais la faire moi !",
+   "notes": [
+    "cerveau/agents/leo/journal.md"
+   ]
+  },
+  {
+   "date": "2026-12-04T11:07:32+01:00",
+   "type": "tache",
+   "de": "leo",
+   "id": "leo-relecture-da-timer",
+   "etat": "annulé",
+   "texte": "Relecture de la nouvelle apparence du QG + chrono des tâches et icône de nouvelle version (annulée par Lucas : il la fait lui-même)"
+  },
+  {
+   "date": "2026-12-04T11:07:33+01:00",
+   "type": "message",
+   "de": "max",
+   "a": "lucas",
+   "texte": "**Je n'exécute rien de plus**, rien à faire de ton côté.\n- Je n'ai lu ton « stop » que maintenant : la réparation du rafraîchissement était déjà partie.\n- Ce qui a été réparé ensuite, sur ton feu vert, reste en place.",
+   "reponse_a": "2026-12-04T09:20:29.709Z",
+   "citation": "oublie ma dernière demande ici"
+  },
+  {
+   "date": "2026-12-04T11:07:33+01:00",
+   "type": "rapport",
+   "de": "leo",
+   "a": "axel",
+   "texte": "Lucas m'a écrit « stop » puis « annule la tâche, je vais la faire moi » sur la relecture DA du QG + chrono. Tâche fermée « annulé », rien modifié. Max a réparé chrono et icône à 10:44. La DA de Sam n'est donc pas relue par moi : à toi de voir si on la laisse à Lucas."
+  },
+  {
+   "date": "2026-12-04T11:07:33+01:00",
+   "type": "range",
+   "de": "max",
+   "texte": "Rien à ranger : demande d'arrêt ponctuelle",
+   "reponse_a": "2026-12-04T09:20:29.709Z",
+   "citation": "oublie ma dernière demande ici",
+   "notes": []
+  },
+  {
+   "date": "2026-12-04T11:07:33+01:00",
+   "type": "rapport",
+   "de": "leo",
+   "a": "max",
+   "texte": "Relecture DA + chrono annulée à la demande de Lucas (il la fait lui-même). Rien touché, tâche fermée."
+  },
+  {
+   "date": "2026-12-04T11:07:34+01:00",
+   "type": "message",
+   "de": "leo",
+   "a": "lucas",
+   "texte": "**C'est arrêté**, comme tu l'as demandé : je n'ai rien touché, la relecture est à toi."
+  },
+  {
+   "date": "2026-12-04T10:08:10.340Z",
+   "type": "message",
+   "a": "max",
+   "texte": "ça va?",
+   "de": "lucas",
+   "vu": "2026-12-04T11:08:13+01:00"
+  },
+  {
+   "date": "2026-12-04T11:08:16+01:00",
+   "type": "message",
+   "de": "max",
+   "a": "lucas",
+   "texte": "Ça va bien, merci ! Et toi, tu tiens le coup ?"
+  },
+  {
+   "date": "2026-12-04T10:08:57.146Z",
+   "type": "message",
+   "a": "max",
+   "texte": "le double \"V\" de confirmation est beuger",
+   "de": "lucas",
+   "vu": "2026-12-04T11:09:01+01:00"
+  },
+  {
+   "date": "2026-12-04T11:09:04+01:00",
+   "type": "tache",
+   "de": "max",
+   "id": "max-double-v",
+   "etat": "en cours",
+   "texte": "Je confie le souci du double V"
+  },
+  {
+   "date": "2026-12-04T11:09:37+01:00",
+   "type": "tache",
+   "de": "sam",
+   "id": "sam-double-coche",
+   "etat": "en attente",
+   "texte": "Réparer la double coche de tes messages",
+   "consigne": "Demande de Lucas (QG, à Max), telle quelle : « le double \"V\" de confirmation est beuger ».\nAval Axel + méthode Léo :\n1. Reproduire d'abord dans le navigateur : le défaut peut être visuel (dessin des coches) ou l'état affiché. Noter ce que chaque coche doit dire.\n2. Pistes Léo : qg/qg.js fonction accuse (~l.313) affiche Vu dès que la ligne n'est plus a_traiter (traite() dans outils/qg.py ~l.704 le retire vite) ; ~l.315 toute ligne de l'agent après le message compte comme Vu. Vu seulement si le destinataire a écrit à Lucas après (de === x.a && a === lucas). Vérifier que Transmis et Vu se distinguent à l'oeil (classes tr / vu).\n3. Risques : dans qg.py, seulement ajouter un champ, jamais changer ce qu'on retire ; anciens messages sans nouveaux champs ; messages à Max ; pas de rechargement forcé ni perte du texte en cours.\n4. Vérifier à l'écran (Envoyé, Transmis, Vu ; message à Max) + python3 outils/tester_qg.py (ordinateur et téléphone). Relecture par Léo après.\nPuis répondre toi-même à Lucas dans le QG (ecrire-a-lucas.md), un seul message.",
+   "confie_par": "max",
+   "modele": "claude-opus-5-5",
+   "zone": "qg"
+  },
+  {
+   "date": "2026-12-04T11:09:38+01:00",
+   "type": "message",
+   "de": "max",
+   "a": "lucas",
+   "texte": "Bien vu, c'est parti pour ta double coche ! Rien à faire de ton côté."
+  },
+  {
+   "date": "2026-12-04T11:09:38+01:00",
+   "type": "tache",
+   "de": "max",
+   "id": "max-double-v",
+   "etat": "fait",
+   "texte": "Souci du double V confié"
+  },
+  {
+   "date": "2026-12-04T10:52:11.379Z",
+   "type": "fichier",
+   "a": "max",
+   "texte": "alors pq j'ai toujours ça qui est en cours ? depuis 40 minute déjà et j'ai sam qui m'as écrit ça \"Ça va, merci ! Le nouveau look du QG est fait, rien à faire de ton côté.\nMême fond partout, et un vrai profil avec un portrait dessiné.\nLéo est en train de le vérifier : tu le vois peut-être déjà, mais pas encore validé.\nPendant le travail, le QG a pu rester noir une minute : c'est réparé.\n10:20\n\" ?",
+   "nom": "Capture d’écran 2026-12-04 à 11.50.55.png",
+   "fichier": "entreprise/recus/2026-12-04-Capture-d-e-cran-2026-12-04-a-11.50.55.png",
+   "de": "lucas",
+   "vu": "2026-12-04T11:52:15+01:00"
+  },
+  {
+   "date": "2026-12-04T11:52:43+01:00",
+   "type": "range",
+   "de": "max",
+   "texte": "Erreur d'affichage et tâche non démarrée rangées",
+   "reponse_a": "2026-12-04T10:52:11.379Z",
+   "citation": "alors pq j'ai toujours ça qui est en cours ? depuis 40 minute déjà et j'ai sam qui m'as écrit ça \"Ça va, merci ! Le nouveau look du QG est f",
+   "notes": [
+    "cerveau/erreurs.md"
+   ]
+  },
+  {
+   "date": "2026-12-04T11:52:43+01:00",
+   "type": "tache",
+   "de": "max",
+   "id": "max-tache-figee",
+   "etat": "en cours",
+   "texte": "Je confie la tâche restée bloquée"
+  },
+  {
+   "date": "2026-12-04T11:53:53+01:00",
+   "type": "tache",
+   "de": "malo",
+   "id": "malo-relance-apres-maj",
+   "etat": "en attente",
+   "texte": "Éviter que le QG tourne sur une ancienne version",
+   "consigne": "Aval duo Axel + Léo. Cause trouvée : local.py lancé à 11:06:54, la mise à jour GitHub de démarrage (11:06:56) a ensuite changé outils/local.py ; le processus gardait l'ancien code sans les piles, donc les tâches « en attente » ne partaient jamais (Lucas l'a vu : 40 min). Corriger (méthode Léo) : dans lancer.sh, mettre à jour avant de lancer Python ; et local.py se relance lui-même (os.execv) si son fichier ou qg.py a changé après une sauvegarde (démarrage ou horaire), seulement quand aucun Max ni agent ne tourne. Tester qu'une fausse tâche en attente démarre (sans toucher au vrai journal). Noter le piège dans ton cerveau et cerveau/projets/qg.md. Relecture Léo ensuite (écris-le à Max).",
+   "confie_par": "max",
+   "modele": "claude-opus-5-5",
+   "zone": "outils"
+  },
+  {
+   "date": "2026-12-04T11:53:54+01:00",
+   "type": "message",
+   "de": "max",
+   "a": "lucas",
+   "texte": "**Relance le QG une fois : Ctrl+C dans le Terminal de VS Code, puis tape** `bash lancer.sh`\n- La tâche n'avait jamais démarré : le « En cours » était faux, le QG tournait sur une ancienne version.\n- Après la relance, elle part toute seule, avec la correction de l'affichage.\n- Le message de Sam datait d'avant ton « stop » : Léo ne relit plus ce nouveau look.",
+   "reponse_a": "2026-12-04T10:52:11.379Z",
+   "citation": "alors pq j'ai toujours ça qui est en cours ? depuis 40 minute déjà et j'ai sam qui m'as écrit ça \"Ça va, merci ! Le nouveau look du QG est f"
+  },
+  {
+   "date": "2026-12-04T11:53:54+01:00",
+   "type": "tache",
+   "de": "max",
+   "id": "max-tache-figee",
+   "etat": "fait",
+   "texte": "Tâche restée bloquée : confiée"
+  },
+  {
+   "date": "2026-12-04T11:53:58+01:00",
+   "type": "tache",
+   "de": "sam",
+   "id": "sam-pastille-attente",
+   "etat": "en attente",
+   "texte": "Afficher « En attente » au lieu de « En cours »",
+   "consigne": "Lucas (11:52, capture entreprise/recus/2026-12-04-Capture-d-e-cran-2026-12-04-a-11.50.55.png) : « pq j'ai toujours ça qui est en cours ? ». Aval Axel + Léo : qg/qg.js carteTache (~l.705) n'a pas de cas « en attente » et affiche « En cours · durée » pour une tâche jamais démarrée. Ajouter la pastille « En attente » (rangPile(x), l.701, existe déjà). Tester avec outils/tester_qg.py. Relecture Léo ensuite (écris-le à Max).",
+   "confie_par": "max",
+   "modele": "claude-opus-5-5",
+   "zone": "qg"
   }
  ],
  "courriers": [],
- "suspectes": [
-  {
-   "de": "leo",
-   "id": "leo-relecture-da-timer",
-   "texte": "Relecture de la nouvelle apparence du QG + chrono des tâches et icône de nouvelle version",
-   "depuis": "2026-12-04T10:21:12+01:00",
-   "sans_nouvelle_min": 45
-  }
- ],
+ "suspectes": [],
  "echecs": [],
  "version_qg": "dbf87eda9e",
  "cerveaux": {
@@ -8155,9 +8401,9 @@
    ]
   },
   "leo": {
-   "empreinte": "d7fc1445",
+   "empreinte": "120224fe",
    "maj": "2026-12-04",
-   "lignes": 156,
+   "lignes": 159,
    "equipe": {
     "manager": "axel",
     "brasDroit": "leo"
@@ -8265,15 +8511,15 @@
       "leo",
       "erreurs"
      ],
-     "lignes": 18,
-     "points": 8,
-     "datees": 8,
+     "lignes": 20,
+     "points": 10,
+     "datees": 10,
      "globaux": 0,
-     "octets": 2249,
+     "octets": 2770,
      "maj": "2026-12-04",
      "derniers": [
-      "2026-12-04 : un échec de test « 8 s dépassées » n'est pas forcément un bug : vérifier d'abord que la cible existe vraiment (le modèle n'apparaît pas dans le pr…",
-      "2026-12-04 : test « profil : s'ouvre » en échec sur le Mac (tous les clics expirent), non reproduit dans le cloud avec le même état : ne pas conclure à un bug…"
+      "2026-12-04 : « stop » de Lucas (10 h 21) lu seulement à 11 h 07, après une coupure. Un « stop / annule » de Lucas passe avant tout : on arrête, on ferme la tâc…",
+      "2026-12-04 : à chaque reprise après coupure, lire d'abord les messages de Lucas qui me sont adressés (journal, a: leo) avant de continuer : un « stop / annule…"
      ],
      "liens": [
       {
@@ -8357,15 +8603,15 @@
       "leo",
       "journal"
      ],
-     "lignes": 33,
-     "points": 18,
-     "datees": 18,
+     "lignes": 34,
+     "points": 19,
+     "datees": 19,
      "globaux": 0,
-     "octets": 5111,
+     "octets": 5460,
      "maj": "2026-12-04",
      "derniers": [
-      "2026-12-04 : relecture finale modèles par pôle (Opus) : consigne-max corrigée, « Opus 5.5 » lisible au QG, 4 en-têtes YAML réparés, test QG recentré sur l'inte…",
-      "2026-12-04 : réparation du test du profil (Opus 5.5, décision d'Axel). Pas de bug QG reproduit (17 conversations et profils sans erreur). outils/tester_qg.py :…"
+      "2026-12-04 : réparation du test du profil (Opus 5.5, décision d'Axel). Pas de bug QG reproduit (17 conversations et profils sans erreur). outils/tester_qg.py :…",
+      "2026-12-04 : relecture DA du QG + chrono + icône de nouvelle version (leo-relecture-da-timer) annulée par Lucas (« stop », « je vais la faire moi », 10:21). Re…"
      ],
      "liens": [
       {
