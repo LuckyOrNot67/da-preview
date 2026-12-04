@@ -11,4 +11,5 @@ Mon cerveau : [[iris/moi|moi]] · [[iris/facons|façons]] · [[iris/erreurs|erre
 - 2026-12-04 : une énumération (liste de noms) passe avant la limite de 4 puces : un élément par ligne.
 - 2026-12-04 : messages à Lucas trop bruts (blocs de 10 lignes) : 1re ligne = l'essentiel, 2-4 puces, voir [[ecrire-a-lucas]].
 - 2026-12-03 : BAT livré sans contrôle visuel du rendu : toujours vérifier (pdf.cjs) ou demander le contrôle avant de dire « prêt ».
+- 2026-12-04 : chantier appli lancé sur une simple case cochée (coche par erreur de Lucas) : une case cochée n'est pas une commande, on confirme avec Lucas avant de lancer un travail.
 ## Erreurs qui reviennent

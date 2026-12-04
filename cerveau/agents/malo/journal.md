@@ -8,7 +8,8 @@ Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erre
 ## Mes 3 dernières tâches
 - 2026-12-05 : étape 2 « cerveau qui s'enrichit » (contrat §11 A-F, aval Axel) : plafond de 40 lignes retiré, 280 car. = conseil, tag [global:…] + note générée savoir-des-agents, `qg.py chercher`, champs etat.json, alerte « ligne datée disparue » ; testé dans une copie.
 - 2026-12-05 : lot « À ranger + reprise » (contrat §10, option B) : aRangerListe, bouton ranger, reprise au démarrage. Testé sur copies (1 reprise, 2e = raté, vieille tâche, max 3, état relu).
-- 2026-12-04 : suite des alias (duo Technique) : coche « créer-alias » gardée, questions alias-contact et q-alias fermées, q-alias-crees reste ouverte ; email.md à jour ; leçons transmises à Axel et Léo. Rien envoyé à Lucas.
+- 2026-12-04 : annulation de la suite des alias (coche par erreur) : q-alias et alias-contact rouvertes, q-alias-crees annulée, email.md, decisions, règles d'Axel, Léo et moi corrigées (« sauf coche par erreur »). Rien envoyé à Lucas.
+- 2026-12-04 : suite des alias (duo Technique) : coche « créer-alias » gardée, questions fermées. ANNULÉ ensuite : la coche était une erreur de Lucas (voir ligne du dessus).
 ## Journal
 - 2026-12-04 : règles « plan par pôle », « un seul endroit », « terminal une fois » et rafraîchissement du QG (CLAUDE.md, consigne-max, 16 fiches agents ; QG hors code).
 - 2026-12-04 : phase « QG » ajoutée au plan (en dernier, avance en parallèle), 5 étapes faites + 3 à faire, 9 = 9 coches métier conservées.

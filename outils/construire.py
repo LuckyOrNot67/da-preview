@@ -222,10 +222,6 @@ pa = os.path.join(S, 'application', 'index.html'); a = open(pa, encoding='utf-8'
 a = re.sub(r'<link rel="preconnect" href="https://fonts\.[^>]*>\n?', '', a)
 a = re.sub(r'<link href="https://fonts\.googleapis\.com[^>]*>', '<link rel="stylesheet" href="../fonts/polices.css">', a)
 ecrire(pa, a)
-# coordonnées de l'application lues ici (une valeur vide s'affiche « X » dans l'app, rien n'est inventé)
-ecrire(os.path.join(S, 'application', 'entreprise.js'),
-       '// Fabriqué par outils/construire.py depuis outils/entreprise.json : ne pas modifier à la main.\n'
-       'export const ENTREPRISE = ' + json.dumps({'email': (E.get('email') or '').strip(), 'telephone': (E.get('telephone') or '').strip()}, ensure_ascii=False) + ';\n')
 
 # fichier de contact sécurité (norme RFC 9116), seulement quand l'e-mail est connu
 m = (E.get('email') or '').strip()

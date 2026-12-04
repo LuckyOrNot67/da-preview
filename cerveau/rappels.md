@@ -16,4 +16,4 @@ Format : `- [genre] AAAA-MM-JJ[ HH:MM] · qui · quoi`. Quand c'est fait, ajoute
 ## À venir
 
 - [lucas] 2026-12-17 · max · L'entreprise devait être déposée vers cette date : lui demander son nom officiel, sa forme, son adresse, son numéro d'entreprise et sa TVA (pour les devis, le site et les mentions légales).
-- [auto] 2026-12-17 10:00 · max · Identité : relancer le duo Iris + Jade. Les cases « coordonnées du site » et « application » ont été cochées par Lucas mais restent à remplir (infos officielles, e-mail public à choisir, pas de téléphone) : Tom, puis Zoé, relecture Jade. Pas de mise en ligne avec des « X » dans les mentions légales.
+- [auto] 2026-12-04 19:30 · max · EN ATTENTE (à lire aussi à chaque « Fin de tâche ») : quand malo-annule-alias ET jade-annule-appli sont finies, vérifier que les cases restent décochées, puis envoyer à Lucas UN seul message court « tout est revenu comme avant » (dire que la ou les questions sur les adresses e-mail sont réapparues). [fait]

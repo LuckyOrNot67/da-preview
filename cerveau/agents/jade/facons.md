@@ -22,5 +22,5 @@ Mon cerveau : [[jade/moi|moi]] · [[jade/facons|façons]] · [[jade/erreurs|erre
 ## Comment je réagis
 ## Comment j'exécute
 ## Ce que j'ai appris
-- 2026-12-04 : relecture appli : vérifier aussi que `construire.py` relancé ne change rien (fichiers fabriqués stables) et que les liens mailto/tel passent par esc().
+- 2026-12-04 : relecture appli : vérifier aussi que `construire.py` relancé ne change rien (fichiers fabriqués stables) et que tout lien bâti avec une donnée passe par esc().
 - Rien encore enregistré (fiche neuve) : à remplir après mes premières tâches.

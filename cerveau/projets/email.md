@@ -59,11 +59,11 @@ Source à lire : https://support.hostinger.com/en/articles/1583295-how-to-create
 L'adresse retirée du QG le 3/12 était l'adresse pro nominative (pas une adresse perso ; aucune adresse Gmail ou privée dans l'historique). Publique de toute façon : on laisse l'historique, pas de nettoyage (question fermée). Prochaine étape : créer l'alias contact@ avec Malo (question alias-contact).
 
 ## Point de Malo (2026-12-04) : alias, tests à venir
-- Liste retenue à confirmer par Lucas (question q-alias, 2026-12-04) : contact@, annonceurs@, conducteurs@, partenariats@, prospection@ (toutes vers la boîte principale). Lucas a coché « créer-alias » dans le QG : déclaratif, rien de validé avant les tests.
-- Ce qui reste à savoir : quels alias Lucas a réellement créés (question q-alias-crees, ouverte) ; limite du forfait Hostinger = X (non vérifiée, web refusé).
-- Tests à venir (consigne : livrables/technique/2026-12-04-tests-alias/consigne.md, envoyée après la réponse de Lucas) :
+- Liste retenue à confirmer par Lucas (question q-alias, 2026-12-04) : contact@, annonceurs@, conducteurs@, partenariats@, prospection@ (toutes vers la boîte principale). Lucas a coché « créer-alias » dans le QG le 4/12 vers 4 h 44 : PAR ERREUR (il l'a signalé à 4 h 48), décochée par Léo.
+- Ce qui reste à savoir : la liste (q-alias) et la création du premier alias, contact@ (alias-contact) ; limite du forfait Hostinger = X (non vérifiée, web refusé).
+- Tests à venir (consigne : livrables/technique/2026-12-04-tests-alias/consigne.md, EN ATTENTE : rien n'est créé) :
   1. réception d'un alias dans la boîte principale ; 2. réponse depuis l'alias qui a reçu, même fil ; 3. envoi depuis l'alias.
 - Étape « alias-contact » (question) et « creer-alias » du plan : pas fermées ni cochées tant que les 3 tests ne sont pas réussis.
-- 2026-12-04 (remplace la ligne du dessus, décision du duo Technique) : Lucas a recoché « creer-alias » (18:10Z) ; coche gardée, au sens « adresses créées », pas « testées ». Questions alias-contact et q-alias fermées ; reste ouverte q-alias-crees. Les 3 tests se suivent à part : consigne envoyée après sa réponse, relue par Léo avant.
+- 2026-12-04 (annule la suite de la coche, décision d'Axel et Léo) : la coche « creer-alias » de 19 h 10 était aussi une erreur de Lucas, décochée. Aucun alias n'est créé à notre connaissance. Questions q-alias et alias-contact rouvertes, q-alias-crees annulée (sans objet). Règle remise : rien n'est coché ni fermé avant les 3 tests.
 
 Voir : [[crm]] · [[site]]

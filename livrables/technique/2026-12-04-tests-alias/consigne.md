@@ -1,5 +1,7 @@
 # Tests des alias (à faire par Lucas, une étape à la fois)
 
+> **EN ATTENTE (2026-12-04)** : ne pas envoyer. La case « Créer ces adresses » avait été cochée par erreur : aucun alias n'est créé. Cette consigne part seulement quand Lucas a validé la liste (q-alias) et créé le premier alias (alias-contact), relue par Léo avant.
+
 Objectif : vérifier qu'un alias (contact@ par exemple) reçoit bien dans ta boîte principale,
 qu'on peut répondre depuis lui, et qu'on peut envoyer depuis lui.
 Ne tape aucune adresse complète dans le QG ni dans un message : le dépôt est public.
