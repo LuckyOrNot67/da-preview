@@ -14,6 +14,7 @@ Un agent ne revient pas sur une décision notée ici.
 avec son en-tête `tags: decisions, archive`), puis ajoute, change ou retire sa ligne ici. Une décision remplacée sort d'ici et reste dans l'archive.
 
 ## Organisation des agents
+- **Un chantier, un agent à la fois** (2026-12-04) : jamais deux agents sur les mêmes fichiers en même temps ; une tâche qui va ensemble ne se coupe pas. Max occupé = petit signe animé dans le chat (« parle avec le pôle X »), il lit tout en revenant. Voir [[qg]].
 - **Piles de tâches** (2026-12-04) : Max confie puis redevient libre ; chaque agent fait ses tâches une par une (une demande de plus = une tâche de plus dans sa pile, jamais d'annulation) ; l'onglet Tâches montre « En cours » et « En attente ». Voir [[qg]].
 - Tout tourne sur l'abonnement Claude Max de Lucas : jamais de clé API, jamais de crédit prépayé (12-03).
 - Pôles : Identité, Prospection, Suivi commercial, Technique ; Conducteurs plus tard ; facturation à la main par Lucas. Prénoms des agents libres (12-03).

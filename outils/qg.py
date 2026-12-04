@@ -606,13 +606,34 @@ def file_attente(journal=None):
     return piles
 
 
-def confier(agent, tache_id, texte, consigne, modele=None, par="max"):
+STATUT_MAX = RACINE / "entreprise" / ".statut-max"  # ce que Max est en train de faire (« parle avec le pôle X »), affiché dans le chat de Lucas
+
+
+def pole_de(agent):
+    """Pôle d'un agent, lu dans sa fiche .claude/agents/<agent>.md (champ pole:) ; « » si inconnu."""
+    try:
+        m = re.search(r"^pole:\s*(\S+)", (RACINE / ".claude" / "agents" / f"{agent}.md").read_text(encoding="utf8"), re.M)
+        return m.group(1) if m else ""
+    except OSError:
+        return ""
+
+
+def zones_de(tache):
+    """Chantiers touchés par une tâche (champ zone, ex. « qg », « site,application ») ; par défaut le pôle de l'agent.
+    Deux tâches qui partagent un chantier ne tournent JAMAIS en même temps (règle de Lucas : pas deux agents sur les mêmes fichiers)."""
+    z = {v.strip().lower() for v in str(tache.get("zone") or "").split(",") if v.strip()}
+    return z or {pole_de(tache.get("de", "")) or "tout"}
+
+
+def confier(agent, tache_id, texte, consigne, modele=None, par="max", zone=None):
     """Max confie une tâche à un agent : elle se met dans SA pile (« en attente »). Le mode local la lance dès que l'agent a fini
     la précédente (une tâche à la fois par agent). Max, lui, est libre tout de suite."""
     ligne = {"date": maintenant(), "type": "tache", "de": agent, "id": tache_id, "etat": "en attente", "texte": texte,
              "consigne": consigne, "confie_par": par}
     if modele:
         ligne["modele"] = modele
+    if zone:
+        ligne["zone"] = zone
     ecrire(ligne)
     return ligne
 
@@ -742,6 +763,10 @@ def main():
     cf.add_argument("--consigne", required=True, help="tout ce que l'agent doit savoir : demande de Lucas telle quelle, méthode du duo, fichiers")
     cf.add_argument("--modele", help="modèle décidé par le duo (sonnet, opus, fable…) ; sinon celui de sa fiche")
     cf.add_argument("--de", default="max")
+    cf.add_argument("--zone", help="chantier(s) touché(s), séparés par des virgules (qg, site, application, outils, cerveau, crm…). "
+                                   "Deux tâches du même chantier ne tournent jamais en même temps. Par défaut : le pôle de l'agent.")
+    stt = sp.add_parser("statut", help="Max dit ce qu'il fait (affiché en petit dans le chat de Lucas pendant qu'il est occupé)")
+    stt.add_argument("texte", help='ex. "parle avec le pôle Technique"')
     sp.add_parser("echecs", help="tâches bloquées ou ratées")
     rl = sp.add_parser("relancer", help="relancer une tâche en échec (2 fois au maximum)")
     rl.add_argument("id")
@@ -773,13 +798,16 @@ def main():
                 "texte": f"Un e-mail attend ta validation (onglet E-mails) : {c['objet']}"})
         print(f"E-mail déposé : {c['id']} (à valider par Lucas)")
         sys.exit(0 if construire() else 1)
+    if x.cmd == "statut":
+        STATUT_MAX.write_text(x.texte.strip()[:80], encoding="utf8")
+        return
     if x.cmd == "confier":
         if not (RACINE / ".claude" / "agents" / f"{x.vers}.md").exists():
             p.error(f"agent inconnu : {x.vers}")
         if etat_tache(x.vers, x.id) in ("en attente", "en cours"):
             p.error(f"{x.vers} a déjà une tâche « {x.id} » en attente ou en cours : choisis un autre --id")
         pile = len(file_attente().get(x.vers, []))
-        confier(x.vers, x.id, x.texte, x.consigne, x.modele, x.de)
+        confier(x.vers, x.id, x.texte, x.consigne, x.modele, x.de, x.zone)
         print(f"Tâche « {x.id} » dans la pile de {x.vers} ({pile} avant elle). Elle démarre toute seule dès qu'il est libre ; tu n'attends pas.")
         sys.exit(0 if construire() else 1)
     if x.cmd == "chercher":

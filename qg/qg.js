@@ -37,7 +37,7 @@ const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // ---------- Le dépôt privé : lecture et écriture avec la clé de Lucas ----------
 const API = "https://api.github.com/repos/LuckyOrNot67/da-preview/contents/", enLocal = ["localhost", "127.0.0.1"].includes(location.hostname);
 // sur le Mac de Lucas (python3 outils/local.py) : tout passe en direct, sans GitHub ni clé
-let maxOccupe = false, maxPour = [];
+let maxOccupe = false, maxPour = [], maxStatut = "";
 const LOCAL = enLocal && (await fetch("/api/etat", { cache: "no-store" }).then((r) => r.ok).catch(() => false));
 let CLE = (() => { try { return localStorage.getItem("adsmove-qg-cle") || ""; } catch { return ""; } })();
 async function api(chemin, o = {}) {
@@ -326,11 +326,14 @@ function bulleHtml(x) {
   return `<div class="msg sys">${e === "en attente" ? "En attente" : e === "en cours" ? "Commence" : e === "fait" ? "Terminé" : e === "bloqué" ? "Bloqué" : esc(e)} : ${esc(x.texte)} ${lien(x.fichier)} · ${heure(x.date)}</div>`;
 }
 // en bas de la conversation : « X travaille » une fois à son bureau (rien pendant la marche), puis « X est en train d'écrire… » avant un nouveau message
-const statut = (a) => (a.enCours && auBureau(a) ? "travaille" : "") + (ecritA(a) ? "|ecrit" : "");
+// Max occupé (mode local) : petit signe animé dans son chat, et dans celui de l'agent à qui Lucas vient d'écrire. Ce n'est pas un message.
+const maxIci = (a) => maxOccupe && (a.id === "max" || maxPour.includes(a.id));
+const maxHtml = (a) => (maxIci(a) && !ecritA(a) ? `<div class="msg sys occupe"><span class="pts" aria-hidden="true"><i></i><i></i><i></i></span>${esc(a.id === "max" ? `Max ${maxStatut || "lit tes messages"}` : maxStatut ? `Max ${maxStatut}` : "Max porte ton message")}</div>` : "");
+const statut = (a) => (a.enCours && auBureau(a) ? "travaille" : "") + (ecritA(a) ? "|ecrit" : "") + (maxIci(a) ? "|max" + maxStatut : "");
 const statutHtml = (a) => (a.enCours && auBureau(a) ? `<div class="msg sys ecrit">${esc(a.nom)} travaille</div>` : "") + (ecritA(a) ? `<div class="msg agent saisie" style="--c:${a.p.couleur}"><div class="txt">${esc(a.nom)} est en train d'écrire<span class="pts" aria-hidden="true"><i></i><i></i><i></i></span></div></div>` : "");
 /** le fil, avec un petit repère par jour */
 const filJours = (a) => { let j = ""; return fil(a).map((x) => { const h = bulleHtml(x); if (!h) return ""; const k = new Date(x.date).toDateString(), t = k !== j ? `<div class="jour"><span>${esc(jourLabel(x.date))}</span></div>` : ""; j = k; return t + h; }).join(""); };
-const filHtml = (a) => { const f = filJours(a) + statutHtml(a); return f || `<div class="vide-b">Pas encore d'échange avec ${esc(a.nom)}. Écris-lui en dessous ou glisse un fichier : ${esc(a.nom)} le recevra tout de suite.</div>`; };
+const filHtml = (a) => { const f = filJours(a) + statutHtml(a) + maxHtml(a); return f || `<div class="vide-b">Pas encore d'échange avec ${esc(a.nom)}. Écris-lui en dessous ou glisse un fichier : ${esc(a.nom)} le recevra tout de suite.</div>`; };
 function marquerLu(a) { lu[a.id] = new Date().toISOString(); garder(); majBadges(); }
 function infoBulle(t, ok = true) { const n = document.createElement("div"); n.className = "notif info" + (ok ? "" : " rouge"); n.innerHTML = `<span><b>${ok ? "Envoyé" : "Oups"}</b><small>${esc(t)}</small></span>`; pile.prepend(n); setTimeout(() => { n.classList.add("part"); setTimeout(() => n.remove(), 400); }, 6000); }
 // la mise à jour automatique ne doit jamais effacer ce que Lucas est en train d'écrire
@@ -636,7 +639,7 @@ $("#maj-bt")?.addEventListener("click", async (e) => {
 });
 async function rafraichir() {
   try {
-    if (LOCAL) { const s = await (await fetch("/api/etat", { cache: "no-store" })).json(); majSynchro(s); const o = !!s.occupe, p = Array.isArray(s.pour) ? s.pour : []; if (o !== maxOccupe || p.join() !== maxPour.join()) { maxOccupe = o; maxPour = p; signature = ""; } }
+    if (LOCAL) { const s = await (await fetch("/api/etat", { cache: "no-store" })).json(); majSynchro(s); const o = !!s.occupe, p = Array.isArray(s.pour) ? s.pour : [], st = s.statut || ""; if (o !== maxOccupe || p.join() !== maxPour.join() || st !== maxStatut) { maxOccupe = o; maxPour = p; maxStatut = st; signature = ""; } }
     const e = await charger(); ETAT.echecs = e.echecs ?? []; versionNouvelle(e.version_qg);
     const sig = `${(e.echecs ?? []).map((f) => f.id + f.relances).join(",")}|${e.journal.length}|${e.journal.at(-1)?.date}|${e.journal.filter((x) => x.a_traiter).length}/${e.journal.filter((x) => x.vu).length}|${e.notes.length}|${maxOccupe}|${(e.courriers ?? []).map((c) => c.id + c.etat + (c.erreur ?? "")).join(",")}|${e.aRanger ?? 0}|${(Array.isArray(e.aRangerListe) ? e.aRangerListe : []).map((x) => x.id + x.oubliee).join(",")}|${Object.values(e.cerveaux ?? {}).map((c) => c.empreinte).join("")}|${e.savoir?.total ?? ""}`;
     if (sig === signature) return; // rien de neuf : on ne touche pas à l'écran

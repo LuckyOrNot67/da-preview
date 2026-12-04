@@ -88,7 +88,7 @@ Voir : [[organisation]]
 Ce que Lucas voyait : messages qui disparaissent après rechargement, agent qui ne répond pas pendant un autre travail, minuteur figé, écran noir, « Envoyé ✓ » pâle qui ne changeait jamais.
 - **Causes** : le message ne vivait que dans `entreprise/boite/` tant que Max n'avait pas fini son travail en cours ; un seul Max à la fois ; `etat.json` pouvait être lu à moitié écrit ; le code du QG modifié par un agent arrivait en direct, même à moitié fait ; la marque `en_attente` restait pour toujours dans le journal.
 - **Message** : versé dans le journal dès l'envoi (`qg.verser`), avec `a_traiter`. Il survit à tout rechargement.
-- **Plusieurs Max** : jusqu'à 3 en même temps (`outils/local.py`). Chacun réserve ses messages (`pris`, variable `QG_PRISE`) ; `qg.py boite` ne liste que les siens et pose `vu` ; `qg.py traite` ne ferme que les siens. Un Max qui échoue rend ses messages ; pas de relance en boucle.
+- **Max** : un seul à la fois depuis la décision « piles » (plus bas). Chacun réserve ses messages (`pris`, variable `QG_PRISE`) ; `qg.py boite` ne liste que les siens et pose `vu` ; `qg.py traite` ne ferme que les siens. Un Max qui échoue rend ses messages ; pas de relance en boucle.
 - **Accusé** sous chaque message de Lucas : « Envoyé » (pas encore lu) → « Transmis » (Max l'a lu, l'agent pas encore) → « Vu » en bleu (Max, ou l'agent a écrit depuis).
 - **Journal** : un seul écrivain à la fois (verrou), fichiers remplacés d'un coup (jamais à moitié écrits).
 - **Code du QG** : le mode local sert une copie (`entreprise/.qg-servi/`, hors dépôt). L'icône verte ne s'allume que quand c'est fini (fichiers calmes 30 s, plus de tâche Technique en cours ou plus aucun Max). Clic = tout appliqué d'un coup, l'historique reste. Écran noir après le clic : retour automatique à l'ancienne version en 25 s (`qg/garde.js`) et message à Axel.
@@ -104,4 +104,6 @@ Ce que Lucas voyait : messages qui disparaissent après rechargement, agent qui 
 - **Tâches** dans le QG : « En cours » puis « En attente » (avec le rang dans la pile).
 - L'icône verte de nouvelle version attend que la pile de la Technique soit vide.
 - Secours en ligne (GitHub) : pas de piles, Max lance les agents lui-même comme avant.
-- Limite connue : deux agents différents peuvent toucher le même fichier en même temps ; c'est au duo de l'éviter en confiant.
+- **Jamais deux agents sur les mêmes fichiers** (Lucas, 2026-12-04) : chaque tâche a un chantier (`--zone qg`, `site`, `application`, `outils`… ; par défaut tout le pôle de l'agent). Deux tâches du même chantier passent l'une après l'autre, même pour deux agents différents ; des chantiers différents avancent en même temps. Une tâche qui va ensemble ne se coupe pas en deux.
+- **Un seul Max à la fois** : ce que Lucas écrit pendant qu'il est occupé est lu à son retour, juste après. Dans le chat, un petit signe animé dit ce qu'il fait (« Max parle avec le pôle Technique », `qg.py statut "…"`), puis disparaît.
+- Limite connue : le chantier est déclaré par Max ; s'il se trompe de chantier, rien ne le rattrape. Sans chantier déclaré, le pôle entier sert de garde-fou.

@@ -8,9 +8,9 @@ Puis ouvrir http://localhost:4400/qg/
 - Le QG y dépose les messages de Lucas directement dans entreprise/boite/ (pas besoin de clé GitHub).
 - Dès qu'un message arrive, il est versé dans le journal (il ne peut plus disparaître) et Claude Code est lancé
   (`claude -p`, abonnement Claude Max de Lucas) avec outils/consigne-max.md. Max ne fait que décider et confier (`qg.py confier`) :
-  il est libre tout de suite pour le message suivant de Lucas (jusqu'à 3 Max courts en même temps, chacun ses messages : QG_PRISE).
+  il est libre dès qu'il a confié. Un seul Max à la fois : ce que Lucas écrit pendant ce temps est lu dès qu'il revient.
 - Le travail lui-même : chaque agent a sa pile de tâches « en attente » et les fait UNE PAR UNE (`claude -p --agent <nom>`) ;
-  des agents différents travaillent en même temps. À chaque fin de tâche, Max est réveillé pour la suite éventuelle.
+  des agents différents travaillent en même temps seulement sur des chantiers différents (zone). À chaque fin de tâche, Max est réveillé pour la suite éventuelle.
 - Le code du QG (qg/) est servi depuis une copie : ce qu'un agent modifie n'arrive chez Lucas que lorsqu'il clique sur l'icône
   « nouvelle version » (tout d'un coup, une fois le travail fini). Si la nouvelle version ne démarre pas, retour à l'ancienne.
 - Max sauvegarde ensuite sur GitHub (outils/publier.sh).
@@ -148,7 +148,8 @@ def journal(t):
     print(f"[{datetime.datetime.now():%H:%M:%S}] {t}", flush=True)
 
 
-MAX_EN_MEME_TEMPS = 3  # Lucas doit avoir une réponse même pendant un gros travail ; au-delà, ça attend son tour
+MAX_EN_MEME_TEMPS = 1  # un seul Max (Lucas, 2026-12-04) : court, il confie ; ce qui arrive pendant qu'il parle au duo, il le lit en revenant
+STATUT_MAX = RACINE / "entreprise" / ".statut-max"  # écrit par `qg.py statut "parle avec le pôle X"`
 maxs = {}  # identifiant → {"depuis", "pour"} : les Max (Claude) qui tournent en ce moment
 verrou_maxs = threading.Lock()
 panne = {"oui": False}  # un Max a échoué : on ne relance pas en boucle, on réessaie au prochain message de Lucas
@@ -179,7 +180,8 @@ def distribuer():
 
 def un_max(prise):
     """Un Max (Claude) s'occupe des messages réservés sous `prise`, puis laisse la place."""
-    journal(f"Message reçu : Max se met au travail… ({len(maxs)} en même temps)")
+    journal("Message reçu : Max se met au travail…")
+    STATUT_MAX.unlink(missing_ok=True)
     ok = False
     env = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY",)}  # jamais de clé API : l'abonnement seulement
     env["GIT_TERMINAL_PROMPT"] = "0"  # git ne doit jamais bloquer en demandant un mot de passe
@@ -204,6 +206,7 @@ def un_max(prise):
         construire()
     except Exception as e:  # noqa: BLE001
         journal(f"Journal : {type(e).__name__} {e}")
+    STATUT_MAX.unlink(missing_ok=True)
     with verrou_maxs:
         maxs.pop(prise, None)
         maj_etat()
@@ -220,32 +223,33 @@ reprise_finie = threading.Event()
 
 
 def servir_piles():
-    """Lance un travailleur pour chaque agent qui a une tâche « en attente » et qui ne travaille pas déjà."""
+    """Lance les tâches « en attente » qui peuvent partir : l'agent est libre ET personne ne travaille sur le même chantier (zone).
+    Les plus anciennes d'abord ; une tâche qui attend garde son chantier réservé : l'un passe, puis l'autre."""
     if not reprise_finie.is_set():
         return
     with verrou_maxs:
-        for agent in journal_qg.file_attente():
-            if agent in travailleurs or len(travailleurs) >= AGENTS_EN_MEME_TEMPS or time.time() < repos.get(agent, 0):
-                continue
-            if not re.fullmatch(r"[a-z0-9_-]+", agent or "") or not (RACINE / ".claude" / "agents" / f"{agent}.md").exists():
-                continue
-            travailleurs[agent] = ""
-            threading.Thread(target=un_agent, args=(agent,), daemon=True).start()
+        piles = journal_qg.file_attente()
+        premieres = {a: L[0]["id"] for a, L in piles.items()}
+        prises = {z for t in travailleurs.values() for z in t["zones"]}
+        for t in sorted((t for L in piles.values() for t in L), key=lambda t: t["debut"]):
+            agent, zones = t["de"], journal_qg.zones_de(t)
+            libre = (agent not in travailleurs and premieres.get(agent) == t["id"] and not (zones & prises)
+                     and len(travailleurs) < AGENTS_EN_MEME_TEMPS and time.time() >= repos.get(agent, 0)
+                     and re.fullmatch(r"[a-z0-9_-]+", agent or "") and (RACINE / ".claude" / "agents" / f"{agent}.md").exists())
+            prises |= zones  # lancée ou en attente : personne d'autre ne passe devant sur ce chantier
+            if libre:
+                travailleurs[agent] = {"id": t["id"], "zones": zones}
+                threading.Thread(target=un_agent, args=(agent, t), daemon=True).start()
 
 
-def un_agent(agent):
-    """L'agent vide sa pile : une tâche, il la ferme, puis la suivante. À chaque fin, Max est réveillé pour la suite éventuelle."""
+def un_agent(agent, t):
+    """L'agent fait UNE tâche de sa pile et la ferme. À la fin, Max est réveillé pour la suite éventuelle ; la veille lance la tâche suivante."""
     try:
-        while True:
-            pile = journal_qg.file_attente().get(agent, [])
-            if not pile:
-                return
-            t = pile[0]
+        if True:
             ident, titre = t["id"], t.get("texte", "")
-            travailleurs[agent] = ident
             journal_qg.ecrire({"date": journal_qg.maintenant(), "type": "tache", "de": agent, "id": ident, "etat": "en cours", "texte": titre})
             construire()
-            journal(f"{agent} commence « {ident} » ({len(pile) - 1} autre(s) en attente).")
+            journal(f"{agent} commence « {ident} » (chantier : {', '.join(sorted(journal_qg.zones_de(t)))}).")
             env = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY", "QG_PRISE")}
             env["GIT_TERMINAL_PROMPT"] = "0"
             consigne = (f"Tu es lancé par le QG pour la tâche « {ident} » ({titre}). Elle est déjà ouverte « en cours » à ton nom : ne la rouvre pas.\n"
@@ -280,7 +284,6 @@ def un_agent(agent):
             sauver()
             if code != 0:  # sans doute une limite d'usage ou une coupure : on laisse 10 min avant de prendre la suivante
                 repos[agent] = time.time() + 600
-                return
     except Exception as e:  # noqa: BLE001
         journal(f"Pile de {agent} : {type(e).__name__} {e}")
         repos[agent] = time.time() + 600
@@ -436,6 +439,7 @@ class QG(SimpleHTTPRequestHandler):
         if urlparse(self.path).path == "/api/etat":
             maj = RACINE / "entreprise" / "etat.json"
             return self.repondre(200, {"local": True, **etat, "en_attente": len(list(BOITE.glob("*.json"))), "qg": etat_qg(),
+                                       "statut": (STATUT_MAX.read_text(encoding="utf8").strip() if maxs and STATUT_MAX.exists() else None),
                                        "maj_locale": maj.stat().st_mtime if maj.exists() else None, "sauvegarde": sauvegarde,
                                        "apercus": {n: f"http://localhost:{a['port']}/" for n, a in apercus.items()}})
         return super().do_GET()
