@@ -102,39 +102,35 @@ Chaque agent a été « embauché » pour un domaine et ne fait que ça. On ne d
   après avoir lu les fiches de spécialités et la charge, le bras droit rend la méthode ; puis Max lance les agents désignés.
 
 ### La montée de modèle
-1. L'employé (Haiku ou Sonnet) qui galère (trop compliqué, trop long, peur des bugs) s'arrête, note exactement où il en est,
-   et demande au **bras droit** de son pôle de passer sur Opus ou Fable, avec la raison.
-2. Le bras droit juge : oui ou non. S'il n'arrive pas à trancher, il demande au manager, qui décide.
-3. Oui → l'employé reprend là où il s'est arrêté, avec le modèle plus fort.
-4. Non → l'employé finit avec son modèle ; puis **celui qui a refusé** (bras droit ou manager) repasse vérifier
-   (pas tout refaire : chercher bugs et problèmes). Un bug → l'employé corrige, cette fois avec le modèle plus fort.
+1. **Bloqué environ 30 min sans avancer** (trop compliqué, trop long, peur de casser) : l'agent (Haiku ou Sonnet) s'arrête, note où il en est dans son `journal.md`
+   et demande Opus ou Fable en **4 lignes** : tâche, temps passé, blocage, modèle voulu (via son résumé pour Max, `--type rapport --a <manager>`).
+2. Le **manager** analyse et consulte le **bras droit** ; s'ils ne s'accordent pas, le manager tranche. La réponse (oui ou non, raison) est **notée** dans le journal de l'agent.
+3. Oui → l'agent reprend là où il s'est arrêté, avec le modèle plus fort.
+4. Non → l'agent finit avec son modèle ; **celui qui a refusé** repasse vérifier (bugs, pas tout refaire). Un bug → l'agent corrige, cette fois avec le modèle plus fort.
 
 Limite technique (honnête) : un agent ne peut ni parler directement à un autre, ni changer de modèle en cours de route.
 Max sert donc de **facteur** : il porte la demande au bras droit (puis au manager si besoin), rapporte la réponse, et relance l'agent
 avec le modèle choisi (paramètre `model` de l'outil Agent : `haiku`, `sonnet`, `opus`, `fable`). Max ne décide jamais du modèle.
 
-### Chaque agent progresse (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »)
-- Chaque agent (Max compris) a sa fiche `cerveau/agents/<nom>.md` (gabarit `cerveau/regles/fiche-agent.md`) : ce qu'il fait, ses outils,
-  ses points forts, son organisation, ses notes préférées, ce qu'il a appris, ses erreurs, ses 3 dernières tâches. Inconnu = « X ». Les managers complètent les points forts de leur équipe.
-- **Ma mémoire** (règle de Lucas, 2026-12-04) : ma fiche `cerveau/agents/<nom>.md` est relue avant chaque tâche et enrichie après (appris, erreurs, 3 dernières tâches).
-  Je peux lire tout le cerveau, en commençant par mes notes préférées. Une info approuvée d'un autre pôle se reprend telle quelle ; en cas de doute, validation de mon manager ;
-  une action qui demande l'accord d'un autre pôle passe entre managers et bras droits.
-- Après chaque tâche, l'agent note en 1-2 lignes ce qu'il a appris, ce qui a réussi, ce qui a raté (l'erreur à ne plus refaire) et ses préférences. Il cherche à devenir plus rapide et plus fiable dans sa spécialité.
-- Honnête : un agent n'apprend pas tout seul entre deux sessions. Il progresse parce qu'il relit et enrichit ce fichier.
+### Cerveau personnel (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »)
+- Chaque agent (Max compris) a un dossier `cerveau/agents/<nom>/` : `moi.md` (métier, points forts, préférences, dernières tâches), `facons.md` (savoir-faire), `erreurs.md`, `outils.md`, `recus.md` (ce qu'on lui a transmis), `journal.md`.
+  `cerveau/agents/<nom>.md` n'est qu'un renvoi ; l'ancien journal est gardé en `journal-<nom>.md`. Détail : [[cerveau-agents]]. Inconnu = « X ».
+- **Avant chaque tâche** : relire `moi.md` + `recus.md` + `erreurs.md`. **Après** : ajouter 1 ou 2 lignes datées (appris, réussi, raté à ne plus refaire, préférences). Honnête : un agent n'apprend pas tout seul entre deux sessions, il progresse parce qu'il relit et enrichit.
+- Perso = ce qui concerne l'agent ; global = faits de l'entreprise, décisions et goûts de Lucas, notes de projet, méthode utile à 2 agents ou plus (on met le lien, jamais de recopie). Un agent n'écrit que dans **son** dossier ; `recus.md` d'un autre seulement via `transmettre.py`.
+- Une info approuvée d'un autre pôle se reprend telle quelle ; doute → validation de son manager ; une action qui demande l'accord d'un autre pôle passe entre managers et bras droits. Le conseil du « qui » (bras droit → manager) s'appuie sur ces dossiers.
+- **Transmission active** : à chaque relecture ou tâche, le manager et le bras droit donnent à l'agent concerné une technique, une piste ou une astuce :
+  `python3 outils/transmettre.py --de <nom> --a <agent> --genre astuce|remarque|modele --texte "…"` (refusé hors manager/bras droit du pôle, ou si le texte contient une donnée de personne ou un secret : dépôt public).
 
 ### Tout le monde nourrit le cerveau (règle de Lucas, 2026-12-04)
-- Employés, bras droits, managers et Max nourrissent `cerveau/`. **Lucas ne le nourrit jamais** : ce qu'il dit, écrit, décide, corrige
-  ou explique est rangé par celui qui le reçoit.
-- À la fin de **chaque** tâche, même petite, l'agent se demande : « qu'est-ce que j'ai appris ou reçu qui n'est pas encore dans le cerveau ? »
-  et le range au bon endroit (pas de fourre-tout) :
-  - décision de Lucas → datée en haut de l'archive du mois (`cerveau/decisions/decisions-AAAA-MM.md`), et sa ligne dans [[decisions]] (en vigueur) ;
-  - raisons d'une décision, ce qu'on a compris de Lucas (goûts, façon de travailler) et de l'entreprise → la note du sujet
-    (ou une nouvelle note liée par `[[...]]`) ; pour Lucas lui-même : [[lucas]] ;
-  - automatismes, raccourcis, façons de faire qui marchent, pièges → sa fiche `cerveau/agents/<nom>.md` (et la note de méthode du pôle si ça sert à toute l'équipe) ;
-  - infos factuelles (entreprise, offres, outils, comptes ; jamais de secret ni de donnée de personne) → la note du sujet.
-- Pas de doublon : chercher d'abord ([[index]], `grep -ri "<mot>" cerveau/`), mettre à jour plutôt que recopier. Nouvelle note → un en-tête `tags:` + `resume:` (l'[[index]] se refait seul).
-- Le résumé rendu à Max cite les notes mises à jour. Max range lui-même les décisions générales (organisation, façon de travailler)
-  qui ne relèvent d'aucun pôle, et vérifie que chaque agent a rangé le reste ; un oubli → il le lui fait faire.
+- Employés, bras droits, managers et Max nourrissent `cerveau/`. **Lucas ne le nourrit jamais** : ce qu'il dit, écrit, décide, corrige, reproche ou explique est rangé par celui qui le reçoit.
+- À la fin de **chaque** tâche, même petite : « qu'ai-je appris ou reçu qui n'est pas encore dans le cerveau ? » Où ranger :
+  - décision de Lucas → archive du mois (`cerveau/decisions/decisions-AAAA-MM.md`) + sa ligne dans [[decisions]] ; goûts et façon de travailler de Lucas → [[lucas]] ou la note du sujet ;
+  - savoir-faire, pièges, erreurs → son dossier perso (voir ci-dessus) ; faits (entreprise, offres, outils ; jamais de secret ni de donnée de personne) → la note du sujet.
+- Pas de doublon : chercher d'abord ([[index]], `grep -ri "<mot>" cerveau/`), mettre à jour plutôt que recopier. Nouvelle note → en-tête `tags:` + `resume:`. Le résumé rendu à Max cite les notes mises à jour.
+- **Rien ne se perd** : chaque message de Lucas (message, réponse, fichier) est rangé puis **marqué** :
+  `python3 outils/qg.py ajouter --type range --de <agent> --reponse_a <date du message> --notes "<notes mises à jour>" --texte "…"` (rien à ranger : `--notes rien` et la raison).
+  Le destinataire, son manager ou bras droit, ou Max le fait dans l'heure ; sinon `qg.py construire` le signale (« À ranger » dans le QG) et Max réveille le duo.
+  Max range d'abord chaque décision, préférence ou reproche de Lucas dans la même réponse, et journalise les messages du chat cloud (`qg.py ajouter --type message --de lucas --a max`). Détail : [[cerveau-agents]].
 
 ### Bien utiliser le cerveau (règle de Lucas, 2026-12-04)
 - **Léger** : des notes Markdown courtes (format Obsidian), une note = un sujet, avec des liens `[[...]]`, lisibles en quelques secondes.

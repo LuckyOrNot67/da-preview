@@ -27,6 +27,7 @@ avec son en-tête `tags: decisions, archive`), puis ajoute, change ou retire sa 
 - Travail de fond de Max (réveiller, porter des messages entre agents) : jamais affiché « travaille » (12-04).
 - Hiérarchie à 3 niveaux dans chaque pôle (manager → bras droit → employés), duo manager + bras droit, modèles par niveau, montée de modèle, répartition par spécialité et charge, Max économe (12-04). [[organisation]]
 - Le bras droit conseille aussi le « qui » et le modèle ; le manager suit ou conteste, il garde le dernier mot (12-04). [[organisation]]
+- Pas de copie automatique des messages du chat cloud : Max les journalise et les range lui-même (12-05). [[decisions-2026-12]]
 - Rien de ce que dit Lucas ne se perd : décision, préférence ou erreur rangée dans le cerveau dans la même réponse, par celui qui la reçoit ; un système vérifie que rien n'est oublié (12-04). [[decisions-2026-12]]
 - Chaque agent a son propre cerveau (dossier personnel léger, complet comme un humain : identité, compétences, valeur, forces, besoins d'aide, façon de penser et d'agir, erreurs, outils, pistes et astuces reçues) en plus du cerveau global ; managers et bras droits donnent activement techniques et astuces ; le profil d'un agent dans le QG montre son cerveau (12-04). [[decisions-2026-12]]
 - Chaque agent a sa fiche `cerveau/agents/<nom>.md` (réussites, ratés, préférences), relue avant et complétée après chaque tâche (12-04).

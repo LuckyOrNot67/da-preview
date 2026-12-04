@@ -9,6 +9,9 @@
     python3 outils/qg.py ajouter --type question --de max --a lucas --id q-email --etat ouverte --texte "Quelle est ton adresse pro exacte ?" [--pourquoi "…"]
   Cocher une étape du plan (entreprise/plan.json) :   python3 outils/qg.py cocher identite/kit-logo --par iris   (--non pour décocher)
   Ce que Lucas a écrit dans le QG (boîte de réception) : python3 outils/qg.py boite      puis, une fois traité : python3 outils/qg.py traite
+  Ranger une parole de Lucas (« Rien ne se perd », obligatoire) :
+    python3 outils/qg.py ajouter --type range --de sam --reponse_a <date du message> --notes "cerveau/decisions.md,cerveau/agents/sam/erreurs.md" --texte "décision rangée"
+    (rien à ranger : --notes rien --texte "simple question")
   Répondre à un message précis de Lucas :  … ajouter --type message … --reponse_a <date du message de Lucas>
   Déposer un e-mail à faire valider (rien ne part sans le clic de Lucas dans le QG) :
     python3 outils/qg.py courrier --de info@adsmove.be --a destinataire@entreprise.be --objet "…" --corps "…" --agent ines
@@ -30,13 +33,18 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import courriers  # e-mails à valider (entreprise/courriers/)
 import index_cerveau  # sommaire du cerveau (cerveau/index.md), refait à chaque construction
+import cerveaux  # cerveau personnel des agents (cerveau/agents/<nom>/), cahier : cerveau/projets/cerveau-agents.md
 
 RACINE = Path(__file__).resolve().parent.parent
 JOURNAL = Path(os.environ.get("QG_JOURNAL_TEST") or RACINE / "entreprise" / "journal.jsonl")  # la variable ne sert qu'aux tests
 SORTIE = RACINE / "entreprise" / "etat.json"
 BOITE = RACINE / "entreprise" / "boite"
 PLAN = RACINE / "entreprise" / "plan.json"
-TYPES = {"tache", "message", "demande", "rapport", "question", "coche"}
+TYPES = {"tache", "message", "demande", "rapport", "question", "coche", "range"}
+# « Rien ne se perd » (cahier §8) : à partir de cette date, chaque parole de Lucas doit avoir une ligne `range` (l'avant est couvert par l'audit du 2026-12-04).
+DEPART_RANGE = "2026-12-05T00:00:00+01:00"
+DELAI_RANGE_MIN = 60
+RIEN_RECU_JOURS = 14
 ETATS_ECHEC = ("bloqué", "raté")
 MAX_RELANCES = 2
 # Employés (pas managers ni bras droits) : ils ne posent de question à Lucas que s'il leur a parlé directement (option --direct).
@@ -74,7 +82,7 @@ SECTIONS = {
     "fais": ("ce que je fais",),
     "outils": ("mes outils",),
     "forts": ("mes points forts", "spécialités", "specialites"),
-    "organisation": ("mon organisation",),
+    "organisation": ("mon organisation", "comment j'agis"),
     "preferees": ("mes notes préférées", "mes notes preferees"),
     "appris": ("ce que j'ai appris", "savoir-faire appris"),
     "erreurs": ("mes erreurs", "erreurs à ne plus refaire", "ce qu'il fait moins bien", "ce qu'elle fait moins bien"),
@@ -84,23 +92,25 @@ MAX_POINTS, MAX_CAR = 10, 280
 
 
 def fiche(nom):
-    """Lit cerveau/agents/<nom>.md : renvoie (memoire, notes préférées). Sections absentes = listes vides."""
-    f = RACINE / "cerveau" / "agents" / f"{nom}.md"
+    """Lit le cerveau de l'agent : le dossier cerveau/agents/<nom>/ (6 notes) s'il existe, sinon l'ancienne fiche <nom>.md.
+    Renvoie (memoire, notes préférées). Sections absentes = listes vides."""
+    d = RACINE / "cerveau" / "agents" / nom
+    fichiers = [d / f"{n}.md" for n in cerveaux.NOTES] if cerveaux.a_un_dossier(nom) else [RACINE / "cerveau" / "agents" / f"{nom}.md"]
     brut = {k: [] for k in SECTIONS}
-    if f.exists():
+    for f in fichiers:
         cle = None
-        for l in entete(f.read_text(encoding="utf8"))[1].splitlines():
+        for l in (entete(f.read_text(encoding="utf8"))[1].splitlines() if f.exists() else []):
             if l.startswith("## "):
-                titre = l[3:].strip().lower()
+                titre = l[3:].strip().lower().replace("’", "'")
                 cle = next((k for k, ts in SECTIONS.items() if any(titre.startswith(t) for t in ts)), None)
             elif cle and l.startswith("- ") and l[2:].strip() not in ("", "X") and not l[2:].startswith("X ("):
                 brut[cle].append(l[2:].strip())
             elif cle and l.startswith((" ", "\t")) and l.strip() and brut[cle]:
                 brut[cle][-1] += " " + l.strip()  # suite d'un point sur la ligne suivante
-    prefere = []
+    prefere, globales = [], cerveaux.notes_globales()
     for p in brut.pop("preferees"):
         for m in dict.fromkeys(re.findall(r"\[\[([^\]|#]+)", p)):
-            if next((RACINE / "cerveau").rglob(m + ".md"), None):  # seulement les notes qui existent
+            if m in globales:  # seulement les notes globales qui existent
                 prefere.append(m + ".md")
     nettoie = lambda s: re.sub(r"\s+", " ", re.sub(r"\[\[([^\]|#]+)[^\]]*\]\]", r"\1", s.replace("**", "").replace("`", ""))).strip()
     memoire = {}
@@ -179,7 +189,7 @@ def agents(ids_poles, journal=()):
             erreurs.append(f"{f.name} : pôle inconnu « {meta['pole']} »")
         memoire, prefere = fiche(meta["name"])
         recentes, occupe = taches_de(journal, meta["name"])
-        fiche_md = RACINE / "cerveau" / "agents" / f"{meta['name']}.md"
+        fiche_md = RACINE / "cerveau" / "agents" / (f"{meta['name']}/moi.md" if cerveaux.a_un_dossier(meta["name"]) else f"{meta['name']}.md")
         resume = entete(fiche_md.read_text(encoding="utf8"))[0].get("resume", "") if fiche_md.exists() else ""
         sortie.append({
             "resume": resume,
@@ -197,6 +207,8 @@ def notes():
     sortie = []
     for f in sorted((RACINE / "cerveau").rglob("*.md")):
         rel = f.relative_to(RACINE / "cerveau")
+        if cerveaux.est_perso(rel):  # les notes perso (cerveau/agents/<nom>/*.md) n'existent que dans etat.json > cerveaux
+            continue
         t = f.read_text(encoding="utf8")
         sortie.append({"f": f.name, "chemin": f"cerveau/{rel.as_posix()}", "cat": rel.parts[0] if len(rel.parts) > 1 else "racine",
                        "tags": index_cerveau.tags_de(index_cerveau.entete(t)[0]),
@@ -252,6 +264,97 @@ def relancer(tache_id, texte=""):
     return True, f"Relance {t['relances'] + 1}/{MAX_RELANCES} enregistrée pour {tache_id} ({t['agent']})."
 
 
+def _dt(date_iso):
+    """Date ISO du journal (avec Z, avec fuseau ou sans) -> datetime avec fuseau Bruxelles ; None si illisible."""
+    try:
+        d = datetime.datetime.fromisoformat(str(date_iso).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return (d.replace(tzinfo=ZoneInfo("Europe/Brussels")) if d.tzinfo is None else d).astimezone(ZoneInfo("Europe/Brussels"))
+
+
+def _depuis_min(date_iso, ici):
+    d = _dt(date_iso)
+    return None if d is None else max(0, int((ici - d).total_seconds() // 60))
+
+
+def _apres_depart(date_iso):
+    d, dep = _dt(date_iso), _dt(DEPART_RANGE)
+    return d is not None and d >= dep
+
+
+def controle_range(journal, ici=None):
+    """« Rien ne se perd » (cahier §8). Renvoie (nonRanges, rangesSansTrace) :
+    - nonRanges : paroles de Lucas (message, reponse, fichier) postérieures à DEPART_RANGE sans ligne `range` après DELAI_RANGE_MIN min ;
+    - rangesSansTrace : ligne `range` dont une note citée n'existe pas ou n'a aucune ligne datée du jour du message ou après."""
+    ici = ici or datetime.datetime.now(ZoneInfo("Europe/Brussels"))
+    ranges = [x for x in journal if x.get("type") == "range"]
+    couverts = {x.get("reponse_a") for x in ranges}
+    non = []
+    for x in journal:
+        if x.get("de") == "lucas" and x.get("type") in ("message", "reponse", "fichier") and _apres_depart(x.get("date")) \
+                and x.get("date") not in couverts:
+            m = _depuis_min(x["date"], ici)
+            if m is not None and m >= DELAI_RANGE_MIN:
+                non.append({"date": x["date"], "a": x.get("a") or x.get("id") or "", "texte": (x.get("texte") or "")[:80], "depuis_min": m})
+    sans = []
+    for r in ranges:
+        dm = _dt(r.get("reponse_a"))
+        jour = dm.date().isoformat() if dm else str(r.get("reponse_a", ""))[:10]
+        for chemin in r.get("notes") or []:
+            f = RACINE / chemin
+            dates = cerveaux.DATE.findall(f.read_text(encoding="utf8")) if f.is_file() else []
+            if not f.is_file():
+                sans.append({"date": r.get("date", ""), "reponse_a": r.get("reponse_a", ""), "note": chemin, "raison": "note introuvable"})
+            elif not any(d >= jour for d in dates):
+                sans.append({"date": r.get("date", ""), "reponse_a": r.get("reponse_a", ""), "note": chemin, "raison": f"aucune ligne datée du {jour} ou après"})
+    return sorted(non, key=lambda n: n["date"]), sans
+
+
+def _a_trace(agent, tache_id):
+    """Une ligne `- … [id] …` dans erreurs.md ou recus.md de l'agent (ou, sans dossier encore, dans son ancienne fiche)."""
+    d = RACINE / "cerveau" / "agents"
+    fichiers = [d / agent / "erreurs.md", d / agent / "recus.md"] if cerveaux.a_un_dossier(agent) else [d / f"{agent}.md"]
+    return any(l.lstrip().startswith("- ") and f"[{tache_id}]" in l for f in fichiers if f.is_file() for l in f.read_text(encoding="utf8").splitlines())
+
+
+def erreurs_sans_trace(journal, ags, ici=None):
+    """Chaque échec (tâche bloquée ou ratée) et chaque relance, depuis DEPART_RANGE, exige dans les DELAI_RANGE_MIN min une trace
+    `- AAAA-MM-JJ [id-tâche] : …` dans le cerveau de l'agent (erreurs.md ou recus.md)."""
+    ici = ici or datetime.datetime.now(ZoneInfo("Europe/Brussels"))
+    vus = {}
+    for e in echecs(journal, ags):
+        vus[(e["id"], e["agent"])] = e["date"]
+    for x in journal:
+        if x.get("type") == "relance" and x.get("id") and x.get("agent"):
+            k = (x["id"], x["agent"])
+            if k not in vus or (x.get("date", "") > vus[k]):
+                vus[k] = x.get("date", "")
+    res = []
+    for (tid, ag), date in vus.items():
+        m = _depuis_min(date, ici)
+        if _apres_depart(date) and m is not None and m >= DELAI_RANGE_MIN and not _a_trace(ag, tid):
+            res.append({"id": tid, "agent": ag, "depuis_min": m})
+    return sorted(res, key=lambda r: -r["depuis_min"])
+
+
+def tous_les_cerveaux(ags):
+    """etat.json > cerveaux : un résumé léger par agent ayant un dossier (le texte complet se charge à la demande dans le QG)."""
+    eq = cerveaux.equipe()
+    globales = cerveaux.notes_globales()
+    ids = {a["id"] for a in ags}
+    res = {}
+    for a in ags:
+        c = cerveaux.cerveau(a["id"], eq, globales, ids)
+        if c:
+            if a["id"] != "max":
+                al = cerveaux.alerte_rien_recu(c, RIEN_RECU_JOURS, DEPART_RANGE[:10])
+                if al:
+                    c["alertes"].append(al)
+            res[a["id"]] = c
+    return res
+
+
 def construire():
     poles = json.loads((RACINE / "entreprise" / "poles.json").read_text(encoding="utf8"))
     journal, e2 = lire_journal()
@@ -283,8 +386,16 @@ def construire():
     etat = {"maj": maintenant(), "poles": poles, "agents": ags, "notes": notes(), "plan": plan, "journal": journal,
             "courriers": courriers.tous(), "suspectes": sus,
             "echecs": echecs(journal, ags), "version_qg": version_qg()}
+    etat["cerveaux"] = tous_les_cerveaux(ags)
+    etat["nonRanges"], etat["rangesSansTrace"] = controle_range(journal)
+    etat["erreursSansTrace"] = erreurs_sans_trace(journal, ags)
+    etat["aRanger"] = len(etat["nonRanges"]) + len(etat["erreursSansTrace"]) + len(etat["rangesSansTrace"])
+    e4 = [f"cerveau de {n} · {al}" for n, c in etat["cerveaux"].items() for al in c["alertes"]]
+    e4 += [f"à ranger : parole de Lucas du {n['date']} (pour {n['a']}) sans ligne « range » depuis {n['depuis_min']} min" for n in etat["nonRanges"]]
+    e4 += [f"à ranger : échec {r['id']} ({r['agent']}) sans trace dans son cerveau depuis {r['depuis_min']} min" for r in etat["erreursSansTrace"]]
+    e4 += [f"rangé sans trace : {r['note']} ({r['raison']}) pour le message du {r['reponse_a']}" for r in etat["rangesSansTrace"]]
     SORTIE.write_text(json.dumps(etat, ensure_ascii=False, indent=1), encoding="utf8")
-    for e in e1 + e2 + e3:
+    for e in e1 + e2 + e3 + e4:
         print("ATTENTION :", e, file=sys.stderr)
     print(f"QG reconstruit : {len(ags)} agents, {len(etat['notes'])} notes, {len(journal)} lignes de journal.")
     return not (e1 or e2)
@@ -389,6 +500,7 @@ def main():
     a.add_argument("--texte", required=True)
     for k in ("id", "etat", "fichier", "pourquoi"):
         a.add_argument("--" + k)
+    a.add_argument("--notes", help="type range : notes où tu as rangé (chemins séparés par des virgules), ou « rien » si rien à ranger")
     a.add_argument("--reponse_a", help="date (horodatage) du message auquel tu réponds : le QG affiche la citation")
     a.add_argument("--direct", action="store_true", help="question d'un employé à Lucas : seulement si Lucas lui a parlé directement")
     m = sp.add_parser("courrier", help="déposer un e-mail à faire valider par Lucas (rien ne part sans son clic)")
@@ -444,6 +556,8 @@ def main():
         if x.type == "question" and x.vers == "lucas" and x.de in EMPLOYES and not x.direct:
             p.error(f"{x.de} ne pose pas de question à Lucas : la question passe par le manager ou le bras droit du pôle "
                     "(option --direct seulement si Lucas lui a parlé directement)")
+        if x.type == "range" and not (x.reponse_a and x.notes):
+            p.error("range : --reponse_a <date du message de Lucas> et --notes <chemins séparés par des virgules | rien> sont obligatoires")
         ligne = {"date": maintenant(), "type": x.type, "de": x.de}
         for k, v in (("a", x.vers), ("id", x.id), ("etat", x.etat), ("texte", x.texte), ("fichier", x.fichier), ("pourquoi", x.pourquoi)):
             if v:
@@ -453,6 +567,8 @@ def main():
             ligne["reponse_a"] = x.reponse_a
             if cite:
                 ligne["citation"] = cite["texte"][:140]
+        if x.type == "range":
+            ligne["notes"] = [n.strip() for n in x.notes.split(",") if n.strip() and n.strip().lower() != "rien"]  # « rien » = liste vide
         ecrire(ligne)
     sys.exit(0 if construire() else 1)
 

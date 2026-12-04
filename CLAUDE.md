@@ -70,6 +70,11 @@ Lucas travaille dans le QG, pas dans le chat. **Au début de chaque session** :
 - Un seul endroit de travail à la fois : le Mac de Lucas normalement, le cloud seulement en secours.
 - Lucas passe une seule fois par le terminal, quand tout est fini : on regroupe les étapes.
 
+## Cerveau personnel et « rien ne se perd »
+
+- Chaque agent a un dossier `cerveau/agents/<nom>/` (relu avant chaque tâche, enrichi après ; le manager et le bras droit y transmettent des astuces via `outils/transmettre.py`). Voir `cerveau/regles/organisation.md`.
+- **Max range d'abord chaque décision, préférence ou reproche de Lucas dans la même réponse**, marque `range` (`qg.py ajouter --type range`), et journalise ses messages du chat cloud (`qg.py ajouter --type message --de lucas --a max`).
+
 ## Rappels (`cerveau/rappels.md`)
 
 - `[lucas]` : à dire à Lucas, sans heure précise. À chaque réveil, `python3 outils/qg.py rappels --dus --genre lucas` : glisse ceux qui sont dus

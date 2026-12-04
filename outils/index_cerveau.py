@@ -45,6 +45,9 @@ def construire_index():
     for f in sorted(CERVEAU.rglob("*.md")):
         if f == INDEX:
             continue
+        rel = f.relative_to(CERVEAU)
+        if len(rel.parts) >= 3 and rel.parts[0] == "agents":  # notes perso des agents : hors du cerveau global (cahier cerveau-agents §2)
+            continue
         champs, corps = entete(f.read_text(encoding="utf8"))
         titre = next((l[2:].strip() for l in corps.splitlines() if l.startswith("# ")), f.stem)
         resume = champs.get("resume") or titre

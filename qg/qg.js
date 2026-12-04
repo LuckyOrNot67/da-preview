@@ -159,8 +159,8 @@ const lu = (() => { try { return JSON.parse(localStorage.getItem("adsmove-qg-lu"
 const garder = () => { try { localStorage.setItem("adsmove-qg-lu", JSON.stringify(lu)); } catch {} };
 /** le fil d'un agent : ses messages et ceux de Lucas, ses demandes, et ses étapes de travail */
 // la discussion ne montre que ce qui s'adresse à Lucas : le travail interne (tâches, rapports entre agents) reste dans l'onglet Tâches
-const fil = (a) => ETAT.journal.filter((x) => (x.de === a.id && x.a === "lucas" && x.type !== "tache" && x.type !== "rapport" && !retenus.has(cleJ(x))) || (x.de === "lucas" && x.a === a.id && x.type !== "coche" && x.type !== "relance"));
-const pourLucas = (x) => x.de !== "lucas" && x.a === "lucas" && x.type !== "tache" && x.type !== "rapport";
+const fil = (a) => ETAT.journal.filter((x) => x.type !== "range" && (x.de === a.id && x.a === "lucas" && x.type !== "tache" && x.type !== "rapport" && !retenus.has(cleJ(x))) || (x.de === "lucas" && x.a === a.id && x.type !== "coche" && x.type !== "relance"));
+const pourLucas = (x) => x.de !== "lucas" && x.a === "lucas" && x.type !== "range" && x.type !== "tache" && x.type !== "rapport";
 /** une question ou une demande est réglée si Lucas a répondu (même en attente de lecture par Max) */
 const repondu = (q) => ETAT.journal.some((x) => x.de === "lucas" && x.id === q.id && x.a === q.de && (x.type === "reponse" || x.type === "fichier"));
 const ouvertes = () => [...dernier("question"), ...dernier("demande")].filter((q) => q.a === "lucas" && q.etat === "ouverte" && !repondu(q) && !(retenus.size && ETAT.journal.some((x) => x.type === q.type && x.id === q.id && x.de === q.de && retenus.has(cleJ(x))))).sort((a, b) => quand(a) - quand(b));
@@ -452,6 +452,7 @@ P.addEventListener("change", async (e) => {
 });
 function ficheAgent(a, sansVol, mode = "profil", retour) {
   if (mode === "profil" && retour !== undefined) retourA = retour; // sans 4e argument (rafraîchissement) : on garde l'origine
+  if (mode === "profil" && (retour !== undefined || ouvert !== a)) { fpOnglet = "profil"; fpNote = null; } // un autre profil, ou une réouverture : on repart de l'onglet Profil
   ouvert = a; vueA = mode; const t = dernier("tache").filter((x) => x.de === a.id).slice(0, 6), outils = `<div class="tags">${a.outils.map((o) => `<span class="tag">${esc(o)}</span>`).join("")}<span class="tag mono">${esc(a.modele)}</span></div>`;
   if (mode === "conv") {
     const dbl = vue === "messages", titre = `${esc(a.titre)} · ${esc(lieu(a))}`;
@@ -477,13 +478,16 @@ function ficheAgent(a, sansVol, mode = "profil", retour) {
       forts.length ? `<section><h3>Mes points forts</h3><div class="tags">${forts.map((s) => `<span class="tag fp-fort">${esc(s)}</span>`).join("")}</div></section>` : "",
       replie("Ce que j'ai appris", appris), replie("Mes erreurs", erreurs),
       prefs.length ? `<section><h3>Notes préférées</h3><div class="tags">${prefs.map((f) => `<button type="button" class="tag mono" data-act="note" data-n="${esc(f)}">${esc(f)}</button>`).join("")}</div></section>` : ""].join("");
+    const rang = replie("À ranger", aRanger(a.id).map(rangTexte));
+    if (fpOnglet === "cerveau") { ouvrir(agCerveau(a), false, true); agCharger(a); } else
     ouvrir(`<div class="p-haut"><p class="eye">Agent · ${esc(a.p.nom)}${a.manager ? " · manager" : ""}</p><button type="button" class="fermer" data-act="profil-fermer" aria-label="Fermer">×</button></div>
-      <div class="fp" style="--c:${a.p.couleur}">
+      ${agOnglets(a)}<div class="fp" style="--c:${a.p.couleur}">
         <div class="fp-haut"><b class="av">${esc(a.nom[0])}</b><div><h2>${esc(a.nom)}</h2><span id="etat-a">${esc(a.titre)} · ${esc(lieu(a))}</span></div><span class="fp-statut ${occ ? "occ" : ""}"><span class="fp-pastille ${occ && a.occupe.suspect ? "sn" : ""}"><i></i>${occ ? (a.occupe.suspect ? esc(snMin(a.occupe)) : "Occupé") : "Libre"}</span></span></div>
         ${ecrireBt ? `<button type="button" class="btn fp-ecrire" data-act="conv" data-id="${a.id}">Écrire à ${esc(a.nom)}<em class="pastille" id="nb-conv" ${n ? "" : "hidden"}>${n || ""}</em></button>` : ""}
         <p class="fp-resume">${esc(a.resume || a.fait)}</p>
         ${occ ? `<div class="fp-cours ${a.occupe.suspect ? "sn" : ""}"><i></i><span>${esc(a.occupe.texte || "Une tâche en cours")}${a.occupe.suspect ? ` · ${esc(snMin(a.occupe))}` : ""}</span></div>` : ""}
         <section><h3>3 dernières tâches</h3>${trs.length ? `<div class="fp-taches">${trs.slice(0, 3).map((x) => { const sn = x.etat === "en cours" && x.suspect ? snMin(x) : null; return `<div class="${x.etat === "en cours" ? "cours" : x.etat === "fait" ? "fait" : x.etat === "bloqué" ? "bloque" : ""}"><i>${sn ? "!" : icone[x.etat] ?? "·"}</i><span>${esc(x.texte)}</span><small class="${sn ? "sn" : ""}">${esc(sn ?? dCourte(x.date))}</small></div>`; }).join("")}</div>` : `<div class="vide-b">Pas encore de tâche pour ${esc(a.nom)}.</div>`}</section>
+        ${rang ? `<div class="fp-rang">${rang}</div>` : ""}
         ${plus ? `<details class="fp-plus"><summary>Voir plus</summary><div class="fp-plus-c">${plus}</div></details>` : ""}
       </div>`);
   }
@@ -602,9 +606,9 @@ async function rafraichir() {
   try {
     if (LOCAL) { const s = await (await fetch("/api/etat", { cache: "no-store" })).json(); majSynchro(s); const o = !!s.occupe, p = Array.isArray(s.pour) ? s.pour : []; if (o !== maxOccupe || p.join() !== maxPour.join()) { maxOccupe = o; maxPour = p; signature = ""; } }
     const e = await charger(); ETAT.echecs = e.echecs ?? []; versionNouvelle(e.version_qg);
-    const sig = `${(e.echecs ?? []).map((f) => f.id + f.relances).join(",")}|${e.journal.length}|${e.journal.at(-1)?.date}|${e.notes.length}|${maxOccupe}|${(e.courriers ?? []).map((c) => c.id + c.etat + (c.erreur ?? "")).join(",")}`;
+    const sig = `${(e.echecs ?? []).map((f) => f.id + f.relances).join(",")}|${e.journal.length}|${e.journal.at(-1)?.date}|${e.notes.length}|${maxOccupe}|${(e.courriers ?? []).map((c) => c.id + c.etat + (c.erreur ?? "")).join(",")}|${e.aRanger ?? 0}|${Object.values(e.cerveaux ?? {}).map((c) => c.empreinte).join("")}`;
     if (sig === signature) return; // rien de neuf : on ne touche pas à l'écran
-    signature = sig; ETAT.journal = e.journal; ETAT.notes = e.notes; ETAT.plan = e.plan; ETAT.courriers = e.courriers ?? []; recalculer();
+    signature = sig; ETAT.journal = e.journal; ETAT.notes = e.notes; ETAT.plan = e.plan; ETAT.courriers = e.courriers ?? []; for (const k of ["cerveaux", "nonRanges", "erreursSansTrace", "rangesSansTrace"]) ETAT[k] = e[k]; recalculer();
     for (const x of ETAT.journal) { const k = cleJ(x); if (!vus.has(k)) { vus.add(k); const a = agentDe(x.de); if (!a || !pourLucas(x)) continue;
       enFile(k, x, a); } } // « X est en train d'écrire… » puis le message (jamais pour l'historique : il est déjà dans vus)
     majBadges(); rafraichirVue(); if (ouvert?.obj && vueA === "conv" && !P.hidden && $("#fil")) marquerLu(ouvert);
@@ -645,7 +649,9 @@ function panneauTaches() {
   const puces = [["tous", "Tous"], ...POLES.filter((p) => !p.vide && !p.cafe).map((p) => [p.id, p.nom])];
   const E = (ETAT.echecs ?? []).filter((x) => filtrePole === "tous" || x.pole === filtrePole);
   const blocEchecs = E.length ? `<details class="echecs" ${echecsOuvert ?? grand() ? "open" : ""} aria-label="Échecs"><summary><h3>Échecs <em class="pastille">${E.length}</em></h3></summary><div class="e-liste">${E.map((x) => { const a = agentDe(x.agent); return `<div class="echec"><button type="button" data-act="conv" data-id="${esc(x.agent)}"><b>${esc(x.texte)}</b><small>${esc(a?.nom ?? x.agent)} · ${esc(x.etat)} · ${esc(new Date(x.date).toLocaleDateString("fr-BE", { day: "numeric", month: "short" }))}</small></button>${relancees.has(x.id) ? `<span class="ok-r">Relance envoyée à Max</span>` : (x.relances ?? 0) >= 2 ? "" : `<button type="button" class="relancer" data-act="relancer" data-id="${esc(x.id)}">Relancer</button>`}</div>`; }).join("")}</div></details>` : "";
-  ouvrir(`${tete("Journal réel")}<div class="v-haut"><h2>Tâches</h2><span class="fine">Ce que font vraiment les agents</span></div>${blocEchecs}
+  const R = aRanger().filter((x) => filtrePole === "tous" || agentDe(x.agent)?.pole === filtrePole);
+  const blocRang = R.length ? `<details class="echecs rang" aria-label="À ranger"><summary><h3>À ranger <em class="pastille">${R.length}</em></h3></summary><div class="e-liste">${R.map((x) => `<div class="echec"><button type="button" data-act="profil" data-id="${esc(x.agent)}"><b>${esc(rangTexte(x))}</b><small>${esc(agentDe(x.agent)?.nom ?? x.agent)}</small></button></div>`).join("")}</div></details>` : "";
+  ouvrir(`${tete("Journal réel")}<div class="v-haut"><h2>Tâches</h2><span class="fine">Ce que font vraiment les agents</span></div>${blocEchecs}${blocRang}
     <div class="filtres" role="group" aria-label="Filtrer par statut">${st.map(([id, n, c]) => `<button type="button" class="${id === f ? "on" : ""}" data-act="statut" data-s="${id}">${n}${c != null ? ` · ${c}` : ""}</button>`).join("")}</div>
     <div class="filtres defile" role="group" aria-label="Filtrer par pôle">${puces.map(([id, n]) => `<button type="button" class="${id === filtrePole ? "on" : ""}" data-act="filtre" data-p="${esc(id)}">${esc(n)}</button>`).join("")}</div>
     <div class="t-liste" data-sc="taches">${corps || `<div class="vide-b">${vide}</div>`}</div>`, false, "fin");
@@ -658,7 +664,7 @@ const cvTrouver = (x) => { const k = String(x).split("#")[0].trim().replace(/\.m
 const cvThemes = () => { const m = new Map(); for (const n of NOTES) for (const t of (n.tags?.length ? n.tags : ["sans thème"])) m.set(t, [...(m.get(t) ?? []), n]); return [...m].sort((a, b) => a[0].localeCompare(b[0], "fr")); };
 function mdInline(s) {
   return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
-    .replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, c, l) => { const n = cvTrouver(c); return n ? `<button type="button" class="md-lien" data-act="note" data-n="${esc(n.f)}">${l ?? c}</button>` : `<span class="md-lien off">${l ?? c}</span>`; })
+    .replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, c, l) => { const pe = /^([a-z]+)\/([\w-]+)(?:\.md)?$/.exec(c.trim()), pn = pe && pe[1] === ouvert?.id && CERV()[pe[1]]?.notes?.find((x) => x.f === pe[2] + ".md"); if (pn) return `<button type="button" class="md-lien" data-act="fp-note" data-k="p:${esc(pn.f)}" data-ag="${esc(pe[1])}">${l ?? c}</button>`; const n = cvTrouver(c); return n ? `<button type="button" class="md-lien" data-act="note" data-n="${esc(n.f)}">${l ?? c}</button>` : `<span class="md-lien off">${l ?? c}</span>`; })
     .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, `<a href="$2" target="_blank" rel="noopener">$1</a>`);
 }
 function md(t) {
@@ -709,8 +715,91 @@ function panneauCerveau(nom, garderQ) {
     <div class="m-cols cv-cols ${cvLire && cvNote ? "ouvert" : ""}"><div class="m-liste cv-liste" id="cv-liste" data-sc="cv-liste">${cvListe()}</div><div class="m-fil cv-lecture" id="cv-lecture">${cvLecture()}</div></div>`, false, true);
   suivi = null; if (!nom) viser(ville.C.centre, 34);
 }
+P.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches?.("svg .g-n")) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click", { bubbles: true })); } });
 P.addEventListener("input", (e) => { if (e.target.id !== "cv-q") return; cvQ = e.target.value; $("#cv-liste").innerHTML = cvListe(); });
 P.addEventListener("toggle", (e) => { const d = e.target; if (!d.classList?.contains("theme")) return; if (d.open) { cvTheme = d.dataset.t; for (const o of P.querySelectorAll("details.theme[open]")) if (o !== d) o.open = false; } else if (cvTheme === d.dataset.t) cvTheme = null; }, true);
+// ---------- Cerveau personnel d'un agent : onglet « Cerveau » du profil (etat.json > cerveaux) ----------
+const CERV = () => ETAT.cerveaux ?? {};
+let fpOnglet = "profil", fpNote = null; // fpNote : « p:facons.md » (note perso) ou « g:qg.md » (note globale)
+const cvTextes = new Map(); // empreinte + chemin → texte déjà chargé
+const dMin = (m) => (m < 60 ? `${m} min` : m < 2880 ? `${Math.round(m / 60)} h` : `${Math.round(m / 1440)} j`);
+const dCourteC = (d) => (d ? new Date(d).toLocaleDateString("fr-BE", { day: "numeric", month: "short" }) : "");
+/** « À ranger » : paroles de Lucas et échecs pas encore rangés dans le cerveau (etat.json > nonRanges, erreursSansTrace) */
+function aRanger(id) {
+  const L = [];
+  for (const x of Array.isArray(ETAT.nonRanges) ? ETAT.nonRanges : []) if (!id || x.a === id) L.push({ agent: x.a, kind: "message", texte: x.texte ?? "", min: x.depuis_min ?? 0 });
+  for (const x of Array.isArray(ETAT.erreursSansTrace) ? ETAT.erreursSansTrace : []) if (!id || x.agent === id) L.push({ agent: x.agent, kind: "erreur", texte: x.id ?? "", min: x.depuis_min ?? 0 });
+  for (const x of Array.isArray(ETAT.rangesSansTrace) ? ETAT.rangesSansTrace : []) { const ag = ETAT.journal.find((y) => y.date === x.reponse_a)?.a ?? ETAT.journal.find((y) => y.date === x.date)?.de ?? ""; if (!id || ag === id) L.push({ agent: ag, kind: "range", texte: `${String(x.note ?? "").split("/").pop()} (${x.raison ?? ""})`, min: 0 }); }
+  return L;
+}
+const rangTexte = (x) => (x.kind === "range" ? `Rangé sans trace : ${x.texte}` : x.kind === "erreur" ? `Échec « ${x.texte} » sans trace · ${dMin(x.min)}` : `Message pas encore rangé : « ${x.texte} » · ${dMin(x.min)}`);
+const agOnglets = (a) => { const n = aRanger(a.id).length;
+  return `<div class="fp-onglets" role="tablist" aria-label="Profil de ${esc(a.nom)}">${[["profil", "Profil"], ["cerveau", "Cerveau"]].map(([t, l]) => `<button type="button" role="tab" aria-selected="${fpOnglet === t}" class="${fpOnglet === t ? "on" : ""}" data-act="fp-onglet" data-t="${t}">${l}${t === "cerveau" && n ? `<em class="fp-pt" title="${n} à ranger"></em>` : ""}</button>`).join("")}</div>`; };
+const noteC = (f) => NOTES.find((x) => x.f === f);
+/** mini-graphe : lui au centre, ses notes autour, son manager et son bras droit en haut, les notes globales qu'il cite en bas */
+function agGraphe(a, c) {
+  const W = 360, H = 300, cx = W / 2, cy = 142, N = c.notes ?? [], pos = new Map(), couleur = a.p.couleur, court = (t, k = 13) => (t.length > k ? t.slice(0, k - 1) + "…" : t);
+  const pts = N.map((n, i) => { const t = (-90 + (i * 360) / Math.max(N.length, 1)) * (Math.PI / 180); return { n, x: cx + 70 * Math.cos(t), y: cy + 62 * Math.sin(t) }; });
+  for (const p of pts) pos.set(p.n.f, p);
+  const eq = [c.equipe?.manager, c.equipe?.brasDroit].filter((x, i, l) => x && x !== a.id && l.indexOf(x) === i && agentDe(x));
+  const eqp = eq.map((id, i) => ({ id, x: eq.length === 1 ? cx : i ? W - 46 : 46, y: 30 }));
+  const G = (c.versGlobal ?? []).slice(0, 5), gp = G.map((f, i) => ({ f, x: G.length === 1 ? cx : 40 + (i * (W - 80)) / (G.length - 1), y: 268 }));
+  let l = "";
+  const ligne = (x1, y1, x2, y2, k) => `<line class="${k}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
+  for (const p of pts) l += ligne(cx, cy, p.x, p.y, "g-a");
+  for (const p of pts) for (const k of p.n.liens ?? []) {
+    if (k.type === "perso") { const q = pos.get(String(k.vers).split("/").pop()); if (q && q !== p && p.n.f < q.n.f) l += ligne(p.x, p.y, q.x, q.y, "g-p"); }
+    if (k.type === "agent") { const e = eqp.find((z) => z.id === k.vers); if (e) l += ligne(p.x, p.y, e.x, e.y, "g-e"); }
+    if (k.type === "note") { const g = gp.find((z) => z.f === k.vers); if (g) l += ligne(p.x, p.y, g.x, g.y, "g-g"); }
+  }
+  for (const e of eqp) l += ligne(cx, cy, e.x, e.y, "g-e");
+  const noeud = (x, y, r, col, lib, attr, cls = "") => `<g class="g-n ${cls}" ${attr} role="button" tabindex="0" aria-label="${esc(lib)}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="${r}" fill="${col}"/><text y="${r + 11}" text-anchor="middle">${esc(court(lib))}</text></g>`;
+  for (const g of gp) { const n = noteC(g.f); l += noeud(g.x, g.y, 7, CATEGORIES[n?.cat]?.[1] ?? "#A2A2A8", g.f.replace(/\.md$/, ""), `data-act="fp-note" data-k="g:${esc(g.f)}"`, fpNote === "g:" + g.f ? "sel" : ""); }
+  for (const e of eqp) { const b = agentDe(e.id); l += noeud(e.x, e.y, 10, b.p.couleur, b.nom, `data-act="profil" data-id="${esc(e.id)}"`); }
+  for (const p of pts) l += noeud(p.x, p.y, 8, couleur, cvNom(p.n), `data-act="fp-note" data-k="p:${esc(p.n.f)}"`, fpNote === "p:" + p.n.f ? "sel" : "");
+  l += `<g class="g-moi" transform="translate(${cx} ${cy})"><circle r="17" fill="${couleur}"/><text class="ini" y="6" text-anchor="middle">${esc(a.nom[0])}</text></g>`;
+  return `<svg class="ag-graphe" viewBox="0 0 ${W} ${H}" role="group" aria-label="Liens du cerveau de ${esc(a.nom)}">${l}</svg>`;
+}
+const agNoteLigne = (n) => `<button type="button" class="${fpNote === "p:" + n.f ? "sel" : ""}" data-act="fp-note" data-k="p:${esc(n.f)}"><span><b>${esc(n.titre || cvNom(n))}</b><small>${esc(n.resume ?? "")}</small></span><em>${n.lignes ?? 0} l.${n.maj ? " · " + esc(dCourteC(n.maj)) : ""}</em></button>`;
+function agAccueil(a, c) {
+  const R = c.dernierRecu, nm = (id) => agentDe(id)?.nom ?? id, N = c.notes ?? [];
+  const der = N.flatMap((n) => (n.derniers ?? []).map((t) => ({ n, t }))).slice(0, 6), glob = c.versGlobal ?? [], al = c.alertes ?? [];
+  return `<section><h3>Ses liens</h3>${agGraphe(a, c)}</section>
+    <section><h3>Dernier reçu${R ? ` · de ${esc(nm(R.de))}${R.date ? ", " + esc(dCourteC(R.date)) : ""}` : ""}</h3>${R ? `<p class="ag-recu">${esc(R.texte)}</p>` : `<div class="vide-b">Rien reçu de son manager ou de son bras droit pour l'instant.</div>`}</section>
+    <section><h3>Dernières lignes ajoutées</h3>${der.length ? `<ul class="ag-der">${der.map((x) => `<li><button type="button" class="tag mono" data-act="fp-note" data-k="p:${esc(x.n.f)}">${esc(cvNom(x.n))}</button><span>${esc(x.t)}</span></li>`).join("")}</ul>` : `<div class="vide-b">Aucune ligne datée pour l'instant.</div>`}</section>
+    <section><h3>Vers quoi il réfléchit</h3>${glob.length ? `<div class="tags">${glob.map((f) => { const n = noteC(f); return n ? `<button type="button" class="tag mono" data-act="fp-note" data-k="g:${esc(f)}">${esc(cvNom(n))}</button>` : `<span class="tag mono todo">${esc(f.replace(/\.md$/, ""))}</span>`; }).join("")}</div>` : `<div class="vide-b">Pas encore de note globale citée.</div>`}</section>
+    ${al.length ? `<details class="fp-rep"><summary>À surveiller<em>${al.length}</em></summary><ul>${al.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></details>` : ""}`;
+}
+function agLecture(a, c) {
+  if (!fpNote) return agAccueil(a, c);
+  const g = fpNote.startsWith("g:"), f = fpNote.slice(2), n = g ? noteC(f) : (c.notes ?? []).find((x) => x.f === f);
+  const tete = (titre, sous, extra = "") => `<div class="cv-tete"><button type="button" class="fermer ag-retour" data-act="fp-retour" aria-label="Retour">←</button><span><b>${esc(titre)}</b><small>${esc(sous)}</small></span>${extra}</div>`;
+  if (!n) return `${tete("Note introuvable", f)}<div class="vide-b">Cette note n'existe pas (ou plus).</div>`;
+  if (g) { const { resume, corps } = cvSplit(n); return `${tete(cvNom(n), resume, `<button type="button" class="tag" data-act="note" data-n="${esc(n.f)}">Ouvrir dans le Cerveau</button>`)}<div class="note-md" data-sc="ag-${esc(f)}">${md(corps)}</div>`; }
+  const t = cvTextes.get(c.empreinte + n.chemin);
+  return `${tete(n.titre || cvNom(n), n.resume ?? "")}<div class="tags">${(n.tags ?? []).map((x) => `<button type="button" class="tag" data-act="fp-theme" data-t="${esc(x)}">${esc(x)}</button>`).join("")}<span class="tag mono">${esc(n.chemin)}</span></div>
+    <div class="note-md" id="ag-texte" data-sc="ag-p-${esc(f)}">${t != null ? md(cvSplit({ t }).corps) : `<p class="fine">Chargement…</p>`}</div>`;
+}
+function agCerveau(a) {
+  const c = CERV()[a.id], eye = `<div class="p-haut"><p class="eye">Agent · ${esc(a.p.nom)} · cerveau</p><button type="button" class="fermer" data-act="profil-fermer" aria-label="Fermer">×</button></div>`;
+  const haut = `<div class="ag-haut" style="--c:${a.p.couleur}"><b class="av">${esc(a.nom[0])}</b><span><b>${esc(a.nom)}</b><small>${c ? `${(c.notes ?? []).length} notes · ${c.lignes ?? 0} lignes${c.maj ? " · mis à jour le " + esc(dCourteC(c.maj)) : ""}` : esc(a.titre)}</small></span></div>`;
+  if (!c) return `${eye}${haut}${agOnglets(a)}<div class="vide-b">Le cerveau personnel de ${esc(a.nom)} n'est pas encore prêt. Il apparaîtra ici dès que ses notes seront rangées.</div>`;
+  const N = c.notes ?? [], themes = [...new Set(N.flatMap((n) => n.tags ?? []))].filter((t) => t !== a.id), rang = aRanger(a.id);
+  return `${eye}${haut}${agOnglets(a)}<div class="ag-cols ${fpNote ? "lit" : ""}" style="--c:${a.p.couleur}">
+    <div class="ag-liste" data-sc="ag-liste"><p class="eye">Ses ${N.length} notes</p><div class="liste">${N.map(agNoteLigne).join("") || `<div class="vide-b">Pas encore de note.</div>`}</div>
+      ${themes.length ? `<p class="eye">Ses thèmes</p><div class="tags">${themes.map((t) => `<button type="button" class="tag" data-act="fp-theme" data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div>` : ""}
+      ${rang.length ? `<details class="fp-rep ag-rang"><summary>À ranger<em>${rang.length}</em></summary><ul>${rang.map((x) => `<li>${esc(rangTexte(x))}</li>`).join("")}</ul></details>` : ""}</div>
+    <div class="ag-lecture" data-sc="ag-lecture">${agLecture(a, c)}</div></div>`;
+}
+/** charge le texte d'une note perso à la demande (comme la vue Cerveau), puis le met en place s'il est toujours à l'écran */
+async function agCharger(a) {
+  const c = CERV()[a.id], key = fpNote; if (!c || !key?.startsWith("p:")) return;
+  const n = (c.notes ?? []).find((x) => x.f === key.slice(2)); if (!n?.chemin) return;
+  const k = c.empreinte + n.chemin; let t = cvTextes.get(k);
+  if (t == null) { try { t = await lireTexte(n.chemin); cvTextes.set(k, t); } catch { t = null; } }
+  if (ouvert !== a || fpOnglet !== "cerveau" || fpNote !== key) return;
+  const z = $("#ag-texte"); if (z) z.innerHTML = t != null ? md(cvSplit({ t }).corps) : `<p class="fine">Impossible de charger cette note pour l'instant.</p>`;
+}
 function onglet(v, silencieux) {
   vue = v; fermerMenus(); document.querySelectorAll(".onglets button").forEach((b) => b.classList.toggle("on", b.dataset.vue === v));
   if (silencieux) return;
@@ -742,6 +831,10 @@ document.addEventListener("click", (e) => {
   if (a === "statut") { filtreSt = el.dataset.s; panneauTaches(); }
   if (a === "phase") { phaseSel = el.dataset.id; panneauPlan(); }
   if (a === "filtre-etape") { filtreEt = el.dataset.f; panneauPlan(); }
+  if (a === "fp-onglet") { fpOnglet = el.dataset.t; fpNote = null; if (ouvert?.obj) ficheAgent(ouvert, true, "profil"); }
+  if (a === "fp-note") { fpNote = el.dataset.k; if (ouvert?.obj) ficheAgent(ouvert, true, "profil"); }
+  if (a === "fp-retour") { fpNote = null; if (ouvert?.obj) ficheAgent(ouvert, true, "profil"); }
+  if (a === "fp-theme") { cvTheme = el.dataset.t; cvQ = ""; cvLire = false; onglet("cerveau"); }
   if (a === "cv-retour") { cvLire = false; panneauCerveau(); }
   if (a === "cv-theme") { cvTheme = el.dataset.t; cvQ = ""; cvLire = false; panneauCerveau(); }
   if (a === "msg") { const ag = agentDe(el.dataset.id); if (ag) { onglet("messages", true); ficheAgent(ag, true, "conv"); } }

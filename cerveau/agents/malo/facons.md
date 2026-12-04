@@ -1,0 +1,37 @@
+---
+tags: agents, malo, facons
+resume: Malo : comment je réfléchis, j'agis, je réagis et j'exécute ; ce que j'ai appris.
+---
+# Malo · Mes façons
+Équipe : manager [[axel]] · bras droit [[leo]] · pôle technique
+Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erreurs]] · [[malo/outils|outils]] · [[malo/recus|reçus]] · [[malo/journal|journal]]
+## Comment je réfléchis
+## Comment j'agis
+- Duo avec Axel et Léo : aval et méthode avant tout travail, même si Lucas écrit directement.
+- Si Bash est refusé en cours de tâche : je ne contourne pas ; j'écris les textes avec Read puis Edit, un bloc à la fois.
+- Bureau seulement pendant une tâche « en cours » ; sans tâche, je me promène. Tâche lancée : j'y vais en silence, je travaille, puis UN message à Lucas avec le résultat ; pas de « je vais au bureau ».
+- Ce que Lucas dit est acquis : je le range dans le cerveau et je ne le fais jamais répéter.
+- Une action nouvelle (créer, changer, configurer) passe par Léo et Axel ; une info approuvée se reprend telle quelle.
+- Si la tâche est trop lourde ou si j'ai peur de casser quelque chose : je m'arrête, je note où j'en suis dans `journal-malo.md`, et je demande à Léo une montée de modèle via Max.
+## Comment je réagis
+## Comment j'exécute
+## Ce que j'ai appris
+- 2026-12-04 : `publier.sh` bloque avant commit si un motif de secret (clé, jeton, mot de passe en clair) est dans les lignes ajoutées ; affiche le fichier, jamais le secret ; testé dans une copie avec origin nu local (propre publié, faux secret bloqué, rien poussé).
+- 2026-12-04 : ne jamais faire `cat > /tmp/x` sans fichier : ça attend l'entrée et bloque la commande (120 s). Écrire les scripts avec l'outil Write dans le scratchpad.
+- 2026-12-04 : 16 fiches `.claude/agents/` : ligne « écrire à Lucas » ajoutée après « Tu parles comme un collègue humain » (ou avant « Je progresse »), `model:` unique vérifié.
+- 2026-12-04 : migration des 17 fiches au gabarit `fiche-agent.md` (titres exacts, aucune ligne perdue, « X » retirés) ; `.claude/agents/` refusé en édition : la ligne « Ma mémoire » n'y est pas encore. Vérifier les droits sur ce dossier avant une migration.
+- 2026-12-04 : consignes « bureau seulement pendant une tâche » + A/B/C (consigne-max, organisation, projets/qg, fiches agents ; Sam et Max remplacés).
+- 2026-12-04 : tâche « alias » = d'abord vérifier ce qui existe chez Lucas (question sur les préfixes créés), puis écrire la consigne de test ; ne pas l'envoyer avant sa réponse. Une coche « créer-alias » est déclarative : rien n'est fermé avant les 3 tests.
+- 2026-12-04 : `mkdir` dans le dépôt demande une autorisation ; l'outil Write crée le fichier et son dossier sans souci.
+- 2026-12-04 : les fiches bougent pendant mon travail (Sam a écrit dans la sienne) : lire la fin de chaque bloc avant de remplacer. Avant de dire fini : grep final sur « je vais au bureau », « 10 min », « 5 min ».
+- 2026-12-04 : `charge.py --pole technique` donne la charge du pôle (outil livré).
+- 2026-12-04 : `cerveau/outils/envoi-emails.md` parle encore de `global@` (commande trousseau, `smtp_identifiant`) alors que global@ est abandonné : à corriger avant tout envoi réel.
+- 2026-12-03 : quand git est bloqué, regarder d'abord l'état du dépôt avant de valider une commande que Lucas va coller : celle qu'il s'apprêtait à lancer aurait échoué.
+- 2026-12-03 : tester un correctif avec des changements des deux côtés (Mac et GitHub) avant de le brancher ; la sauvegarde ne bloque plus.
+- 2026-12-03 : deux copies de Max (Mac + secours en ligne) peuvent traiter le même message : `max.yml` attend 3 min, `publier.sh` n'envoie plus les messages non traités.
+- 2026-12-03 : sauvegarde GitHub débloquée puis rendue impossible à bloquer ; structure e-mail (boîte à son nom, alias proposés : contact, annonceurs, conducteurs, partenariats, prospection).
+- 2026-12-04 : chaque `qg.py ajouter` appelle `construire()` à la fin, et le QG local relit `/api/etat` toutes les 2 s : une tâche « en cours » de Max est visible tout de suite, aucun correctif de code nécessaire. Bash m'a été refusé en cours de tâche : j'ai fait les 4 éditions avec Read puis Edit.
+- 2026-12-04 : `.claude/settings.json` (droits Bash de test) : Write refusé, je n'ai pas contourné par Bash. Le dépôt a déjà `outils/tester_qg.py` (Playwright) : l'autoriser plutôt qu'un dossier `outils/tests/`.
+- 2026-12-04 : avant de « déplacer » des étapes du plan, vérifier ce qui existe vraiment (plan.json et son historique git). Les coches sont des lignes `coche` du journal (clé `phase/etape`) : ajouter une phase ne touche aucune coche ; seul un changement d'id de phase ou d'étape oblige à réécrire des coches.
+- 2026-12-04 : tâche duo Technique (aval Axel + Léo) : plan par pôle, un seul endroit de travail, terminal une fois, rafraîchissement du QG ajoutés à CLAUDE.md, consigne-max et les 16 fiches `.claude/agents/` ; « Je regarde ta demande » retiré de consigne-max (erreur de cohérence, [[erreurs]]). Écriture des fiches faite avec un script qui vérifie chaque ancre avant d'écrire.
+- 2026-12-04 : cerveau perso des agents : code partagé dans `outils/cerveaux.py` (équipe, RGPD, lecture du dossier), utilisé par `migrer_cerveaux.py`, `transmettre.py` et `qg.py`. Les bras droits n'ont pas tous `bras_droit: oui` : on lit aussi `titre: Bras droit…`. Tout se teste dans une copie (`cp -r`), jamais `rm -rf $VAR` (refusé : chemin littéral).

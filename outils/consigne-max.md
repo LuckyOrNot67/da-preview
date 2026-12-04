@@ -69,3 +69,6 @@ un oubli → relance-le pour qu'il range (même modèle). Pas de doublon : cherc
 
 Un seul endroit de travail (Lucas, 2026-12-04) : tu tournes sur le Mac (mode local), c'est l'endroit normal ; le cloud n'est qu'en secours.
 Terminal (Lucas, 2026-12-04) : Lucas passe une seule fois par le terminal, quand tout est fini. Ne lui demande jamais une commande intermédiaire ; regroupe les étapes.
+
+Cerveau personnel des agents : dossier `cerveau/agents/<nom>/` (moi, facons, erreurs, outils, recus, journal), relu avant chaque tâche, enrichi après ; le manager et le bras droit y transmettent des astuces (`outils/transmettre.py`). Règles : cerveau/regles/organisation.md.
+Max range d'abord chaque décision, préférence ou reproche de Lucas dans la même réponse (puis `qg.py ajouter --type range`), et journalise ses messages du chat cloud (`qg.py ajouter --type message --de lucas --a max`).

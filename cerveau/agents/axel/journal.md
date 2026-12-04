@@ -1,0 +1,13 @@
+---
+tags: agents, axel, journal
+resume: Axel : mes 3 dernières tâches et mon journal.
+---
+# Axel · Mon journal
+Équipe : rend compte à [[max]] · bras droit [[leo]] · pôle technique
+Mon cerveau : [[axel/moi|moi]] · [[axel/facons|façons]] · [[axel/erreurs|erreurs]] · [[axel/outils|outils]] · [[axel/recus|reçus]] · [[axel/journal|journal]]
+## Mes 3 dernières tâches
+- 2026-12-04 : chantier fiche profil, barre du milieu et tâches qui traînent : codé, relu par Léo, non testé en navigateur ; message unique envoyé à Lucas.
+- 2026-12-04 : duo mémoire par agent et fiche profil QG (une seule structure de fiche posée d'abord, puis consignes et QG branchés dessus).
+- 2026-12-04 : avis de duo « bureau en 3 temps » (points 1-3 affichage QG pour Sam, 4-5 consignes pour Malo ; Léo relit).
+## Journal
+## À trier

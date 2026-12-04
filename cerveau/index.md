@@ -12,43 +12,56 @@ Nouvelle note : un sujet, courte, avec des liens [[...]], et **toujours** un en-
 
 ## Thèmes
 
-[[index#agents|agents]] (24) · [[index#application|application]] (2) · [[index#archive|archive]] (1) · [[index#bras-droit|bras-droit]] (4) · [[index#cerveau|cerveau]] (1) · [[index#commercial|commercial]] (6) · [[index#communication|communication]] (4) · [[index#conducteurs|conducteurs]] (3) · [[index#crm|crm]] (3) · [[index#decisions|decisions]] (2) · [[index#design|design]] (3) · [[index#direction|direction]] (1) · [[index#email|email]] (4) · [[index#entreprise|entreprise]] (2) · [[index#erreurs|erreurs]] (1) · [[index#fichiers|fichiers]] (1) · [[index#identite|identite]] (11) · [[index#journal|journal]] (4) · [[index#lucas|lucas]] (4) · [[index#manager|manager]] (4) · [[index#marque|marque]] (5) · [[index#memoire|memoire]] (1) · [[index#offre|offre]] (7) · [[index#organisation|organisation]] (7) · [[index#outils|outils]] (2) · [[index#prix|prix]] (2) · [[index#prospection|prospection]] (7) · [[index#qg|qg]] (5) · [[index#rappels|rappels]] (1) · [[index#regles|regles]] (5) · [[index#reseaux|reseaux]] (1) · [[index#rgpd|rgpd]] (2) · [[index#site|site]] (4) · [[index#technique|technique]] (8) · [[index#web|web]] (7)
+[[index#agents|agents]] (38) · [[index#application|application]] (1) · [[index#archive|archive]] (1) · [[index#axel|axel]] (1) · [[index#cerveau|cerveau]] (1) · [[index#commercial|commercial]] (3) · [[index#communication|communication]] (2) · [[index#conducteurs|conducteurs]] (3) · [[index#crm|crm]] (1) · [[index#decisions|decisions]] (2) · [[index#design|design]] (2) · [[index#direction|direction]] (1) · [[index#email|email]] (2) · [[index#entreprise|entreprise]] (2) · [[index#erreurs|erreurs]] (1) · [[index#eva|eva]] (1) · [[index#fichiers|fichiers]] (1) · [[index#identite|identite]] (11) · [[index#ines|ines]] (1) · [[index#jade|jade]] (1) · [[index#journal|journal]] (17) · [[index#lea|lea]] (1) · [[index#leo|leo]] (1) · [[index#lina|lina]] (1) · [[index#lucas|lucas]] (4) · [[index#malo|malo]] (1) · [[index#marque|marque]] (3) · [[index#max|max]] (1) · [[index#memoire|memoire]] (2) · [[index#noah|noah]] (1) · [[index#offre|offre]] (7) · [[index#organisation|organisation]] (6) · [[index#outils|outils]] (2) · [[index#paul|paul]] (1) · [[index#prix|prix]] (1) · [[index#prospection|prospection]] (7) · [[index#qg|qg]] (4) · [[index#rappels|rappels]] (1) · [[index#regles|regles]] (5) · [[index#rgpd|rgpd]] (1) · [[index#site|site]] (3) · [[index#suivi|suivi]] (3) · [[index#technique|technique]] (9) · [[index#tom|tom]] (1) · [[index#web|web]] (4) · [[index#zoe|zoe]] (1)
 
 ## agents
 
-Thèmes voisins : [[index#identite|identite]] · [[index#prospection|prospection]] · [[index#technique|technique]] · [[index#bras-droit|bras-droit]] · [[index#journal|journal]] · [[index#manager|manager]]
+Thèmes voisins : [[index#journal|journal]] · [[index#identite|identite]] · [[index#technique|technique]] · [[index#prospection|prospection]] · [[index#organisation|organisation]] · [[index#suivi|suivi]]
 
-- [[axel]] : Fiche d'Axel (Responsable technique · manager) : ce qu'il fait, ce qu'il a appris, ses erreurs.
+- [[axel]] : Axel : qui je suis, ce que je fais, ma valeur et mes points forts.
+- [[cerveau-agents]] : Cahier des charges du cerveau personnel des agents (dossier, 6 notes, cerveaux dans etat.json, migration, sécurité, « rien ne se perd »).
 - [[erreurs]] : Les erreurs déjà faites par l'équipe, pour ne pas les refaire (à lire avant de dispatcher ou d'agir).
-- [[eva]] : Fiche d'Eva (Bras droit · Suivi commercial) : ce qu'elle fait, ce qu'elle a appris, ses erreurs.
-- [[fiche-agent]] : Gabarit de la fiche de chaque agent (cerveau/agents/<nom>.md) : sections fixes lues par le QG pour le profil.
-- [[hugo]] : Fiche de Hugo (Responsable prospection · manager) : ce qu'il fait, ce qu'il a appris, ses erreurs.
-- [[ines]] : Fiche d'Inès (Rédaction des e-mails) : ce qu'elle fait, ce qu'elle a appris, ses erreurs.
-- [[iris]] : Fiche d'Iris (Directrice artistique · manager Identité) : ce qu'elle fait, ce qu'elle a appris, ses erreurs.
-- [[jade]] : Fiche de Jade (Bras droit · Direction artistique) : ce qu'elle fait, ce qu'elle a appris, ses erreurs.
+- [[eva]] : Eva : qui je suis, ce que je fais, ma valeur et mes points forts.
+- [[fiche-agent]] : Gabarit du cerveau personnel de chaque agent (dossier cerveau/agents/<nom>/, 6 notes) et du renvoi <nom>.md.
+- [[hugo]] : Hugo : qui je suis, ce que je fais, ma valeur et mes points forts.
+- [[ines]] : Inès : qui je suis, ce que je fais, ma valeur et mes points forts.
+- [[iris]] : Iris : qui je suis, ce que je fais, ma valeur et mes points forts.
+- [[jade]] : Jade : qui je suis, ce que je fais, ma valeur et mes points forts.
+- [[journal-axel]] : Archive de axel : ancien journal et copie de l'ancienne fiche.
+- [[journal-eva]] : Archive de eva : ancien journal et copie de l'ancienne fiche.
 - [[journal-hugo]] : Journal de Hugo
+- [[journal-ines]] : Archive de ines : ancien journal et copie de l'ancienne fiche.
 - [[journal-iris]] : Journal de Iris
+- [[journal-jade]] : Archive de jade : ancien journal et copie de l'ancienne fiche.
+- [[journal-lea]] : Archive de lea : ancien journal et copie de l'ancienne fiche.
+- [[journal-leo]] : Archive de leo : ancien journal et copie de l'ancienne fiche.
+- [[journal-lina]] : Archive de lina : ancien journal et copie de l'ancienne fiche.
+- [[journal-malo]] : Archive de malo : ancien journal et copie de l'ancienne fiche.
+- [[journal-max]] : Archive de max : ancien journal et copie de l'ancienne fiche.
 - [[journal-nino]] : Journal de Nino
+- [[journal-noah]] : Archive de noah : ancien journal et copie de l'ancienne fiche.
+- [[journal-paul]] : Archive de paul : ancien journal et copie de l'ancienne fiche.
 - [[journal-sam]] : Journal de Sam (QG)
-- [[lea]] : Fiche de Léa (Recherche et qualification) : ce qu'elle fait, ce qu'elle a appris, ses erreurs.
-- [[leo]] : Fiche de Léo (Bras droit technique) : ce qu'il fait, ce qu'il a appris, ses erreurs.
-- [[lina]] : Fiche de Lina (CRM et relances) : ce qu'elle fait, ce qu'elle a appris, ses erreurs.
-- [[malo]] : Fiche de Malo (Outils et automatisations) : ce qu'il fait, ce qu'il a appris, ses erreurs.
-- [[max]] : Fiche de Max (Direction · CEO des agents) : ce qu'il fait, ce qu'il a appris, ses erreurs.
-- [[nino]] : Fiche de Nino (Réseaux et contenus) : ce qu'il fait, ce qu'il a appris, ses erreurs.
-- [[noah]] : Fiche de Noah (Bras droit · Prospection) : ce qu'il fait, ce qu'il a appris, ses erreurs.
+- [[journal-tom]] : Archive de tom : ancien journal et copie de l'ancienne fiche.
+- [[journal-zoe]] : Archive de zoe : ancien journal et copie de l'ancienne fiche.
+- [[lea]] : Léa : qui je suis, ce que je fais, ma valeur et mes points forts.
+- [[leo]] : Léo : qui je suis, ce que je fais, ma valeur et mes points forts.
+- [[lina]] : Lina : qui je suis, ce que je fais, ma valeur et mes points forts.
+- [[malo]] : Malo : qui je suis, ce que je fais, ma valeur et mes points forts.
+- [[max]] : Max : qui je suis, ce que je fais, ma valeur et mes points forts.
+- [[nino]] : Nino : qui je suis, ce que je fais, ma valeur et mes points forts.
+- [[noah]] : Noah : qui je suis, ce que je fais, ma valeur et mes points forts.
 - [[organisation]] : Pôles, duo manager + bras droit, modèles, bien utiliser le cerveau.
-- [[paul]] : Fiche de Paul (Responsable commercial · manager) : ce qu'il fait, ce qu'il a appris, ses erreurs.
-- [[sam]] : Fiche de Sam (Développeur du QG) : ce qu'il fait, ce qu'il a appris, ses erreurs.
-- [[tom]] : Fiche de Tom (Site web) : ce qu'il fait, ce qu'il a appris, ses erreurs.
-- [[zoe]] : Fiche de Zoé (Application) : ce qu'elle fait, ce qu'elle a appris, ses erreurs.
+- [[paul]] : Paul : qui je suis, ce que je fais, ma valeur et mes points forts.
+- [[sam]] : Sam : qui je suis, ce que je fais, ma valeur et mes points forts.
+- [[tom]] : Tom : qui je suis, ce que je fais, ma valeur et mes points forts.
+- [[zoe]] : Zoé : qui je suis, ce que je fais, ma valeur et mes points forts.
 
 ## application
 
-Thèmes voisins : [[index#identite|identite]] · [[index#web|web]] · [[index#agents|agents]]
+Thèmes voisins : [[index#identite|identite]] · [[index#web|web]]
 
 - [[application]] : L'application annonceur / conducteur (démo).
-- [[zoe]] : Fiche de Zoé (Application) : ce qu'elle fait, ce qu'elle a appris, ses erreurs.
 
 ## archive
 
@@ -56,14 +69,11 @@ Thèmes voisins : [[index#decisions|decisions]]
 
 - [[decisions-2026-12]] : Archive datée des décisions de décembre 2026 (détail, décisions remplacées).
 
-## bras-droit
+## axel
 
-Thèmes voisins : [[index#agents|agents]] · [[index#commercial|commercial]] · [[index#design|design]] · [[index#identite|identite]] · [[index#marque|marque]] · [[index#prospection|prospection]]
+Thèmes voisins : [[index#agents|agents]] · [[index#journal|journal]]
 
-- [[eva]] : Fiche d'Eva (Bras droit · Suivi commercial) : ce qu'elle fait, ce qu'elle a appris, ses erreurs.
-- [[jade]] : Fiche de Jade (Bras droit · Direction artistique) : ce qu'elle fait, ce qu'elle a appris, ses erreurs.
-- [[leo]] : Fiche de Léo (Bras droit technique) : ce qu'il fait, ce qu'il a appris, ses erreurs.
-- [[noah]] : Fiche de Noah (Bras droit · Prospection) : ce qu'il fait, ce qu'il a appris, ses erreurs.
+- [[journal-axel]] : Archive de axel : ancien journal et copie de l'ancienne fiche.
 
 ## cerveau
 
@@ -73,22 +83,17 @@ Thèmes voisins : [[index#agents|agents]] · [[index#organisation|organisation]]
 
 ## commercial
 
-Thèmes voisins : [[index#agents|agents]] · [[index#crm|crm]] · [[index#offre|offre]] · [[index#prix|prix]] · [[index#bras-droit|bras-droit]] · [[index#manager|manager]]
+Thèmes voisins : [[index#offre|offre]] · [[index#crm|crm]] · [[index#prix|prix]] · [[index#prospection|prospection]] · [[index#site|site]]
 
 - [[crm]] : Le CRM des prospects et ses étapes.
-- [[eva]] : Fiche d'Eva (Bras droit · Suivi commercial) : ce qu'elle fait, ce qu'elle a appris, ses erreurs.
 - [[faq]] : Réponses officielles aux questions fréquentes.
-- [[lina]] : Fiche de Lina (CRM et relances) : ce qu'elle fait, ce qu'elle a appris, ses erreurs.
-- [[paul]] : Fiche de Paul (Responsable commercial · manager) : ce qu'il fait, ce qu'il a appris, ses erreurs.
 - [[prix]] : Prix indicatifs (aucun prix définitif).
 
 ## communication
 
-Thèmes voisins : [[index#agents|agents]] · [[index#regles|regles]] · [[index#email|email]] · [[index#identite|identite]] · [[index#lucas|lucas]] · [[index#marque|marque]]
+Thèmes voisins : [[index#regles|regles]] · [[index#lucas|lucas]] · [[index#marque|marque]]
 
 - [[ecrire-a-lucas]] : Comment écrire un message ou une question à Lucas.
-- [[ines]] : Fiche d'Inès (Rédaction des e-mails) : ce qu'elle fait, ce qu'elle a appris, ses erreurs.
-- [[nino]] : Fiche de Nino (Réseaux et contenus) : ce qu'il fait, ce qu'il a appris, ses erreurs.
 - [[ton-et-interdits]] : Ton à employer, mots interdits.
 
 ## conducteurs
@@ -101,11 +106,9 @@ Thèmes voisins : [[index#offre|offre]] · [[index#entreprise|entreprise]] · [[
 
 ## crm
 
-Thèmes voisins : [[index#agents|agents]] · [[index#commercial|commercial]] · [[index#prospection|prospection]]
+Thèmes voisins : [[index#commercial|commercial]] · [[index#prospection|prospection]]
 
 - [[crm]] : Le CRM des prospects et ses étapes.
-- [[lea]] : Fiche de Léa (Recherche et qualification) : ce qu'elle fait, ce qu'elle a appris, ses erreurs.
-- [[lina]] : Fiche de Lina (CRM et relances) : ce qu'elle fait, ce qu'elle a appris, ses erreurs.
 
 ## decisions
 
@@ -116,26 +119,23 @@ Thèmes voisins : [[index#archive|archive]] · [[index#lucas|lucas]]
 
 ## design
 
-Thèmes voisins : [[index#identite|identite]] · [[index#marque|marque]] · [[index#agents|agents]] · [[index#bras-droit|bras-droit]] · [[index#fichiers|fichiers]]
+Thèmes voisins : [[index#identite|identite]] · [[index#marque|marque]] · [[index#fichiers|fichiers]]
 
 - [[fichiers-de-marque]] : Où sont les fichiers de marque (logos, charte, modèles).
 - [[identite]] : Identité visuelle : logo, couleurs, typo.
-- [[jade]] : Fiche de Jade (Bras droit · Direction artistique) : ce qu'elle fait, ce qu'elle a appris, ses erreurs.
 
 ## direction
 
-Thèmes voisins : [[index#agents|agents]] · [[index#organisation|organisation]]
+Thèmes voisins : [[index#agents|agents]]
 
-- [[max]] : Fiche de Max (Direction · CEO des agents) : ce qu'il fait, ce qu'il a appris, ses erreurs.
+- [[max]] : Max : qui je suis, ce que je fais, ma valeur et mes points forts.
 
 ## email
 
-Thèmes voisins : [[index#technique|technique]] · [[index#agents|agents]] · [[index#outils|outils]] · [[index#communication|communication]] · [[index#prospection|prospection]] · [[index#qg|qg]]
+Thèmes voisins : [[index#technique|technique]] · [[index#outils|outils]] · [[index#qg|qg]]
 
 - [[email]] : Boîte e-mail, alias, Hostinger, Gmail.
 - [[envoi-emails]] : Envoi des e-mails depuis le QG (clic « OK » de Lucas).
-- [[ines]] : Fiche d'Inès (Rédaction des e-mails) : ce qu'elle fait, ce qu'elle a appris, ses erreurs.
-- [[malo]] : Fiche de Malo (Outils et automatisations) : ce qu'il fait, ce qu'il a appris, ses erreurs.
 
 ## entreprise
 
@@ -150,6 +150,12 @@ Thèmes voisins : [[index#agents|agents]] · [[index#organisation|organisation]]
 
 - [[erreurs]] : Les erreurs déjà faites par l'équipe, pour ne pas les refaire (à lire avant de dispatcher ou d'agir).
 
+## eva
+
+Thèmes voisins : [[index#agents|agents]] · [[index#journal|journal]]
+
+- [[journal-eva]] : Archive de eva : ancien journal et copie de l'ancienne fiche.
+
 ## fichiers
 
 Thèmes voisins : [[index#design|design]] · [[index#identite|identite]] · [[index#marque|marque]]
@@ -158,28 +164,71 @@ Thèmes voisins : [[index#design|design]] · [[index#identite|identite]] · [[in
 
 ## identite
 
-Thèmes voisins : [[index#agents|agents]] · [[index#marque|marque]] · [[index#web|web]] · [[index#design|design]] · [[index#application|application]] · [[index#journal|journal]]
+Thèmes voisins : [[index#agents|agents]] · [[index#design|design]] · [[index#journal|journal]] · [[index#marque|marque]] · [[index#web|web]] · [[index#application|application]]
 
 - [[application]] : L'application annonceur / conducteur (démo).
 - [[fichiers-de-marque]] : Où sont les fichiers de marque (logos, charte, modèles).
 - [[identite]] : Identité visuelle : logo, couleurs, typo.
-- [[iris]] : Fiche d'Iris (Directrice artistique · manager Identité) : ce qu'elle fait, ce qu'elle a appris, ses erreurs.
-- [[jade]] : Fiche de Jade (Bras droit · Direction artistique) : ce qu'elle fait, ce qu'elle a appris, ses erreurs.
+- [[iris]] : Iris : qui je suis, ce que je fais, ma valeur et mes points forts.
+- [[jade]] : Jade : qui je suis, ce que je fais, ma valeur et mes points forts.
 - [[journal-iris]] : Journal de Iris
 - [[journal-nino]] : Journal de Nino
-- [[nino]] : Fiche de Nino (Réseaux et contenus) : ce qu'il fait, ce qu'il a appris, ses erreurs.
+- [[nino]] : Nino : qui je suis, ce que je fais, ma valeur et mes points forts.
 - [[site]] : Le site : pages, aperçu, hébergement.
-- [[tom]] : Fiche de Tom (Site web) : ce qu'il fait, ce qu'il a appris, ses erreurs.
-- [[zoe]] : Fiche de Zoé (Application) : ce qu'elle fait, ce qu'elle a appris, ses erreurs.
+- [[tom]] : Tom : qui je suis, ce que je fais, ma valeur et mes points forts.
+- [[zoe]] : Zoé : qui je suis, ce que je fais, ma valeur et mes points forts.
+
+## ines
+
+Thèmes voisins : [[index#agents|agents]] · [[index#journal|journal]]
+
+- [[journal-ines]] : Archive de ines : ancien journal et copie de l'ancienne fiche.
+
+## jade
+
+Thèmes voisins : [[index#agents|agents]] · [[index#journal|journal]]
+
+- [[journal-jade]] : Archive de jade : ancien journal et copie de l'ancienne fiche.
 
 ## journal
 
-Thèmes voisins : [[index#agents|agents]] · [[index#identite|identite]] · [[index#prospection|prospection]] · [[index#technique|technique]]
+Thèmes voisins : [[index#agents|agents]] · [[index#identite|identite]] · [[index#axel|axel]] · [[index#eva|eva]] · [[index#ines|ines]] · [[index#jade|jade]]
 
+- [[journal-axel]] : Archive de axel : ancien journal et copie de l'ancienne fiche.
+- [[journal-eva]] : Archive de eva : ancien journal et copie de l'ancienne fiche.
 - [[journal-hugo]] : Journal de Hugo
+- [[journal-ines]] : Archive de ines : ancien journal et copie de l'ancienne fiche.
 - [[journal-iris]] : Journal de Iris
+- [[journal-jade]] : Archive de jade : ancien journal et copie de l'ancienne fiche.
+- [[journal-lea]] : Archive de lea : ancien journal et copie de l'ancienne fiche.
+- [[journal-leo]] : Archive de leo : ancien journal et copie de l'ancienne fiche.
+- [[journal-lina]] : Archive de lina : ancien journal et copie de l'ancienne fiche.
+- [[journal-malo]] : Archive de malo : ancien journal et copie de l'ancienne fiche.
+- [[journal-max]] : Archive de max : ancien journal et copie de l'ancienne fiche.
 - [[journal-nino]] : Journal de Nino
+- [[journal-noah]] : Archive de noah : ancien journal et copie de l'ancienne fiche.
+- [[journal-paul]] : Archive de paul : ancien journal et copie de l'ancienne fiche.
 - [[journal-sam]] : Journal de Sam (QG)
+- [[journal-tom]] : Archive de tom : ancien journal et copie de l'ancienne fiche.
+- [[journal-zoe]] : Archive de zoe : ancien journal et copie de l'ancienne fiche.
+
+## lea
+
+Thèmes voisins : [[index#agents|agents]] · [[index#journal|journal]]
+
+- [[journal-lea]] : Archive de lea : ancien journal et copie de l'ancienne fiche.
+
+## leo
+
+Thèmes voisins : [[index#agents|agents]] · [[index#journal|journal]]
+
+- [[journal-leo]] : Archive de leo : ancien journal et copie de l'ancienne fiche.
+
+## lina
+
+Thèmes voisins : [[index#agents|agents]] · [[index#journal|journal]]
+
+- [[journal-lina]] : Archive de lina : ancien journal et copie de l'ancienne fiche.
 
 ## lucas
 
@@ -190,30 +239,38 @@ Thèmes voisins : [[index#organisation|organisation]] · [[index#communication|c
 - [[lucas]] : Comment Lucas voit l'équipe et travaille (ses raisons, ses goûts).
 - [[rappels]] : Rappels pour Lucas et travaux d'agents à date fixe.
 
-## manager
+## malo
 
-Thèmes voisins : [[index#agents|agents]] · [[index#commercial|commercial]] · [[index#identite|identite]] · [[index#marque|marque]] · [[index#prix|prix]] · [[index#prospection|prospection]]
+Thèmes voisins : [[index#agents|agents]] · [[index#journal|journal]]
 
-- [[axel]] : Fiche d'Axel (Responsable technique · manager) : ce qu'il fait, ce qu'il a appris, ses erreurs.
-- [[hugo]] : Fiche de Hugo (Responsable prospection · manager) : ce qu'il fait, ce qu'il a appris, ses erreurs.
-- [[iris]] : Fiche d'Iris (Directrice artistique · manager Identité) : ce qu'elle fait, ce qu'elle a appris, ses erreurs.
-- [[paul]] : Fiche de Paul (Responsable commercial · manager) : ce qu'il fait, ce qu'il a appris, ses erreurs.
+- [[journal-malo]] : Archive de malo : ancien journal et copie de l'ancienne fiche.
 
 ## marque
 
-Thèmes voisins : [[index#identite|identite]] · [[index#design|design]] · [[index#agents|agents]] · [[index#bras-droit|bras-droit]] · [[index#communication|communication]] · [[index#fichiers|fichiers]]
+Thèmes voisins : [[index#design|design]] · [[index#identite|identite]] · [[index#communication|communication]] · [[index#fichiers|fichiers]] · [[index#regles|regles]]
 
 - [[fichiers-de-marque]] : Où sont les fichiers de marque (logos, charte, modèles).
 - [[identite]] : Identité visuelle : logo, couleurs, typo.
-- [[iris]] : Fiche d'Iris (Directrice artistique · manager Identité) : ce qu'elle fait, ce qu'elle a appris, ses erreurs.
-- [[jade]] : Fiche de Jade (Bras droit · Direction artistique) : ce qu'elle fait, ce qu'elle a appris, ses erreurs.
 - [[ton-et-interdits]] : Ton à employer, mots interdits.
+
+## max
+
+Thèmes voisins : [[index#agents|agents]] · [[index#journal|journal]]
+
+- [[journal-max]] : Archive de max : ancien journal et copie de l'ancienne fiche.
 
 ## memoire
 
-Thèmes voisins : [[index#agents|agents]] · [[index#organisation|organisation]] · [[index#qg|qg]]
+Thèmes voisins : [[index#agents|agents]] · [[index#qg|qg]] · [[index#organisation|organisation]] · [[index#outils|outils]] · [[index#technique|technique]]
 
-- [[fiche-agent]] : Gabarit de la fiche de chaque agent (cerveau/agents/<nom>.md) : sections fixes lues par le QG pour le profil.
+- [[cerveau-agents]] : Cahier des charges du cerveau personnel des agents (dossier, 6 notes, cerveaux dans etat.json, migration, sécurité, « rien ne se perd »).
+- [[fiche-agent]] : Gabarit du cerveau personnel de chaque agent (dossier cerveau/agents/<nom>/, 6 notes) et du renvoi <nom>.md.
+
+## noah
+
+Thèmes voisins : [[index#agents|agents]] · [[index#journal|journal]]
+
+- [[journal-noah]] : Archive de noah : ancien journal et copie de l'ancienne fiche.
 
 ## offre
 
@@ -229,51 +286,54 @@ Thèmes voisins : [[index#conducteurs|conducteurs]] · [[index#commercial|commer
 
 ## organisation
 
-Thèmes voisins : [[index#agents|agents]] · [[index#regles|regles]] · [[index#lucas|lucas]] · [[index#cerveau|cerveau]] · [[index#direction|direction]] · [[index#erreurs|erreurs]]
+Thèmes voisins : [[index#agents|agents]] · [[index#regles|regles]] · [[index#lucas|lucas]] · [[index#cerveau|cerveau]] · [[index#erreurs|erreurs]] · [[index#memoire|memoire]]
 
 - [[erreurs]] : Les erreurs déjà faites par l'équipe, pour ne pas les refaire (à lire avant de dispatcher ou d'agir).
-- [[fiche-agent]] : Gabarit de la fiche de chaque agent (cerveau/agents/<nom>.md) : sections fixes lues par le QG pour le profil.
+- [[fiche-agent]] : Gabarit du cerveau personnel de chaque agent (dossier cerveau/agents/<nom>/, 6 notes) et du renvoi <nom>.md.
 - [[lucas]] : Comment Lucas voit l'équipe et travaille (ses raisons, ses goûts).
-- [[max]] : Fiche de Max (Direction · CEO des agents) : ce qu'il fait, ce qu'il a appris, ses erreurs.
 - [[organisation]] : Pôles, duo manager + bras droit, modèles, bien utiliser le cerveau.
 - [[rappels]] : Rappels pour Lucas et travaux d'agents à date fixe.
 - [[regles]] : Règles non négociables (envoi, RGPD, secrets, ne rien inventer…).
 
 ## outils
 
-Thèmes voisins : [[index#email|email]] · [[index#technique|technique]] · [[index#agents|agents]] · [[index#qg|qg]]
+Thèmes voisins : [[index#qg|qg]] · [[index#technique|technique]] · [[index#agents|agents]] · [[index#email|email]] · [[index#memoire|memoire]]
 
+- [[cerveau-agents]] : Cahier des charges du cerveau personnel des agents (dossier, 6 notes, cerveaux dans etat.json, migration, sécurité, « rien ne se perd »).
 - [[envoi-emails]] : Envoi des e-mails depuis le QG (clic « OK » de Lucas).
-- [[malo]] : Fiche de Malo (Outils et automatisations) : ce qu'il fait, ce qu'il a appris, ses erreurs.
+
+## paul
+
+Thèmes voisins : [[index#agents|agents]] · [[index#journal|journal]]
+
+- [[journal-paul]] : Archive de paul : ancien journal et copie de l'ancienne fiche.
 
 ## prix
 
-Thèmes voisins : [[index#commercial|commercial]] · [[index#agents|agents]] · [[index#manager|manager]] · [[index#offre|offre]]
+Thèmes voisins : [[index#commercial|commercial]] · [[index#offre|offre]]
 
-- [[paul]] : Fiche de Paul (Responsable commercial · manager) : ce qu'il fait, ce qu'il a appris, ses erreurs.
 - [[prix]] : Prix indicatifs (aucun prix définitif).
 
 ## prospection
 
-Thèmes voisins : [[index#agents|agents]] · [[index#crm|crm]] · [[index#bras-droit|bras-droit]] · [[index#commercial|commercial]] · [[index#communication|communication]] · [[index#conducteurs|conducteurs]]
+Thèmes voisins : [[index#agents|agents]] · [[index#commercial|commercial]] · [[index#conducteurs|conducteurs]] · [[index#crm|crm]] · [[index#journal|journal]] · [[index#offre|offre]]
 
 - [[cible]] : Qui prospecter en premier.
 - [[crm]] : Le CRM des prospects et ses étapes.
-- [[hugo]] : Fiche de Hugo (Responsable prospection · manager) : ce qu'il fait, ce qu'il a appris, ses erreurs.
-- [[ines]] : Fiche d'Inès (Rédaction des e-mails) : ce qu'elle fait, ce qu'elle a appris, ses erreurs.
+- [[hugo]] : Hugo : qui je suis, ce que je fais, ma valeur et mes points forts.
+- [[ines]] : Inès : qui je suis, ce que je fais, ma valeur et mes points forts.
 - [[journal-hugo]] : Journal de Hugo
-- [[lea]] : Fiche de Léa (Recherche et qualification) : ce qu'elle fait, ce qu'elle a appris, ses erreurs.
-- [[noah]] : Fiche de Noah (Bras droit · Prospection) : ce qu'il fait, ce qu'il a appris, ses erreurs.
+- [[lea]] : Léa : qui je suis, ce que je fais, ma valeur et mes points forts.
+- [[noah]] : Noah : qui je suis, ce que je fais, ma valeur et mes points forts.
 
 ## qg
 
-Thèmes voisins : [[index#technique|technique]] · [[index#agents|agents]] · [[index#web|web]] · [[index#bras-droit|bras-droit]] · [[index#email|email]] · [[index#memoire|memoire]]
+Thèmes voisins : [[index#technique|technique]] · [[index#agents|agents]] · [[index#memoire|memoire]] · [[index#outils|outils]] · [[index#email|email]] · [[index#organisation|organisation]]
 
+- [[cerveau-agents]] : Cahier des charges du cerveau personnel des agents (dossier, 6 notes, cerveaux dans etat.json, migration, sécurité, « rien ne se perd »).
 - [[envoi-emails]] : Envoi des e-mails depuis le QG (clic « OK » de Lucas).
-- [[fiche-agent]] : Gabarit de la fiche de chaque agent (cerveau/agents/<nom>.md) : sections fixes lues par le QG pour le profil.
-- [[leo]] : Fiche de Léo (Bras droit technique) : ce qu'il fait, ce qu'il a appris, ses erreurs.
+- [[fiche-agent]] : Gabarit du cerveau personnel de chaque agent (dossier cerveau/agents/<nom>/, 6 notes) et du renvoi <nom>.md.
 - [[qg]] : Le QG, la ville des agents : comment il marche.
-- [[sam]] : Fiche de Sam (Développeur du QG) : ce qu'il fait, ce qu'il a appris, ses erreurs.
 
 ## rappels
 
@@ -291,49 +351,59 @@ Thèmes voisins : [[index#organisation|organisation]] · [[index#agents|agents]]
 - [[regles]] : Règles non négociables (envoi, RGPD, secrets, ne rien inventer…).
 - [[ton-et-interdits]] : Ton à employer, mots interdits.
 
-## reseaux
-
-Thèmes voisins : [[index#agents|agents]] · [[index#communication|communication]] · [[index#identite|identite]]
-
-- [[nino]] : Fiche de Nino (Réseaux et contenus) : ce qu'il fait, ce qu'il a appris, ses erreurs.
-
 ## rgpd
 
-Thèmes voisins : [[index#agents|agents]] · [[index#bras-droit|bras-droit]] · [[index#organisation|organisation]] · [[index#prospection|prospection]] · [[index#regles|regles]]
+Thèmes voisins : [[index#organisation|organisation]] · [[index#regles|regles]]
 
-- [[noah]] : Fiche de Noah (Bras droit · Prospection) : ce qu'il fait, ce qu'il a appris, ses erreurs.
 - [[regles]] : Règles non négociables (envoi, RGPD, secrets, ne rien inventer…).
 
 ## site
 
-Thèmes voisins : [[index#web|web]] · [[index#identite|identite]] · [[index#offre|offre]] · [[index#agents|agents]] · [[index#commercial|commercial]]
+Thèmes voisins : [[index#offre|offre]] · [[index#web|web]] · [[index#commercial|commercial]] · [[index#identite|identite]]
 
 - [[faq]] : Réponses officielles aux questions fréquentes.
 - [[offre]] : Supports, zones, durées (source : le site).
 - [[site]] : Le site : pages, aperçu, hébergement.
-- [[tom]] : Fiche de Tom (Site web) : ce qu'il fait, ce qu'il a appris, ses erreurs.
+
+## suivi
+
+Thèmes voisins : [[index#agents|agents]]
+
+- [[eva]] : Eva : qui je suis, ce que je fais, ma valeur et mes points forts.
+- [[lina]] : Lina : qui je suis, ce que je fais, ma valeur et mes points forts.
+- [[paul]] : Paul : qui je suis, ce que je fais, ma valeur et mes points forts.
 
 ## technique
 
-Thèmes voisins : [[index#agents|agents]] · [[index#qg|qg]] · [[index#email|email]] · [[index#outils|outils]] · [[index#web|web]] · [[index#bras-droit|bras-droit]]
+Thèmes voisins : [[index#agents|agents]] · [[index#qg|qg]] · [[index#email|email]] · [[index#outils|outils]] · [[index#journal|journal]] · [[index#memoire|memoire]]
 
-- [[axel]] : Fiche d'Axel (Responsable technique · manager) : ce qu'il fait, ce qu'il a appris, ses erreurs.
+- [[axel]] : Axel : qui je suis, ce que je fais, ma valeur et mes points forts.
+- [[cerveau-agents]] : Cahier des charges du cerveau personnel des agents (dossier, 6 notes, cerveaux dans etat.json, migration, sécurité, « rien ne se perd »).
 - [[email]] : Boîte e-mail, alias, Hostinger, Gmail.
 - [[envoi-emails]] : Envoi des e-mails depuis le QG (clic « OK » de Lucas).
 - [[journal-sam]] : Journal de Sam (QG)
-- [[leo]] : Fiche de Léo (Bras droit technique) : ce qu'il fait, ce qu'il a appris, ses erreurs.
-- [[malo]] : Fiche de Malo (Outils et automatisations) : ce qu'il fait, ce qu'il a appris, ses erreurs.
+- [[leo]] : Léo : qui je suis, ce que je fais, ma valeur et mes points forts.
+- [[malo]] : Malo : qui je suis, ce que je fais, ma valeur et mes points forts.
 - [[qg]] : Le QG, la ville des agents : comment il marche.
-- [[sam]] : Fiche de Sam (Développeur du QG) : ce qu'il fait, ce qu'il a appris, ses erreurs.
+- [[sam]] : Sam : qui je suis, ce que je fais, ma valeur et mes points forts.
+
+## tom
+
+Thèmes voisins : [[index#agents|agents]] · [[index#journal|journal]]
+
+- [[journal-tom]] : Archive de tom : ancien journal et copie de l'ancienne fiche.
 
 ## web
 
-Thèmes voisins : [[index#identite|identite]] · [[index#agents|agents]] · [[index#site|site]] · [[index#application|application]] · [[index#qg|qg]] · [[index#technique|technique]]
+Thèmes voisins : [[index#identite|identite]] · [[index#site|site]] · [[index#application|application]] · [[index#offre|offre]] · [[index#qg|qg]] · [[index#technique|technique]]
 
 - [[application]] : L'application annonceur / conducteur (démo).
 - [[offre]] : Supports, zones, durées (source : le site).
 - [[qg]] : Le QG, la ville des agents : comment il marche.
-- [[sam]] : Fiche de Sam (Développeur du QG) : ce qu'il fait, ce qu'il a appris, ses erreurs.
 - [[site]] : Le site : pages, aperçu, hébergement.
-- [[tom]] : Fiche de Tom (Site web) : ce qu'il fait, ce qu'il a appris, ses erreurs.
-- [[zoe]] : Fiche de Zoé (Application) : ce qu'elle fait, ce qu'elle a appris, ses erreurs.
+
+## zoe
+
+Thèmes voisins : [[index#agents|agents]] · [[index#journal|journal]]
+
+- [[journal-zoe]] : Archive de zoe : ancien journal et copie de l'ancienne fiche.

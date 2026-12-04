@@ -1,0 +1,18 @@
+---
+tags: agents, sam, journal
+resume: Sam : mes 3 dernières tâches et mon journal.
+---
+# Sam · Mon journal
+Équipe : manager [[axel]] · bras droit [[leo]] · pôle technique
+Mon cerveau : [[sam/moi|moi]] · [[sam/facons|façons]] · [[sam/erreurs|erreurs]] · [[sam/outils|outils]] · [[sam/recus|reçus]] · [[sam/journal|journal]]
+## Mes 3 dernières tâches
+- 2026-12-04 : onglet Cerveau du profil + compteur « À ranger » (`qg/qg.js`, `qg/qg.css`, `?v=20261204o`). Testé ordi + téléphone, 0 erreur, sans défilement horizontal. Type `range` caché.
+- 2026-12-04 (Opus, décision Axel) : Plan = liste des phases + bloc unique (questions + étapes, phase QG « en parallèle ») ; Tâches = colonne fine. `qg/qg.js`, `qg/qg.css`, `qg/index.html` (?v=20261204n). Testé Playwright ordi + téléphone.
+- 2026-12-04 (décision Axel, Sonnet) : refonte des onglets Plan, Tâches, Cerveau du QG (`qg/qg.js`, `qg/qg.css`, `qg/index.html`, ?v=20261204m). Testé en navigateur ordinateur + téléphone (captures dans le scratchpad). Messages, e-mails, ville 3D non touchés.
+## Journal
+- 2026-12-04 (Sonnet, étape 4) : 2 défauts mobile (grille `.ecrire` en `minmax(0,1fr)`, placeholder « Écris à Max… »), aide retirée, icône « nouvelle version » (`version_qg`, jamais de rechargement auto), section « Échecs » + « Relancer » (POST `/api/boite` type relance). Testé Playwright 390x780 : 0 pageerror.
+- 2026-12-04 (réponse à Lucas, 1 h plus tard) : message de nouvelles envoyé dans le QG. Code écrit mais rien testé ; en pause jusqu'à son oui à la question d'Axel (`q-droits-tests`), puis Léo teste.
+- 2026-12-04 (décision d'Axel, modèle Haiku, après relecture de Léo) : « sans nouvelle depuis X min » en orange à la place de « en cours » (fiche profil : pastille, ligne de travail et 3 tâches ; bureau ; listes Tâches via `snTache`), « bloqué » en rouge dans les listes, fiche profil : phrase `resume` (repli `fait`), `ResizeObserver` sur le panneau pour `majBarre()`. Fichiers : `qg/qg.js`, `qg/qg.css`, `qg/index.html` (qg.css `h`, qg.js `j`). Bash refusé : `node --check` et Playwright NON lancés. Relecture manuelle seulement, à faire tester par Léo.
+- 2026-12-04 (duo, Sonnet) : positions au rechargement (Maj+R) + défilement de la zone de texte. Codé : `placerAuDepart()` dans `qg/qg.js` (avant la boucle ; tâche « en cours » → bureau, sinon place gardée en `sessionStorage` `adsmove-qg-pos`, sinon lieu stable par hash id + dernière ligne du journal) et `grandir()` de `qg/dictee.js` (scrollTop en bas si curseur en fin). Bash refusé après ma 1re commande : `node --check` et Playwright NON lancés, point 3 (Max cafétéria → bureau) relu seulement : `vivre()` appelle `appeler()` dès que la tâche est « en cours ». Tâche `t-sam-positions-dictee` restée « en cours » (je n'ai pas pu la fermer). À tester par Léo.
+- 2026-12-04 (duo) : clic sur un agent = conversation d'abord. 3 modifs dans `qg/qg.js` : `data-act="agent"`, `pointerup` du canvas 3D (mode "conv"), bouton « Profil » à la place de la flèche dans l'en-tête de conversation. Bash refusé (`node --check`, Playwright NON lancés) : à tester par Léo/Malo. Appris : `profil-fermer` et `retourA` géraient déjà le retour, il suffisait de changer le mode d'ouverture (lire l'existant avant de coder).
+## À trier

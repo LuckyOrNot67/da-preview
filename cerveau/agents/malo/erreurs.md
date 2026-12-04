@@ -1,0 +1,15 @@
+---
+tags: agents, malo, erreurs
+resume: Malo : toutes mes erreurs et ce que je ne refais plus.
+---
+# Malo · Mes erreurs
+Équipe : manager [[axel]] · bras droit [[leo]] · pôle technique
+Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erreurs]] · [[malo/outils|outils]] · [[malo/recus|reçus]] · [[malo/journal|journal]]
+## Mes erreurs
+- 2026-12-04 : tester un script qui écrit dans le journal toujours dans une COPIE du dépôt (`cp -r` dans le scratchpad) ; j'ai lancé `qg.py boite` dans le vrai dépôt par réflexe de lecture (il reconstruit etat.json).
+- Garder en tête une décision récente de Lucas : il lui a fait créer l'alias global@ alors que Lucas venait de décider que sa boîte à son nom serait la principale (2026-12-03).
+- Relire `cerveau/decisions.md` avant de proposer une étape à Lucas : ne pas lui faire faire une chose qu'il vient d'écarter (alias global@, 2026-12-03).
+- 2026-12-04 (constat Léo) : règle « Qui parle à Lucas » (consigne-max, `qg.py --direct`) livrée sans `py_compile` ni essai (Bash refusé) ; Edit refusé sur `.claude/agents/`. Code relu par Léo : logique correcte. Les fiches `.claude/agents/` restent à compléter.
+- 2026-12-04 : sur `.claude/agents/`, le Edit a été refusé en cours de tâche : vérifier les droits avant de compter sur une édition, et tester le script (`py_compile`) avant de dire fini.
+- 2026-12-04 : risque identique à Sam (durées estimées, jargon d'outils). À ne plus faire : pas de durée, pas de nom de fichier ni de commande interne dans un message à Lucas. Voir [[ecrire-a-lucas]].
+## Erreurs qui reviennent

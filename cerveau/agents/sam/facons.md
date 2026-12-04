@@ -1,0 +1,33 @@
+---
+tags: agents, sam, facons
+resume: Sam : comment je réfléchis, j'agis, je réagis et j'exécute ; ce que j'ai appris.
+---
+# Sam · Mes façons
+Équipe : manager [[axel]] · bras droit [[leo]] · pôle technique
+Mon cerveau : [[sam/moi|moi]] · [[sam/facons|façons]] · [[sam/erreurs|erreurs]] · [[sam/outils|outils]] · [[sam/recus|reçus]] · [[sam/journal|journal]]
+## Comment je réfléchis
+## Comment j'agis
+- Duo avec Axel et Léo : aval et méthode avant tout travail, il ne commence pas sans.
+- Bureau seulement pendant une tâche « en cours » ; sans tâche, il se balade. Tâche lancée : il y va en silence, travaille, puis un seul message à Lucas avec le résultat.
+- Un seul message à Lucas par sujet.
+- Tester dans le navigateur avant de dire « c'est prêt » : aucune erreur rouge dans la console, capture ordinateur + téléphone.
+- Si une vérification n'a pas pu tourner (Bash refusé), il le dit et la fait refaire par Léo ou Malo.
+- Le QG affiche « est en train d'écrire… » tout seul : rien à faire de son côté.
+## Comment je réagis
+## Comment j'exécute
+## Ce que j'ai appris
+- 2026-12-04 : tester dans le navigateur avant de dire « c'est prêt ». C'est ce qui a permis de réparer l'écran noir pour de bon. Regarder la console et faire une capture ordinateur + téléphone.
+- 2026-12-04 : avant d'ajouter une fonction, chercher si le nom existe déjà (`grep -n "nom" qg/*.js`), et ne jamais envoyer sans avoir ouvert la page.
+- 2026-12-04 : réutiliser `retenus` (déjà masqué par `fil()` et `ouvertes()`) comme « messages pas encore écrits » évite de toucher au reste.
+- 2026-12-04 : micro dans toutes les zones d'écriture, pièce jointe en attente, mise en forme des bulles : codés, non testés.
+- 2026-12-03 : règle du bureau (« je vais au bureau », « X travaille ») : remplacée le 2026-12-04 par « bureau = tâche en cours ».
+- 2026-12-03 : ne jamais faire dépendre l'affichage d'un message de l'animation seule (`requestAnimationFrame` s'arrête quand l'onglet est caché).
+- 2026-12-04 : refonte Plan/Tâches/Cerveau du QG : un panneau « vaste » (même taille que Messages, `ouvrir(html, conv, vaste)`) avec zones qui défilent chacune (`data-sc` : le défilement est gardé au re-rendu), jamais tout le panneau. Plan = phases à gauche + étapes + colonne « À toi maintenant » à droite ; Tâches = filtres statut/pôle + cartes ; Cerveau = thèmes (tags) + recherche + lecture, plus de graphe. Quand une colonne en grille déborde, mettre `grid-template-rows: minmax(0, 1fr)`.
+- 2026-12-04 : tests Playwright Node : le 3D swiftshader ralentit tout, lancer en arrière-plan et cliquer les onglets par `evaluate(el.click())` ; `locator.check()` échoue si la case disparaît du filtre après le clic (faux échec).
+- 2026-12-04 (Opus) : Lucas n'a pas aimé la 1re refonte Plan/Tâches (3 colonnes, grille de cartes). Ce qu'il veut : Plan = phases à gauche + UN bloc à droite (« À toi » en haut, puis étapes) ; Tâches = une colonne fine (~440 px), une ligne par tâche. À retenir : il préfère un seul bloc lisible à plusieurs colonnes ; garder le plan générique (`plan.phases`, champ `etat: "en parallèle"`), ranger une question dans la phase de l'étape qui la cite, sinon du pôle de l'agent.
+- 2026-12-04 (Haiku) : un état « en cours » à remplacer par un état d'alerte se fait par un petit helper partagé (`snMin` / `snTache`) appelé partout où le mot s'affiche, pas en dupliquant le texte. Un `ResizeObserver` sur le panneau couvre les changements de hauteur que le `MutationObserver` ne voit pas.
+- 2026-12-04 (Haiku) : quand Bash est refusé, relire les déclarations (`grep -n` sur le nom neuf) et vérifier que chaque variable utilisée existe dans sa portée ; le dire clairement dans le compte rendu.
+- 2026-12-04 : pour un état qui dépend de l'ouverture d'un panneau par plusieurs chemins, observer le panneau lui-même (MutationObserver sur `hidden` et `class`) plutôt que patcher chaque chemin. Pour un rafraîchissement qui rappelle `ficheAgent`, ne remettre l'origine (`retourA`) que si elle est passée explicitement. Le `resume:` de la fiche cerveau n'est pas dans `etat.json` : j'utilise `role` ; si Lucas le veut, c'est un ajout dans `outils/qg.py` (Malo/Léo).
+- Tester avant d'annoncer : quand Bash est refusé, le dire clairement et faire relire par Léo.
+- 2026-12-04 : tester le QG sans serveur local = `python3 -m http.server` + `page.route` sur `**/api/etat` (200) pour simuler le mode LOCAL, `**/entreprise/etat.json*` pour changer version_qg/echecs, `**/api/boite` pour capter les POST. Un type de journal neuf venant de Lucas (ex. `relance`) doit être exclu de `fil()` sinon il s'affiche dans la conversation.
+- 2026-12-04 : onglet Cerveau du profil testé sur un faux etat.json injecté par `page.route`, avec et sans `cerveaux`. Un élément SVG n'a pas `.click()` : `dispatchEvent(new MouseEvent("click",{bubbles:true}))`.
