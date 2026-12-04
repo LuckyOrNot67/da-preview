@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-04T19:09:07+01:00",
+ "maj": "2026-12-04T19:10:30+01:00",
  "poles": [
   {
    "id": "direction",
@@ -87,6 +87,14 @@
    ],
    "tachesRecentes": [
     {
+     "id": "max-alias-coche",
+     "texte": "Suite des adresses e-mail",
+     "date": "2026-12-04T19:10:26+01:00",
+     "etat": "en cours",
+     "suspect": false,
+     "sans_nouvelle_min": 0
+    },
+    {
      "id": "max-tache-figee",
      "texte": "Tâche restée bloquée : confiée",
      "date": "2026-12-04T11:53:54+01:00",
@@ -101,19 +109,11 @@
      "etat": "fait",
      "suspect": false,
      "sans_nouvelle_min": 0
-    },
-    {
-     "id": "max-qg-refresh",
-     "texte": "Faire régler le rafraîchissement du QG",
-     "date": "2026-12-04T10:21:04+01:00",
-     "etat": "fait",
-     "suspect": false,
-     "sans_nouvelle_min": 0
     }
    ],
    "occupe": {
-    "oui": false,
-    "texte": "",
+    "oui": true,
+    "texte": "Suite des adresses e-mail",
     "suspect": false,
     "sans_nouvelle_min": 0
    },
@@ -2745,9 +2745,9 @@
       "texte": "Créer ces adresses dans Hostinger",
       "qui": "lucas",
       "detail": "C'est toi qui le fais : nous n'avons pas accès à ton compte.",
-      "fait": false,
-      "par": "leo",
-      "date": "2026-12-04T04:50:37+01:00"
+      "fait": true,
+      "par": "lucas",
+      "date": "2026-12-04T18:10:12.230Z"
      },
      {
       "id": "infos-legales",
@@ -7646,6 +7646,25 @@
    "de": "max",
    "a": "lucas",
    "texte": "Tu avais bien récupéré GitHub : c'est le voyant qui se trompait, c'est corrigé. **Rien à faire maintenant.**\n• Pour récupérer GitHub : bash lancer.sh dans le terminal.\n• Pour envoyer le travail de ton Mac : un clic sur le voyant « GitHub ».\n• Le voyant orange « à envoyer » ne s'allumera plus que s'il y a vraiment du travail à envoyer (à partir de ton prochain lancement)."
+  },
+  {
+   "date": "2026-12-04T18:10:12.230Z",
+   "type": "coche",
+   "id": "identite/creer-alias",
+   "fait": true,
+   "de": "lucas",
+   "a_traiter": true,
+   "pris": "18ee1f634f2d9fa0",
+   "vu": "2026-12-04T19:10:17+01:00"
+  },
+  {
+   "date": "2026-12-04T19:10:26+01:00",
+   "type": "tache",
+   "de": "max",
+   "a": "max",
+   "id": "max-alias-coche",
+   "etat": "en cours",
+   "texte": "Suite des adresses e-mail"
   }
  ],
  "courriers": [],
