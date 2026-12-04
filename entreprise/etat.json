@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-04T19:19:30+01:00",
+ "maj": "2026-12-04T19:21:33+01:00",
  "poles": [
   {
    "id": "direction",
@@ -87,25 +87,25 @@
    ],
    "tachesRecentes": [
     {
-     "id": "max-alias-coche",
-     "texte": "Suite des adresses e-mail : annulée, la case avait été cochée par erreur",
-     "date": "2026-12-04T19:13:26+01:00",
-     "etat": "annulé",
-     "suspect": false,
-     "sans_nouvelle_min": 0
-    },
-    {
-     "id": "max-tache-figee",
-     "texte": "Tâche restée bloquée : confiée",
-     "date": "2026-12-04T11:53:54+01:00",
+     "id": "max-annule-coches",
+     "texte": "Annulations confiées",
+     "date": "2026-12-04T19:18:56+01:00",
      "etat": "fait",
      "suspect": false,
      "sans_nouvelle_min": 0
     },
     {
-     "id": "max-double-v",
-     "texte": "Souci du double V confié",
-     "date": "2026-12-04T11:09:38+01:00",
+     "id": "max-coches-identite",
+     "texte": "Suite de tes deux cases cochées",
+     "date": "2026-12-04T19:12:36+01:00",
+     "etat": "fait",
+     "suspect": false,
+     "sans_nouvelle_min": 0
+    },
+    {
+     "id": "max-alias-coche",
+     "texte": "Suite des adresses e-mail",
+     "date": "2026-12-04T19:11:13+01:00",
      "etat": "fait",
      "suspect": false,
      "sans_nouvelle_min": 0
@@ -167,12 +167,12 @@
      "Après chaque tâche de son équipe, il note dans la fiche de l'agent ce qu'il a vu (réussite, raté, préférence)."
     ],
     "appris": [
-     "2026-12-04 : remplir les fiches de l'équipe avec python3 outils/charge.py et le journal, jamais de mémoire.",
      "2026-12-04 : règles d'organisation posées (hiérarchie, modèles, répartition, fiches de progression), puis spécialités de l'équipe.",
      "2026-12-03 : question à Lucas sur l'ancien historique de l'adresse retirée du QG (ouverte à cette date).",
      "2026-12-04 : un duo en désaccord sur un fait se tranche par une vérification dans git, pas par l'avis.",
      "2026-12-04 : chantier QG « bureau seulement pendant une tâche » + « est en train d'écrire… » : Sam (Sonnet) a codé qg.js/qg.css, Malo (Haiku) les consignes, Léo relit et teste. Tests bloqués : Playwright absent du Mac. - Décision : installer sur le Mac est une action nouvelle, d…",
      "2026-12-04 : une case cochée par Lucas dépasse une question ouverte du même sujet : on la ferme au lieu de la laisser traîner. Étape « identite/creer-alias » cochée : Malo ferme la question alias-contact et met email.md à jour ; Léo prépare le guide des 3 tests.",
+     "2026-12-04 (corrige la ligne du dessus) : sauf coche par erreur (signalée par Lucas). Les coches « identite/creer-alias » (4 h 44 et 19 h 10) étaient des erreurs : alias-contact reste ouverte, rien n'est fermé avant les 3 tests.",
      "2026-12-04 : une info sur Lucas (vision, raisons) va dans cerveau/lucas.md, la règle qui en découle dans organisation.md : pas de doublon.",
      "2026-12-04 : sommaire du cerveau généré (outils/index_cerveau.py, lancé par qg.py construire) à partir des tags:. Un en-tête --- en tête de note ne gêne ni le QG ni qg.py rappels.",
      "2026-12-04 : piège : un nouveau sous-dossier de cerveau/ = une catégorie à déclarer dans qg/donnees.js, sinon le panneau Cerveau du QG plante ; les liens ... du QG se résolvent par nom de fichier seul.",
@@ -546,7 +546,8 @@
      "Contrôle visuel des rendus quand Node ou Playwright demandent une autorisation : à faire vérifier (cas du BAT, 2026-12-03).",
      "2026-12-04 : une énumération (liste de noms) passe avant la limite de 4 puces : un élément par ligne.",
      "2026-12-04 : messages à Lucas trop bruts (blocs de 10 lignes) : 1re ligne = l'essentiel, 2-4 puces, voir ecrire-a-lucas.",
-     "2026-12-03 : BAT livré sans contrôle visuel du rendu : toujours vérifier (pdf.cjs) ou demander le contrôle avant de dire « prêt »."
+     "2026-12-03 : BAT livré sans contrôle visuel du rendu : toujours vérifier (pdf.cjs) ou demander le contrôle avant de dire « prêt ».",
+     "2026-12-04 : chantier appli lancé sur une simple case cochée (coche par erreur de Lucas) : une case cochée n'est pas une commande, on confirme avec Lucas avant de lancer un travail."
     ],
     "taches": [
      "2026-12-04 : règle « écrire à Lucas » et questions réécrites (une idée par question, 1re ligne = l'essentiel).",
@@ -645,14 +646,17 @@
      "Repères de la marque (détail dans identite) : - nom en minuscules « adsmove » ; logo officiel avec le « o » normal (la variante « ov » n'est plus utilisée) ; - noir #0B0B0D, blanc cassé #F4F4F2, gris #A2A2A8, pas de couleur d'accent ; - titres Inter Tight ExtraBold en capitales,…"
     ],
     "appris": [
+     "2026-12-04 : relecture appli : vérifier aussi que construire.py relancé ne change rien (fichiers fabriqués stables) et que tout lien bâti avec une donnée passe par esc().",
      "Rien encore enregistré (fiche neuve) : à remplir après mes premières tâches."
     ],
     "erreurs": [
+     "2026-12-04 : j'ai validé un travail d'appli né d'une coche de Lucas sans message (coche par erreur, tout annulé). Une coche seule n'est pas une commande : demander au duo si c'est voulu avant de lancer du travail.",
      "Ne remplace pas Tom ni Zoé pour le code fin d'une page ou d'un écran : elle relit et corrige, eux construisent.",
      "N'a pas le dernier mot sur le logo ni sur les grandes orientations : c'est Iris.",
      "2026-12-04 : une règle d'écriture marche mieux avec check-list, interdits + alternative et avant/après tirés de vrais messages (journal.jsonl) qu'avec des principes."
     ],
     "taches": [
+     "2026-12-04 : annulation des suites des coches par erreur (appli remise comme avant, notes retirées).",
      "2026-12-04 : renforcement de cerveau/regles/ecrire-a-lucas.md (check-list, interdits, avant/après) + rappel dans CLAUDE.md et consigne-max."
     ]
    },
@@ -663,7 +667,24 @@
     "site.md",
     "application.md"
    ],
-   "tachesRecentes": [],
+   "tachesRecentes": [
+    {
+     "id": "jade-annule-appli",
+     "texte": "Application remise comme avant (icône et coordonnées retirées), notes retirées, appli vérifiée sur téléphone",
+     "date": "2026-12-04T19:20:11+01:00",
+     "etat": "fait",
+     "suspect": false,
+     "sans_nouvelle_min": 0
+    },
+    {
+     "id": "jade-relecture-appli",
+     "texte": "Annulé : relecture d'un travail retiré (coche faite par erreur)",
+     "date": "2026-12-04T19:19:48+01:00",
+     "etat": "annulé",
+     "suspect": false,
+     "sans_nouvelle_min": 0
+    }
+   ],
    "occupe": {
     "oui": false,
     "texte": "",
@@ -981,12 +1002,14 @@
      "2026-12-04 (constat Léo) : règle « Qui parle à Lucas » (consigne-max, qg.py --direct) livrée sans py_compile ni essai (Bash refusé) ; Edit refusé sur .claude/agents/. Code relu par Léo : logique correcte. Les fiches .claude/agents/ restent à compléter.",
      "2026-12-04 : sur .claude/agents/, le Edit a été refusé en cours de tâche : vérifier les droits avant de compter sur une édition, et tester le script (py_compile) avant de dire fini.",
      "2026-12-04 : risque identique à Sam (durées estimées, jargon d'outils). À ne plus faire : pas de durée, pas de nom de fichier ni de commande interne dans un message à Lucas. Voir ecrire-a-lucas.",
-     "2026-12-05 [global:outils] : grep -vxF \"$L\" avec une ligne qui commence par « - » : grep la prend pour une option, l'essai est faussé sans erreur visible. Toujours grep -e \"$L\", et relire la sortie de chaque essai."
+     "2026-12-05 [global:outils] : grep -vxF \"$L\" avec une ligne qui commence par « - » : grep la prend pour une option, l'essai est faussé sans erreur visible. Toujours grep -e \"$L\", et relire la sortie de chaque essai.",
+     "2026-12-04 : j'ai bâti la suite des alias sur une coche de Lucas (19 h 10) sans voir que la même case avait déjà été cochée PAR ERREUR à 4 h 44 (signalé par Lucas). Avant d'agir sur une coche : chercher dans le journal si cette case a déjà été annulée comme erreur."
     ],
     "taches": [
      "2026-12-05 : étape 2 « cerveau qui s'enrichit » (contrat §11 A-F, aval Axel) : plafond de 40 lignes retiré, 280 car. = conseil, tag [global:…] + note générée savoir-des-agents, qg.py chercher, champs etat.json, alerte « ligne datée disparue » ; testé dans une copie.",
      "2026-12-05 : lot « À ranger + reprise » (contrat §10, option B) : aRangerListe, bouton ranger, reprise au démarrage. Testé sur copies (1 reprise, 2e = raté, vieille tâche, max 3, état relu).",
-     "2026-12-04 : lot « cerveau personnel des agents » : migrer_cerveaux (essai seulement), transmettre, cerveaux/alertes/range dans qg.py, script du crochet (non installé). Testé sur copies."
+     "2026-12-04 : annulation de la suite des alias (coche par erreur) : q-alias et alias-contact rouvertes, q-alias-crees annulée, email.md, decisions, règles d'Axel, Léo et moi corrigées (« sauf coche par erreur »). Rien envoyé à Lucas.",
+     "2026-12-04 : suite des alias (duo Technique) : coche « créer-alias » gardée, questions fermées. ANNULÉ ensuite : la coche était une erreur de Lucas (voir ligne du dessus)."
     ]
    },
    "prefere": [
@@ -998,25 +1021,25 @@
    ],
    "tachesRecentes": [
     {
+     "id": "malo-annule-alias",
+     "texte": "Suite des adresses e-mail annulée : 2 questions rouvertes, 1 annulée, cerveau et règles corrigés (sauf coche par erreur). Rien envoyé à Lucas.",
+     "date": "2026-12-04T19:20:25+01:00",
+     "etat": "fait",
+     "suspect": false,
+     "sans_nouvelle_min": 0
+    },
+    {
+     "id": "malo-alias-coche",
+     "texte": "Annulée : la case « Créer ces adresses » avait été cochée par erreur par Lucas (2026-12-04 vers 19 h 10). Ce qui en découlait est défait (tâche malo-annule-alias).",
+     "date": "2026-12-04T19:19:26+01:00",
+     "etat": "annulé",
+     "suspect": false,
+     "sans_nouvelle_min": 0
+    },
+    {
      "id": "malo-icone-bloquee",
      "texte": "Icône de nouvelle version débloquée : les tâches en attente ou oubliées ne la bloquent plus ; le test du QG montre la version que voit Lucas.",
      "date": "2026-12-04T12:13:03+01:00",
-     "etat": "fait",
-     "suspect": false,
-     "sans_nouvelle_min": 0
-    },
-    {
-     "id": "malo-relance-apres-maj",
-     "texte": "QG local : mise à jour avant lancement + relance automatique quand le code change (testé sur copie) ; relecture Léo demandée à Max",
-     "date": "2026-12-04T12:04:17+01:00",
-     "etat": "fait",
-     "suspect": false,
-     "sans_nouvelle_min": 0
-    },
-    {
-     "id": "t-malo-cerveau-enrichi",
-     "texte": "Étape 2 « cerveau qui s'enrichit » (contrat §11 A-F, scripts) : faite et testée dans une copie, sans commit.",
-     "date": "2026-12-04T08:58:27+01:00",
      "etat": "fait",
      "suspect": false,
      "sans_nouvelle_min": 0
@@ -1521,7 +1544,16 @@
     "ton-et-interdits.md",
     "decisions.md"
    ],
-   "tachesRecentes": [],
+   "tachesRecentes": [
+    {
+     "id": "zoe-icone-appli",
+     "texte": "Annulé : venait d'une coche faite par erreur, l'appli est remise comme avant",
+     "date": "2026-12-04T19:19:47+01:00",
+     "etat": "annulé",
+     "suspect": false,
+     "sans_nouvelle_min": 0
+    }
+   ],
    "occupe": {
     "oui": false,
     "texte": "",
@@ -1680,7 +1712,7 @@
     "organisation.md",
     "qg.md"
    ],
-   "t": "---\ntags: agents, axel, journal\nresume: Archive de axel : ancien journal et copie de l'ancienne fiche.\n---\n# Archive de axel\n\n## Ancienne fiche (copie du 2026-12-04)\n~~~~markdown\n---\ntags: agents, technique, manager\nresume: Fiche d'Axel (Responsable technique · manager) : ce qu'il fait, ce qu'il a appris, ses erreurs.\n---\n# Axel · Responsable technique · manager\n\nModèle habituel : Sonnet (fiche `.claude/agents/axel.md`). Rend compte à : Lucas (via Max). Bras droit : Léo. Journal détaillé : aucun.\n\n## Ce que je fais\n- Organise le pôle Technique : découpe une demande en tâches simples et dit qui fait quoi (Sam, Malo, Léo) et avec quel modèle.\n- Vérifie le travail de l'équipe avant Lucas (test dans le navigateur, script lancé) et tient les notes techniques du cerveau.\n- Fixe les règles d'organisation des agents (hiérarchie, modèles, fiches) et veille aux données personnelles dans le dépôt public (RGPD).\n- Ne fait pas lui-même une tâche de code simple : il la confie à Sam ou Malo.\n\n## Mes outils\n- Claude Code, GitHub, navigateur de test, cerveau (`cerveau/projets/qg.md`, `cerveau/outils/`).\n- `python3 outils/charge.py --pole technique` pour la charge du pôle.\n\n## Mes points forts\n- Organiser le pôle Technique : découper, répartir, choisir le modèle.\n- Vérifier le travail de l'équipe avant Lucas ; tenir les notes techniques du cerveau ([[qg]]).\n- Règles d'organisation des agents et données personnelles (RGPD).\n\n## Mon organisation\n- Duo avec Léo : deux agents en un. Il tranche et gère l'équipe, sans faire de travail précis. Léo apporte le « comment », les risques, et conseille le « qui » (avec le modèle).\n- Max porte les avis ; en désaccord, Max refait passer les avis jusqu'à décision, Axel garde le dernier mot.\n- Toute tâche passe par le duo, même si Lucas écrit directement à un employé.\n- Besoin d'un autre pôle : il écrit à son manager, jamais d'ordre direct à ses employés.\n- Bureau seulement pendant une tâche « en cours » ; sans tâche, il se balade. Tâche lancée : il y va en silence, puis un seul message à Lucas avec le résultat.\n- Ce que Lucas dit est acquis : il le range dans le cerveau et ne le fait jamais répéter.\n- Après chaque tâche de son équipe, il note dans la fiche de l'agent ce qu'il a vu (réussite, raté, préférence).\n\n## Mes notes préférées\n- [[qg]] : comment fonctionne le QG.\n- [[organisation]] : hiérarchie, modèles et répartition du travail.\n- [[decisions]] : décisions de Lucas en vigueur.\n- [[envoi-emails]] : la mécanique d'envoi, à vérifier avant tout envoi réel.\n- [[fiche-agent]] : le gabarit des fiches agents.\n\n## Ce que j'ai appris\n- 2026-12-04 : modifier les 16 fiches d'agents par un petit script Python avec assert (remplacement de section + contrôle : frontmatter, un seul `model:`), plus sûr que 16 éditions à la main.\n- 2026-12-03 : une donnée perso dans le QG public : la retirer tout de suite, puis ajouter un masquage automatique dans `qg.py` pour qu'elle ne revienne pas.\n- 2026-12-04 : remplir les fiches de l'équipe avec `python3 outils/charge.py` et le journal, jamais de mémoire.\n- 2026-12-04 : règles d'organisation posées (hiérarchie, modèles, répartition, fiches de progression), puis spécialités de l'équipe.\n- 2026-12-03 : question à Lucas sur l'ancien historique de l'adresse retirée du QG (ouverte à cette date).\n- 2026-12-04 : un duo en désaccord sur un fait se tranche par une vérification dans git, pas par l'avis.\n- 2026-12-04 : chantier QG « bureau seulement pendant une tâche » + « est en train d'écrire… » : Sam (Sonnet) a codé qg.js/qg.css, Malo (Haiku) les consignes, Léo relit et teste. Tests bloqués : Playwright absent du Mac. Décision : installer sur le Mac est une action nouvelle, donc question `q-installer-playwright` posée (une commande à la fois).\n- 2026-12-04 : une case cochée par Lucas dépasse une question ouverte du même sujet : on la ferme au lieu de la laisser traîner. Étape « identite/creer-alias » cochée : Malo ferme la question alias-contact et met `email.md` à jour ; Léo prépare le guide des 3 tests.\n- 2026-12-04 : une info sur Lucas (vision, raisons) va dans `cerveau/lucas.md`, la règle qui en découle dans `organisation.md` : pas de doublon.\n- 2026-12-04 : sommaire du cerveau généré (`outils/index_cerveau.py`, lancé par `qg.py construire`) à partir des `tags:`. Un en-tête `---` en tête de note ne gêne ni le QG ni `qg.py rappels`.\n- 2026-12-04 : piège : un nouveau sous-dossier de `cerveau/` = une catégorie à déclarer dans `qg/donnees.js`, sinon le panneau Cerveau du QG plante ; les liens `[[...]]` du QG se résolvent par nom de fichier seul.\n- 2026-12-04 : cerveau léger (index, decisions.md court + archive mensuelle, infos oui / décisions non). Copie de l'archive vérifiée par `diff` (rien perdu).\n\n## Mes erreurs\n- 2026-12-04 : a écrit « adresse e-mail perso » alors que l'adresse retirée du QG le 3/12 était l'adresse pro nominative (Léo l'a vérifié). Vérifier avant de qualifier une donnée (perso / pro), et ne pas poser à Lucas une question qu'il ne peut pas juger sans voir l'adresse.\n- Un duo en désaccord sur un fait se tranche par une vérification dans git, pas par l'avis.\n- Anticiper ce dont un test a besoin (outil installé ?) dès qu'on décide « les agents testent ».\n- 2026-12-04 : question à Lucas pleine de jargon (« commandes de test », identifiant q-droits-tests) ; et durée inventée relayée par Sam. À ne plus faire : une idée, choix « si oui / si non », jamais de durée. Voir [[ecrire-a-lucas]].\n\n## Mes 3 dernières tâches\n- 2026-12-04 : chantier fiche profil, barre du milieu et tâches qui traînent : codé, relu par Léo, non testé en navigateur ; message unique envoyé à Lucas.\n- 2026-12-04 : duo mémoire par agent et fiche profil QG (une seule structure de fiche posée d'abord, puis consignes et QG branchés dessus).\n- 2026-12-04 : avis de duo « bureau en 3 temps » (points 1-3 affichage QG pour Sam, 4-5 consignes pour Malo ; Léo relit).\n~~~~\n"
+   "t": "---\ntags: agents, axel, journal\nresume: Archive de axel : ancien journal et copie de l'ancienne fiche.\n---\n# Archive de axel\n\n## Ancienne fiche (copie du 2026-12-04)\n~~~~markdown\n---\ntags: agents, technique, manager\nresume: Fiche d'Axel (Responsable technique · manager) : ce qu'il fait, ce qu'il a appris, ses erreurs.\n---\n# Axel · Responsable technique · manager\n\nModèle habituel : Sonnet (fiche `.claude/agents/axel.md`). Rend compte à : Lucas (via Max). Bras droit : Léo. Journal détaillé : aucun.\n\n## Ce que je fais\n- Organise le pôle Technique : découpe une demande en tâches simples et dit qui fait quoi (Sam, Malo, Léo) et avec quel modèle.\n- Vérifie le travail de l'équipe avant Lucas (test dans le navigateur, script lancé) et tient les notes techniques du cerveau.\n- Fixe les règles d'organisation des agents (hiérarchie, modèles, fiches) et veille aux données personnelles dans le dépôt public (RGPD).\n- Ne fait pas lui-même une tâche de code simple : il la confie à Sam ou Malo.\n\n## Mes outils\n- Claude Code, GitHub, navigateur de test, cerveau (`cerveau/projets/qg.md`, `cerveau/outils/`).\n- `python3 outils/charge.py --pole technique` pour la charge du pôle.\n\n## Mes points forts\n- Organiser le pôle Technique : découper, répartir, choisir le modèle.\n- Vérifier le travail de l'équipe avant Lucas ; tenir les notes techniques du cerveau ([[qg]]).\n- Règles d'organisation des agents et données personnelles (RGPD).\n\n## Mon organisation\n- Duo avec Léo : deux agents en un. Il tranche et gère l'équipe, sans faire de travail précis. Léo apporte le « comment », les risques, et conseille le « qui » (avec le modèle).\n- Max porte les avis ; en désaccord, Max refait passer les avis jusqu'à décision, Axel garde le dernier mot.\n- Toute tâche passe par le duo, même si Lucas écrit directement à un employé.\n- Besoin d'un autre pôle : il écrit à son manager, jamais d'ordre direct à ses employés.\n- Bureau seulement pendant une tâche « en cours » ; sans tâche, il se balade. Tâche lancée : il y va en silence, puis un seul message à Lucas avec le résultat.\n- Ce que Lucas dit est acquis : il le range dans le cerveau et ne le fait jamais répéter.\n- Après chaque tâche de son équipe, il note dans la fiche de l'agent ce qu'il a vu (réussite, raté, préférence).\n\n## Mes notes préférées\n- [[qg]] : comment fonctionne le QG.\n- [[organisation]] : hiérarchie, modèles et répartition du travail.\n- [[decisions]] : décisions de Lucas en vigueur.\n- [[envoi-emails]] : la mécanique d'envoi, à vérifier avant tout envoi réel.\n- [[fiche-agent]] : le gabarit des fiches agents.\n\n## Ce que j'ai appris\n- 2026-12-04 : modifier les 16 fiches d'agents par un petit script Python avec assert (remplacement de section + contrôle : frontmatter, un seul `model:`), plus sûr que 16 éditions à la main.\n- 2026-12-03 : une donnée perso dans le QG public : la retirer tout de suite, puis ajouter un masquage automatique dans `qg.py` pour qu'elle ne revienne pas.\n- 2026-12-04 : remplir les fiches de l'équipe avec `python3 outils/charge.py` et le journal, jamais de mémoire.\n- 2026-12-04 : règles d'organisation posées (hiérarchie, modèles, répartition, fiches de progression), puis spécialités de l'équipe.\n- 2026-12-03 : question à Lucas sur l'ancien historique de l'adresse retirée du QG (ouverte à cette date).\n- 2026-12-04 : un duo en désaccord sur un fait se tranche par une vérification dans git, pas par l'avis.\n- 2026-12-04 : chantier QG « bureau seulement pendant une tâche » + « est en train d'écrire… » : Sam (Sonnet) a codé qg.js/qg.css, Malo (Haiku) les consignes, Léo relit et teste. Tests bloqués : Playwright absent du Mac. Décision : installer sur le Mac est une action nouvelle, donc question `q-installer-playwright` posée (une commande à la fois).\n- 2026-12-04 : une case cochée par Lucas dépasse une question ouverte du même sujet : on la ferme au lieu de la laisser traîner. Étape « identite/creer-alias » cochée : Malo ferme la question alias-contact et met `email.md` à jour ; Léo prépare le guide des 3 tests.\n- 2026-12-04 (corrige la ligne du dessus) : **sauf coche par erreur** (signalée par Lucas). Les coches « identite/creer-alias » (4 h 44 et 19 h 10) étaient des erreurs : alias-contact reste ouverte, rien n'est fermé avant les 3 tests.\n- 2026-12-04 : une info sur Lucas (vision, raisons) va dans `cerveau/lucas.md`, la règle qui en découle dans `organisation.md` : pas de doublon.\n- 2026-12-04 : sommaire du cerveau généré (`outils/index_cerveau.py`, lancé par `qg.py construire`) à partir des `tags:`. Un en-tête `---` en tête de note ne gêne ni le QG ni `qg.py rappels`.\n- 2026-12-04 : piège : un nouveau sous-dossier de `cerveau/` = une catégorie à déclarer dans `qg/donnees.js`, sinon le panneau Cerveau du QG plante ; les liens `[[...]]` du QG se résolvent par nom de fichier seul.\n- 2026-12-04 : cerveau léger (index, decisions.md court + archive mensuelle, infos oui / décisions non). Copie de l'archive vérifiée par `diff` (rien perdu).\n\n## Mes erreurs\n- 2026-12-04 : a écrit « adresse e-mail perso » alors que l'adresse retirée du QG le 3/12 était l'adresse pro nominative (Léo l'a vérifié). Vérifier avant de qualifier une donnée (perso / pro), et ne pas poser à Lucas une question qu'il ne peut pas juger sans voir l'adresse.\n- Un duo en désaccord sur un fait se tranche par une vérification dans git, pas par l'avis.\n- Anticiper ce dont un test a besoin (outil installé ?) dès qu'on décide « les agents testent ».\n- 2026-12-04 : question à Lucas pleine de jargon (« commandes de test », identifiant q-droits-tests) ; et durée inventée relayée par Sam. À ne plus faire : une idée, choix « si oui / si non », jamais de durée. Voir [[ecrire-a-lucas]].\n\n## Mes 3 dernières tâches\n- 2026-12-04 : chantier fiche profil, barre du milieu et tâches qui traînent : codé, relu par Léo, non testé en navigateur ; message unique envoyé à Lucas.\n- 2026-12-04 : duo mémoire par agent et fiche profil QG (une seule structure de fiche posée d'abord, puis consignes et QG branchés dessus).\n- 2026-12-04 : avis de duo « bureau en 3 temps » (points 1-3 affichage QG pour Sam, 4-5 consignes pour Malo ; Léo relit).\n~~~~\n"
   },
   {
    "f": "journal-eva.md",
@@ -2159,7 +2191,7 @@
     "rappels.md",
     "regles.md"
    ],
-   "t": "---\ntags: decisions, archive\nresume: Archive datée des décisions de décembre 2026 (détail, décisions remplacées).\n---\n# Décisions · décembre 2026 (archive complète)\n\nToutes les décisions de Lucas de décembre 2026, datées, telles qu'elles ont été notées. La plus récente en haut.\nCertaines ont été remplacées depuis : ce qui est **en vigueur** est dans [[decisions]]. Une nouvelle décision du mois s'ajoute en haut de cette note.\nLes lignes marquées **[remplacé : …]** ne s'appliquent plus : on les garde pour l'historique.\n\n- 2026-12-04 (Lucas à Max, chat cloud) : **cases du plan : une minute pour annuler.** Après un clic sur une case, un chrono d'environ 1 minute à côté de « Toi » ; pendant ce temps Lucas peut annuler ; la case n'est validée pour de bon qu'à la fin. Les cases Identité cochées par erreur le 2026-12-04 vers 19 h 10 sont annulées (rien n'est validé, pas de passage à la prospection). Détail : [[qg]].\n- 2026-12-04 (Lucas à Max, chat cloud) : **GitHub : au lancement, le Mac prend d'office la version de GitHub ; ensuite rien ne part tout seul, GitHub n'est mis à jour que par un clic sur le voyant de synchro de la barre du haut** (là, le Mac gagne). [remplace : sauvegarde automatique au démarrage et toutes les heures, le Mac gagne toujours]. Détail : [[qg]].\n- 2026-12-04 · Lucas : les accusés de lecture de ses messages dans le QG = **deux petits V comme sur WhatsApp** (pas une « coche »). [[qg]]\n- 2026-12-04 (Lucas à Max, chat cloud) : **jamais deux agents sur les mêmes fichiers en même temps** : l'un passe, puis l'autre ; ne pas couper en deux une tâche qui va ensemble. **Max occupé** : il répond après avoir fini avec les managers, mais le chat montre un petit signe animé (« parle avec le pôle X ») ; les messages de Lucas partent quand même et Max lit tout en revenant. Un seul Max à la fois [remplace : jusqu'à 3 Max en même temps]. Détail : [[qg]].\n- 2026-12-04 (Lucas à Max, chat cloud) : **piles de tâches par agent.** Max confie puis redevient libre pour parler à Lucas ; il ne revient que pour réveiller les agents. Un agent fait ses tâches une par une : une nouvelle demande s'ajoute à sa pile, sans annuler la tâche en cours ; il passe à la suivante quand la précédente est validée. Jamais plusieurs modifications de fichiers en même temps par le même agent. L'onglet Tâches montre la tâche lancée et celles en attente. Détail : [[qg]].\n- 2026-12-04 (Lucas, QG, avec capture) : **une seule direction artistique pour tout le QG.** (1) En-tête (logo, QG, onglets, voyants, menu Ville) et panneaux Plan, Tâches, Cerveau, Messages, E-mails : **même fond, même couleur** ; moins transparent (légèrement fondu, un peu plus noir). (2) Mêmes règles de disposition partout : barre de défilement noire très fine comme dans Messages, mêmes séparations entre les blocs. (3) **Profil** d'un agent (clic sur la carte ou depuis Messages) : **même taille que Messages**, une vraie belle page de profil de personne (qui se décrit, éventuellement sa photo) avec sa partie cerveau, sans que la taille change entre Profil et Cerveau. Lucas conseille de confier la refonte à un agent en **Fable 5** (« une bonne fois pour toutes ») ; il dit qu'on peut commencer. Capture : `entreprise/recus/2026-12-04-Capture-d-e-cran-2026-12-04-a-09.53.02.png`.\n- 2026-12-05 (Lucas à Max, chat cloud) : **feu vert donné** : Max corrige lui-même la synchronisation du QG (exception ponctuelle à « Max ne traite jamais »). **Accusés de lecture** : sous un message de Lucas, l'état doit être bien lisible et propre (« Envoyé », puis « Vu » quand l'agent l'a lu) ; le « Envoyé ✓ » actuel est trop pâle.\n- 2026-12-05 (Lucas à Max, chat cloud) : **mise à jour du QG en un seul coup.** Quand un agent modifie le code du QG, rien ne doit s'appliquer chez Lucas pendant le travail, **même s'il fait Cmd+Maj+R** : l'agent travaille à part, et seulement quand **tout** est fini, l'icône de synchro (flèches) s'allume ; au clic, le nouveau code s'applique et la page se recharge en une fois, sans bug. Tout ce qui s'est passé entre-temps (messages, conversations, tâches) est gardé et réaffiché. Bugs signalés le même jour sur le Mac : messages envoyés qui disparaissent après rechargement, minuteur des tâches figé jusqu'au rechargement (la mise à jour toutes les 2 s ne se fait pas), écran noir après le rechargement proposé. **Exception à « Max ne traite jamais »** : Lucas autorise Max à regarder et corriger lui-même ce problème de synchronisation, **seulement quand Lucas lui donne le feu vert**.\n- 2026-12-05 (Lucas à Max, chat cloud) : **le cerveau s'enrichit, il ne s'efface jamais.** La semaine 2 ne remplace pas la semaine 1 : on garde tout ce qui compte et on optimise (résumer le détail, jamais perdre une leçon, une méthode, une erreur, une astuce). **Pas de limite qui bride le savoir** : un agent fort a beaucoup de mémoire ; une petite règle de présentation (lignes courtes) est OK, mais jamais un plafond qui coupe le savoir. **Tout savoir utile d'un agent va aussi dans le cerveau global**, pour qu'un autre agent qui bloque le trouve en cherchant. Lucas valide qu'on raccourcisse les lignes trop longues sans rien supprimer.\n- 2026-12-05 (Lucas à Max, chat cloud) : **vérifier le QG = vérifier ce qui est par-dessus la 3D**, pas la carte. On ne teste plus la 3D elle-même (se déplacer, lieux, rendu) : Lucas signale lui-même un bug 3D et Max le fait régler. On vérifie toujours **les menus, onglets, panneaux, tâches, plan, cerveau** : pas de bug et toutes les modifs présentes, **sans tester chaque bouton**. Le travail doit être juste dès le code ; la vérification n'est qu'un dernier coup d'œil. Opus est choisi pour sa fiabilité (Sonnet trop aléatoire) ; **les agents demandent d'eux-mêmes un modèle plus fort pour une grosse tâche**.\n- 2026-12-05 (Lucas à Max, chat cloud) : **modèles par pôle.** Pôles **Identité et Technique** : tous les agents (manager, bras droit, employés) travaillent par défaut en **Opus 5.5** (Sonnet trop lent : Lucas attend pour rien). **Fable** seulement sur demande justifiée au manager et à son bras droit. **Prospection et Suivi commercial** : Sonnet par défaut (travail plus logique), Opus 5.5 ou Fable sur demande justifiée. **Montée de modèle au bout de 15 min** sur la même tâche (au lieu de 30). Max ne change pas (Sonnet). Remplace les règles « employés Haiku/Sonnet » et « 30 min » pour ces pôles.\n- 2026-12-05 (Lucas à Max, chat cloud) : **Lucas valide** le garde-fou (1 reprise max, puis Échecs), le bouton « Ranger maintenant » et la solution la plus économe en crédits (option B) : « je te fais confiance, je te suis ».\n- 2026-12-05 (duo Technique, Axel tranche sur l'avis de Léo) : **reprise après coupure = option B**, la plus économe : rien n'est noté pendant les tâches ; au démarrage de `local.py`, chaque tâche restée « en cours » (hors Max/Lucas et discussions duo, moins de 24 h, 3 au plus, une par une) est reprise **une seule fois** : l'agent relit ce qui est déjà fait et continue ; la 2e fois, elle passe en échec. Aucun envoi ni publication repris sans accord de Lucas. Pour Lucas : « il reprend là où il s'était arrêté en relisant ce qui est déjà fait, sans rien payer de plus quand tout va bien ».\n- 2026-12-05 (dit par Lucas à Max, chat cloud) : **« À ranger » validé.** Le bouton « Ranger maintenant » n'apparaît **que pour une info oubliée** : plus aucun agent ne travaille et l'info n'est toujours pas rangée ; Lucas clique pour la faire ranger. **Reprise après coupure validée** : au relancement de `bash lancer.sh`, les tâches restées « en cours » reprennent. Un point d'étape est noté **seulement pendant une vraie tâche d'exécution** (ex. modifier la page contact), jamais pendant une discussion duo, et **seulement si c'est le moins coûteux** ; sinon, l'agent reprend la tâche en relisant le travail déjà fait. Lucas veut la solution la plus économe en crédits.\n- 2026-12-05 (dit par Lucas à Max, chat cloud) : **pas de copie automatique** de ses messages du chat (crochet non installé) : Max les note lui-même, sans jamais oublier. Lucas propose aussi : (1) « À ranger » comme une **liste de ses directives** (en cours / rangé / problème) avec un **bouton pour relancer** le rangement d'une info non traitée ; (2) **reprise après coupure** : si le Mac s'éteint, relancer `bash lancer.sh` sauvegarde sur GitHub **et reprend les tâches en cours là où elles s'étaient arrêtées**. Il attend la réponse « possible ? » avant de dire s'il l'ajoute.\n- 2026-12-04 (nuit, dit par Lucas à Max) : **Oublier de ranger une décision, une erreur ou une info est inacceptable** (« c'est comme un employé qui oublie de rendre son travail 2 semaines et fait perdre 20 000 € à son patron »). Il veut un système **ultra puissant** qui garantit que rien de ce qu'il dit ne se perd, et des agents fiables comme de vrais professionnels.\n- 2026-12-04 (nuit, dit par Lucas à Max) : **chaque agent a son propre cerveau**, en plus du cerveau global. Le cerveau global relie tout ; le cerveau d'un agent est son dossier personnel, léger (Markdown), le plus complet possible, comme un humain : qui il est, ses compétences, sa valeur, ses points forts, là où il a besoin d'aide, sa façon de réfléchir, d'agir, de réagir et d'exécuter, toutes ses erreurs, tous les outils utilisés, toutes les pistes, méthodes, techniques, trucs et astuces donnés par son manager et son bras droit. **Les managers et bras droits donnent activement techniques, pistes et astuces** à leurs agents. **Montée de modèle concrète** : un agent qui travaille longtemps sur une tâche lente (ex. 1 h en Sonnet) s'arrête, demande Opus ou Fable en justifiant ; le manager analyse vraiment la tâche, consulte son bras droit, et si c'est utile ils valident. **Dans le QG, le profil d'un agent montre son cerveau** : ses fichiers, ses liens, ce vers quoi il réfléchit, comme le cerveau principal en plus développé. Pour Lucas, c'est la clé pour qu'adsmove vise 2 millions d'euros par an.\n- 2026-12-04 (soir, rangé par l'audit du cerveau de Léo ; décisions données par Lucas à Max dans la soirée, absentes du cerveau jusque-là) :\n  - **Rafraîchissement du QG** : les données (messages, tâches, plan) se mettent à jour toutes seules ; une nouvelle version du code du QG s'annonce par une **icône de flèches**, sur laquelle Lucas clique quand il veut. **Jamais de rechargement forcé**, et on ne doit **jamais perdre ce qu'il est en train de taper ou de dicter**. Voir [[qg]].\n  - **Un seul endroit de travail à la fois** : les agents travaillent soit sur le Mac (mode local), soit dans le cloud, jamais les deux en même temps sur le même sujet (sinon deux versions se contredisent). Voir [[qg]].\n  - **Le QG a son propre plan « QG »** (Technique), à côté des phases Identité → Prospection → Suivi commercial → Conducteurs : le travail du QG ne se range pas dans l'Identité. (Phase « QG » ajoutée au plan par Malo le même soir ; avant, le mélange était dans les tâches et questions du journal, pas dans le plan.) **Chaque pôle reste dans son plan et dans son travail** ; besoin d'un autre pôle → cerveau d'abord, puis le manager de ce pôle. Voir [[organisation]].\n  - **Échecs visibles et bouton « Relancer »** : une tâche bloquée ou ratée se voit dans le QG ; Lucas peut la relancer (2 fois maximum). Le duo du pôle cherche la faute : si elle vient de Lucas, on lui dit exactement quoi faire ; si elle vient de l'agent, remarque, réexplication et formation notée dans sa fiche, puis relance. Voir [[organisation]] et [[qg]].\n  - **Accès complet des agents sur le Mac, avec garde-fous** (« tous les agents ont accès à tout, tests compris ») : jamais de suppression en masse, de `sudo`, de push direct ni de lecture des secrets ; les outils de test (Playwright) vivent dans `~/.adsmove-tests`, à part. Voir [[qg]].\n  - **Étapes du terminal : une seule fois** : Lucas préfère attendre que tout soit prêt et passer une seule fois par le terminal, plutôt que d'y revenir à chaque petite étape. Voir [[ecrire-a-lucas]] et [[lucas]].\n- 2026-12-04 (nuit, demandes QG de Lucas, confiées au pôle Technique ; rangées par l'audit) : micro (dictée) dans **toutes** les zones d'écriture, intégré au QG ; **aucune limite de longueur** de texte nulle part ; case cochée par erreur dans le plan : elle doit rester annulable environ **30 secondes** avant de partir ; notifications pas en plein milieu de l'écran ; liste de la ville en menu déroulant ; onglet Tâches = historique + qui travaille sur quoi ; voyants « local / GitHub » rangés proprement en haut à droite. Voir [[qg]].\n\n- 2026-12-04 : **Identité = marque, Technique = fonctionnement de l'équipe**. Lucas : l'identité, c'est la marque d'adsmove (charte, logo, typo, site, posts Instagram…). Tout ce qui touche au QG, au cerveau, à la configuration des agents et à leurs règles (dont la façon d'écrire à Lucas) relève du pôle Technique. La règle d'écriture réécrite par Jade passe donc sous la responsabilité du duo Technique, qui la relit et la tient. (Max)\n- 2026-12-04 : **Max cohérent et chaleureux, places fixes, dictée qui suit**. Lucas a vu Max à la cafétéria dire « je regarde ta demande » puis « c'est envoyé » sans passer par son bureau : incohérent (on ne dispatche pas sans son ordinateur). Règle : Max peut répondre de là où il est (« je pose mon café, je file au bureau »), mais pour dispatcher il **va à son bureau** (tâche « en cours » le temps du dispatch, fermée après). Ton : humain et chaleureux, presque entre potes (« on peut aller au resto demain »), jamais un « envoyé au pôle Technique » tout sec ; l'autorité de Lucas reste. Bugs confiés au pôle Technique : (1) Maj+R : les agents changent de place ou de pièce, alors que leur position doit suivre ce qu'ils font et rester stable au rechargement ; (2) dictée et saisie : la zone de texte doit défiler toute seule pour toujours montrer la dernière ligne ; (3) le QG doit montrer Max à son bureau pendant un dispatch. Objectif : QG ultra-réaliste, ultra-humain, ultra-propre. (Max)\n- 2026-12-04 : **une tâche bloquée se voit et se règle**. Lucas a vu des tâches « en cours » depuis 17 et 46 min sans savoir pourquoi. Règle : un agent bloqué ou en erreur apparaît « bloqué » / « erreur » dans le QG (pas « en cours » sans fin) ; Max le voit et prévient le duo du pôle ; l'employé essaie aussi de régler, sinon le bras droit s'en occupe. 17 min passe encore, 40 min c'est trop. Chaque agent ferme sa tâche (`--etat fait`) dès qu'il a fini. Même message : retravailler beaucoup la fiche profil (ultra-visuelle, petit résumé, moins de blabla ; la croix ramène au menu d'où on vient ; bouton « envoyer un message » pas tout en bas, seulement quand utile, ex. agent cliqué sur la carte) ; la barre du milieu disparaît quand un menu/panneau la recouvrirait et revient quand il y a la place ou qu'on ferme. Confié au pôle Technique. (Max)\n- 2026-12-04 : **chaque agent a sa propre mémoire, comme un humain, et une fiche de profil claire**. Tous (Max, managers, bras droits, employés) ont un dossier ou fichier de mémoire à eux, en Markdown ultra léger : ce qu'ils font, leurs outils, leurs points forts, ce qu'ils ont appris, leurs erreurs (« la dernière fois ça n'allait pas, je m'améliore »). Chacun peut lire tout le cerveau, mais a ses notes préférées (Max peut tout consulter). Une info déjà approuvée d'un autre pôle (ex. : un picto de la facturation) peut être reprise ; en cas de doute, demander la validation au manager ; une action qui demande l'accord d'un autre pôle passe entre managers et bras droits. Dans le QG, la fiche de profil doit être retravaillée, beaucoup plus propre et visuelle : ce que fait l'agent en un coup d'œil, sa tâche en cours (occupé ou non), ses 3 dernières tâches. Confié au pôle Technique. (Max)\n- 2026-12-04 : **une règle de Lucas est acquise une fois pour toutes, par tous**. Lucas ne veut jamais répéter : chaque chose qu'il donne est rangée dans le cerveau (décisions, [[organisation]], fiches agents) et chaque agent concerné en est informé (sa fiche `cerveau/agents/<nom>.md`). (Max)\n- 2026-12-04 : **bureau seulement pendant une tâche ; libres dans la ville sinon** (remplace « l'agent reste 10 min au bureau » et « Max 5 min au bureau »). (1) Sans tâche en cours, un agent n'est PAS à son bureau : il se balade où il veut dans la ville (zone raisonnable), peut prendre un café 2 h à la cafétéria, comme une vraie personne. (2) Les échanges avant la tâche (manager ↔ bras droit, employé ↔ duo pour ses questions) se font là où ils sont, pas au bureau. (3) Quand la tâche est lancée (« ok, tu fais ça »), l'agent part de là où il est, marche jusqu'à son bureau, sans envoyer de message à Lucas, et y travaille. (4) Tâche finie : il envoie son message à Lucas avec le résultat. Ex. : un syllabus d'identité → Iris et Jade se parlent où ils sont ; si Jade fait, elle va au bureau en silence, fait, puis écrit à Lucas. Affichage QG confié au pôle Technique. (Max)\n- 2026-12-04 : **« X est en train d'écrire… »** : dans la conversation du QG, quand Max ou un agent rédige sa réponse à Lucas, Lucas voit « <Nom> est en train d'écrire » avec une petite animation, un temps qui dépend de la longueur du message (ex. ~10 s). Confié au pôle Technique. (Max)\n- 2026-12-04 : **les agents peuvent lancer leurs tests sur le Mac de Lucas**. Question q-autoriser-tests (Max) : autoriser les agents à vérifier leur travail (ex. ouvrir le QG dans un navigateur invisible) ? Réponse de Lucas : « oui j'autorise ! ». Mise en place confiée au pôle Technique (duo Axel + Léo). (Max)\n- 2026-12-04 : **[remplacé : points 1 et 4 par « bureau seulement pendant une tâche » ; « c'est envoyé au pôle X » sec par « Max cohérent et chaleureux »]** **bureau en 3 temps, Max libéré après dispatch, questions par le duo**. Rappel de Lucas : Max ne choisit jamais qui fait la tâche (le 4/12, il avait annoncé « Sam s'en charge » avant l'avis d'Axel et Léo : erreur). Règles : (1) un agent qui n'est pas au bureau dit « je vais au bureau » (info seulement) ; arrivé, il dit « je suis au bureau, j'y travaille » ; puis il envoie le résultat. Déjà au bureau → pas de « je vais au bureau ». (2) Max, ton cool et sympa : « je regarde ta demande », dispatche au pôle, dit « c'est envoyé au pôle X » une fois le pôle saisi, puis ne dit plus rien sur ce sujet : le pôle parle à Lucas. (3) Les questions à Lucas viennent du manager ou du bras droit, jamais d'un employé, sauf si Lucas parle directement à cet employé. (4) Après dispatch, Max n'est plus affiché « travaille » : il reste 5 min à son bureau (dispo pour Lucas), puis peut se balader ; il revient au bureau quand Lucas lui écrit. Le travail de fond (réveiller, porter des messages entre agents) ne l'affiche pas « travaille ». Affichage du QG confié au pôle Technique (duo Axel + Léo). (Max)\n- 2026-12-04 : **pas de préparation de la prospection avant la fin de l'identité**. Question de Hugo (q-prepa-avant-identite) : préparer déjà la liste d'entreprises et les e-mails, sans rien envoyer ? Réponse de Lucas : non, on attend la fin de l'identité. Le même jour, Lucas a coché « Créer ces adresses dans Hostinger » (alias créés de son côté). (Max)\n- 2026-12-04 : **sommaire par thèmes, toujours à jour** et **« demander au duo » précisé**. Chaque note porte en tête ses thèmes (`tags:`) et un `resume:` ; [[index]] est refait tout seul à chaque `qg.py construire` : une section par thème, une note sous plusieurs thèmes, les thèmes voisins liés. Toute nouvelle note a ses tags. « Demander au duo » = l'employé demande aux agents au-dessus de lui : son bras droit (l'agent le plus développé du pôle) et son manager, ensemble. Voir [[organisation]]. (Axel)\n- 2026-12-04 : **le bras droit conseille aussi le « qui »**. Dans le duo, le bras droit dit comment faire et les risques, mais aussi à qui confier et avec quel modèle (« Léa serait bien pour ce point »). Le manager suit ou conteste avec ses raisons (ratés passés, préférences de l'agent) ; s'ils ne sont pas d'accord, Max refait passer les avis (petit modèle) jusqu'à décision ; le manager garde le dernier mot. D'où les fiches `cerveau/agents/<nom>.md` : réussites, ratés, préférences, à remplir après chaque tâche. Voir [[organisation]]. (Axel)\n- 2026-12-04 : **bien utiliser le cerveau**. Le cerveau = des notes Markdown légères (format Obsidian : un sujet par note, courte, liens [[...]]), lisibles en quelques secondes ; point d'entrée [[index]], toute nouvelle note y est ajoutée. Réflexe : une info manque → chercher d'abord dans le cerveau, puis demander à son duo (bras droit / manager), Lucas en dernier. Le cerveau sert pour les **infos approuvées** (logo, phrase du site, valeurs, adresse e-mail, prix, offres, charte), reprises telles quelles. Il ne **remplace pas une décision** : on ne déduit pas d'une décision passée ce qu'il faut faire dans un cas nouveau ; toute action nouvelle (créer, ajouter, changer, configurer) passe d'abord par le duo. [[decisions]] devient court (décisions en vigueur) ; le détail daté est archivé par mois dans `cerveau/decisions/`. Voir [[organisation]]. (Axel)\n- 2026-12-04 : QG : une photo/vidéo ajoutée devient une pièce jointe qui attend ; elle part avec le texte de Lucas quand il envoie (jamais toute seule tout de suite). Un seul message de confirmation par sujet (pas deux pour le micro). (Sam)\n- 2026-12-04 : quand Max confie une tâche, il dit « Je confie ça à X, il te prévient quand c'est bon » (jamais « il te répond ici »). Rappel de Lucas : Max est le CEO, il délègue TOUT ; s'il manque un agent, Max le crée de A à Z (rôle, compétences, outils, règles, pôle) avant de lui confier la tâche.\n- 2026-12-03 : présentation : quand on énumère des choses à Lucas, liste à puces, un élément par ligne (« • adresse » puis retour à la ligne). Règle 9 de [[regles]], pour tous les agents. (Malo)\n- 2026-12-03 : e-mail : Lucas change la boîte principale : ce sera son adresse nominative (prénom.nom@adsmove.be), PAS global@. Raison : si global@ et les alias ne marchent pas, l'adresse achetée reste utile. global@ et les alias viennent en plus, en alias de cette boîte, si le test réussit. Remplace la décision global@ du même jour. Voir [[email]]. (Malo)\n\n- 2026-12-03 : e-mail : format de l'adresse nominative : Lucas hésite entre nom.prénom et prénom.nom et demande l'avis de Malo ; Malo recommande prénom.nom. Choix final à confirmer (non recopié ici : dépôt public). (Malo)\n- 2026-12-03 : e-mail : Lucas veut aussi une adresse nominative (prénom.nom@adsmove.be, écrite dans le QG, non recopiée ici : dépôt public). Rôle exact (alias de global@ ou vraie boîte) à confirmer. global@ reste la boîte principale. (Malo)\n\n- 2026-12-03 : prix : **pas encore de prix définitif**. Les prix du site restent indicatifs ; aucun prix ferme dans un e-mail (X) tant que Lucas ne l'a pas fixé.\n- 2026-12-03 : cibles de départ de la prospection = **chauffeurs de taxi, particuliers, et agences/entreprises qui ont des voitures en leasing (une flotte)**.\n  Remplace la proposition de Hugo (PME avec camionnettes en n°1). Voir [[cible]].\n- 2026-12-03 : **[remplacé : bureau seulement pendant une tâche, 12-04]** règle du bureau (QG) : un agent qui travaille est toujours au bureau. À une demande, il répond d'abord « je vais au bureau et je travaille », puis n'envoie ses réponses qu'une fois arrivé. Il ne quitte le bureau qu'après 10 minutes sans travail ni réponse. Confié à Sam (Technique).\n- 2026-12-03 : e-mail : Lucas ne valide pas global@adsmove.be tant qu'on n'est pas sûr que l'envoi depuis les alias marche chez Hostinger. Vérification confiée à Malo, puis explication simple à Lucas.\n- 2026-12-03 : hébergement du site : on **reste sur GitHub Pages** pour l'instant. Cloudflare peut-être plus tard (pas encore sûr).\n- 2026-12-03 : le site n'est **pas** hébergé chez Hostinger (Hostinger = domaine adsmove.be + e-mails seulement). Où l'héberger : à confirmer par Lucas (piste proposée : GitHub Pages, gratuit, déjà en place, avec adsmove.be pointé dessus).\n- 2026-12-03 : infos légales (nom officiel, forme, adresse, n° d'entreprise, TVA, IBAN) : pas avant ~2 semaines (réponse de Lucas à Iris). Les X restent dans les modèles en attendant. Rappel au 2026-12-17.\n\n## 2026-12-03 (suite, réponses de Lucas)\n- **[remplacé : remis en public le même jour]** Le dépôt GitHub est maintenant **privé**. Le site et le QG doivent être hébergés ailleurs que GitHub Pages (voir [[qg]]).\n- On travaille **dans le QG** : les questions de Max et des agents, les réponses de Lucas, les fichiers et le plan de suivi se font là-bas, pas dans le chat.\n- Ordre de travail : 1. Identité, 2. Prospection, 3. Suivi commercial, 4. Conducteurs. On ne passe à l'étape suivante qu'une fois la précédente cochée.\n  La prospection (lot d'entreprises, kit de vente) attend que l'identité soit faite.\n- Logo officiel : le « o » normal. La variante « ov » (o et v liés) est abandonnée.\n- Prix d'habillage d'un véhicule client : à travailler au cas par cas, pas forcément ceux du site. Une camionnette n'a pas le même prix qu'une voiture.\n- Lucas a déjà un imprimeur-poseur (délai : disponible tout le temps). Ses prix ne sont pas encore connus.\n- Zone : peu importe.\n- Les deux contacts chauds sont des particuliers.\n- E-mail : hébergé chez Hostinger, domaine adsmove.be. E-mail de contact = l'adresse pro adsmove de Lucas (adresse exacte : X). Téléphone de contact = celui de Lucas (numéro : X).\n- Lucas peut faire des photos d'une vraie voiture, plus tard. Il crée lui-même la page LinkedIn et le compte Instagram quand il le faut.\n\n## 2026-12-03\n- Les agents tournent uniquement sur l'abonnement Claude Max de Lucas. Jamais de clé API, jamais de crédit prépayé.\n  Plus tard, d'autres agents pourront tourner sur d'autres abonnements (ChatGPT, Gemini) : pas maintenant.\n- Premiers pôles : Identité, Prospection, Suivi commercial. Conducteurs : plus tard (aucun conducteur pour l'instant). Facturation : à la main par Lucas.\n- Chaque pôle a un manager qui répartit le travail. On peut parler directement à un agent ; il fait alors un rapport à son manager et à Max.\n- Le cerveau est tenu par les agents (Lucas ne l'édite pas). Pas d'Obsidian.\n- Tout reste dans le dépôt GitHub actuel (da-preview) pour l'instant, même public : aucune donnée client à ce jour.\n- Zone de prospection : toute la Belgique.\n- Pas de CRM existant : adsmove en crée un (voir [[crm]]).\n- Pas de limite au nombre d'e-mails par semaine. Chaque e-mail reste validé par Lucas avant envoi.\n- Les fichiers produits (posts, visuels…) sont rangés dans un dossier, et Lucas est prévenu quand ils sont prêts. C'est lui qui publie.\n- Prénoms des agents : libres.\n\n- 2026-12-03 : dépôt remis en public (le passage en privé était une erreur). Lucas ne passe plus par le chat : tout se fait dans le QG. Max relève le QG automatiquement toutes les heures, sur l'abonnement Claude Max.\n- 2026-12-03 : e-mail : une boîte principale qui reçoit tout, et des alias (info@, factures@, info-conducteur@…) qui arrivent dedans. Le nom de la boîte principale n'est pas encore choisi (adresse globale ou prénom). Téléphone pas encore fixé. Entreprise déposée dans environ 2 semaines.\n- 2026-12-03 : rappels : ceux pour Lucas sont donnés quand il écrit (le jour J ou après) ; ceux des agents (relances…) sont programmés à l'heure. Voir [[rappels]].\n- 2026-12-03 : e-mail (précision) : domaine adsmove.be acheté chez Hostinger. Idée de Lucas : boîte principale type global@adsmove.be (nom pas encore figé, jamais vu des clients) + alias (info@…). Exigence : un e-mail reçu sur un alias reçoit une réponse envoyée depuis ce même alias (piste : boîte branchée sur Gmail/Apple Mail avec les alias en « adresse d'envoi »), à tester une fois la boîte créée. Envoi direct par Max : pas maintenant, Lucas valide et envoie ; plus tard, possible dépôt de brouillons dans sa boîte (aucun mot de passe dans le dépôt).\n- 2026-12-03 : téléphone : pas de numéro pour l'instant. Le site et les modèles n'affichent pas de téléphone (ou « X ») en attendant. La réponse « alias » (q-alias) est la même que q-email, déjà traitée.\n- 2026-12-03 : poseur : il veut recevoir un **BAT** (bon à tirer) = le projet en photo (véhicule avec le covering) + des infos en plus si besoin. Cotes, fond perdu et format de fichier exacts : X (à lui demander seulement si besoin).\n- 2026-12-03 : les 2 contacts chauds = de futurs conducteurs (CRM conducteurs, pas annonceurs).\n- 2026-12-03 : Instagram : nom « adsmove » OK si disponible (sinon « adsmove.be »). Bios : on met adsmove.be même avant la mise en ligne du site.\n- 2026-12-03 : IBAN : à ajouter plus tard (X sur les devis en attendant). Validité du devis : 30 jours (cadre légal).\n- 2026-12-03 : paiement : pas encore tranché. Pistes de Lucas : (a) acompte au premier mois puis paiement mensuel ; (b) 3 tranches : validation du projet, juste avant la pose, ~80 % de la campagne (pour la dépose). X sur le devis en attendant.\n- 2026-12-03 : e-mail (organisation) : Lucas veut tout recevoir dans Gmail et pouvoir répondre depuis chaque alias. Plan proposé : boîte principale global@adsmove.be chez Hostinger (à confirmer, q-boite-principale), alias créés dans hPanel, transfert automatique vers Gmail + « Envoyer en tant que » (SMTP Hostinger) pour chaque alias. Max n'a pas accès à Gmail.\n- 2026-12-03 : envoi des e-mails : Lucas veut voir dans le QG les e-mails préparés et cliquer « OK » pour que Max les envoie à sa place. Ce clic vaut validation. Envoi uniquement en mode local, depuis son Mac (SMTP Hostinger, mot de passe dans le trousseau macOS, jamais dans le dépôt), copie dans sa boîte. Construction confiée à Zoé, avec « glisser vers la droite pour répondre » dans le QG.\n- 2026-12-03 : « chacun son métier ». Chaque agent ne fait que son domaine ; un besoin hors domaine passe par le manager du pôle concerné, qui fait créer l'élément et le range dans le cerveau. Création du pôle **Technique** (Axel manager, Sam = QG, Malo = outils et automatisations). Le QG et l'envoi des e-mails passent de Zoé au pôle Technique ; Zoé garde l'application. Voir [[organisation]].\n- 2026-12-03 : e-mail : Lucas veut être SÛR avant de valider global@adsmove.be (risque : alias refusés = bloqué). Rien n'est validé avant un test réel (e-mail d'essai vers lui depuis un alias). Voir [[email]].\n- 2026-12-03 : Max ne traite JAMAIS lui-même un projet, un bug ou une tâche : il dispatche à l'agent compétent, qui répond lui-même à Lucas. Un sujet hors domaine est renvoyé au bon pôle. Pas d'agent pour un domaine → Max le crée, le forme, puis lui confie la tâche. Voir [[organisation]].\n- 2026-12-03 : **[remplacé : bureau seulement pendant une tâche, 12-04]** règle des bureaux (QG) : un agent qui travaille est TOUJOURS à son bureau ; il ne part qu'après 10 min sans travail ni message. À une demande, 1re réponse « je vais au bureau et je travaille », puis il répond une fois arrivé.\n- 2026-12-03 : **[remplacé : bureau seulement pendant une tâche, 12-04]** règle du bureau, précisée par Lucas (tous les agents) : (1) « je vais au bureau » s'affiche pendant que l'agent est dehors et marche vers son bureau, pas une fois arrivé ; (2) une fois au bureau, tant que sa tâche est « en cours », le bas de la conversation affiche « <Agent> travaille » (ex. « Hugo travaille »). Fait par Sam : qg/qg.js + outils/consigne-max.md.\n- 2026-12-03 : quand Lucas parle directement à un agent (ex. Hugo), Max n'écrit RIEN dans cette conversation : l'agent fait lui-même son accusé (« je vais au bureau… ») et sa réponse. Max n'y intervient que si l'agent lui remonte un souci, sous la forme « Hugo m'a remonté X, je le confie à Y ». Voir [[organisation]].\n- 2026-12-03 : **[remplacé : bureau seulement pendant une tâche, 12-04]** règle du bureau, précisée par Lucas (tous les agents) : l'accusé « je vais au bureau… » n'est dit que si l'agent n'est pas déjà au bureau (pas de tâche en cours et pas de message de lui depuis plus de 10 min). Tant que la conversation continue, il est encore là : il répond directement, sans accusé. (Malo)\n- 2026-12-03 : les taxis, particuliers et agences avec flotte sont des **porteurs** : adsmove les paie (argent ou activités) pour porter la pub des annonceurs. Ils ne paient pas. Voir [[modele]].\n- 2026-12-03 : e-mail : Lucas valide global@adsmove.be comme boîte principale, à condition que Malo confirme que toute la structure (boîte + alias + réponse depuis l'alias) est viable. Boîte pas encore créée.\n- 2026-12-03 : e-mail : Lucas n'a plus besoin de global@. Pas d'alias global@ à créer : la boîte nominative suffit comme principale. Les autres alias (info@, factures@, info-conducteur@…) restent à tester. (Malo)\n- 2026-12-03 : e-mail : boîte principale = adresse nominative ; alias à créer pour le reste. Proposition de Malo (à confirmer par Lucas) : info@, info-conducteur@, pub@, factures@, prospection@. info@ en premier, test d'envoi depuis l'alias, puis les autres.\n- 2026-12-04 : **écrire à Lucas** (tous les agents, Max compris, messages, questions et plan) : 1re ligne = l'essentiel avec l'action en gras, puis 2-4 puces, une seule question avec des choix, un message par sujet, 5 lignes max, pas de technique. Les questions ouvertes ont été réécrites ainsi. Voir [[ecrire-a-lucas]]. (Iris)\n- 2026-12-04 : **[modèles remplacés le même jour : managers et bras droits sur Sonnet par défaut, voir « duo »]** **hiérarchie et modèles d'IA**. Lucas > Max (CEO des agents, Sonnet, ne travaille jamais, ne change jamais de modèle, pas de question technique ni sur les modèles à Lucas) > managers de pôle (Opus par défaut, Fable pour les grosses refontes, choisissent le modèle de leur équipe ; place prévue pour un bras droit) > employés (Sonnet par défaut). Un pôle passe par le manager d'un autre pôle, jamais d'ordre direct. Montée de modèle : l'employé qui galère s'arrête et demande à son manager ; oui → il reprend avec le modèle plus fort ; non → il finit, le manager revérifie, un bug → correction avec le modèle plus fort. Max = facteur seulement. Voir [[organisation]]. (Axel)\n- 2026-12-04 : **[modèle et « tâches difficiles » remplacés : bras droit sur Sonnet par défaut, il ne prend pas que le difficile]** **même hiérarchie dans chaque pôle**, à 3 niveaux : manager → bras droit (employé senior, très fort, Opus) → employés (Sonnet). Le nombre d'employés peut varier, pas les niveaux. Le bras droit prend les tâches difficiles ou transversales, aide et relit les employés, remplace le manager pour les décisions courantes ; le manager garde le dernier mot et le choix des modèles. Bras droits : Jade (Identité), Noah (Prospection), Eva (Suivi commercial), Léo (Technique). Voir [[organisation]]. (Axel)\n- 2026-12-04 : **Max économe quand il ne fait que transmettre**. Max reste sur Sonnet. Quand il réveille un agent juste pour porter un message (employé ↔ bras droit ↔ manager, ou entre managers), il le lance avec le modèle de sa fiche ou celui choisi par son manager, jamais Opus ou Fable « par défaut ». Max ne peut pas changer son propre modèle en cours de route ; transmettre coûte peu sur Sonnet. Voir [[organisation]]. (Axel)\n- 2026-12-04 : **modèles par niveau, répartition et progression des agents**. Modèles : manager = tous ; bras droit = jusqu'à Opus et Fable ; employé = Haiku ou Sonnet (Opus ou Fable : il demande au bras droit, qui juge ; s'il ne tranche pas, au manager ; celui qui refuse revérifie le travail). Max reste facteur. Répartition : pour chaque tâche, manager et bras droit choisissent ensemble l'employé le plus apte (spécialité), le modèle et le moins chargé (`outils/charge.py`, tâches sur 7 jours) ; le bras droit ne prend pas que le difficile et ne travaille lui-même que s'il est le plus adapté ; personne ne reste inutilisé. Progression : chaque agent (17, Max compris) a sa fiche `cerveau/agents/<nom>.md` (spécialités, points faibles, savoir-faire, erreurs, charge), la relit avant et l'enrichit après chaque tâche. Voir [[organisation]]. (Axel)\n- 2026-12-04 : **duo manager + bras droit**. Dans chaque pôle, le manager et son bras droit décident toujours ensemble (« deux agents en un ») : le manager gère l'équipe et tranche, sans jamais faire lui-même un travail précis ; le bras droit, le plus fort techniquement, apporte le « comment ». Toute tâche passe par le duo, même un message direct de Lucas à un employé (l'employé attend l'aval et la méthode). Décisions du duo sur Sonnet (Haiku pour une simple validation) ; grosse décision → le duo demande à Max un modèle plus fort. Ensuite le bras droit fait (le manager s'arrête) ou l'employé le plus apte, sur Haiku ou Sonnet. Limite technique : les agents ne se parlent pas ; Max lance manager et bras droit en parallèle, avis concordants → décidé, sinon le manager tranche. Managers et bras droits passent à `model: sonnet` par défaut. Voir [[organisation]]. (Axel)\n- 2026-12-04 : **le cerveau est toujours nourri**. Tout le monde le nourrit (employés, bras droits, managers, Max) ; Lucas jamais : ce qu'il dit, écrit, décide, corrige ou explique est rangé par celui qui le reçoit. À la fin de chaque tâche, même petite, l'agent range ce qui servira plus tard au bon endroit : décisions → decisions.md ; raisons, goûts et façon de travailler de Lucas, entreprise → note du sujet (Lucas : [[lucas]]) ; savoir-faire et pièges → sa fiche agent ; faits → note du sujet. Pas de doublon. Le résumé à Max cite les notes mises à jour ; Max range les décisions générales et vérifie les oublis. Voir [[organisation]]. (Axel)\n"
+   "t": "---\ntags: decisions, archive\nresume: Archive datée des décisions de décembre 2026 (détail, décisions remplacées).\n---\n# Décisions · décembre 2026 (archive complète)\n\nToutes les décisions de Lucas de décembre 2026, datées, telles qu'elles ont été notées. La plus récente en haut.\nCertaines ont été remplacées depuis : ce qui est **en vigueur** est dans [[decisions]]. Une nouvelle décision du mois s'ajoute en haut de cette note.\nLes lignes marquées **[remplacé : …]** ne s'appliquent plus : on les garde pour l'historique.\n\n- 2026-12-04 (Lucas à Max, chat cloud) : **cases du plan : une minute pour annuler.** Après un clic sur une case, un chrono d'environ 1 minute à côté de « Toi » ; pendant ce temps Lucas peut annuler ; la case n'est validée pour de bon qu'à la fin. Les cases Identité cochées par erreur le 2026-12-04 vers 19 h 10 sont annulées (rien n'est validé, pas de passage à la prospection). Détail : [[qg]].\n- 2026-12-04 (Lucas à Max, chat cloud) : **GitHub : au lancement, le Mac prend d'office la version de GitHub ; ensuite rien ne part tout seul, GitHub n'est mis à jour que par un clic sur le voyant de synchro de la barre du haut** (là, le Mac gagne). [remplace : sauvegarde automatique au démarrage et toutes les heures, le Mac gagne toujours]. Détail : [[qg]].\n- 2026-12-04 · Lucas : les accusés de lecture de ses messages dans le QG = **deux petits V comme sur WhatsApp** (pas une « coche »). [[qg]]\n- 2026-12-04 (Lucas à Max, chat cloud) : **jamais deux agents sur les mêmes fichiers en même temps** : l'un passe, puis l'autre ; ne pas couper en deux une tâche qui va ensemble. **Max occupé** : il répond après avoir fini avec les managers, mais le chat montre un petit signe animé (« parle avec le pôle X ») ; les messages de Lucas partent quand même et Max lit tout en revenant. Un seul Max à la fois [remplace : jusqu'à 3 Max en même temps]. Détail : [[qg]].\n- 2026-12-04 (Lucas à Max, chat cloud) : **piles de tâches par agent.** Max confie puis redevient libre pour parler à Lucas ; il ne revient que pour réveiller les agents. Un agent fait ses tâches une par une : une nouvelle demande s'ajoute à sa pile, sans annuler la tâche en cours ; il passe à la suivante quand la précédente est validée. Jamais plusieurs modifications de fichiers en même temps par le même agent. L'onglet Tâches montre la tâche lancée et celles en attente. Détail : [[qg]].\n- 2026-12-04 (Lucas, QG, avec capture) : **une seule direction artistique pour tout le QG.** (1) En-tête (logo, QG, onglets, voyants, menu Ville) et panneaux Plan, Tâches, Cerveau, Messages, E-mails : **même fond, même couleur** ; moins transparent (légèrement fondu, un peu plus noir). (2) Mêmes règles de disposition partout : barre de défilement noire très fine comme dans Messages, mêmes séparations entre les blocs. (3) **Profil** d'un agent (clic sur la carte ou depuis Messages) : **même taille que Messages**, une vraie belle page de profil de personne (qui se décrit, éventuellement sa photo) avec sa partie cerveau, sans que la taille change entre Profil et Cerveau. Lucas conseille de confier la refonte à un agent en **Fable 5** (« une bonne fois pour toutes ») ; il dit qu'on peut commencer. Capture : `entreprise/recus/2026-12-04-Capture-d-e-cran-2026-12-04-a-09.53.02.png`.\n- 2026-12-05 (Lucas à Max, chat cloud) : **feu vert donné** : Max corrige lui-même la synchronisation du QG (exception ponctuelle à « Max ne traite jamais »). **Accusés de lecture** : sous un message de Lucas, l'état doit être bien lisible et propre (« Envoyé », puis « Vu » quand l'agent l'a lu) ; le « Envoyé ✓ » actuel est trop pâle.\n- 2026-12-05 (Lucas à Max, chat cloud) : **mise à jour du QG en un seul coup.** Quand un agent modifie le code du QG, rien ne doit s'appliquer chez Lucas pendant le travail, **même s'il fait Cmd+Maj+R** : l'agent travaille à part, et seulement quand **tout** est fini, l'icône de synchro (flèches) s'allume ; au clic, le nouveau code s'applique et la page se recharge en une fois, sans bug. Tout ce qui s'est passé entre-temps (messages, conversations, tâches) est gardé et réaffiché. Bugs signalés le même jour sur le Mac : messages envoyés qui disparaissent après rechargement, minuteur des tâches figé jusqu'au rechargement (la mise à jour toutes les 2 s ne se fait pas), écran noir après le rechargement proposé. **Exception à « Max ne traite jamais »** : Lucas autorise Max à regarder et corriger lui-même ce problème de synchronisation, **seulement quand Lucas lui donne le feu vert**.\n- 2026-12-05 (Lucas à Max, chat cloud) : **le cerveau s'enrichit, il ne s'efface jamais.** La semaine 2 ne remplace pas la semaine 1 : on garde tout ce qui compte et on optimise (résumer le détail, jamais perdre une leçon, une méthode, une erreur, une astuce). **Pas de limite qui bride le savoir** : un agent fort a beaucoup de mémoire ; une petite règle de présentation (lignes courtes) est OK, mais jamais un plafond qui coupe le savoir. **Tout savoir utile d'un agent va aussi dans le cerveau global**, pour qu'un autre agent qui bloque le trouve en cherchant. Lucas valide qu'on raccourcisse les lignes trop longues sans rien supprimer.\n- 2026-12-05 (Lucas à Max, chat cloud) : **vérifier le QG = vérifier ce qui est par-dessus la 3D**, pas la carte. On ne teste plus la 3D elle-même (se déplacer, lieux, rendu) : Lucas signale lui-même un bug 3D et Max le fait régler. On vérifie toujours **les menus, onglets, panneaux, tâches, plan, cerveau** : pas de bug et toutes les modifs présentes, **sans tester chaque bouton**. Le travail doit être juste dès le code ; la vérification n'est qu'un dernier coup d'œil. Opus est choisi pour sa fiabilité (Sonnet trop aléatoire) ; **les agents demandent d'eux-mêmes un modèle plus fort pour une grosse tâche**.\n- 2026-12-05 (Lucas à Max, chat cloud) : **modèles par pôle.** Pôles **Identité et Technique** : tous les agents (manager, bras droit, employés) travaillent par défaut en **Opus 5.5** (Sonnet trop lent : Lucas attend pour rien). **Fable** seulement sur demande justifiée au manager et à son bras droit. **Prospection et Suivi commercial** : Sonnet par défaut (travail plus logique), Opus 5.5 ou Fable sur demande justifiée. **Montée de modèle au bout de 15 min** sur la même tâche (au lieu de 30). Max ne change pas (Sonnet). Remplace les règles « employés Haiku/Sonnet » et « 30 min » pour ces pôles.\n- 2026-12-05 (Lucas à Max, chat cloud) : **Lucas valide** le garde-fou (1 reprise max, puis Échecs), le bouton « Ranger maintenant » et la solution la plus économe en crédits (option B) : « je te fais confiance, je te suis ».\n- 2026-12-05 (duo Technique, Axel tranche sur l'avis de Léo) : **reprise après coupure = option B**, la plus économe : rien n'est noté pendant les tâches ; au démarrage de `local.py`, chaque tâche restée « en cours » (hors Max/Lucas et discussions duo, moins de 24 h, 3 au plus, une par une) est reprise **une seule fois** : l'agent relit ce qui est déjà fait et continue ; la 2e fois, elle passe en échec. Aucun envoi ni publication repris sans accord de Lucas. Pour Lucas : « il reprend là où il s'était arrêté en relisant ce qui est déjà fait, sans rien payer de plus quand tout va bien ».\n- 2026-12-05 (dit par Lucas à Max, chat cloud) : **« À ranger » validé.** Le bouton « Ranger maintenant » n'apparaît **que pour une info oubliée** : plus aucun agent ne travaille et l'info n'est toujours pas rangée ; Lucas clique pour la faire ranger. **Reprise après coupure validée** : au relancement de `bash lancer.sh`, les tâches restées « en cours » reprennent. Un point d'étape est noté **seulement pendant une vraie tâche d'exécution** (ex. modifier la page contact), jamais pendant une discussion duo, et **seulement si c'est le moins coûteux** ; sinon, l'agent reprend la tâche en relisant le travail déjà fait. Lucas veut la solution la plus économe en crédits.\n- 2026-12-05 (dit par Lucas à Max, chat cloud) : **pas de copie automatique** de ses messages du chat (crochet non installé) : Max les note lui-même, sans jamais oublier. Lucas propose aussi : (1) « À ranger » comme une **liste de ses directives** (en cours / rangé / problème) avec un **bouton pour relancer** le rangement d'une info non traitée ; (2) **reprise après coupure** : si le Mac s'éteint, relancer `bash lancer.sh` sauvegarde sur GitHub **et reprend les tâches en cours là où elles s'étaient arrêtées**. Il attend la réponse « possible ? » avant de dire s'il l'ajoute.\n- 2026-12-04 (nuit, dit par Lucas à Max) : **Oublier de ranger une décision, une erreur ou une info est inacceptable** (« c'est comme un employé qui oublie de rendre son travail 2 semaines et fait perdre 20 000 € à son patron »). Il veut un système **ultra puissant** qui garantit que rien de ce qu'il dit ne se perd, et des agents fiables comme de vrais professionnels.\n- 2026-12-04 (nuit, dit par Lucas à Max) : **chaque agent a son propre cerveau**, en plus du cerveau global. Le cerveau global relie tout ; le cerveau d'un agent est son dossier personnel, léger (Markdown), le plus complet possible, comme un humain : qui il est, ses compétences, sa valeur, ses points forts, là où il a besoin d'aide, sa façon de réfléchir, d'agir, de réagir et d'exécuter, toutes ses erreurs, tous les outils utilisés, toutes les pistes, méthodes, techniques, trucs et astuces donnés par son manager et son bras droit. **Les managers et bras droits donnent activement techniques, pistes et astuces** à leurs agents. **Montée de modèle concrète** : un agent qui travaille longtemps sur une tâche lente (ex. 1 h en Sonnet) s'arrête, demande Opus ou Fable en justifiant ; le manager analyse vraiment la tâche, consulte son bras droit, et si c'est utile ils valident. **Dans le QG, le profil d'un agent montre son cerveau** : ses fichiers, ses liens, ce vers quoi il réfléchit, comme le cerveau principal en plus développé. Pour Lucas, c'est la clé pour qu'adsmove vise 2 millions d'euros par an.\n- 2026-12-04 (soir, rangé par l'audit du cerveau de Léo ; décisions données par Lucas à Max dans la soirée, absentes du cerveau jusque-là) :\n  - **Rafraîchissement du QG** : les données (messages, tâches, plan) se mettent à jour toutes seules ; une nouvelle version du code du QG s'annonce par une **icône de flèches**, sur laquelle Lucas clique quand il veut. **Jamais de rechargement forcé**, et on ne doit **jamais perdre ce qu'il est en train de taper ou de dicter**. Voir [[qg]].\n  - **Un seul endroit de travail à la fois** : les agents travaillent soit sur le Mac (mode local), soit dans le cloud, jamais les deux en même temps sur le même sujet (sinon deux versions se contredisent). Voir [[qg]].\n  - **Le QG a son propre plan « QG »** (Technique), à côté des phases Identité → Prospection → Suivi commercial → Conducteurs : le travail du QG ne se range pas dans l'Identité. (Phase « QG » ajoutée au plan par Malo le même soir ; avant, le mélange était dans les tâches et questions du journal, pas dans le plan.) **Chaque pôle reste dans son plan et dans son travail** ; besoin d'un autre pôle → cerveau d'abord, puis le manager de ce pôle. Voir [[organisation]].\n  - **Échecs visibles et bouton « Relancer »** : une tâche bloquée ou ratée se voit dans le QG ; Lucas peut la relancer (2 fois maximum). Le duo du pôle cherche la faute : si elle vient de Lucas, on lui dit exactement quoi faire ; si elle vient de l'agent, remarque, réexplication et formation notée dans sa fiche, puis relance. Voir [[organisation]] et [[qg]].\n  - **Accès complet des agents sur le Mac, avec garde-fous** (« tous les agents ont accès à tout, tests compris ») : jamais de suppression en masse, de `sudo`, de push direct ni de lecture des secrets ; les outils de test (Playwright) vivent dans `~/.adsmove-tests`, à part. Voir [[qg]].\n  - **Étapes du terminal : une seule fois** : Lucas préfère attendre que tout soit prêt et passer une seule fois par le terminal, plutôt que d'y revenir à chaque petite étape. Voir [[ecrire-a-lucas]] et [[lucas]].\n- 2026-12-04 (nuit, demandes QG de Lucas, confiées au pôle Technique ; rangées par l'audit) : micro (dictée) dans **toutes** les zones d'écriture, intégré au QG ; **aucune limite de longueur** de texte nulle part ; case cochée par erreur dans le plan : elle doit rester annulable environ **30 secondes** avant de partir ; notifications pas en plein milieu de l'écran ; liste de la ville en menu déroulant ; onglet Tâches = historique + qui travaille sur quoi ; voyants « local / GitHub » rangés proprement en haut à droite. Voir [[qg]].\n\n- 2026-12-04 : **Identité = marque, Technique = fonctionnement de l'équipe**. Lucas : l'identité, c'est la marque d'adsmove (charte, logo, typo, site, posts Instagram…). Tout ce qui touche au QG, au cerveau, à la configuration des agents et à leurs règles (dont la façon d'écrire à Lucas) relève du pôle Technique. La règle d'écriture réécrite par Jade passe donc sous la responsabilité du duo Technique, qui la relit et la tient. (Max)\n- 2026-12-04 : **Max cohérent et chaleureux, places fixes, dictée qui suit**. Lucas a vu Max à la cafétéria dire « je regarde ta demande » puis « c'est envoyé » sans passer par son bureau : incohérent (on ne dispatche pas sans son ordinateur). Règle : Max peut répondre de là où il est (« je pose mon café, je file au bureau »), mais pour dispatcher il **va à son bureau** (tâche « en cours » le temps du dispatch, fermée après). Ton : humain et chaleureux, presque entre potes (« on peut aller au resto demain »), jamais un « envoyé au pôle Technique » tout sec ; l'autorité de Lucas reste. Bugs confiés au pôle Technique : (1) Maj+R : les agents changent de place ou de pièce, alors que leur position doit suivre ce qu'ils font et rester stable au rechargement ; (2) dictée et saisie : la zone de texte doit défiler toute seule pour toujours montrer la dernière ligne ; (3) le QG doit montrer Max à son bureau pendant un dispatch. Objectif : QG ultra-réaliste, ultra-humain, ultra-propre. (Max)\n- 2026-12-04 : **une tâche bloquée se voit et se règle**. Lucas a vu des tâches « en cours » depuis 17 et 46 min sans savoir pourquoi. Règle : un agent bloqué ou en erreur apparaît « bloqué » / « erreur » dans le QG (pas « en cours » sans fin) ; Max le voit et prévient le duo du pôle ; l'employé essaie aussi de régler, sinon le bras droit s'en occupe. 17 min passe encore, 40 min c'est trop. Chaque agent ferme sa tâche (`--etat fait`) dès qu'il a fini. Même message : retravailler beaucoup la fiche profil (ultra-visuelle, petit résumé, moins de blabla ; la croix ramène au menu d'où on vient ; bouton « envoyer un message » pas tout en bas, seulement quand utile, ex. agent cliqué sur la carte) ; la barre du milieu disparaît quand un menu/panneau la recouvrirait et revient quand il y a la place ou qu'on ferme. Confié au pôle Technique. (Max)\n- 2026-12-04 : **chaque agent a sa propre mémoire, comme un humain, et une fiche de profil claire**. Tous (Max, managers, bras droits, employés) ont un dossier ou fichier de mémoire à eux, en Markdown ultra léger : ce qu'ils font, leurs outils, leurs points forts, ce qu'ils ont appris, leurs erreurs (« la dernière fois ça n'allait pas, je m'améliore »). Chacun peut lire tout le cerveau, mais a ses notes préférées (Max peut tout consulter). Une info déjà approuvée d'un autre pôle (ex. : un picto de la facturation) peut être reprise ; en cas de doute, demander la validation au manager ; une action qui demande l'accord d'un autre pôle passe entre managers et bras droits. Dans le QG, la fiche de profil doit être retravaillée, beaucoup plus propre et visuelle : ce que fait l'agent en un coup d'œil, sa tâche en cours (occupé ou non), ses 3 dernières tâches. Confié au pôle Technique. (Max)\n- 2026-12-04 : **une règle de Lucas est acquise une fois pour toutes, par tous**. Lucas ne veut jamais répéter : chaque chose qu'il donne est rangée dans le cerveau (décisions, [[organisation]], fiches agents) et chaque agent concerné en est informé (sa fiche `cerveau/agents/<nom>.md`). (Max)\n- 2026-12-04 : **bureau seulement pendant une tâche ; libres dans la ville sinon** (remplace « l'agent reste 10 min au bureau » et « Max 5 min au bureau »). (1) Sans tâche en cours, un agent n'est PAS à son bureau : il se balade où il veut dans la ville (zone raisonnable), peut prendre un café 2 h à la cafétéria, comme une vraie personne. (2) Les échanges avant la tâche (manager ↔ bras droit, employé ↔ duo pour ses questions) se font là où ils sont, pas au bureau. (3) Quand la tâche est lancée (« ok, tu fais ça »), l'agent part de là où il est, marche jusqu'à son bureau, sans envoyer de message à Lucas, et y travaille. (4) Tâche finie : il envoie son message à Lucas avec le résultat. Ex. : un syllabus d'identité → Iris et Jade se parlent où ils sont ; si Jade fait, elle va au bureau en silence, fait, puis écrit à Lucas. Affichage QG confié au pôle Technique. (Max)\n- 2026-12-04 : **« X est en train d'écrire… »** : dans la conversation du QG, quand Max ou un agent rédige sa réponse à Lucas, Lucas voit « <Nom> est en train d'écrire » avec une petite animation, un temps qui dépend de la longueur du message (ex. ~10 s). Confié au pôle Technique. (Max)\n- 2026-12-04 : **les agents peuvent lancer leurs tests sur le Mac de Lucas**. Question q-autoriser-tests (Max) : autoriser les agents à vérifier leur travail (ex. ouvrir le QG dans un navigateur invisible) ? Réponse de Lucas : « oui j'autorise ! ». Mise en place confiée au pôle Technique (duo Axel + Léo). (Max)\n- 2026-12-04 : **[remplacé : points 1 et 4 par « bureau seulement pendant une tâche » ; « c'est envoyé au pôle X » sec par « Max cohérent et chaleureux »]** **bureau en 3 temps, Max libéré après dispatch, questions par le duo**. Rappel de Lucas : Max ne choisit jamais qui fait la tâche (le 4/12, il avait annoncé « Sam s'en charge » avant l'avis d'Axel et Léo : erreur). Règles : (1) un agent qui n'est pas au bureau dit « je vais au bureau » (info seulement) ; arrivé, il dit « je suis au bureau, j'y travaille » ; puis il envoie le résultat. Déjà au bureau → pas de « je vais au bureau ». (2) Max, ton cool et sympa : « je regarde ta demande », dispatche au pôle, dit « c'est envoyé au pôle X » une fois le pôle saisi, puis ne dit plus rien sur ce sujet : le pôle parle à Lucas. (3) Les questions à Lucas viennent du manager ou du bras droit, jamais d'un employé, sauf si Lucas parle directement à cet employé. (4) Après dispatch, Max n'est plus affiché « travaille » : il reste 5 min à son bureau (dispo pour Lucas), puis peut se balader ; il revient au bureau quand Lucas lui écrit. Le travail de fond (réveiller, porter des messages entre agents) ne l'affiche pas « travaille ». Affichage du QG confié au pôle Technique (duo Axel + Léo). (Max)\n- 2026-12-04 : **pas de préparation de la prospection avant la fin de l'identité**. Question de Hugo (q-prepa-avant-identite) : préparer déjà la liste d'entreprises et les e-mails, sans rien envoyer ? Réponse de Lucas : non, on attend la fin de l'identité. (Max) Correction 2026-12-04 : la coche « Créer ces adresses dans Hostinger » du même jour était une erreur de clic (signalée par Lucas), aucun alias n'est créé.\n- 2026-12-04 : **sommaire par thèmes, toujours à jour** et **« demander au duo » précisé**. Chaque note porte en tête ses thèmes (`tags:`) et un `resume:` ; [[index]] est refait tout seul à chaque `qg.py construire` : une section par thème, une note sous plusieurs thèmes, les thèmes voisins liés. Toute nouvelle note a ses tags. « Demander au duo » = l'employé demande aux agents au-dessus de lui : son bras droit (l'agent le plus développé du pôle) et son manager, ensemble. Voir [[organisation]]. (Axel)\n- 2026-12-04 : **le bras droit conseille aussi le « qui »**. Dans le duo, le bras droit dit comment faire et les risques, mais aussi à qui confier et avec quel modèle (« Léa serait bien pour ce point »). Le manager suit ou conteste avec ses raisons (ratés passés, préférences de l'agent) ; s'ils ne sont pas d'accord, Max refait passer les avis (petit modèle) jusqu'à décision ; le manager garde le dernier mot. D'où les fiches `cerveau/agents/<nom>.md` : réussites, ratés, préférences, à remplir après chaque tâche. Voir [[organisation]]. (Axel)\n- 2026-12-04 : **bien utiliser le cerveau**. Le cerveau = des notes Markdown légères (format Obsidian : un sujet par note, courte, liens [[...]]), lisibles en quelques secondes ; point d'entrée [[index]], toute nouvelle note y est ajoutée. Réflexe : une info manque → chercher d'abord dans le cerveau, puis demander à son duo (bras droit / manager), Lucas en dernier. Le cerveau sert pour les **infos approuvées** (logo, phrase du site, valeurs, adresse e-mail, prix, offres, charte), reprises telles quelles. Il ne **remplace pas une décision** : on ne déduit pas d'une décision passée ce qu'il faut faire dans un cas nouveau ; toute action nouvelle (créer, ajouter, changer, configurer) passe d'abord par le duo. [[decisions]] devient court (décisions en vigueur) ; le détail daté est archivé par mois dans `cerveau/decisions/`. Voir [[organisation]]. (Axel)\n- 2026-12-04 : QG : une photo/vidéo ajoutée devient une pièce jointe qui attend ; elle part avec le texte de Lucas quand il envoie (jamais toute seule tout de suite). Un seul message de confirmation par sujet (pas deux pour le micro). (Sam)\n- 2026-12-04 : quand Max confie une tâche, il dit « Je confie ça à X, il te prévient quand c'est bon » (jamais « il te répond ici »). Rappel de Lucas : Max est le CEO, il délègue TOUT ; s'il manque un agent, Max le crée de A à Z (rôle, compétences, outils, règles, pôle) avant de lui confier la tâche.\n- 2026-12-03 : présentation : quand on énumère des choses à Lucas, liste à puces, un élément par ligne (« • adresse » puis retour à la ligne). Règle 9 de [[regles]], pour tous les agents. (Malo)\n- 2026-12-03 : e-mail : Lucas change la boîte principale : ce sera son adresse nominative (prénom.nom@adsmove.be), PAS global@. Raison : si global@ et les alias ne marchent pas, l'adresse achetée reste utile. global@ et les alias viennent en plus, en alias de cette boîte, si le test réussit. Remplace la décision global@ du même jour. Voir [[email]]. (Malo)\n\n- 2026-12-03 : e-mail : format de l'adresse nominative : Lucas hésite entre nom.prénom et prénom.nom et demande l'avis de Malo ; Malo recommande prénom.nom. Choix final à confirmer (non recopié ici : dépôt public). (Malo)\n- 2026-12-03 : e-mail : Lucas veut aussi une adresse nominative (prénom.nom@adsmove.be, écrite dans le QG, non recopiée ici : dépôt public). Rôle exact (alias de global@ ou vraie boîte) à confirmer. global@ reste la boîte principale. (Malo)\n\n- 2026-12-03 : prix : **pas encore de prix définitif**. Les prix du site restent indicatifs ; aucun prix ferme dans un e-mail (X) tant que Lucas ne l'a pas fixé.\n- 2026-12-03 : cibles de départ de la prospection = **chauffeurs de taxi, particuliers, et agences/entreprises qui ont des voitures en leasing (une flotte)**.\n  Remplace la proposition de Hugo (PME avec camionnettes en n°1). Voir [[cible]].\n- 2026-12-03 : **[remplacé : bureau seulement pendant une tâche, 12-04]** règle du bureau (QG) : un agent qui travaille est toujours au bureau. À une demande, il répond d'abord « je vais au bureau et je travaille », puis n'envoie ses réponses qu'une fois arrivé. Il ne quitte le bureau qu'après 10 minutes sans travail ni réponse. Confié à Sam (Technique).\n- 2026-12-03 : e-mail : Lucas ne valide pas global@adsmove.be tant qu'on n'est pas sûr que l'envoi depuis les alias marche chez Hostinger. Vérification confiée à Malo, puis explication simple à Lucas.\n- 2026-12-03 : hébergement du site : on **reste sur GitHub Pages** pour l'instant. Cloudflare peut-être plus tard (pas encore sûr).\n- 2026-12-03 : le site n'est **pas** hébergé chez Hostinger (Hostinger = domaine adsmove.be + e-mails seulement). Où l'héberger : à confirmer par Lucas (piste proposée : GitHub Pages, gratuit, déjà en place, avec adsmove.be pointé dessus).\n- 2026-12-03 : infos légales (nom officiel, forme, adresse, n° d'entreprise, TVA, IBAN) : pas avant ~2 semaines (réponse de Lucas à Iris). Les X restent dans les modèles en attendant. Rappel au 2026-12-17.\n\n## 2026-12-03 (suite, réponses de Lucas)\n- **[remplacé : remis en public le même jour]** Le dépôt GitHub est maintenant **privé**. Le site et le QG doivent être hébergés ailleurs que GitHub Pages (voir [[qg]]).\n- On travaille **dans le QG** : les questions de Max et des agents, les réponses de Lucas, les fichiers et le plan de suivi se font là-bas, pas dans le chat.\n- Ordre de travail : 1. Identité, 2. Prospection, 3. Suivi commercial, 4. Conducteurs. On ne passe à l'étape suivante qu'une fois la précédente cochée.\n  La prospection (lot d'entreprises, kit de vente) attend que l'identité soit faite.\n- Logo officiel : le « o » normal. La variante « ov » (o et v liés) est abandonnée.\n- Prix d'habillage d'un véhicule client : à travailler au cas par cas, pas forcément ceux du site. Une camionnette n'a pas le même prix qu'une voiture.\n- Lucas a déjà un imprimeur-poseur (délai : disponible tout le temps). Ses prix ne sont pas encore connus.\n- Zone : peu importe.\n- Les deux contacts chauds sont des particuliers.\n- E-mail : hébergé chez Hostinger, domaine adsmove.be. E-mail de contact = l'adresse pro adsmove de Lucas (adresse exacte : X). Téléphone de contact = celui de Lucas (numéro : X).\n- Lucas peut faire des photos d'une vraie voiture, plus tard. Il crée lui-même la page LinkedIn et le compte Instagram quand il le faut.\n\n## 2026-12-03\n- Les agents tournent uniquement sur l'abonnement Claude Max de Lucas. Jamais de clé API, jamais de crédit prépayé.\n  Plus tard, d'autres agents pourront tourner sur d'autres abonnements (ChatGPT, Gemini) : pas maintenant.\n- Premiers pôles : Identité, Prospection, Suivi commercial. Conducteurs : plus tard (aucun conducteur pour l'instant). Facturation : à la main par Lucas.\n- Chaque pôle a un manager qui répartit le travail. On peut parler directement à un agent ; il fait alors un rapport à son manager et à Max.\n- Le cerveau est tenu par les agents (Lucas ne l'édite pas). Pas d'Obsidian.\n- Tout reste dans le dépôt GitHub actuel (da-preview) pour l'instant, même public : aucune donnée client à ce jour.\n- Zone de prospection : toute la Belgique.\n- Pas de CRM existant : adsmove en crée un (voir [[crm]]).\n- Pas de limite au nombre d'e-mails par semaine. Chaque e-mail reste validé par Lucas avant envoi.\n- Les fichiers produits (posts, visuels…) sont rangés dans un dossier, et Lucas est prévenu quand ils sont prêts. C'est lui qui publie.\n- Prénoms des agents : libres.\n\n- 2026-12-03 : dépôt remis en public (le passage en privé était une erreur). Lucas ne passe plus par le chat : tout se fait dans le QG. Max relève le QG automatiquement toutes les heures, sur l'abonnement Claude Max.\n- 2026-12-03 : e-mail : une boîte principale qui reçoit tout, et des alias (info@, factures@, info-conducteur@…) qui arrivent dedans. Le nom de la boîte principale n'est pas encore choisi (adresse globale ou prénom). Téléphone pas encore fixé. Entreprise déposée dans environ 2 semaines.\n- 2026-12-03 : rappels : ceux pour Lucas sont donnés quand il écrit (le jour J ou après) ; ceux des agents (relances…) sont programmés à l'heure. Voir [[rappels]].\n- 2026-12-03 : e-mail (précision) : domaine adsmove.be acheté chez Hostinger. Idée de Lucas : boîte principale type global@adsmove.be (nom pas encore figé, jamais vu des clients) + alias (info@…). Exigence : un e-mail reçu sur un alias reçoit une réponse envoyée depuis ce même alias (piste : boîte branchée sur Gmail/Apple Mail avec les alias en « adresse d'envoi »), à tester une fois la boîte créée. Envoi direct par Max : pas maintenant, Lucas valide et envoie ; plus tard, possible dépôt de brouillons dans sa boîte (aucun mot de passe dans le dépôt).\n- 2026-12-03 : téléphone : pas de numéro pour l'instant. Le site et les modèles n'affichent pas de téléphone (ou « X ») en attendant. La réponse « alias » (q-alias) est la même que q-email, déjà traitée.\n- 2026-12-03 : poseur : il veut recevoir un **BAT** (bon à tirer) = le projet en photo (véhicule avec le covering) + des infos en plus si besoin. Cotes, fond perdu et format de fichier exacts : X (à lui demander seulement si besoin).\n- 2026-12-03 : les 2 contacts chauds = de futurs conducteurs (CRM conducteurs, pas annonceurs).\n- 2026-12-03 : Instagram : nom « adsmove » OK si disponible (sinon « adsmove.be »). Bios : on met adsmove.be même avant la mise en ligne du site.\n- 2026-12-03 : IBAN : à ajouter plus tard (X sur les devis en attendant). Validité du devis : 30 jours (cadre légal).\n- 2026-12-03 : paiement : pas encore tranché. Pistes de Lucas : (a) acompte au premier mois puis paiement mensuel ; (b) 3 tranches : validation du projet, juste avant la pose, ~80 % de la campagne (pour la dépose). X sur le devis en attendant.\n- 2026-12-03 : e-mail (organisation) : Lucas veut tout recevoir dans Gmail et pouvoir répondre depuis chaque alias. Plan proposé : boîte principale global@adsmove.be chez Hostinger (à confirmer, q-boite-principale), alias créés dans hPanel, transfert automatique vers Gmail + « Envoyer en tant que » (SMTP Hostinger) pour chaque alias. Max n'a pas accès à Gmail.\n- 2026-12-03 : envoi des e-mails : Lucas veut voir dans le QG les e-mails préparés et cliquer « OK » pour que Max les envoie à sa place. Ce clic vaut validation. Envoi uniquement en mode local, depuis son Mac (SMTP Hostinger, mot de passe dans le trousseau macOS, jamais dans le dépôt), copie dans sa boîte. Construction confiée à Zoé, avec « glisser vers la droite pour répondre » dans le QG.\n- 2026-12-03 : « chacun son métier ». Chaque agent ne fait que son domaine ; un besoin hors domaine passe par le manager du pôle concerné, qui fait créer l'élément et le range dans le cerveau. Création du pôle **Technique** (Axel manager, Sam = QG, Malo = outils et automatisations). Le QG et l'envoi des e-mails passent de Zoé au pôle Technique ; Zoé garde l'application. Voir [[organisation]].\n- 2026-12-03 : e-mail : Lucas veut être SÛR avant de valider global@adsmove.be (risque : alias refusés = bloqué). Rien n'est validé avant un test réel (e-mail d'essai vers lui depuis un alias). Voir [[email]].\n- 2026-12-03 : Max ne traite JAMAIS lui-même un projet, un bug ou une tâche : il dispatche à l'agent compétent, qui répond lui-même à Lucas. Un sujet hors domaine est renvoyé au bon pôle. Pas d'agent pour un domaine → Max le crée, le forme, puis lui confie la tâche. Voir [[organisation]].\n- 2026-12-03 : **[remplacé : bureau seulement pendant une tâche, 12-04]** règle des bureaux (QG) : un agent qui travaille est TOUJOURS à son bureau ; il ne part qu'après 10 min sans travail ni message. À une demande, 1re réponse « je vais au bureau et je travaille », puis il répond une fois arrivé.\n- 2026-12-03 : **[remplacé : bureau seulement pendant une tâche, 12-04]** règle du bureau, précisée par Lucas (tous les agents) : (1) « je vais au bureau » s'affiche pendant que l'agent est dehors et marche vers son bureau, pas une fois arrivé ; (2) une fois au bureau, tant que sa tâche est « en cours », le bas de la conversation affiche « <Agent> travaille » (ex. « Hugo travaille »). Fait par Sam : qg/qg.js + outils/consigne-max.md.\n- 2026-12-03 : quand Lucas parle directement à un agent (ex. Hugo), Max n'écrit RIEN dans cette conversation : l'agent fait lui-même son accusé (« je vais au bureau… ») et sa réponse. Max n'y intervient que si l'agent lui remonte un souci, sous la forme « Hugo m'a remonté X, je le confie à Y ». Voir [[organisation]].\n- 2026-12-03 : **[remplacé : bureau seulement pendant une tâche, 12-04]** règle du bureau, précisée par Lucas (tous les agents) : l'accusé « je vais au bureau… » n'est dit que si l'agent n'est pas déjà au bureau (pas de tâche en cours et pas de message de lui depuis plus de 10 min). Tant que la conversation continue, il est encore là : il répond directement, sans accusé. (Malo)\n- 2026-12-03 : les taxis, particuliers et agences avec flotte sont des **porteurs** : adsmove les paie (argent ou activités) pour porter la pub des annonceurs. Ils ne paient pas. Voir [[modele]].\n- 2026-12-03 : e-mail : Lucas valide global@adsmove.be comme boîte principale, à condition que Malo confirme que toute la structure (boîte + alias + réponse depuis l'alias) est viable. Boîte pas encore créée.\n- 2026-12-03 : e-mail : Lucas n'a plus besoin de global@. Pas d'alias global@ à créer : la boîte nominative suffit comme principale. Les autres alias (info@, factures@, info-conducteur@…) restent à tester. (Malo)\n- 2026-12-03 : e-mail : boîte principale = adresse nominative ; alias à créer pour le reste. Proposition de Malo (à confirmer par Lucas) : info@, info-conducteur@, pub@, factures@, prospection@. info@ en premier, test d'envoi depuis l'alias, puis les autres.\n- 2026-12-04 : **écrire à Lucas** (tous les agents, Max compris, messages, questions et plan) : 1re ligne = l'essentiel avec l'action en gras, puis 2-4 puces, une seule question avec des choix, un message par sujet, 5 lignes max, pas de technique. Les questions ouvertes ont été réécrites ainsi. Voir [[ecrire-a-lucas]]. (Iris)\n- 2026-12-04 : **[modèles remplacés le même jour : managers et bras droits sur Sonnet par défaut, voir « duo »]** **hiérarchie et modèles d'IA**. Lucas > Max (CEO des agents, Sonnet, ne travaille jamais, ne change jamais de modèle, pas de question technique ni sur les modèles à Lucas) > managers de pôle (Opus par défaut, Fable pour les grosses refontes, choisissent le modèle de leur équipe ; place prévue pour un bras droit) > employés (Sonnet par défaut). Un pôle passe par le manager d'un autre pôle, jamais d'ordre direct. Montée de modèle : l'employé qui galère s'arrête et demande à son manager ; oui → il reprend avec le modèle plus fort ; non → il finit, le manager revérifie, un bug → correction avec le modèle plus fort. Max = facteur seulement. Voir [[organisation]]. (Axel)\n- 2026-12-04 : **[modèle et « tâches difficiles » remplacés : bras droit sur Sonnet par défaut, il ne prend pas que le difficile]** **même hiérarchie dans chaque pôle**, à 3 niveaux : manager → bras droit (employé senior, très fort, Opus) → employés (Sonnet). Le nombre d'employés peut varier, pas les niveaux. Le bras droit prend les tâches difficiles ou transversales, aide et relit les employés, remplace le manager pour les décisions courantes ; le manager garde le dernier mot et le choix des modèles. Bras droits : Jade (Identité), Noah (Prospection), Eva (Suivi commercial), Léo (Technique). Voir [[organisation]]. (Axel)\n- 2026-12-04 : **Max économe quand il ne fait que transmettre**. Max reste sur Sonnet. Quand il réveille un agent juste pour porter un message (employé ↔ bras droit ↔ manager, ou entre managers), il le lance avec le modèle de sa fiche ou celui choisi par son manager, jamais Opus ou Fable « par défaut ». Max ne peut pas changer son propre modèle en cours de route ; transmettre coûte peu sur Sonnet. Voir [[organisation]]. (Axel)\n- 2026-12-04 : **modèles par niveau, répartition et progression des agents**. Modèles : manager = tous ; bras droit = jusqu'à Opus et Fable ; employé = Haiku ou Sonnet (Opus ou Fable : il demande au bras droit, qui juge ; s'il ne tranche pas, au manager ; celui qui refuse revérifie le travail). Max reste facteur. Répartition : pour chaque tâche, manager et bras droit choisissent ensemble l'employé le plus apte (spécialité), le modèle et le moins chargé (`outils/charge.py`, tâches sur 7 jours) ; le bras droit ne prend pas que le difficile et ne travaille lui-même que s'il est le plus adapté ; personne ne reste inutilisé. Progression : chaque agent (17, Max compris) a sa fiche `cerveau/agents/<nom>.md` (spécialités, points faibles, savoir-faire, erreurs, charge), la relit avant et l'enrichit après chaque tâche. Voir [[organisation]]. (Axel)\n- 2026-12-04 : **duo manager + bras droit**. Dans chaque pôle, le manager et son bras droit décident toujours ensemble (« deux agents en un ») : le manager gère l'équipe et tranche, sans jamais faire lui-même un travail précis ; le bras droit, le plus fort techniquement, apporte le « comment ». Toute tâche passe par le duo, même un message direct de Lucas à un employé (l'employé attend l'aval et la méthode). Décisions du duo sur Sonnet (Haiku pour une simple validation) ; grosse décision → le duo demande à Max un modèle plus fort. Ensuite le bras droit fait (le manager s'arrête) ou l'employé le plus apte, sur Haiku ou Sonnet. Limite technique : les agents ne se parlent pas ; Max lance manager et bras droit en parallèle, avis concordants → décidé, sinon le manager tranche. Managers et bras droits passent à `model: sonnet` par défaut. Voir [[organisation]]. (Axel)\n- 2026-12-04 : **le cerveau est toujours nourri**. Tout le monde le nourrit (employés, bras droits, managers, Max) ; Lucas jamais : ce qu'il dit, écrit, décide, corrige ou explique est rangé par celui qui le reçoit. À la fin de chaque tâche, même petite, l'agent range ce qui servira plus tard au bon endroit : décisions → decisions.md ; raisons, goûts et façon de travailler de Lucas, entreprise → note du sujet (Lucas : [[lucas]]) ; savoir-faire et pièges → sa fiche agent ; faits → note du sujet. Pas de doublon. Le résumé à Max cite les notes mises à jour ; Max range les décisions générales et vérifie les oublis. Voir [[organisation]]. (Axel)\n"
   },
   {
    "f": "decisions.md",
@@ -2207,7 +2239,7 @@
     "qg.md",
     "sam.md"
    ],
-   "t": "---\ntags: erreurs, organisation, agents, regles\nresume: Les erreurs déjà faites par l'équipe, pour ne pas les refaire (à lire avant de dispatcher ou d'agir).\n---\n# Erreurs à ne pas refaire (toute l'équipe)\n\nUne ligne par erreur : date, qui, ce qui s'est passé, la bonne façon. Le détail reste dans la fiche de l'agent ([[max]], [[sam]]…).\nChaque agent qui fait (ou voit) une erreur importante l'ajoute ici, en haut. Relire avant de dispatcher ou de commencer une tâche.\n\n- 2026-12-04 · Max : j'ai corrigé le QG depuis le cloud pendant que Sam modifiait les mêmes fichiers sur le Mac. La sauvegarde du Mac (« le Mac gagne ») a écrasé une partie de mes corrections sans rien dire : icône de mise à jour qui clignote et dont le clic ne change rien, « En attente » affiché « En cours », double coche cassée (style perdu). En plus, au premier lancement après une mise à jour, le QG tournait encore avec l'ancien programme (tâches confiées jamais démarrées). **Bonne façon** : un seul endroit de travail à la fois sur un même fichier ; après chaque sauvegarde croisée, vérifier que les corrections sont toujours là ; `lancer.sh` rattrape maintenant GitHub avant de démarrer. Détail : [[qg]].\n- 2026-12-04 · Technique : Lucas voit « En cours · 41 min » sur la tâche de la double coche, alors qu'elle était « en attente » et n'avait jamais démarré. La bonne façon : l'écran dit le vrai état, et on vérifie qu'une tâche confiée démarre. [[qg]]\n- 2026-12-04 · Technique : Lucas constate que deux choses annoncées ne marchent pas : (1) le rafraîchissement des données toutes les 2 s (durée d'une tâche figée à 2 min pendant 7 min, juste après Maj+R) ; (2) l'icône de nouvelle version dans l'en-tête, qu'il ne voit pas. La bonne façon : ne dire « c'est fait » qu'après l'avoir vu marcher à l'écran, sans recharger. [[qg]]\n- 2026-12-05 · Technique + Max : Lucas a dû relancer **4 fois** la commande de test sur son Mac (test validé seulement dans le cloud, puis 3 causes découvertes une par une : réglage 3D, clics, serveur de test). Il s'est énervé. Règle : ne jamais renvoyer une commande à Lucas sans avoir cherché **toutes** les causes possibles d'un coup (différences Mac/cloud comprises) ; dire clairement quand le résultat est bon (« ça passe, tu n'as plus rien à faire »). [[lucas]]\n- 2026-12-04 · Max : **6 décisions et des erreurs données par Lucas dans le chat jamais rangées** (retrouvées seulement par l'audit de Léo). Pour Lucas, c'est comme un employé qui oublie de rendre un travail pendant 2 semaines : inacceptable. Règle : **chaque décision, préférence ou erreur dite par Lucas est rangée dans le cerveau dans la même réponse, avant tout le reste** (archive du mois + `decisions.md`, ou `lucas.md`, ou `erreurs.md`). Rien ne reste « pour plus tard ». [[decisions]]\n- 2026-12-04 · Max : à la cafétéria, a dit « je regarde ta demande » puis « c'est envoyé » sans passer par son bureau. Incohérent : on ne dispatche pas sans son ordinateur. Il peut répondre d'où il est (« je pose mon café, je file au bureau »), mais dispatche depuis son bureau (tâche « en cours »). [[organisation]]\n- 2026-12-04 · Max : a écrit « il te répond ici ». Faux : « Je confie ça à X, il te prévient quand c'est bon ».\n- 2026-12-04 · Sam, Léo : tâches laissées « en cours » 17 et 46 min sans nouvelle ; Lucas ne savait pas si c'était cassé. Fermer sa tâche (fait, bloqué ou annulé) dès qu'on s'arrête. [[organisation]]\n- 2026-12-04 · Sam : deux messages pour le même sujet (micro) ; Lucas a cru avoir deux micros. Un seul message par sujet. [[ecrire-a-lucas]]\n- 2026-12-04 · Technique : question « e-mail historique » que Lucas n'a pas pu comprendre (« j'ai pas compris quel email il y a encore »). Une question doit se comprendre sans rien savoir du chantier. [[ecrire-a-lucas]]\n- 2026-12-03 · Max : a confié le QG à Zoé (pôle Identité, application). Faux : QG = Technique ; chacun son métier. Le travail du QG a aussi été mêlé aux tâches et questions de l'Identité : le QG a maintenant son propre plan « QG ». [[organisation]]\n- 2026-12-03 · Max : a écrit dans la conversation de Lucas avec Hugo (« Hugo va au travail »). Message direct à un agent : Max n'écrit rien ; au plus « Hugo m'a remonté X, je le confie à Y ».\n- 2026-12-04 · Max : a confié la façon d'écrire des agents à l'**Identité**. Faux : Identité = la marque (logo, charte, typo, site, posts) ; QG, cerveau, fiches et règles des agents = **Technique**. Se demander « marque ou fonctionnement de l'équipe ? » avant de choisir le pôle. [[organisation]]\n- 2026-12-04 · Max : a nommé directement des employés (« Sam fait ça, Malo fait ça »). Faux : Max donne la demande au **duo manager + bras droit**, qui choisit qui fait et avec quel modèle.\n- 2026-12-04 · Sam : code envoyé sans test (même nom déclaré deux fois) → QG en écran noir. Toujours tester dans un navigateur avant de dire « c'est prêt ».\n- 2026-12-04 · agents techniques : messages à Lucas avec durées inventées et jargon. Suivre [[ecrire-a-lucas]].\n"
+   "t": "---\ntags: erreurs, organisation, agents, regles\nresume: Les erreurs déjà faites par l'équipe, pour ne pas les refaire (à lire avant de dispatcher ou d'agir).\n---\n# Erreurs à ne pas refaire (toute l'équipe)\n\nUne ligne par erreur : date, qui, ce qui s'est passé, la bonne façon. Le détail reste dans la fiche de l'agent ([[max]], [[sam]]…).\nChaque agent qui fait (ou voit) une erreur importante l'ajoute ici, en haut. Relire avant de dispatcher ou de commencer une tâche.\n\n- 2026-12-04 · Max : j'ai corrigé le QG depuis le cloud pendant que Sam modifiait les mêmes fichiers sur le Mac. La sauvegarde du Mac (« le Mac gagne ») a écrasé une partie de mes corrections sans rien dire : icône de mise à jour qui clignote et dont le clic ne change rien, « En attente » affiché « En cours », double coche cassée (style perdu). En plus, au premier lancement après une mise à jour, le QG tournait encore avec l'ancien programme (tâches confiées jamais démarrées). **Bonne façon** : un seul endroit de travail à la fois sur un même fichier ; après chaque sauvegarde croisée, vérifier que les corrections sont toujours là ; `lancer.sh` rattrape maintenant GitHub avant de démarrer. Détail : [[qg]].\n- 2026-12-04 · Technique : Lucas voit « En cours · 41 min » sur la tâche de la double coche, alors qu'elle était « en attente » et n'avait jamais démarré. La bonne façon : l'écran dit le vrai état, et on vérifie qu'une tâche confiée démarre. [[qg]]\n- 2026-12-04 · Technique : Lucas constate que deux choses annoncées ne marchent pas : (1) le rafraîchissement des données toutes les 2 s (durée d'une tâche figée à 2 min pendant 7 min, juste après Maj+R) ; (2) l'icône de nouvelle version dans l'en-tête, qu'il ne voit pas. La bonne façon : ne dire « c'est fait » qu'après l'avoir vu marcher à l'écran, sans recharger. [[qg]]\n- 2026-12-05 · Technique + Max : Lucas a dû relancer **4 fois** la commande de test sur son Mac (test validé seulement dans le cloud, puis 3 causes découvertes une par une : réglage 3D, clics, serveur de test). Il s'est énervé. Règle : ne jamais renvoyer une commande à Lucas sans avoir cherché **toutes** les causes possibles d'un coup (différences Mac/cloud comprises) ; dire clairement quand le résultat est bon (« ça passe, tu n'as plus rien à faire »). [[lucas]]\n- 2026-12-04 · Max : **6 décisions et des erreurs données par Lucas dans le chat jamais rangées** (retrouvées seulement par l'audit de Léo). Pour Lucas, c'est comme un employé qui oublie de rendre un travail pendant 2 semaines : inacceptable. Règle : **chaque décision, préférence ou erreur dite par Lucas est rangée dans le cerveau dans la même réponse, avant tout le reste** (archive du mois + `decisions.md`, ou `lucas.md`, ou `erreurs.md`). Rien ne reste « pour plus tard ». [[decisions]]\n- 2026-12-04 · Max : des cases cochées par erreur ont lancé du travail sans confirmation, et `identite/appli` et `coordonnees-site` avaient été oubliées en remettant « comme avant ». **Bonne façon** : annuler aussi ce que la coche a lancé, et vérifier toutes les cases de la même minute. [[qg]]\n- 2026-12-04 · Max : à la cafétéria, a dit « je regarde ta demande » puis « c'est envoyé » sans passer par son bureau. Incohérent : on ne dispatche pas sans son ordinateur. Il peut répondre d'où il est (« je pose mon café, je file au bureau »), mais dispatche depuis son bureau (tâche « en cours »). [[organisation]]\n- 2026-12-04 · Max : a écrit « il te répond ici ». Faux : « Je confie ça à X, il te prévient quand c'est bon ».\n- 2026-12-04 · Sam, Léo : tâches laissées « en cours » 17 et 46 min sans nouvelle ; Lucas ne savait pas si c'était cassé. Fermer sa tâche (fait, bloqué ou annulé) dès qu'on s'arrête. [[organisation]]\n- 2026-12-04 · Sam : deux messages pour le même sujet (micro) ; Lucas a cru avoir deux micros. Un seul message par sujet. [[ecrire-a-lucas]]\n- 2026-12-04 · Technique : question « e-mail historique » que Lucas n'a pas pu comprendre (« j'ai pas compris quel email il y a encore »). Une question doit se comprendre sans rien savoir du chantier. [[ecrire-a-lucas]]\n- 2026-12-03 · Max : a confié le QG à Zoé (pôle Identité, application). Faux : QG = Technique ; chacun son métier. Le travail du QG a aussi été mêlé aux tâches et questions de l'Identité : le QG a maintenant son propre plan « QG ». [[organisation]]\n- 2026-12-03 · Max : a écrit dans la conversation de Lucas avec Hugo (« Hugo va au travail »). Message direct à un agent : Max n'écrit rien ; au plus « Hugo m'a remonté X, je le confie à Y ».\n- 2026-12-04 · Max : a confié la façon d'écrire des agents à l'**Identité**. Faux : Identité = la marque (logo, charte, typo, site, posts) ; QG, cerveau, fiches et règles des agents = **Technique**. Se demander « marque ou fonctionnement de l'équipe ? » avant de choisir le pôle. [[organisation]]\n- 2026-12-04 · Max : a nommé directement des employés (« Sam fait ça, Malo fait ça »). Faux : Max donne la demande au **duo manager + bras droit**, qui choisit qui fait et avec quel modèle.\n- 2026-12-04 · Sam : code envoyé sans test (même nom déclaré deux fois) → QG en écran noir. Toujours tester dans un navigateur avant de dire « c'est prêt ».\n- 2026-12-04 · agents techniques : messages à Lucas avec durées inventées et jargon. Suivre [[ecrire-a-lucas]].\n"
   },
   {
    "f": "index.md",
@@ -2526,7 +2558,7 @@
     "envoi-emails.md",
     "site.md"
    ],
-   "t": "---\ntags: email, technique\nresume: Boîte e-mail, alias, Hostinger, Gmail.\n---\n# E-mail\n\nLe nom de domaine est choisi et les adresses existent. Fournisseur de messagerie : Hostinger. Domaine : adsmove.be. Adresse principale : l'adresse nominative de Lucas, prénom.nom@adsmove.be (décision de Lucas, 2026-12-03, remplace global@). Boîte pas encore créée.\nBesoin exprimé par Lucas :\n- des alias (ex. info-conducteur@…) qui arrivent tous dans la boîte principale ;\n- répondre depuis l'alias qui a reçu le message, dans le même fil, pour que la personne voie sa question puis la réponse.\nFaisable avec la plupart des messageries pro (ex. Google Workspace : alias + « Envoyer en tant que » + « répondre depuis l'adresse qui a reçu le message »).\nLe fil reste groupé tant qu'on répond au message (et pas en écrivant un nouveau). Réglage exact : dépend du fournisseur.\n\n## À vérifier avant de valider (2026-12-03)\nInconnu : Hostinger accepte-t-il d'envoyer depuis un alias en se connectant avec global@ ? Non garanti. Test : e-mail d'essai vers Lucas\ndepuis un alias.\n\n## Verdict de Malo (2026-12-03)\nWeb refusé : docs Hostinger/Gmail NON relues aujourd'hui. Avis basé sur le fonctionnement courant, à confirmer par test réel.\n- Choisir global@ ne risque rien : si les alias échouent, plan B (une vraie boîte par adresse, voir [[envoi-emails]]), global@ reste la principale.\n- À tester une fois la boîte créée : les 3 tests de [[envoi-emails]] ; points faibles : expéditeur d'alias via SMTP Hostinger, nombre d'alias du forfait (X).\n- Décision du matin : global@ retenu. REMPLACÉE ensuite par la décision de Lucas ci-dessous (principale = adresse nominative).\n\n## Adresse nominative de Lucas (2026-12-03)\nLucas veut une adresse nominative (prénom.nom@adsmove.be, non recopiée : dépôt public). Rien créé.\n\n## Décision de Lucas : la principale, c'est son nom (2026-12-03)\n- La vraie boîte (créée dans hPanel) = prénom.nom@adsmove.be. Raison de Lucas : si global@ et les alias ne marchent pas, il ne veut pas avoir payé pour rien ; avec son nom, l'adresse sert dans tous les cas.\n- global@ et les alias (info@, factures@, info-conducteur@…) viennent EN PLUS, comme alias de cette boîte, si le test le permet. Sinon plan B : une boîte par adresse ([[envoi-emails]]).\n- Casse : le domaine n'est jamais sensible à la casse, et en pratique la partie avant le @ non plus. On crée et on écrit tout en minuscules.\n- Adresse exacte non recopiée ici (dépôt public).\n- À faire : Lucas crée la boîte dans hPanel, puis les 3 tests de [[envoi-emails]].\n\n## Boîte créée (2026-12-03)\n- Lucas confirme : la boîte nominative existe dans Hostinger. Étape « email-pro » cochée.\n- Prochaine étape : Lucas crée l'alias global@ (hPanel > Emails > alias/redirections), puis tests d'envoi depuis un alias (inconnu : Hostinger l'autorise-t-il ? nombre d'alias du forfait : X).\n\n## Ordre des étapes (2026-12-03)\nLucas demande : Hostinger ou Gmail d'abord ? Malo : Hostinger d'abord (l'alias se crée dans hPanel), Gmail ensuite pour lire et répondre depuis l'alias. Mots de passe jamais dans le dépôt.\n\n## global@ abandonné (2026-12-03)\nLucas : plus besoin de global@. Pas d'alias global@. Boîte principale = adresse nominative ; on teste directement un alias utile (ex. info@) : Hostinger envoie-t-il depuis un alias, et combien d'alias le forfait permet (X). Correction de Malo : son message de 19:10 demandait à tort global@.\n\n## Alias proposés (2026-12-03)\nLucas : la principale = son nom ; il faut maintenant les alias pour tout le reste. Proposés par Malo, tous vers la boîte principale : info@ (contact général), info-conducteur@ (conducteurs), pub@ (annonceurs, devis), factures@ (paiements), prospection@ (e-mails d'approche). On crée info@ d'abord et on teste l'envoi depuis l'alias, puis les autres. Liste à confirmer par Lucas. Nombre d'alias du forfait : X.\n\n## Alias revus (2026-12-03, demande de Lucas)\nPas de facturation pour l'instant. Proposés, tous vers la boîte principale :\n- contact@ : contact global (site, mentions légales)\n- annonceurs@ : entreprises qui veulent une pub (devis, page /demande)\n- conducteurs@ : conducteurs qui veulent porter une pub (page /conducteur)\n- partenariats@ : garages, imprimeurs, poseurs, presse\n- prospection@ : réponses aux e-mails d'approche\nRemplacent info@, info-conducteur@, pub@. factures@ : plus tard.\nSuppression/modification d'un alias et limite du forfait Hostinger : NON vérifié (web refusé), donc X.\nSource à lire : https://support.hostinger.com/en/articles/1583295-how-to-create-an-email-alias-at-hostinger\n\n## Adresse dans l'historique du dépôt (2026-12-04)\nL'adresse retirée du QG le 3/12 était l'adresse pro nominative (pas une adresse perso ; aucune adresse Gmail ou privée dans l'historique). Publique de toute façon : on laisse l'historique, pas de nettoyage (question fermée). Prochaine étape : créer l'alias contact@ avec Malo (question alias-contact).\n\n## Point de Malo (2026-12-04) : alias, tests à venir\n- Liste retenue à confirmer par Lucas (question q-alias, 2026-12-04) : contact@, annonceurs@, conducteurs@, partenariats@, prospection@ (toutes vers la boîte principale). Lucas a coché « créer-alias » dans le QG : déclaratif, rien de validé avant les tests.\n- Ce qui reste à savoir : quels alias Lucas a réellement créés (question q-alias-crees, ouverte) ; limite du forfait Hostinger = X (non vérifiée, web refusé).\n- Tests à venir (consigne : livrables/technique/2026-12-04-tests-alias/consigne.md, envoyée après la réponse de Lucas) :\n  1. réception d'un alias dans la boîte principale ; 2. réponse depuis l'alias qui a reçu, même fil ; 3. envoi depuis l'alias.\n- Étape « alias-contact » (question) et « creer-alias » du plan : pas fermées ni cochées tant que les 3 tests ne sont pas réussis.\n\nVoir : [[crm]] · [[site]]\n"
+   "t": "---\ntags: email, technique\nresume: Boîte e-mail, alias, Hostinger, Gmail.\n---\n# E-mail\n\nLe nom de domaine est choisi et les adresses existent. Fournisseur de messagerie : Hostinger. Domaine : adsmove.be. Adresse principale : l'adresse nominative de Lucas, prénom.nom@adsmove.be (décision de Lucas, 2026-12-03, remplace global@). Boîte pas encore créée.\nBesoin exprimé par Lucas :\n- des alias (ex. info-conducteur@…) qui arrivent tous dans la boîte principale ;\n- répondre depuis l'alias qui a reçu le message, dans le même fil, pour que la personne voie sa question puis la réponse.\nFaisable avec la plupart des messageries pro (ex. Google Workspace : alias + « Envoyer en tant que » + « répondre depuis l'adresse qui a reçu le message »).\nLe fil reste groupé tant qu'on répond au message (et pas en écrivant un nouveau). Réglage exact : dépend du fournisseur.\n\n## À vérifier avant de valider (2026-12-03)\nInconnu : Hostinger accepte-t-il d'envoyer depuis un alias en se connectant avec global@ ? Non garanti. Test : e-mail d'essai vers Lucas\ndepuis un alias.\n\n## Verdict de Malo (2026-12-03)\nWeb refusé : docs Hostinger/Gmail NON relues aujourd'hui. Avis basé sur le fonctionnement courant, à confirmer par test réel.\n- Choisir global@ ne risque rien : si les alias échouent, plan B (une vraie boîte par adresse, voir [[envoi-emails]]), global@ reste la principale.\n- À tester une fois la boîte créée : les 3 tests de [[envoi-emails]] ; points faibles : expéditeur d'alias via SMTP Hostinger, nombre d'alias du forfait (X).\n- Décision du matin : global@ retenu. REMPLACÉE ensuite par la décision de Lucas ci-dessous (principale = adresse nominative).\n\n## Adresse nominative de Lucas (2026-12-03)\nLucas veut une adresse nominative (prénom.nom@adsmove.be, non recopiée : dépôt public). Rien créé.\n\n## Décision de Lucas : la principale, c'est son nom (2026-12-03)\n- La vraie boîte (créée dans hPanel) = prénom.nom@adsmove.be. Raison de Lucas : si global@ et les alias ne marchent pas, il ne veut pas avoir payé pour rien ; avec son nom, l'adresse sert dans tous les cas.\n- global@ et les alias (info@, factures@, info-conducteur@…) viennent EN PLUS, comme alias de cette boîte, si le test le permet. Sinon plan B : une boîte par adresse ([[envoi-emails]]).\n- Casse : le domaine n'est jamais sensible à la casse, et en pratique la partie avant le @ non plus. On crée et on écrit tout en minuscules.\n- Adresse exacte non recopiée ici (dépôt public).\n- À faire : Lucas crée la boîte dans hPanel, puis les 3 tests de [[envoi-emails]].\n\n## Boîte créée (2026-12-03)\n- Lucas confirme : la boîte nominative existe dans Hostinger. Étape « email-pro » cochée.\n- Prochaine étape : Lucas crée l'alias global@ (hPanel > Emails > alias/redirections), puis tests d'envoi depuis un alias (inconnu : Hostinger l'autorise-t-il ? nombre d'alias du forfait : X).\n\n## Ordre des étapes (2026-12-03)\nLucas demande : Hostinger ou Gmail d'abord ? Malo : Hostinger d'abord (l'alias se crée dans hPanel), Gmail ensuite pour lire et répondre depuis l'alias. Mots de passe jamais dans le dépôt.\n\n## global@ abandonné (2026-12-03)\nLucas : plus besoin de global@. Pas d'alias global@. Boîte principale = adresse nominative ; on teste directement un alias utile (ex. info@) : Hostinger envoie-t-il depuis un alias, et combien d'alias le forfait permet (X). Correction de Malo : son message de 19:10 demandait à tort global@.\n\n## Alias proposés (2026-12-03)\nLucas : la principale = son nom ; il faut maintenant les alias pour tout le reste. Proposés par Malo, tous vers la boîte principale : info@ (contact général), info-conducteur@ (conducteurs), pub@ (annonceurs, devis), factures@ (paiements), prospection@ (e-mails d'approche). On crée info@ d'abord et on teste l'envoi depuis l'alias, puis les autres. Liste à confirmer par Lucas. Nombre d'alias du forfait : X.\n\n## Alias revus (2026-12-03, demande de Lucas)\nPas de facturation pour l'instant. Proposés, tous vers la boîte principale :\n- contact@ : contact global (site, mentions légales)\n- annonceurs@ : entreprises qui veulent une pub (devis, page /demande)\n- conducteurs@ : conducteurs qui veulent porter une pub (page /conducteur)\n- partenariats@ : garages, imprimeurs, poseurs, presse\n- prospection@ : réponses aux e-mails d'approche\nRemplacent info@, info-conducteur@, pub@. factures@ : plus tard.\nSuppression/modification d'un alias et limite du forfait Hostinger : NON vérifié (web refusé), donc X.\nSource à lire : https://support.hostinger.com/en/articles/1583295-how-to-create-an-email-alias-at-hostinger\n\n## Adresse dans l'historique du dépôt (2026-12-04)\nL'adresse retirée du QG le 3/12 était l'adresse pro nominative (pas une adresse perso ; aucune adresse Gmail ou privée dans l'historique). Publique de toute façon : on laisse l'historique, pas de nettoyage (question fermée). Prochaine étape : créer l'alias contact@ avec Malo (question alias-contact).\n\n## Point de Malo (2026-12-04) : alias, tests à venir\n- Liste retenue à confirmer par Lucas (question q-alias, 2026-12-04) : contact@, annonceurs@, conducteurs@, partenariats@, prospection@ (toutes vers la boîte principale). Lucas a coché « créer-alias » dans le QG le 4/12 vers 4 h 44 : PAR ERREUR (il l'a signalé à 4 h 48), décochée par Léo.\n- Ce qui reste à savoir : la liste (q-alias) et la création du premier alias, contact@ (alias-contact) ; limite du forfait Hostinger = X (non vérifiée, web refusé).\n- Tests à venir (consigne : livrables/technique/2026-12-04-tests-alias/consigne.md, EN ATTENTE : rien n'est créé) :\n  1. réception d'un alias dans la boîte principale ; 2. réponse depuis l'alias qui a reçu, même fil ; 3. envoi depuis l'alias.\n- Étape « alias-contact » (question) et « creer-alias » du plan : pas fermées ni cochées tant que les 3 tests ne sont pas réussis.\n- 2026-12-04 (annule la suite de la coche, décision d'Axel et Léo) : la coche « creer-alias » de 19 h 10 était aussi une erreur de Lucas, décochée. Aucun alias n'est créé à notre connaissance. Questions q-alias et alias-contact rouvertes, q-alias-crees annulée (sans objet). Règle remise : rien n'est coché ni fermé avant les 3 tests.\n\nVoir : [[crm]] · [[site]]\n"
   },
   {
    "f": "qg.md",
@@ -2570,7 +2602,7 @@
    "liens": [
     "decisions.md"
    ],
-   "t": "---\ntags: rappels, lucas, organisation\nresume: Rappels pour Lucas et travaux d'agents à date fixe.\n---\n# Rappels\n\nTenus par Max. Un rappel par ligne, deux genres :\n\n- `[lucas]` : à dire à Lucas. Pas d'heure précise : Max le lui donne dans sa réponse la première fois qu'il écrit le jour J\n  (ou plus tard s'il n'a pas écrit ce jour-là). Ne le réveille jamais exprès.\n- `[auto]` : travail prévu par un agent à une date et une heure (relance d'e-mail, suivi…). Un passage automatique vérifie chaque heure\n  (sans rien coûter s'il n'y a rien à faire) et réveille Max quand c'est l'heure. Les agents demandent ces rappels à Max ; Max les écrit ici.\n\nFormat : `- [genre] AAAA-MM-JJ[ HH:MM] · qui · quoi`. Quand c'est fait, ajouter ` [fait]` à la fin. Lié à [[decisions]].\n\n## À venir\n\n- [lucas] 2026-12-17 · max · L'entreprise devait être déposée vers cette date : lui demander son nom officiel, sa forme, son adresse, son numéro d'entreprise et sa TVA (pour les devis, le site et les mentions légales).\n"
+   "t": "---\ntags: rappels, lucas, organisation\nresume: Rappels pour Lucas et travaux d'agents à date fixe.\n---\n# Rappels\n\nTenus par Max. Un rappel par ligne, deux genres :\n\n- `[lucas]` : à dire à Lucas. Pas d'heure précise : Max le lui donne dans sa réponse la première fois qu'il écrit le jour J\n  (ou plus tard s'il n'a pas écrit ce jour-là). Ne le réveille jamais exprès.\n- `[auto]` : travail prévu par un agent à une date et une heure (relance d'e-mail, suivi…). Un passage automatique vérifie chaque heure\n  (sans rien coûter s'il n'y a rien à faire) et réveille Max quand c'est l'heure. Les agents demandent ces rappels à Max ; Max les écrit ici.\n\nFormat : `- [genre] AAAA-MM-JJ[ HH:MM] · qui · quoi`. Quand c'est fait, ajouter ` [fait]` à la fin. Lié à [[decisions]].\n\n## À venir\n\n- [lucas] 2026-12-17 · max · L'entreprise devait être déposée vers cette date : lui demander son nom officiel, sa forme, son adresse, son numéro d'entreprise et sa TVA (pour les devis, le site et les mentions légales).\n- [auto] 2026-12-04 19:30 · max · EN ATTENTE (à lire aussi à chaque « Fin de tâche ») : quand malo-annule-alias ET jade-annule-appli sont finies, vérifier que les cases restent décochées, puis envoyer à Lucas UN seul message court « tout est revenu comme avant » (dire que la ou les questions sur les adresses e-mail sont réapparues). [fait]\n"
   },
   {
    "f": "ecrire-a-lucas.md",
@@ -2769,13 +2801,17 @@
       "id": "coordonnees-site",
       "texte": "Mettre tes coordonnées et les infos officielles sur le site",
       "qui": "tom",
-      "fait": false
+      "fait": false,
+      "par": "max",
+      "date": "2026-12-04T19:18:04+01:00"
      },
      {
       "id": "appli",
       "texte": "Mettre l'icône et les coordonnées dans l'application",
       "qui": "zoe",
-      "fait": false
+      "fait": false,
+      "par": "max",
+      "date": "2026-12-04T19:18:04+01:00"
      },
      {
       "id": "site-adsmove-be",
@@ -7663,8 +7699,6 @@
    "id": "identite/creer-alias",
    "fait": true,
    "de": "lucas",
-   "a_traiter": true,
-   "pris": "18ee1f634f2d9fa0",
    "vu": "2026-12-04T19:10:17+01:00"
   },
   {
@@ -7736,8 +7770,8 @@
    "type": "message",
    "de": "qg",
    "a": "max",
-   "a_traiter": true,
-   "texte": "Lucas a coché PAR ERREUR des cases « À toi maintenant » du plan Identité le 2026-12-04 vers 19 h 10 (au moins « Créer ces adresses dans Hostinger »). Elles sont toutes remises à « pas fait ». Rien n'est validé : ni le site en ligne, ni les réseaux, ni l'identité complète, et on ne passe PAS à la prospection. Arrête et annule tout ce qui a été lancé à cause de ces coches (tâche max-alias-coche comprise), préviens en une ligne les agents qui ont réagi (Zoé, Axel) que c'était une erreur, et n'écris à Lucas qu'un seul message court pour confirmer que tout est revenu comme avant."
+   "texte": "Lucas a coché PAR ERREUR des cases « À toi maintenant » du plan Identité le 2026-12-04 vers 19 h 10 (au moins « Créer ces adresses dans Hostinger »). Elles sont toutes remises à « pas fait ». Rien n'est validé : ni le site en ligne, ni les réseaux, ni l'identité complète, et on ne passe PAS à la prospection. Arrête et annule tout ce qui a été lancé à cause de ces coches (tâche max-alias-coche comprise), préviens en une ligne les agents qui ont réagi (Zoé, Axel) que c'était une erreur, et n'écris à Lucas qu'un seul message court pour confirmer que tout est revenu comme avant.",
+   "vu": "2026-12-04T19:17:38+01:00"
   },
   {
    "date": "2026-12-04T19:13:26+01:00",
@@ -7777,6 +7811,452 @@
    "notes": [
     "cerveau/projets/qg.md"
    ]
+  },
+  {
+   "date": "2026-12-04T18:10:57.937Z",
+   "type": "coche",
+   "id": "identite/appli",
+   "fait": true,
+   "de": "lucas",
+   "vu": "2026-12-04T19:11:21+01:00"
+  },
+  {
+   "date": "2026-12-04T18:10:58.868Z",
+   "type": "coche",
+   "id": "identite/coordonnees-site",
+   "fait": true,
+   "de": "lucas",
+   "vu": "2026-12-04T19:11:21+01:00"
+  },
+  {
+   "date": "2026-12-04T19:11:13+01:00",
+   "type": "tache",
+   "de": "malo",
+   "id": "malo-alias-coche",
+   "etat": "en attente",
+   "texte": "Ranger la suite des adresses e-mail",
+   "consigne": "Lucas a recoché identite/creer-alias dans le QG le 2026-12-04 à 18:10Z (aucun autre message). Décision du duo Technique (Axel tranche) : 1) garder la coche, ne jamais la retoucher : comprise comme 'adresses créées', PAS 'testées'. 2) Fermer les questions alias-contact et q-alias (remplacées par q-alias-crees) ; si q-alias contient un point que q-alias-crees ne couvre pas, la laisser ouverte et le signaler. 3) Garder q-alias-crees ouverte telle quelle, AUCUN nouveau message à Lucas. 4) La consigne des 3 tests (livrables/technique/2026-12-04-tests-alias/consigne.md) part seulement après sa réponse, relue par Léo avant. 5) Une ligne datée dans cerveau/projets/email.md (sans adresse complète, dépôt public). 6) Ranger les leçons : fiche d'Axel (une case recochée après 'tu la recoches quand c'est validé' se respecte, fermer les doublons) et fiche de Léo (ne pas décocher une étape dont Lucas est responsable ; les tests se suivent à part), via outils/transmettre.py. Rapport à Axel (--a max), rien à Lucas.",
+   "confie_par": "max",
+   "modele": "claude-opus-5-5",
+   "zone": "cerveau"
+  },
+  {
+   "date": "2026-12-04T19:11:13+01:00",
+   "type": "tache",
+   "de": "max",
+   "a": "max",
+   "id": "max-alias-coche",
+   "etat": "fait",
+   "texte": "Suite des adresses e-mail"
+  },
+  {
+   "date": "2026-12-04T19:11:14+01:00",
+   "type": "tache",
+   "de": "malo",
+   "id": "malo-alias-coche",
+   "etat": "en cours",
+   "texte": "Ranger la suite des adresses e-mail"
+  },
+  {
+   "date": "2026-12-04T19:11:29+01:00",
+   "type": "tache",
+   "de": "max",
+   "id": "max-coches-identite",
+   "etat": "en cours",
+   "texte": "Suite de tes deux cases cochées"
+  },
+  {
+   "date": "2026-12-04T19:11:47+01:00",
+   "type": "question",
+   "de": "axel",
+   "a": "lucas",
+   "id": "alias-contact",
+   "etat": "fermée",
+   "texte": "Question fermée (décision d'Axel, faite par Malo) : Lucas a coché « créer les alias » (adresses créées). Suite dans la question q-alias-crees."
+  },
+  {
+   "date": "2026-12-04T19:11:48+01:00",
+   "type": "question",
+   "de": "axel",
+   "a": "lucas",
+   "id": "q-alias",
+   "etat": "fermée",
+   "texte": "Question fermée (décision d'Axel, faite par Malo) : remplacée par q-alias-crees (les noms créés par Lucas répondent aussi au choix des 5 adresses)."
+  },
+  {
+   "date": "2026-12-04T19:12:17+01:00",
+   "type": "range",
+   "de": "malo",
+   "texte": "Coche « créer-alias » de Lucas rangée : gardée au sens « adresses créées ».",
+   "reponse_a": "2026-12-04T18:10:12.230Z",
+   "notes": [
+    "cerveau/projets/email.md",
+    "cerveau/agents/axel/recus.md",
+    "cerveau/agents/leo/recus.md",
+    "cerveau/agents/malo/facons.md"
+   ]
+  },
+  {
+   "date": "2026-12-04T19:12:17+01:00",
+   "type": "rapport",
+   "de": "malo",
+   "a": "max",
+   "texte": "Pour Axel : suite des alias faite. 1) Coche identite/creer-alias gardée, pas touchée. 2) alias-contact et q-alias fermées (au nom d'Axel : qg.py refuse qu'un employé ferme une question à Lucas) ; q-alias-crees couvre q-alias (les noms créés = les noms choisis). 3) q-alias-crees ouverte telle quelle, rien envoyé à Lucas (décision du duo, je n'ai donc pas fait le message de fin prévu par Max). 4) Consigne des 3 tests en attente de sa réponse, relue par Léo avant. 5) Ligne datée dans projets/email.md. 6) Leçons transmises (recus d'Axel et de Léo). À signaler à Iris via Axel : l'étape du plan identite/alias-email (« Valider les 5 adresses », liée à q-alias) reste décochée ; à elle de juger si la coche de Lucas sur creer-alias la valide aussi. Je n'y ai pas touché (pôle Identité)."
+  },
+  {
+   "date": "2026-12-04T19:12:18+01:00",
+   "type": "tache",
+   "de": "malo",
+   "id": "malo-alias-coche",
+   "etat": "fait",
+   "texte": "Suite des adresses e-mail rangée : coche gardée, 2 questions en double fermées, une seule reste ouverte, cerveau à jour.",
+   "fichier": "cerveau/projets/email.md"
+  },
+  {
+   "date": "2026-12-04T19:12:27+01:00",
+   "type": "message",
+   "de": "qg",
+   "a": "max",
+   "texte": "Fin de tâche : malo · « malo-alias-coche » · état : fait. Regarde s'il faut une suite (relecture, autre agent, montée de modèle demandée, blocage à remonter au duo). Sinon ne fais rien et n'écris pas à Lucas.",
+   "vu": "2026-12-04T19:12:43+01:00"
+  },
+  {
+   "date": "2026-12-04T19:12:36+01:00",
+   "type": "tache",
+   "de": "zoe",
+   "id": "zoe-icone-appli",
+   "etat": "en attente",
+   "texte": "Finir l'icône de l'application",
+   "consigne": "Décision du duo Identité (Iris tranche, 2026-12-04). Lucas a coché identite/appli et identite/coordonnees-site : ne pas décocher, aucun message à Lucas (rapport --a max). 1) Ajouter à l'application l'icône iPhone et la fiche d'installation sur téléphone, avec le logo approuvé (icônes du site déjà prêtes). 2) Faire lire l'e-mail et le téléphone de l'application depuis le fichier commun des infos entreprise (outils/entreprise.json) au lieu du texte en dur ; inconnu = « X », aucun téléphone inventé. Rien de publié. Vérifier le rendu toi-même ; relecture ensuite par Jade. Cite les notes du cerveau mises à jour.",
+   "confie_par": "max",
+   "modele": "claude-opus-5-5",
+   "zone": "application"
+  },
+  {
+   "date": "2026-12-04T19:12:36+01:00",
+   "type": "tache",
+   "de": "max",
+   "id": "max-coches-identite",
+   "etat": "fait",
+   "texte": "Suite de tes deux cases cochées"
+  },
+  {
+   "date": "2026-12-04T19:12:38+01:00",
+   "type": "tache",
+   "de": "zoe",
+   "id": "zoe-icone-appli",
+   "etat": "en cours",
+   "texte": "Finir l'icône de l'application"
+  },
+  {
+   "date": "2026-12-04T19:14:19+01:00",
+   "type": "rapport",
+   "de": "zoe",
+   "a": "max",
+   "texte": "zoe-icone-appli fait (rien publié). 1) Appli : icône iPhone + icônes du site (logo approuvé, site/img/icones/) et fiche d'installation site/application/manifest.webmanifest (plein écran, start ./). 2) Coordonnées de la fiche contact (mot de passe oublié / pas disponible) lues depuis outils/entreprise.json : construire.py fabrique site/application/entreprise.js ; vide = X, rempli = lien mailto/tel. Aujourd'hui e-mail et téléphone vides → X/X, rien inventé. Vérifié Playwright 390x844 : icônes 200, fiche vide puis remplie (valeur de test interceptée, pas écrite), 0 erreur. Fichiers : outils/construire.py, site/application/{index.html,app.js,entreprise.js,manifest.webmanifest}. Cerveau : projets/application.md, agents/zoe/{journal,outils,facons}.md. À faire suivre : relecture par Jade. Point pour Jade : j'affiche le téléphone en X (comme le site) plutôt que de masquer la ligne, car la fiche 'Pas disponible' dit 'Appelez adsmove' ; à trancher si Iris voulait la ligne masquée. Pour Tom (via Iris) : le manifest du site a start_url '/' qui pointe hors du site sur GitHub Pages. Pas de message à Lucas, comme décidé par le duo."
+  },
+  {
+   "date": "2026-12-04T19:14:20+01:00",
+   "type": "rapport",
+   "de": "zoe",
+   "a": "jade",
+   "texte": "Relecture demandée : icône iPhone + fiche d'installation de l'appli, et coordonnées lues depuis outils/entreprise.json (vide = X). Détail dans mon rapport à Max."
+  },
+  {
+   "date": "2026-12-04T19:14:20+01:00",
+   "type": "tache",
+   "de": "zoe",
+   "id": "zoe-icone-appli",
+   "etat": "fait",
+   "texte": "Icône iPhone et fiche d'installation ajoutées à l'application ; e-mail et téléphone lus depuis le fichier commun (X tant que vides). Vérifié en taille téléphone, relecture Jade à suivre.",
+   "fichier": "site/application/manifest.webmanifest"
+  },
+  {
+   "date": "2026-12-04T19:14:29+01:00",
+   "type": "message",
+   "de": "qg",
+   "a": "max",
+   "texte": "Fin de tâche : zoe · « zoe-icone-appli » · état : fait. Regarde s'il faut une suite (relecture, autre agent, montée de modèle demandée, blocage à remonter au duo). Sinon ne fais rien et n'écris pas à Lucas.",
+   "vu": "2026-12-04T19:14:33+01:00"
+  },
+  {
+   "date": "2026-12-04T19:14:41+01:00",
+   "type": "tache",
+   "de": "jade",
+   "id": "jade-relecture-appli",
+   "etat": "en attente",
+   "texte": "Relire l'application (icône et coordonnées)",
+   "consigne": "Relecture unique du travail de Zoé (tâche zoe-icone-appli, décision du duo Identité : relecture par Jade). Lis son rapport dans entreprise/journal.jsonl. Fichiers : outils/construire.py, site/application/{index.html,app.js,entreprise.js,manifest.webmanifest}. Corrige toi-même le nécessaire. Points à régler avec Iris si besoin : (1) téléphone affiché 'X' dans la fiche 'Pas disponible' (qui dit 'Appelez adsmove') ou ligne masquée ; (2) signalé par Zoé : le manifest du SITE a start_url '/' qui pointe hors du site sur GitHub Pages : à vérifier, et dis dans ton rapport s'il faut une tâche pour Tom (ne le corrige pas, hors de ton chantier ici). Rien de publié, aucun message à Lucas (rapport --a max). Cite les notes du cerveau mises à jour.",
+   "confie_par": "max",
+   "modele": "claude-opus-5-5",
+   "zone": "application,outils"
+  },
+  {
+   "date": "2026-12-04T19:14:42+01:00",
+   "type": "tache",
+   "de": "jade",
+   "id": "jade-relecture-appli",
+   "etat": "en cours",
+   "texte": "Relire l'application (icône et coordonnées)"
+  },
+  {
+   "date": "2026-12-04T19:17:20+01:00",
+   "type": "rapport",
+   "de": "jade",
+   "a": "max",
+   "texte": "jade-relecture-appli fait, rien publié, aucun fichier du site/appli retouché. Travail de Zoé validé : icône iPhone + favicons du logo approuvé, fiche d'installation de l'appli (start/scope ./, mode nuit), coordonnées lues depuis outils/entreprise.json (vide = X, mailto/tel échappés), construire.py relancé sans écart, test Playwright 390x844 : fiche 'Mot de passe oublié' = X/X, icônes et manifest 200, 0 erreur. (1) Décision courante prise à la place d'Iris : téléphone gardé en 'X' plutôt que masqué (cohérent avec le site ; masquer laisserait 'Appelez adsmove' sans numéro). (2) Manifest du SITE : confirmé, start_url '/' envoie sur la racine de github.io (404) quand on ajoute le site à l'écran d'accueil d'un téléphone. Petite tâche à créer pour Tom (via le duo) : mettre start_url './' dans site/manifest.webmanifest. Pas de message à Lucas, comme décidé par le duo (la consigne de lancement en demandait un : j'ai suivi le duo). Cerveau : projets/application.md, agents/jade/{journal,outils,facons}.md, journal-jade.md, zoe/recus.md (remarque + astuce)."
+  },
+  {
+   "date": "2026-12-04T19:17:20+01:00",
+   "type": "rapport",
+   "de": "jade",
+   "a": "iris",
+   "texte": "Relecture appli Zoé validée. Décision courante prise à ta place : téléphone et e-mail inconnus affichés 'X' (ligne gardée, comme le site). Dis-moi si tu préfères masquer. À toi de voir : petite tâche pour Tom, start_url du manifest du site à passer en './' (aujourd'hui '/' mène à une page vide sur GitHub Pages)."
+  },
+  {
+   "date": "2026-12-04T19:17:21+01:00",
+   "type": "tache",
+   "de": "jade",
+   "id": "jade-relecture-appli",
+   "etat": "fait",
+   "texte": "Relecture de l'appli (icône iPhone, fiche d'installation, coordonnées) validée sans correction ; téléphone gardé en X ; tâche Tom proposée pour le manifest du site.",
+   "fichier": "site/application/manifest.webmanifest"
+  },
+  {
+   "date": "2026-12-04T19:18:03+01:00",
+   "type": "tache",
+   "de": "max",
+   "id": "max-annule-coches",
+   "etat": "en cours",
+   "texte": "Tout remettre comme avant les cases"
+  },
+  {
+   "date": "2026-12-04T19:18:04+01:00",
+   "type": "coche",
+   "de": "max",
+   "id": "identite/appli",
+   "fait": false
+  },
+  {
+   "date": "2026-12-04T19:18:04+01:00",
+   "type": "coche",
+   "de": "max",
+   "id": "identite/coordonnees-site",
+   "fait": false
+  },
+  {
+   "date": "2026-12-04T19:18:54+01:00",
+   "type": "tache",
+   "de": "malo",
+   "id": "malo-annule-alias",
+   "etat": "en attente",
+   "texte": "Annuler la suite des adresses e-mail",
+   "consigne": "Lucas a coché identite/creer-alias PAR ERREUR (2026-12-04 ~19h10) et demande d'annuler tout ce qui en a découlé. Case déjà décochée, ne pas y toucher. AUCUN message à Lucas (Max confirme). Décision Axel + Léo, aval d'Axel pour agir en son nom (et celui d'Iris pour q-alias) : 1) ajouter une ligne tache annulé pour malo-alias-coche (raison), ne rien réécrire dans le journal. 2) Rouvrir q-alias (texte d'origine du 2026-12-04 03:41, de iris) et alias-contact (texte du 04:45, de axel), sans doublon. 3) Annuler q-alias-crees (sans objet) APRÈS avoir vérifié dans le journal et cerveau/projets/email.md si elle vient bien d'une coche par erreur (Léo : coche de 04:44, également par erreur) ; si la coche de 04:44 n'est pas prouvée fausse, ne pas l'écrire comme erreur, mais annuler quand même la question car elle suppose les alias créés. 4) cerveau/projets/email.md : retirer ce qui vient de la coche, remettre la règle 'rien coché ni fermé avant les 3 tests', ligne datée. Marquer la consigne de livrables/technique/2026-12-04-tests-alias/ en attente. 5) Corriger la mention 'a coché Créer ces adresses (alias créés)' dans cerveau/decisions/decisions-2026-12.md (vers la ligne 46) et decisions.md si présente. 6) Corriger la règle tirée de cette coche (axel/facons.md, journal-axel.md, axel/recus.md, leo/recus.md, malo/facons.md, malo/journal.md) : sauf coche par erreur. 7) qg.py construire.",
+   "confie_par": "max",
+   "modele": "claude-opus-5-5",
+   "zone": "email"
+  },
+  {
+   "date": "2026-12-04T19:18:54+01:00",
+   "type": "tache",
+   "de": "jade",
+   "id": "jade-annule-appli",
+   "etat": "en attente",
+   "texte": "Remettre l'application comme avant",
+   "consigne": "Lucas a coché identite/appli et identite/coordonnees-site PAR ERREUR ; il demande d'annuler tout ce qui en a découlé (déjà décochées). AUCUN message à Lucas (Max confirme). Décision Iris + toi : ne pas annuler le commit b1710cd entier. Vérifier git log b1710cd~1..HEAD sur les fichiers, puis git checkout b1710cd~1 -- site/application/app.js site/application/index.html outils/construire.py ; git rm site/application/manifest.webmanifest site/application/entreprise.js ; lancer outils/construire.py et vérifier que l'appli s'ouvre. Retirer ligne par ligne les notes ajoutées (cerveau/projets/application.md, zoe/, jade/, iris/journal.md ; garder les savoir-faire justes comme l'astuce Playwright). Lignes tache annulé pour zoe-icone-appli et jade-relecture-appli. Une ligne à Zoé (--de jade --a zoe) : c'était une erreur de coche, tout est remis, pas de sa faute. Le rappel [auto] du 17/12 est déjà retiré par Max.",
+   "confie_par": "max",
+   "modele": "claude-opus-5-5",
+   "zone": "application,outils"
+  },
+  {
+   "date": "2026-12-04T19:18:55+01:00",
+   "type": "message",
+   "de": "max",
+   "a": "axel",
+   "texte": "Les cases cochées vers 19 h 10 étaient une erreur de Lucas : tout ce qu'elles ont lancé est annulé."
+  },
+  {
+   "date": "2026-12-04T19:18:55+01:00",
+   "type": "tache",
+   "de": "malo",
+   "id": "malo-annule-alias",
+   "etat": "en cours",
+   "texte": "Annuler la suite des adresses e-mail"
+  },
+  {
+   "date": "2026-12-04T19:18:55+01:00",
+   "type": "tache",
+   "de": "jade",
+   "id": "jade-annule-appli",
+   "etat": "en cours",
+   "texte": "Remettre l'application comme avant"
+  },
+  {
+   "date": "2026-12-04T19:18:55+01:00",
+   "type": "range",
+   "de": "max",
+   "texte": "Coche par erreur : on annule aussi ce qu'elle a lancé",
+   "reponse_a": "2026-12-04T19:13:26+01:00",
+   "citation": "Lucas a coché PAR ERREUR des cases « À toi maintenant » du plan Identité le 2026-12-04 vers 19 h 10 (au moins « Créer ces adresses dans Host",
+   "notes": [
+    "cerveau/rappels.md",
+    "cerveau/erreurs.md"
+   ]
+  },
+  {
+   "date": "2026-12-04T19:18:56+01:00",
+   "type": "tache",
+   "de": "max",
+   "id": "max-annule-coches",
+   "etat": "fait",
+   "texte": "Annulations confiées"
+  },
+  {
+   "date": "2026-12-04T19:19:26+01:00",
+   "type": "tache",
+   "de": "malo",
+   "id": "malo-alias-coche",
+   "etat": "annulé",
+   "texte": "Annulée : la case « Créer ces adresses » avait été cochée par erreur par Lucas (2026-12-04 vers 19 h 10). Ce qui en découlait est défait (tâche malo-annule-alias)."
+  },
+  {
+   "date": "2026-12-04T19:19:27+01:00",
+   "type": "question",
+   "de": "iris",
+   "a": "lucas",
+   "id": "q-alias",
+   "etat": "ouverte",
+   "texte": "**Ces 5 adresses e-mail te vont ?** (proposées par Malo)\n- contact@ : tout le monde\n- annonceurs@ : entreprises, devis\n- conducteurs@ : porteurs de pub\n- partenariats@ : poseurs, garages, presse\n- prospection@ : réponses à nos e-mails",
+   "pourquoi": "Réponds **oui**, ou change un nom. Rien n'est créé sans ton accord."
+  },
+  {
+   "date": "2026-12-04T19:19:27+01:00",
+   "type": "question",
+   "de": "axel",
+   "a": "lucas",
+   "id": "alias-contact",
+   "etat": "ouverte",
+   "texte": "**On crée le premier alias (contact@) avec Malo ?**\n- Oui : Malo te guide pas à pas\n- Plus tard",
+   "pourquoi": "Les alias séparent contact, annonceurs et conducteurs dans ta seule boîte."
+  },
+  {
+   "date": "2026-12-04T19:19:28+01:00",
+   "type": "question",
+   "de": "axel",
+   "a": "lucas",
+   "id": "q-alias-crees",
+   "etat": "annulée",
+   "texte": "Question annulée (décision d'Axel, faite par Malo) : elle supposait les adresses créées, or la case avait été cochée par erreur (le 4/12 vers 4 h 44, Lucas l'a signalé à 4 h 48). Suite : questions q-alias et alias-contact."
+  },
+  {
+   "date": "2026-12-04T19:19:47+01:00",
+   "type": "tache",
+   "de": "zoe",
+   "id": "zoe-icone-appli",
+   "etat": "annulé",
+   "texte": "Annulé : venait d'une coche faite par erreur, l'appli est remise comme avant"
+  },
+  {
+   "date": "2026-12-04T19:19:48+01:00",
+   "type": "tache",
+   "de": "jade",
+   "id": "jade-relecture-appli",
+   "etat": "annulé",
+   "texte": "Annulé : relecture d'un travail retiré (coche faite par erreur)"
+  },
+  {
+   "date": "2026-12-04T19:19:48+01:00",
+   "type": "message",
+   "de": "jade",
+   "a": "zoe",
+   "texte": "Zoé, l'icône de l'appli et les coordonnées venaient d'une case cochée par erreur : j'ai tout remis comme avant (fichiers et notes). Ce n'est pas de ta faute, ton travail était bon ; rien à faire de ton côté."
+  },
+  {
+   "date": "2026-12-04T19:20:07+01:00",
+   "type": "rapport",
+   "de": "malo",
+   "a": "max",
+   "texte": "Pour Axel (copie Léo) : suite des alias annulée. 1) malo-alias-coche : ligne « annulé » ajoutée, journal non réécrit. 2) q-alias (de iris, texte du 03:41) et alias-contact (de axel, texte du 04:45) rouvertes : une seule ouverte chacune dans le QG. 3) q-alias-crees annulée (au nom d'Axel, qg.py refuse à un employé) : la coche de 04:44 est bien une erreur (Lucas à 04:48 : « le dernier truc validé dans plan, cliqué sans faire exprès », seule coche de sa part juste avant). 4) email.md corrigé (règle « rien coché ni fermé avant les 3 tests » remise, ligne datée) ; consigne des tests marquée EN ATTENTE. 5) decisions-2026-12.md ligne 46 corrigée ; decisions.md n'en parlait pas. 6) « Sauf coche par erreur » ajouté chez Axel (facons, journal), Axel/recus, Léo/recus, mes facons et journal. 7) QG reconstruit. Aucun message à Lucas (consigne de Max, qui prime sur la fin de tâche standard). À voir pour Iris via Axel : l'étape identite/alias-email du plan reste décochée, rien touché."
+  },
+  {
+   "date": "2026-12-04T19:20:10+01:00",
+   "type": "rapport",
+   "de": "jade",
+   "a": "max",
+   "texte": "jade-annule-appli fait, rien publié. Appli remise comme avant le commit b1710cd (app.js, index.html, construire.py) ; manifest.webmanifest et entreprise.js retirés ; construire.py relancé : ne recrée rien ; appli testée en 390 px (accueil + connexion), aucune erreur. Notes retirées ligne par ligne : projets/application.md, zoe (journal, facons, recus), jade (journal, journal-jade), iris/journal ; gardés : astuces Playwright (jade/outils, zoe/outils, astuce zoe/recus). Tâches zoe-icone-appli et jade-relecture-appli en annulé ; Zoé prévenue. Pas de message à Lucas, comme demandé (Max confirme). Hors de mon pôle, non touché : lignes du même commit chez axel/leo/malo et projets/email.md, à voir avec la Technique si elles en découlent aussi. Changements locaux non publiés."
+  },
+  {
+   "date": "2026-12-04T19:20:11+01:00",
+   "type": "rapport",
+   "de": "jade",
+   "a": "iris",
+   "texte": "Annulation des suites des coches par erreur faite : appli remise comme avant, tes 2 lignes de journal sur les coches retirées, Zoé prévenue (pas sa faute). Aucune décision courante prise."
+  },
+  {
+   "date": "2026-12-04T19:20:11+01:00",
+   "type": "tache",
+   "de": "jade",
+   "id": "jade-annule-appli",
+   "etat": "fait",
+   "texte": "Application remise comme avant (icône et coordonnées retirées), notes retirées, appli vérifiée sur téléphone"
+  },
+  {
+   "date": "2026-12-04T19:20:21+01:00",
+   "type": "message",
+   "de": "qg",
+   "a": "max",
+   "texte": "Fin de tâche : jade · « jade-annule-appli » · état : fait. Regarde s'il faut une suite (relecture, autre agent, montée de modèle demandée, blocage à remonter au duo). Sinon ne fais rien et n'écris pas à Lucas.",
+   "vu": "2026-12-04T19:20:26+01:00"
+  },
+  {
+   "date": "2026-12-04T19:20:25+01:00",
+   "type": "tache",
+   "de": "malo",
+   "id": "malo-annule-alias",
+   "etat": "fait",
+   "texte": "Suite des adresses e-mail annulée : 2 questions rouvertes, 1 annulée, cerveau et règles corrigés (sauf coche par erreur). Rien envoyé à Lucas.",
+   "fichier": "cerveau/projets/email.md"
+  },
+  {
+   "date": "2026-12-04T19:20:34+01:00",
+   "type": "message",
+   "de": "qg",
+   "a": "max",
+   "texte": "Fin de tâche : malo · « malo-annule-alias » · état : fait. Regarde s'il faut une suite (relecture, autre agent, montée de modèle demandée, blocage à remonter au duo). Sinon ne fais rien et n'écris pas à Lucas.",
+   "vu": "2026-12-04T19:20:43+01:00"
+  },
+  {
+   "date": "2026-12-04T19:20:37+01:00",
+   "type": "message",
+   "de": "max",
+   "a": "lucas",
+   "texte": "**Tout est revenu comme avant** : tes cases sont décochées et ce qu'elles avaient lancé est annulé.\n- Les questions sur les adresses e-mail sont réapparues : tu y réponds quand tu veux.\n- Rien d'autre à faire."
+  },
+  {
+   "date": "2026-12-04T18:21:03.195Z",
+   "type": "message",
+   "a": "max",
+   "texte": "tout est good alors ?",
+   "de": "lucas",
+   "vu": "2026-12-04T19:21:07+01:00"
+  },
+  {
+   "date": "2026-12-04T19:21:18+01:00",
+   "type": "message",
+   "de": "max",
+   "a": "lucas",
+   "texte": "**Oui, tout est bon** : tout est revenu comme avant, aucune tâche en cours ni en échec.\n- Il te reste 3 questions ouvertes : 2 sur les adresses e-mail, 1 sur le paiement des clients.\n- Rien d'urgent, réponds quand tu veux.",
+   "reponse_a": "2026-12-04T18:21:03.195Z",
+   "citation": "tout est good alors ?"
+  },
+  {
+   "date": "2026-12-04T19:21:18+01:00",
+   "type": "range",
+   "de": "max",
+   "texte": "simple question",
+   "reponse_a": "2026-12-04T18:21:03.195Z",
+   "citation": "tout est good alors ?",
+   "notes": []
   }
  ],
  "courriers": [],
@@ -7785,9 +8265,9 @@
  "version_qg": "e859d9023f",
  "cerveaux": {
   "max": {
-   "empreinte": "2dd0109c",
+   "empreinte": "510ea70a",
    "maj": "2026-12-04",
-   "lignes": 107,
+   "lignes": 108,
    "equipe": {
     "manager": null,
     "brasDroit": null
@@ -7953,14 +8433,15 @@
       "max",
       "journal"
      ],
-     "lignes": 11,
-     "points": 1,
-     "datees": 1,
+     "lignes": 12,
+     "points": 2,
+     "datees": 2,
      "globaux": 0,
-     "octets": 740,
+     "octets": 1096,
      "maj": "2026-12-04",
      "derniers": [
-      "2026-12-04 · synchronisation du QG réparée moi-même (accord ponctuel de Lucas) : messages versés tout de suite, 3 Max en parallèle, accusé « Vu », nouvelle ver…"
+      "2026-12-04 · synchronisation du QG réparée moi-même (accord ponctuel de Lucas) : messages versés tout de suite, 3 Max en parallèle, accusé « Vu », nouvelle ver…",
+      "2026-12-04 · 2026-12-04 19:30 · max · EN ATTENTE (à lire aussi à chaque « Fin de tâche ») : quand malo-annule-alias ET jade-annule-appli sont finies, vérifier…"
      ],
      "liens": [
       {
@@ -7973,14 +8454,18 @@
    ]
   },
   "axel": {
-   "empreinte": "327b2c11",
+   "empreinte": "92429977",
    "maj": "2026-12-04",
-   "lignes": 109,
+   "lignes": 111,
    "equipe": {
     "manager": "max",
     "brasDroit": "leo"
    },
-   "dernierRecu": null,
+   "dernierRecu": {
+    "de": "leo",
+    "date": "2026-12-04",
+    "texte": "Une case que Lucas recoche après « tu la recoches quand c'est validé » se respecte : on ne la retouche plus. On ferme alors les questions en doublon, une seule…"
+   },
    "versGlobal": [
     "qg.md",
     "decisions.md",
@@ -7990,7 +8475,9 @@
    ],
    "partages": [],
    "partagesTotal": 0,
-   "conseils": [],
+   "conseils": [
+    "recus.md : un point de 301 caractères (découper en sous-points)"
+   ],
    "alertes": [],
    "notes": [
     {
@@ -8028,11 +8515,11 @@
       "axel",
       "facons"
      ],
-     "lignes": 32,
-     "points": 19,
-     "datees": 12,
+     "lignes": 33,
+     "points": 20,
+     "datees": 13,
      "globaux": 0,
-     "octets": 3557,
+     "octets": 3797,
      "maj": "2026-12-04",
      "derniers": [
       "2026-12-04 : piège : un nouveau sous-dossier de cerveau/ = une catégorie à déclarer dans qg/donnees.js, sinon le panneau Cerveau du QG plante ; les liens ... d…",
@@ -8120,14 +8607,21 @@
       "axel",
       "recus"
      ],
-     "lignes": 10,
-     "points": 0,
-     "datees": 0,
+     "lignes": 11,
+     "points": 1,
+     "datees": 1,
      "globaux": 0,
-     "octets": 481,
-     "maj": "",
-     "derniers": [],
-     "liens": [],
+     "octets": 796,
+     "maj": "2026-12-04",
+     "derniers": [
+      "2026-12-04 · de leo : Une case que Lucas recoche après « tu la recoches quand c'est validé » se respecte : on ne la retouche plus. On ferme alors les questions…"
+     ],
+     "liens": [
+      {
+       "vers": "leo",
+       "type": "agent"
+      }
+     ],
      "casses": []
     },
     {
@@ -8658,9 +9152,9 @@
    ]
   },
   "iris": {
-   "empreinte": "229dc1cc",
+   "empreinte": "485cc912",
    "maj": "2026-12-04",
-   "lignes": 102,
+   "lignes": 104,
    "equipe": {
     "manager": "max",
     "brasDroit": "jade"
@@ -8736,15 +9230,15 @@
       "iris",
       "erreurs"
      ],
-     "lignes": 14,
-     "points": 5,
-     "datees": 3,
+     "lignes": 15,
+     "points": 6,
+     "datees": 4,
      "globaux": 0,
-     "octets": 974,
+     "octets": 1161,
      "maj": "2026-12-04",
      "derniers": [
-      "2026-12-04 : messages à Lucas trop bruts (blocs de 10 lignes) : 1re ligne = l'essentiel, 2-4 puces, voir ecrire-a-lucas.",
-      "2026-12-03 : BAT livré sans contrôle visuel du rendu : toujours vérifier (pdf.cjs) ou demander le contrôle avant de dire « prêt »."
+      "2026-12-03 : BAT livré sans contrôle visuel du rendu : toujours vérifier (pdf.cjs) ou demander le contrôle avant de dire « prêt ».",
+      "2026-12-04 : chantier appli lancé sur une simple case cochée (coche par erreur de Lucas) : une case cochée n'est pas une commande, on confirme avec Lucas avant…"
      ],
      "liens": [
       {
@@ -8825,15 +9319,15 @@
       "iris",
       "journal"
      ],
-     "lignes": 14,
-     "points": 4,
-     "datees": 4,
+     "lignes": 15,
+     "points": 5,
+     "datees": 5,
      "globaux": 0,
-     "octets": 792,
+     "octets": 911,
      "maj": "2026-12-04",
      "derniers": [
-      "2026-12-03 : kit logo, charte v2, devis et lettre.",
-      "2026-12-04 : accord donné à Axel pour le bleu « vu » dans le QG seulement ; à vérifier : lisibilité sur fond clair (environ 2,1:1 sur blanc)."
+      "2026-12-04 : accord donné à Axel pour le bleu « vu » dans le QG seulement ; à vérifier : lisibilité sur fond clair (environ 2,1:1 sur blanc).",
+      "2026-12-04 · avis duo : annulation des suites des coches par erreur (icône appli Zoé) confiée à Jade, Opus 5.5."
      ],
      "liens": [],
      "casses": []
@@ -8841,9 +9335,9 @@
    ]
   },
   "jade": {
-   "empreinte": "429146ab",
+   "empreinte": "e68a4401",
    "maj": "2026-12-04",
-   "lignes": 100,
+   "lignes": 108,
    "equipe": {
     "manager": "iris",
     "brasDroit": "jade"
@@ -8891,13 +9385,15 @@
       "jade",
       "facons"
      ],
-     "lignes": 25,
-     "points": 9,
-     "datees": 0,
+     "lignes": 26,
+     "points": 10,
+     "datees": 1,
      "globaux": 0,
-     "octets": 1947,
-     "maj": "",
-     "derniers": [],
+     "octets": 2127,
+     "maj": "2026-12-04",
+     "derniers": [
+      "2026-12-04 : relecture appli : vérifier aussi que construire.py relancé ne change rien (fichiers fabriqués stables) et que tout lien bâti avec une donnée passe…"
+     ],
      "liens": [
       {
        "vers": "identite.md",
@@ -8916,13 +9412,14 @@
       "jade",
       "erreurs"
      ],
-     "lignes": 12,
-     "points": 3,
-     "datees": 1,
+     "lignes": 13,
+     "points": 4,
+     "datees": 2,
      "globaux": 0,
-     "octets": 763,
+     "octets": 982,
      "maj": "2026-12-04",
      "derniers": [
+      "2026-12-04 : j'ai validé un travail d'appli né d'une coche de Lucas sans message (coche par erreur, tout annulé). Une coche seule n'est pas une commande : dema…",
       "2026-12-04 : une règle d'écriture marche mieux avec check-list, interdits + alternative et avant/après tirés de vrais messages (journal.jsonl) qu'avec des prin…"
      ],
      "liens": [],
@@ -8938,13 +9435,16 @@
       "jade",
       "outils"
      ],
-     "lignes": 19,
-     "points": 8,
-     "datees": 0,
+     "lignes": 23,
+     "points": 10,
+     "datees": 2,
      "globaux": 0,
-     "octets": 1138,
-     "maj": "",
-     "derniers": [],
+     "octets": 1647,
+     "maj": "2026-12-04",
+     "derniers": [
+      "2026-12-04 : annuler une partie d'un commit mélangé : git checkout <commit>~1 -- <fichiers> + git rm des fichiers créés, puis relancer construire.py et vérifie…",
+      "2026-12-04 : Playwright sur le Mac de Lucas : pas installé dans python3."
+     ],
      "liens": [
       {
        "vers": "identite.md",
@@ -8999,14 +9499,14 @@
       "jade",
       "journal"
      ],
-     "lignes": 12,
-     "points": 2,
-     "datees": 2,
+     "lignes": 14,
+     "points": 4,
+     "datees": 4,
      "globaux": 0,
-     "octets": 657,
+     "octets": 973,
      "maj": "2026-12-04",
      "derniers": [
-      "2026-12-04 : renforcement de cerveau/regles/ecrire-a-lucas.md (check-list, interdits, avant/après) + rappel dans CLAUDE.md et consigne-max.",
+      "2026-12-04 · jade-annule-appli : appli remise comme avant (code, construire.py, 2 fichiers retirés), notes retirées ligne par ligne, savoir-faire Playwright ga…",
       "2026-12-04 : facons.md, ligne « Repères de la marque » (433 car.) découpée en sous-points, aucun mot supprimé."
      ],
      "liens": [],
@@ -9174,14 +9674,18 @@
    ]
   },
   "leo": {
-   "empreinte": "72c3c0cb",
+   "empreinte": "a5d38a72",
    "maj": "2026-12-04",
-   "lignes": 172,
+   "lignes": 173,
    "equipe": {
     "manager": "axel",
     "brasDroit": "leo"
    },
-   "dernierRecu": null,
+   "dernierRecu": {
+    "de": "axel",
+    "date": "2026-12-04",
+    "texte": "Ne pas décocher une étape dont Lucas est responsable : sa coche veut dire « fait de son côté ». Les tests qui restent (ex. alias) se suivent à part, par une qu…"
+   },
    "versGlobal": [
     "cerveau-agents.md",
     "fiche-agent.md",
@@ -9218,6 +9722,7 @@
    "partagesTotal": 4,
    "conseils": [
     "erreurs.md : un point de 287 caractères (découper en sous-points)",
+    "recus.md : un point de 321 caractères (découper en sous-points)",
     "journal.md : un point de 292 caractères (découper en sous-points)"
    ],
    "alertes": [],
@@ -9356,14 +9861,21 @@
       "leo",
       "recus"
      ],
-     "lignes": 10,
-     "points": 0,
-     "datees": 0,
+     "lignes": 11,
+     "points": 1,
+     "datees": 1,
      "globaux": 0,
-     "octets": 466,
-     "maj": "",
-     "derniers": [],
-     "liens": [],
+     "octets": 805,
+     "maj": "2026-12-04",
+     "derniers": [
+      "2026-12-04 · de axel : Ne pas décocher une étape dont Lucas est responsable : sa coche veut dire « fait de son côté ». Les tests qui restent (ex. alias) se sui…"
+     ],
+     "liens": [
+      {
+       "vers": "axel",
+       "type": "agent"
+      }
+     ],
      "casses": []
     },
     {
@@ -9560,9 +10072,9 @@
    ]
   },
   "malo": {
-   "empreinte": "fbe98f6d",
+   "empreinte": "197748d0",
    "maj": "2026-12-05",
-   "lignes": 150,
+   "lignes": 154,
    "equipe": {
     "manager": "axel",
     "brasDroit": "leo"
@@ -9613,7 +10125,7 @@
    ],
    "partagesTotal": 6,
    "conseils": [
-    "facons.md : un point de 365 caractères (découper en sous-points)",
+    "facons.md : un point de 330 caractères (découper en sous-points)",
     "erreurs.md : un point de 301 caractères (découper en sous-points)",
     "journal.md : un point de 308 caractères (découper en sous-points)"
    ],
@@ -9654,11 +10166,11 @@
       "malo",
       "facons"
      ],
-     "lignes": 49,
-     "points": 32,
-     "datees": 26,
+     "lignes": 51,
+     "points": 33,
+     "datees": 27,
      "globaux": 3,
-     "octets": 7655,
+     "octets": 8134,
      "maj": "2026-12-05",
      "derniers": [
       "2026-12-04 : tester un faux agent : un faux claude en tête du PATH ; la durée se lit dans un fichier, pas dans une variable d'environnement (le processus déjà…",
@@ -9682,11 +10194,11 @@
       "malo",
       "erreurs"
      ],
-     "lignes": 24,
-     "points": 13,
-     "datees": 11,
+     "lignes": 25,
+     "points": 14,
+     "datees": 12,
      "globaux": 2,
-     "octets": 3553,
+     "octets": 3835,
      "maj": "2026-12-05",
      "derniers": [
       "2026-12-04 [global:outils] : dans publier.sh, git pull … || resoudre est toujours vrai (resoudre rend 0 hors rebase) : le corps de la boucle tourne même si le…",
@@ -9782,11 +10294,11 @@
       "malo",
       "journal"
      ],
-     "lignes": 20,
-     "points": 10,
-     "datees": 10,
+     "lignes": 21,
+     "points": 11,
+     "datees": 11,
      "globaux": 0,
-     "octets": 2706,
+     "octets": 2937,
      "maj": "2026-12-05",
      "derniers": [
       "2026-12-04 : tester_qg.py passé sur un serveur multi-connexions (fin des RESET sur le Mac). Testé : code 0, aucun RESET. Non commité (consigne).",
@@ -10702,14 +11214,18 @@
    ]
   },
   "zoe": {
-   "empreinte": "cd417cc6",
-   "maj": "",
-   "lignes": 89,
+   "empreinte": "57c710c3",
+   "maj": "2026-12-04",
+   "lignes": 93,
    "equipe": {
     "manager": "iris",
     "brasDroit": "jade"
    },
-   "dernierRecu": null,
+   "dernierRecu": {
+    "de": "jade",
+    "date": "2026-12-04",
+    "texte": "Quand une tâche naît d'une case cochée sans message, regarde la date de la coche et demande au duo si c'est voulu avant de coder : une coche seule ne dit pas c…"
+   },
    "versGlobal": [
     "application.md",
     "decisions.md",
@@ -10792,13 +11308,16 @@
       "zoe",
       "outils"
      ],
-     "lignes": 18,
-     "points": 7,
-     "datees": 0,
+     "lignes": 20,
+     "points": 9,
+     "datees": 2,
      "globaux": 0,
-     "octets": 907,
-     "maj": "",
-     "derniers": [],
+     "octets": 1297,
+     "maj": "2026-12-04",
+     "derniers": [
+      "2026-12-04 · Navigateur de test sur le Mac : ~/.adsmove-tests/bin/python (Playwright installé là, pas dans python3). Serveur : python3 -m http.server <port> à…",
+      "2026-12-04 · Pour tester une coordonnée remplie sans toucher au fichier commun : intercepter entreprise.js dans Playwright (page.route) au lieu d'écrire une fa…"
+     ],
      "liens": [
       {
        "vers": "application.md",
@@ -10833,14 +11352,22 @@
       "zoe",
       "recus"
      ],
-     "lignes": 10,
-     "points": 0,
-     "datees": 0,
+     "lignes": 12,
+     "points": 2,
+     "datees": 2,
      "globaux": 0,
-     "octets": 468,
-     "maj": "",
-     "derniers": [],
-     "liens": [],
+     "octets": 897,
+     "maj": "2026-12-04",
+     "derniers": [
+      "2026-12-04 · de jade : Pour tester une fiche du bas de l'appli avec Playwright, ouvre directement la bonne page par son adresse (ex. #/connexion/annonceur) ava…",
+      "2026-12-04 · de jade : Quand une tâche naît d'une case cochée sans message, regarde la date de la coche et demande au duo si c'est voulu avant de coder : une c…"
+     ],
+     "liens": [
+      {
+       "vers": "jade",
+       "type": "agent"
+      }
+     ],
      "casses": []
     },
     {
