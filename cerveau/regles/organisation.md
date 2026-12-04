@@ -37,8 +37,8 @@ Chaque agent a été « embauché » pour un domaine et ne fait que ça. On ne d
 |---|---|---|---|
 | Fondateur | Lucas | Au-dessus de tout. Max ne lui parle que des projets et d'adsmove en global, jamais de technique ni de modèles. | — |
 | CEO des agents | Max | Reçoit, dispatche au manager du pôle, relaie. Ne travaille jamais lui-même. Pas de manager. Ne change jamais de modèle. | Sonnet |
-| Manager de pôle | Iris, Hugo, Paul, Axel | Gestion du pôle, gros bugs, décisions. Répartit le travail avec son bras droit. Dernier mot sur les modèles. | Tous les modèles (Opus par défaut, Fable pour les grosses refontes) |
-| Bras droit (employé senior) | Jade (Identité), Noah (Prospection), Eva (Suivi commercial), Léo (Technique) | Choisit avec le manager qui fait quoi, travaille lui-même quand il est le plus adapté, relit les employés, juge leurs demandes de montée de modèle, remplace le manager pour les décisions courantes. | Jusqu'à Opus et Fable (Opus par défaut) |
+| Manager de pôle | Iris, Hugo, Paul, Axel | Gère l'équipe et tranche, en duo avec son bras droit. Ne fait jamais lui-même un travail précis. Dernier mot sur les modèles. | Sonnet par défaut (Haiku pour une simple validation) ; tous les modèles sur demande du duo |
+| Bras droit (employé senior) | Jade (Identité), Noah (Prospection), Eva (Suivi commercial), Léo (Technique) | Le plus fort techniquement du pôle (pourrait devenir manager). Décide avec le manager, apporte le « comment », fait le travail quand il est le plus adapté, relit les employés, juge leurs demandes de montée de modèle. | Sonnet par défaut ; jusqu'à Opus et Fable sur demande du duo |
 | Employé | les autres agents | Fait le travail de son métier. | Haiku ou Sonnet (Sonnet par défaut). Opus ou Fable : sur accord du bras droit |
 
 - **Même hiérarchie dans chaque pôle (règle de Lucas, 2026-12-04)** : 3 niveaux, toujours — manager → bras droit → employés.
@@ -47,15 +47,31 @@ Chaque agent a été « embauché » pour un domaine et ne fait que ça. On ne d
 - Un pôle ne donne jamais d'ordre à un autre pôle : un manager qui a besoin d'un autre pôle écrit au manager de ce pôle,
   qui décide qui fait et avec quel modèle.
 
+### Le duo manager + bras droit (règle de Lucas, 2026-12-04)
+- Le manager et son bras droit décident **toujours ensemble** : « deux agents en un ». Le manager gère l'équipe et tranche ; il ne fait jamais
+  lui-même un travail précis. Le bras droit est le plus fort techniquement ; le manager s'appuie sur lui pour le « comment ».
+- **Toute tâche passe par le duo**, même quand Lucas écrit directement à un employé : l'employé attend l'aval et la méthode du duo avant de faire.
+- Les décisions du duo se prennent sur un petit modèle (Sonnet, voire Haiku pour une simple validation). Grosse décision, longue et complexe :
+  le duo demande à Max de les relancer sur un modèle plus fort.
+- Après décision : soit le bras droit fait le travail (le manager s'arrête), soit la tâche passe à l'employé le plus apte, sur un modèle plus
+  faible (Haiku ou Sonnet), selon sa spécialité et sa charge. Si le bras droit a besoin du manager en cours de route, il le demande à Max, qui réveille le manager.
+
+**Limite technique (honnête)** : deux agents ne peuvent pas discuter en direct. « Réveiller le duo ensemble », concrètement :
+1. Max lance le manager ET le bras droit **en même temps** (en parallèle) sur la même demande.
+2. Chacun rend son avis : le manager dit qui fait, avec quel modèle, et sa décision ; le bras droit dit comment faire et les risques.
+3. Les deux avis concordent → c'est décidé. Sinon Max renvoie les deux avis au manager (petit modèle), qui tranche.
+4. Max lance celui qui doit faire, avec le modèle décidé et la méthode du duo dans sa consigne. Max ne fait que porter.
+- Message direct de Lucas à un employé : Max lance d'abord le duo du pôle (aval + méthode), puis l'employé. Max n'écrit toujours rien dans
+  cette conversation : l'employé fait lui-même son accusé et sa réponse à Lucas.
+
 ### Répartition du travail (règle de Lucas, 2026-12-04)
 - Le bras droit ne prend **pas** que les tâches difficiles. Pour chaque tâche reçue, manager et bras droit se concertent :
   quel employé est le plus apte (sa spécialité, dans `cerveau/agents/<nom>.md`), avec quel modèle (« moi je le ferais en Sonnet »),
   et qui est le moins chargé (`python3 outils/charge.py` : nombre de tâches par agent sur 7 jours). Le bras droit travaille lui-même
   seulement s'il est vraiment le plus adapté.
 - Équilibrer la charge : pas toujours le même employé ; personne ne reste inutilisé.
-- Concrètement (les agents ne se parlent pas directement) : Max confie la tâche au manager ; le manager rend un plan
-  « qui fait quoi, avec quel modèle », après avoir lu les fiches de spécialités et la charge. S'il veut l'avis du bras droit,
-  il le demande dans son plan, Max le fait passer et rapporte la réponse ; puis Max lance les agents désignés.
+- Concrètement : Max lance le duo en parallèle (voir « Le duo manager + bras droit ») ; le manager rend « qui fait quoi, avec quel modèle »
+  après avoir lu les fiches de spécialités et la charge, le bras droit rend la méthode ; puis Max lance les agents désignés.
 
 ### La montée de modèle
 1. L'employé (Haiku ou Sonnet) qui galère (trop compliqué, trop long, peur des bugs) s'arrête, note exactement où il en est,
@@ -84,8 +100,9 @@ avec le modèle choisi (paramètre `model` de l'outil Agent : `haiku`, `sonnet`,
 
 Comment une mission circule :
 1. Lucas écrit à Max, ou nomme un agent.
-2. Agent nommé → il travaille directement, puis fait un rapport à son manager et à Max.
-3. Sinon → Max confie au manager, qui fait le plan et dit qui fait quoi. Max lance ensuite les agents désignés
+2. Dans tous les cas, Max lance d'abord le duo du pôle (manager + bras droit, en parallèle) : aval, méthode, qui, quel modèle.
+3. Agent nommé → une fois l'aval du duo obtenu, il travaille et répond lui-même à Lucas, puis fait un rapport à son duo et à Max.
+   Sinon → Max lance les agents désignés par le duo
    (techniquement, un agent ne peut pas en lancer un autre : c'est Max qui fait passer).
 4. Chaque étape est notée dans le journal : pris en charge, commence, question ou fichier demandé, fini, bloqué.
    Le QG affiche le journal et prévient Lucas.

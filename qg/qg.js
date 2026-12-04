@@ -29,7 +29,7 @@ function fmt(v, premiere = true) {
     if (p || o) { const k = p ? "ul" : "ol"; if (liste !== k) { ferme(); h += `<${k}>`; liste = k; } h += `<li>${gras((p || o)[1])}</li>`; continue; }
     ferme();
     if (!t) { continue; }
-    h += `<span class="${n === 0 && premiere ? "l1" : "lg"}">${gras(t)}</span>`; n++;
+    h += `<span class="${n === 0 && premiere ? "l1" : "ln"}">${gras(t)}</span>`; n++;
   }
   ferme(); return h;
 }

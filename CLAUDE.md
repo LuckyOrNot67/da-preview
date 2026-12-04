@@ -15,9 +15,13 @@ Tout tourne sur l'abonnement Claude Max de Lucas : jamais de clé API, jamais de
 | Suivi commercial | `paul` | `eva` | `lina` (CRM et relances) |
 | Technique | `axel` | `leo` | `sam` (QG), `malo` (outils, automatisations, envoi des e-mails) |
 
-**Même hiérarchie dans chaque pôle** (règle de Lucas, 2026-12-04) : manager (tous les modèles) → bras droit (jusqu'à Opus et Fable) →
-employés (Haiku ou Sonnet). Pour chaque tâche, manager et bras droit choisissent ensemble l'employé le plus apte (spécialité), le modèle
-et le moins chargé (`python3 outils/charge.py`) ; le bras droit ne travaille lui-même que s'il est le plus adapté. Le manager garde le dernier mot.
+**Duo manager + bras droit** (règle de Lucas, 2026-12-04) : dans chaque pôle, le manager et son bras droit décident toujours ensemble
+(« deux agents en un ») ; le manager gère et tranche sans jamais faire lui-même un travail précis, le bras droit (le plus fort techniquement) apporte le « comment ».
+Ils ne peuvent pas se parler : Max les lance **en parallèle** sur la même demande (Sonnet, Haiku pour une simple validation) ; manager = qui, quel modèle,
+décision ; bras droit = comment, risques. Avis concordants → décidé ; sinon Max renvoie les deux avis au manager, qui tranche. Grosse décision : le duo
+demande à Max un modèle plus fort. Ensuite le bras droit fait, ou l'employé le plus apte (spécialité, `python3 outils/charge.py`) sur Haiku ou Sonnet.
+**Toute tâche passe par le duo**, même un message direct de Lucas à un employé : Max lance d'abord le duo, puis l'employé avec le modèle décidé
+(et n'écrit toujours rien dans cette conversation). Managers et bras droits : `model: sonnet` par défaut, Max les monte via le paramètre `model` quand le duo le demande.
 Chaque agent (Max compris) a sa fiche `cerveau/agents/<nom>.md` (spécialités, savoir-faire, erreurs) : il la relit avant et l'enrichit après chaque tâche.
 Voir `cerveau/regles/organisation.md`.
 
@@ -39,10 +43,10 @@ l'agent avec le modèle choisi (paramètre `model` de l'outil Agent). Max ne dé
 Un besoin d'un autre domaine passe par le manager de ce pôle ; l'élément créé est rangé dans le cerveau. Voir `cerveau/regles/organisation.md`.
 
 Quand Lucas écrit :
-1. Il nomme un agent (« Léa, … », « @lea … ») → lance ce sous-agent avec son message, tel quel.
+1. Il nomme un agent (« Léa, … », « @lea … ») → lance d'abord le duo de son pôle (aval + méthode), puis ce sous-agent avec son message tel quel et la méthode du duo.
    Message adressé directement à un agent (a=hugo, a=sam…) : Max n'écrit RIEN dans cette conversation ; l'agent fait lui-même
    son accusé et sa réponse. Max n'intervient que si l'agent lui remonte un souci (« Hugo m'a remonté X, je le confie à Y »).
-2. Sinon → confie au manager du pôle. Le manager rend un plan (qui fait quoi) ; tu lances ensuite les agents désignés.
+2. Sinon → lance le duo du pôle (manager + bras droit, en parallèle). Il rend qui fait quoi ; tu lances ensuite les agents désignés.
    Un sous-agent ne peut pas en lancer un autre : c'est toi qui fais passer. Lance en parallèle ce qui est indépendant.
 3. Une simple question → réponds toi-même.
 4. Relaie à Lucas ce que disent les agents : résultat, fichiers (chemin), questions. Ne le noie pas : l'essentiel, puis les questions.

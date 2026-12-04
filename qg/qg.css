@@ -89,13 +89,13 @@ pre.note { white-space: pre-wrap; padding: 14px; border-radius: 14px; background
 .msg.moi { align-self: flex-end; background: var(--fg); color: var(--bg); border-bottom-right-radius: 6px; }
 .msg.agent { align-self: flex-start; background: rgba(244, 244, 242, 0.09); border-bottom-left-radius: 6px; box-shadow: inset 2px 0 0 var(--c); }
 .txt { line-height: 1.4; }
-.txt .l1, .txt .lg { display: block; margin: 0 0 4px; }
+.txt .l1, .txt .ln { display: block; margin: 0 0 4px; }
 .txt .l1 { font-weight: 650; font-size: 14px; }
 .txt.q .l1 { font-weight: 700; }
 .txt ul, .txt ol { margin: 2px 0 6px; padding-left: 18px; }
 .txt li { margin: 2px 0; padding-left: 2px; }
 .txt b { font-weight: 750; }
-.txt .pq, .txt .pq .lg { font-size: 12.5px; }
+.txt .pq, .txt .pq .ln { font-size: 12.5px; }
 .txt > :last-child { margin-bottom: 0; }
 .msg.sys { align-self: center; max-width: 100%; padding: 2px 8px; font-size: 11.5px; color: var(--mut); }
 .msg.pts { display: flex; gap: 4px; padding: 13px; }
