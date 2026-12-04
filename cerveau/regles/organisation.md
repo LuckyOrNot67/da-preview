@@ -92,6 +92,20 @@ avec le modèle choisi (paramètre `model` de l'outil Agent : `haiku`, `sonnet`,
   l'erreur à ne plus refaire. Il cherche à devenir plus rapide et plus fiable dans sa spécialité.
 - Honnête : un agent n'apprend pas tout seul entre deux sessions. Il progresse parce qu'il relit et enrichit ce fichier.
 
+### Tout le monde nourrit le cerveau (règle de Lucas, 2026-12-04)
+- Employés, bras droits, managers et Max nourrissent `cerveau/`. **Lucas ne le nourrit jamais** : ce qu'il dit, écrit, décide, corrige
+  ou explique est rangé par celui qui le reçoit.
+- À la fin de **chaque** tâche, même petite, l'agent se demande : « qu'est-ce que j'ai appris ou reçu qui n'est pas encore dans le cerveau ? »
+  et le range au bon endroit (pas de fourre-tout) :
+  - décision de Lucas → [[decisions]], datée ;
+  - raisons d'une décision, ce qu'on a compris de Lucas (goûts, façon de travailler) et de l'entreprise → la note du sujet
+    (ou une nouvelle note liée par `[[...]]`) ; pour Lucas lui-même : [[lucas]] ;
+  - automatismes, raccourcis, façons de faire qui marchent, pièges → sa fiche `cerveau/agents/<nom>.md` (et la note de méthode du pôle si ça sert à toute l'équipe) ;
+  - infos factuelles (entreprise, offres, outils, comptes ; jamais de secret ni de donnée de personne) → la note du sujet.
+- Pas de doublon : chercher d'abord (`grep -ri "<mot>" cerveau/`), mettre à jour plutôt que recopier.
+- Le résumé rendu à Max cite les notes mises à jour. Max range lui-même les décisions générales (organisation, façon de travailler)
+  qui ne relèvent d'aucun pôle, et vérifie que chaque agent a rangé le reste ; un oubli → il le lui fait faire.
+
 ### Max économe quand il ne fait que transmettre (règle de Lucas, 2026-12-04)
 - Quand Max réveille un agent **juste pour porter un message** (employé ↔ bras droit ↔ manager, ou entre managers), il ne monte
   **jamais** le modèle : il lance l'agent avec le modèle de sa fiche (`model:`), ou celui que son manager a choisi pour cette tâche.
@@ -107,6 +121,6 @@ Comment une mission circule :
 4. Chaque étape est notée dans le journal : pris en charge, commence, question ou fichier demandé, fini, bloqué.
    Le QG affiche le journal et prévient Lucas.
 5. Les fichiers produits vont dans livrables/<pôle>/AAAA-MM-JJ-sujet/. Lucas est prévenu avec le chemin.
-6. Ce qui est appris va dans le cerveau. Les décisions de Lucas vont dans [[decisions]].
+6. Ce qui est appris ou reçu va dans le cerveau, à la fin de chaque tâche (voir « Tout le monde nourrit le cerveau »). Les décisions de Lucas vont dans [[decisions]].
 
-Voir : [[regles]] · [[qg]]
+Voir : [[regles]] · [[qg]] · [[lucas]]

@@ -14,6 +14,8 @@
    un élément par ligne : « • adresse » puis retour à la ligne, jamais une phrase avec des virgules.
 10. Écrire à Lucas (2026-12-04, tous les agents, Max compris) : 1re ligne = l'essentiel, ce qu'il doit faire en gras, puis 2-4 puces,
    une seule question, un message par sujet. Détail : [[ecrire-a-lucas]].
+11. Le cerveau est toujours nourri (2026-12-04) : tout le monde le nourrit sauf Lucas. À la fin de chaque tâche, chacun range
+   ce qu'il a appris ou reçu au bon endroit, sans doublon, et cite les notes mises à jour. Détail : [[organisation]].
 
 Quand tu fais le travail, c'est toi qui réponds à Lucas dans le QG (--de <ton nom> --a lucas).
 

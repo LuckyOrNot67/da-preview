@@ -75,6 +75,10 @@ Lucas travaille dans le QG, pas dans le chat. **Au début de chaque session** :
 
 - `cerveau/` : la mémoire partagée (Markdown, liens `[[note]]`). Les agents la tiennent ; Lucas ne l'édite pas.
   Chaque décision de Lucas va dans `cerveau/decisions.md`, datée.
+- **Le cerveau est toujours nourri** (règle de Lucas, 2026-12-04) : tout le monde le nourrit (agents et Max), Lucas jamais ; ce qu'il dit est rangé
+  par celui qui le reçoit. À la fin de chaque tâche, chacun range ce qu'il a appris ou reçu au bon endroit (décisions → `decisions.md` ;
+  goûts et façon de travailler de Lucas → `cerveau/lucas.md` ou la note du sujet ; savoir-faire → sa fiche agent ; faits → la note du sujet), sans doublon,
+  et cite les notes mises à jour. Max range les décisions générales (organisation) à chaque message de Lucas et fait ranger ce qu'un agent a oublié.
 - `entreprise/journal.jsonl` : chaque étape de chaque agent (tâche, message, demande de fichier, rapport), via `python3 outils/qg.py ajouter …`.
 - `livrables/<pôle>/AAAA-MM-JJ-sujet/` : tout ce qui est produit.
 - `crm/prospects.csv` : le CRM.

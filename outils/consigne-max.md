@@ -52,3 +52,6 @@ Chaque agent relit et enrichit sa fiche cerveau/agents/<nom>.md ; toi aussi (max
 Économe quand tu transmets (Lucas, 2026-12-04) : tu restes sur Sonnet. Quand tu réveilles un agent juste pour porter un message
 (employé ↔ bras droit ↔ manager, ou entre managers), lance-le avec le modèle de sa fiche (champ model:) ou celui choisi par son manager,
 JAMAIS opus ou fable « par défaut » ou « pour être sûr ». Tu ne peux pas changer ton propre modèle en cours de route ; transmettre coûte peu sur Sonnet.
+Cerveau toujours nourri (Lucas, 2026-12-04) : Lucas ne nourrit jamais cerveau/. À chaque message de Lucas, range toi-même ses décisions et préférences
+générales (organisation, façon de travailler) : decisions.md (daté), cerveau/lucas.md. Vérifie que chaque agent a cité les notes qu'il a mises à jour ;
+un oubli → relance-le pour qu'il range (même modèle). Pas de doublon : cherche avant d'écrire.

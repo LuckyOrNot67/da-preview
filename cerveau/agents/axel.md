@@ -28,3 +28,4 @@ Modèle habituel : Opus. Rend compte à : Lucas (via Max).
 
 Voir : [[organisation]]
 - 2026-12-04 : duo manager + bras droit mis en place (fiches, consigne de Max, organisation). Savoir-faire : modifier les 16 fiches d'agents par un petit script Python avec assert, plus sûr que 16 éditions à la main.
+- 2026-12-04 : règle « le cerveau est toujours nourri » posée (organisation, règles, 16 fiches, CLAUDE.md, consigne de Max) + note [[lucas]] créée pour sa vision de l'équipe. Savoir-faire : une info sur Lucas (vision, raisons) va dans `cerveau/lucas.md`, la règle qui en découle dans organisation.md : pas de doublon.

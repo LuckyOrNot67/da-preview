@@ -13,4 +13,4 @@ les `livrables/`). Si la réponse y est, ne lui demande pas. Notes clés : [[mod
 Situation au 3 décembre 2026 : aucun client, aucun conducteur, aucun réseau social, aucun fichier source de marque.
 Deux contacts « chauds » (détails à donner par Lucas). Le nom de domaine est choisi et les adresses e-mail existent.
 
-Voir : [[identite]] · [[offre]] · [[prix]] · [[cible]] · [[regles]] · [[organisation]] · [[decisions]] · [[crm]] · [[email]] · [[site]] · [[application]] · [[qg]]
+Voir : [[identite]] · [[offre]] · [[prix]] · [[cible]] · [[regles]] · [[organisation]] · [[decisions]] · [[crm]] · [[email]] · [[site]] · [[application]] · [[qg]] · [[lucas]]

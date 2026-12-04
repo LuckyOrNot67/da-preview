@@ -24,3 +24,4 @@ Modèle habituel : Sonnet. Rend compte à : aucun (au-dessus des managers, sous 
 - Dernières tâches : X
 
 Voir : [[organisation]]
+- 2026-12-04 : à chaque message de Lucas, ranger ses décisions et préférences générales (decisions.md, cerveau/lucas.md) et vérifier que les agents ont rangé le reste (ils citent les notes mises à jour).
