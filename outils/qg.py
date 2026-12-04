@@ -595,7 +595,7 @@ def file_attente(journal=None):
     """Pile de chaque agent : ses tâches dont le dernier état est « en attente », la plus ancienne d'abord. {agent: [ligne « en attente »]}"""
     journal = lire_journal()[0] if journal is None else journal
     vues = {}
-    for x in journal:
+    for x in sorted(journal, key=lambda x: x.get("date", "")):  # par date : après une fusion GitHub, l'ordre du fichier n'est pas sûr
         if x.get("type") == "tache" and x.get("id"):
             k = (x.get("de"), x["id"])
             vues[k] = {**x, "debut": vues.get(k, {}).get("debut", x.get("date", ""))}
@@ -640,7 +640,7 @@ def confier(agent, tache_id, texte, consigne, modele=None, par="max", zone=None)
 
 def etat_tache(agent, tache_id):
     e = None
-    for x in lire_journal()[0]:
+    for x in sorted(lire_journal()[0], key=lambda x: x.get("date", "")):
         if x.get("type") == "tache" and x.get("de") == agent and x.get("id") == tache_id:
             e = x.get("etat")
     return e

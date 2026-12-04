@@ -108,3 +108,11 @@ Ce que Lucas voyait : messages qui disparaissent après rechargement, agent qui 
 - **Jamais deux agents sur les mêmes fichiers** (Lucas, 2026-12-04) : chaque tâche a un chantier (`--zone qg`, `site`, `application`, `outils`… ; par défaut tout le pôle de l'agent). Deux tâches du même chantier passent l'une après l'autre, même pour deux agents différents ; des chantiers différents avancent en même temps. Une tâche qui va ensemble ne se coupe pas en deux.
 - **Un seul Max à la fois** : ce que Lucas écrit pendant qu'il est occupé est lu à son retour, juste après. Dans le chat, un petit signe animé dit ce qu'il fait (« Max parle avec le pôle Technique », `qg.py statut "…"`), puis disparaît.
 - Limite connue : le chantier est déclaré par Max ; s'il se trompe de chantier, rien ne le rattrape. Sans chantier déclaré, le pôle entier sert de garde-fou.
+
+## Mélange de versions du 2026-12-04 (réparé par Max)
+- **Cause** : corrections faites dans le cloud en même temps que Sam sur le Mac ; la sauvegarde du Mac a gardé ses morceaux de `qg/qg.js`, `qg.css`, `index.html` et jeté les miens.
+- **Icône de nouvelle version** (voulu par Lucas) : en local, une seule règle, celle du serveur. Une fois allumée, elle reste fixe (flèches qui tournent) jusqu'au clic ; le clic demande d'abord au serveur de servir le nouveau code, puis recharge. Les brouillons de Lucas sont gardés (ajout de Sam conservé).
+- **Lancement** : `lancer.sh` rattrape GitHub avant de démarrer le programme (sinon il fallait lancer deux fois).
+- **Piles** : l'état d'une tâche se lit par date, pas par ordre du fichier (une fusion GitHub peut mélanger les lignes).
+- Tâches en attente annulées car déjà faites ici : sam-double-coche, sam-pastille-attente, malo-relance-apres-maj.
+- **À faire par la Technique** : la règle « le Mac gagne » de la sauvegarde peut encore écraser un travail fait ailleurs ; tant que c'est le cas, personne ne touche `qg/` depuis le cloud pendant qu'un agent y travaille sur le Mac.

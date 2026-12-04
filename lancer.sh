@@ -7,5 +7,7 @@
 # Fermer Visual Studio Code (ou Ctrl+C) arrête tout.
 cd "$(dirname "$0")"
 command -v claude >/dev/null || [ -x "$HOME/.local/bin/claude" ] || { echo "Claude Code n'est pas installé : curl -fsSL https://claude.ai/install.sh | bash"; exit 1; }
+# D'abord rattraper GitHub : sinon le QG démarre avec l'ancien programme et il faut le lancer deux fois (vu le 2026-12-04).
+echo "Je rattrape GitHub…"; bash outils/publier.sh "Sauvegarde du QG (Mac)" >/dev/null 2>&1 || echo "GitHub injoignable : je lance quand même."
 (sleep 4 && open "http://localhost:4400/qg/" 2>/dev/null) &
 exec python3 outils/local.py

@@ -635,7 +635,7 @@ function majSynchro(s) {
   $("#sy-local").innerHTML = `<i class="ok"></i>Local à jour · ${hhmm(s.maj_locale)}`;
   const gh = $("#sy-github"); gh.classList.toggle("tourne", !!g.en_cours); gh.classList.toggle("ko", !!g.erreur && !g.en_cours);
   gh.innerHTML = g.en_cours ? `<i class="roue"></i>GitHub · sauvegarde…` : `<i class="${g.erreur ? "ko" : "ok"}"></i>GitHub · ${g.erreur ? "à refaire" : hhmm(g.derniere)}`;
-  const mb = $("#maj-bt"); if (mb && s.qg) mb.hidden = !s.qg.prete;
+  const mb = $("#maj-bt"); if (mb && s.qg?.prete && mb.hidden) mb.hidden = false; // allumée, elle reste fixe jusqu'au clic : jamais de clignotement
   gh.title = g.erreur ? `Dernière sauvegarde impossible : ${g.erreur}. Clique pour réessayer.` : "Sauvegardé automatiquement au plus une fois par heure quand tu travailles. Clique pour sauvegarder maintenant.";
 }
 document.addEventListener("click", (e) => { if (e.target.closest("#sy-github")) fetch("/api/sauver", { method: "POST" }).then(() => infoBulle("Sauvegarde GitHub lancée.")); });
@@ -647,8 +647,10 @@ document.addEventListener("click", (e) => { if (e.target.closest("#sy-github")) 
 const VERSION0 = ETAT.version_qg ?? null, relancees = new Set(), rangees = new Set();
 window.__dbg = () => ({ v0: VERSION0, ch: AGENTS.filter((a) => a.pole === "technique" && tacheEnCours(a)).map((a) => [a.id, tacheEnCours(a).id, silence(a.id)]) });
 const chantierQG = () => AGENTS.some((a) => a.pole === "technique" && tacheEnCours(a) && !silence(a.id));
-function versionNouvelle(v) { const b = $("#maj-bt"); if (!b || !VERSION0 || !v) return; const montrer = v !== VERSION0 && !chantierQG(); if (b.hidden === montrer) b.hidden = !montrer; }
-$("#maj-bt")?.addEventListener("click", () => {
+function versionNouvelle(v) { const b = $("#maj-bt"); if (LOCAL || !b || !VERSION0 || !v) return; const montrer = v !== VERSION0 && !chantierQG(); if (b.hidden === montrer) b.hidden = !montrer; }
+$("#maj-bt")?.addEventListener("click", async (ev) => {
+  // mode local : on demande d'abord au serveur de servir le nouveau code (sinon recharger ne change rien), puis on recharge
+  if (LOCAL) { const bt = ev.currentTarget; bt.disabled = true; const r = await fetch("/api/appliquer", { method: "POST" }).catch(() => null); if (!r?.ok) { bt.disabled = false; return infoBulle("Mise à jour impossible : relance le QG (bash lancer.sh).", false); } try { sessionStorage.setItem("qg-applique", Date.now()); } catch {} }
   // Lucas a choisi de recharger : ce qu'il était en train d'écrire est gardé et revient après le rechargement
   try { const m = $("#msg"); if (m && ouvert?.obj && m.value.trim()) brouillons.set(ouvert.id, m.value); sessionStorage.setItem(CLE_BR, JSON.stringify({ max: $("#m-texte")?.value ?? "", agents: Object.fromEntries(brouillons) })); } catch {}
   location.reload();
@@ -656,11 +658,11 @@ $("#maj-bt")?.addEventListener("click", () => {
 if (brouillonMax) { const t = $("#m-texte"); if (t) { t.value = brouillonMax; t.dispatchEvent(new Event("input", { bubbles: true })); } }
 async function rafraichir() {
   try {
-    if (LOCAL) { const s = await (await fetch("/api/etat", { cache: "no-store" })).json(); majSynchro(s); const o = !!s.occupe, p = Array.isArray(s.pour) ? s.pour : []; if (o !== maxOccupe || p.join() !== maxPour.join()) { maxOccupe = o; maxPour = p; signature = ""; } }
+    if (LOCAL) { const s = await (await fetch("/api/etat", { cache: "no-store" })).json(); majSynchro(s); const o = !!s.occupe, p = Array.isArray(s.pour) ? s.pour : [], st = s.statut || ""; if (o !== maxOccupe || p.join() !== maxPour.join() || st !== maxStatut) { maxOccupe = o; maxPour = p; maxStatut = st; signature = ""; } }
     const e = await charger(); ETAT.echecs = e.echecs ?? [];
     // état des agents calculé par « construire » (occupé, dernières tâches) : suivi lui aussi, sans recharger
     for (const x of e.agents ?? []) { const a = agentDe(x.id); if (a) { a.occupe = x.occupe; a.tachesRecentes = x.tachesRecentes; } }
-    const sig = `${(e.echecs ?? []).map((f) => f.id + f.relances).join(",")}|${e.journal.length}|${e.journal.at(-1)?.date}|${e.notes.length}|${maxOccupe}|${(e.courriers ?? []).map((c) => c.id + c.etat + (c.erreur ?? "")).join(",")}|${e.aRanger ?? 0}|${(Array.isArray(e.aRangerListe) ? e.aRangerListe : []).map((x) => x.id + x.oubliee).join(",")}|${Object.values(e.cerveaux ?? {}).map((c) => c.empreinte).join("")}|${e.savoir?.total ?? ""}`;
+    const sig = `${(e.echecs ?? []).map((f) => f.id + f.relances).join(",")}|${e.journal.length}|${e.journal.at(-1)?.date}|${e.journal.filter((x) => x.a_traiter).length}/${e.journal.filter((x) => x.vu).length}|${e.notes.length}|${maxOccupe}|${(e.courriers ?? []).map((c) => c.id + c.etat + (c.erreur ?? "")).join(",")}|${e.aRanger ?? 0}|${(Array.isArray(e.aRangerListe) ? e.aRangerListe : []).map((x) => x.id + x.oubliee).join(",")}|${Object.values(e.cerveaux ?? {}).map((c) => c.empreinte).join("")}|${e.savoir?.total ?? ""}`;
     if (sig === signature) return versionNouvelle(e.version_qg); // rien de neuf : on ne touche pas à l'écran
     signature = sig; ETAT.journal = e.journal; ETAT.notes = e.notes; ETAT.plan = e.plan; ETAT.courriers = e.courriers ?? []; for (const k of ["cerveaux", "savoir", "aRangerListe", "nonRanges", "erreursSansTrace", "rangesSansTrace"]) ETAT[k] = e[k]; recalculer();
     for (const x of ETAT.journal) { const k = cleJ(x); if (!vus.has(k)) { vus.add(k); const a = agentDe(x.de); if (!a || !pourLucas(x)) continue;
@@ -702,7 +704,7 @@ const rangPile = (x) => { const p = pileDe(x.de), n = p.findIndex((t) => t.id ==
 function carteTache(x) {
   const a = agentDe(x.de), c = a?.p.couleur ?? "#A2A2A8", sn = snTache(x, true), vieille = Date.now() - quand(x) > 864e5;
   // les durées sont dans un <span data-depuis> : le minuteur les fait avancer sans attendre une nouvelle ligne du journal
-  const pill = x.etat === "bloqué" ? ["rouge", "Bloqué"] : x.etat === "annulé" ? ["", "Annulé"] : x.etat === "fait" ? ["ok", "Fait"] : sn ? ["sn", sn] : vieille ? ["sn", snTexte(x.date, true)] : ["cours", `En cours · <span data-depuis="${esc(x.debut)}">${duree(x.debut)}</span>`];
+  const pill = x.etat === "en attente" ? ["att", esc(rangPile(x))] : x.etat === "bloqué" ? ["rouge", "Bloqué"] : x.etat === "annulé" ? ["", "Annulé"] : x.etat === "fait" ? ["ok", "Fait"] : sn ? ["sn", sn] : vieille ? ["sn", snTexte(x.date, true)] : ["cours", `En cours · <span data-depuis="${esc(x.debut)}">${duree(x.debut)}</span>`];
   return `<button type="button" class="tl" data-act="conv" data-id="${esc(x.de)}" style="--c:${c}"><span class="tl-h"><i class="av">${esc((a?.nom ?? x.de)[0])}</i><b>${esc(a?.nom ?? x.de)}</b><small>${esc(a?.p.nom ?? "")}</small><time>${esc(jourHeure(x.date))}</time></span><span class="tl-t">${esc(x.texte)}</span><span class="tl-b"><em class="pill ${pill[0]}">${pill[1]}</em>${repris(x) ? `<em class="pill">repris</em>` : ""}${x.fichier ? `<small>Fichier prêt</small>` : ""}</span></button>`;
 }
 // Tâches : une seule colonne fine, une ligne par tâche (agent + pôle, texte, statut, heure)

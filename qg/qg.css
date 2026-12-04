@@ -575,3 +575,7 @@ body.barre-cachee .mission { opacity: 0; visibility: hidden; pointer-events: non
   /* téléphone : le bouton Ville est sous le panneau ; on le cache pour qu'il ne se devine pas à travers */
   body.panneau-ouvert .poles { opacity: 0; pointer-events: none; }
 }
+/* accusé sous les messages de Lucas : heure · Envoyé ✓ / Transmis ✓✓ / Vu ✓✓ (bleu), comme WhatsApp */
+.msg time.accuse { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 4px; font-size: 11px; font-weight: 600; opacity: 1; color: rgba(11, 11, 12, 0.55); }
+.accuse svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.msg time.accuse.vu { color: #0A6CDB; }
