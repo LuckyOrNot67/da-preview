@@ -12,7 +12,7 @@ import { EffectComposer } from "./vendor/postprocessing/EffectComposer.js";
 import { RenderPass } from "./vendor/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "./vendor/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "./vendor/postprocessing/OutputPass.js";
-import { construire } from "./ville.js";
+import { construire } from "./ville.js?v=20261204f";
 import { personnage } from "./perso.js";
 import { PLAN, LIBRES, CAFE, CATEGORIES } from "./donnees.js";
 
@@ -123,9 +123,12 @@ const { noyau, cage } = ville.cerveau;
 const cafe = POLES.find((p) => p.cafe).lot, pris = new Set();
 const pos = (L, x, z, y = 0.22) => L.centre.clone().add(new THREE.Vector3(x, y, z));
 const dedans = (L, s) => [pos(L, s.x + 0.9, s.z), pos(L, s.x + 0.9, L.viaZ), pos(L, 0, L.viaZ), pos(L, 0, 5.7)];
+// places fixes : manager d'abord, puis le bras droit, puis les employés (dans l'ordre des fiches)
+const rang = (a) => (a.manager ? 0 : a.brasDroit || /^bras droit/i.test(a.titre ?? "") ? 1 : 2);
+const ORDRE = new Map(); for (const p of new Set(AGENTS.map((a) => a.pole))) AGENTS.filter((a) => a.pole === p).map((a, k) => [a, k]).sort((x, y) => rang(x[0]) - rang(y[0]) || x[1] - y[1]).forEach(([a], k) => ORDRE.set(a, k));
 AGENTS.forEach((a, i) => {
-  const p = POLES.find((x) => x.id === a.pole), n = AGENTS.filter((x, k) => x.pole === a.pole && k < i).length;
-  Object.assign(a, { p, chezLui: { L: p.lot, s: p.lot.spots[n] ?? p.lot.spots[0] }, phase: Math.random() * 6, chemin: [], etat: "travaille", minuteur: 4 + Math.random() * 18, traverse: false });
+  const p = POLES.find((x) => x.id === a.pole), n = ORDRE.get(a);
+  Object.assign(a, { p, chezLui: { L: p.lot, s: p.lot.spots[n] ?? p.lot.spots.at(-1) }, phase: Math.random() * 6, chemin: [], etat: "travaille", minuteur: 4 + Math.random() * 18, traverse: false });
   a.ici = a.chezLui; pris.add(a.ici.s); a.obj = personnage(i, p.couleur); a.obj.position.copy(pos(a.ici.L, a.ici.s.x, a.ici.s.z)); a.obj.rotation.y = a.ici.s.rot;
   const et = etiquette([a.nom], "#F4F4F2", 0.34, "#0B0B0D", "rgba(0,0,0,.15)"); et.position.y = 2.15; a.obj.add(et);
   a.parole = bulleParole("Je vais au bureau et je travaille"); a.parole.position.y = 2.4; a.parole.visible = false; a.obj.add(a.parole);

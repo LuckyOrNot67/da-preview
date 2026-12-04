@@ -16,6 +16,15 @@ export function poste(g, x, z, ctx, accent, double) {
   chaise(g, x, z + 0.72, Math.PI);
   return { x, z: z + 0.7, rot: Math.PI, mode: "tape" };
 }
+/** n bureaux rangés en grille, sans jamais se marcher dessus : ordre de remplissage = ligne par ligne depuis le coin haut-gauche (manager, bras droit, puis employés).
+ *  r = zone { x0, x1, z0, z1, cols } ; au besoin on ajoute des colonnes puis on resserre les lignes. Renvoie les places et l'emprise (pour le tapis). */
+export function bureaux(g, n, ctx, accent, double, r) {
+  n = Math.max(1, n); const larg = 2.0, prof = 2.0, colsMax = Math.max(r.cols, Math.floor((r.x1 - r.x0) / larg) + 1), rowsMax = Math.floor((r.z1 - r.z0) / prof) + 1;
+  let cols = r.cols; while (cols < colsMax && Math.ceil(n / cols) > rowsMax) cols++;
+  const rows = Math.ceil(n / cols), dx = cols > 1 ? Math.min(r.dx ?? 3.1, (r.x1 - r.x0) / (cols - 1)) : 0, dz = rows > 1 ? Math.max(1.8, Math.min(r.dz ?? 3.1, (r.z1 - r.z0) / (rows - 1))) : 0, spots = [];
+  for (let i = 0; i < n; i++) spots.push(poste(g, r.x0 + (i % cols) * dx, r.z0 + Math.floor(i / cols) * dz, ctx, accent, double));
+  const c = Math.min(n, cols); return { spots, cx: r.x0 + ((c - 1) * dx) / 2, cz: r.z0 + ((rows - 1) * dz) / 2 + 0.5, w: (c - 1) * dx + 3.2, d: (rows - 1) * dz + 3.2, rows };
+}
 export function plante(g, x, z, h = 1.2) { g.add(cyl(0.2, 0.15, 0.36, M(BLANC), x, 0.18, z, 12)); for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.283 + alea(), f = cone(0.09, h * (0.6 + alea() * 0.4), plat(i % 2 ? "#2F5A44" : "#3C6E55"), x + Math.sin(a) * 0.1, 0.36 + h * 0.35, z + Math.cos(a) * 0.1, 5); f.rotation.set(Math.cos(a) * 0.35, 0, -Math.sin(a) * 0.35); g.add(f); } }
 export function canape(g, x, z, rot, w = 2.2, c = ANTHRA) { const k = new THREE.Group(); k.add(boite(w, 0.3, 0.85, M(c), 0, 0.27, 0), boite(w, 0.5, 0.2, M(c), 0, 0.6, -0.33), boite(0.2, 0.42, 0.85, M(c), -w / 2 + 0.1, 0.5, 0), boite(0.2, 0.42, 0.85, M(c), w / 2 - 0.1, 0.5, 0), boite(w - 0.5, 0.12, 0.6, M(sombre(c, -0.2) === c ? c : "#3A3A44"), 0, 0.46, 0.06), boite(0.4, 0.3, 0.12, M(BLANC), -w / 4, 0.62, -0.18)); return poser(g, k, x, 0, z, rot); }
 export const tableBasse = (g, x, z, r = 0.45) => g.add(cyl(r, r, 0.04, M(BLANC), x, 0.4, z, 20), cyl(0.04, 0.04, 0.38, M(ANTHRA), x, 0.2, z, 8), cyl(r * 0.6, r * 0.6, 0.02, M(ANTHRA), x, 0.01, z, 14), boite(0.24, 0.02, 0.17, M(GRIS), x + 0.1, 0.43, z));
@@ -86,10 +95,10 @@ function coque(L, accent, nom, ctx, o = {}) {
 }
 
 // ---------- Les pôles ----------
-export function batirProspection(L, p, ctx, sous) {
+export function batirProspection(L, p, ctx, sous, nb = 6) {
   const g = coque(L, p.couleur, p.nom, ctx, { sous }), a = p.couleur;
-  for (const z of [-3.6, -0.5]) for (const x of [-6.7, -3.7, -0.7]) L.spots.push(poste(g, x, z, ctx, a));
-  tapis(g, -3.7, -1.6, 8.6, 5.4, "#17171B");
+  const bu = bureaux(g, nb, ctx, a, false, { x0: -6.7, x1: 0.8, z0: nb > 6 ? -4.3 : -3.6, z1: 1.9, cols: 3, dx: 3, dz: 3.1 }); L.spots.push(...bu.spots);
+  tapis(g, Math.max(bu.cx, -3.7), bu.cz - 0.5, Math.max(8.6, bu.w), Math.max(5.4, bu.d), "#17171B");
   tableau(g, -5.6, -6.68, 0, 3.4, 1.5, ctx.kanban, 1.75); tableau(g, -1.3, -6.68, 0, 2.2, 1.5, ctx.carte, 1.75); ecranMural(g, 1.6, -6.66, 0, 1.6, 0.9, ctx.ecrans[2], 1.9);
   toilettes(g, 5.2, -6.7, ctx); kitchenette(g, 3.4, -6.35, 0, a);
   L.pause.push(...salleReunion(g, 5.6, -1.4, 4.6, 3.2, ctx, a, 4));
@@ -97,10 +106,10 @@ export function batirProspection(L, p, ctx, sous) {
   g.add(boite(0.5, 1.0, 0.5, M("#D9D9D6"), 2.4, 0.72, 1.6), boite(0.44, 0.1, 0.4, M(ANTHRA), 2.4, 1.27, 1.6), boite(0.3, 0.01, 0.2, M(BLANC), 2.4, 1.33, 1.75)); // imprimante
   g.add(boite(0.1, 0.34, 0.1, M("#C8362E"), 8.3, 1.2, 4.4), cyl(0.16, 0.16, 0.03, M(BLANC), -8.38, 2.6, 0.5, 20).rotateZ(Math.PI / 2)); // extincteur, horloge
 }
-export function batirIdentite(L, p, ctx, sous) {
+export function batirIdentite(L, p, ctx, sous, nb = 4) {
   const g = coque(L, p.couleur, p.nom, ctx, { sous, sol: ctx.beton }), a = p.couleur;
-  for (const z of [-3.4, -0.3]) for (const x of [-6.6, -3.4]) L.spots.push(poste(g, x, z, ctx, a, true));
-  tapis(g, -5, -1.5, 6.6, 5.6, "#17171B");
+  const bu = bureaux(g, nb, ctx, a, true, { x0: -6.6, x1: 0.2, z0: nb > 4 ? -4.1 : -3.4, z1: 1.9, cols: 2, dx: 3.2, dz: 3.1 }); L.spots.push(...bu.spots);
+  tapis(g, Math.max(bu.cx, -5), bu.cz - 0.5, Math.max(6.6, bu.w), Math.max(5.6, bu.d), "#17171B");
   ecranMural(g, -5.0, -6.66, 0, 4.2, 1.3, ctx.logo, 1.9); // grand écran : le logo
   ["#0B0B0D", "#F4F4F2", "#A2A2A8"].forEach((c, i) => g.add(boite(0.5, 0.5, 0.03, M(c), -7.6 + i * 0.6, 0.85, -6.68), boite(0.54, 0.54, 0.02, M("#55555C"), -7.6 + i * 0.6, 0.85, -6.69)));
   ctx.photos.slice(0, 4).forEach((t, i) => t && tableau(g, -1.6 + (i % 2) * 1.5, -6.68, 0, 1.3, 0.85, t, 2.25 - Math.floor(i / 2) * 1.0)); // mur d'inspiration : les visuels du site
@@ -118,7 +127,7 @@ export function batirIdentite(L, p, ctx, sous) {
   canape(g, 2.9, 2.2, Math.PI, 2.2, "#2B2B33"); tableBasse(g, 2.9, 1.2); plante(g, 0.9, 2.3, 1.5); plante(g, -8, 2.5, 1.2); etagere(g, -8.2, -1.6, Math.PI / 2, 2.4, 2);
   L.pause.push({ x: 2.6, z: 2.05, rot: Math.PI, mode: "assis" });
 }
-export function batirDirection(L, p, ctx, sous) {
+export function batirDirection(L, p, ctx, sous, nb = 1) {
   const g = coque(L, p.couleur, p.nom, ctx, { sous, sansFond: true, lampes: [[-5.5, -1.6], [5.5, -1.6], [-5.5, 1.8], [0, 1.8], [5.5, 1.8]] });
   // la tour : façade vitrée, fenêtres allumées, logo au sommet
   const tour = new THREE.Mesh(new THREE.BoxGeometry(7.4, 17, 3.6), [M(ANTHRA), M(ANTHRA), M(NOIR), M(NOIR), new THREE.MeshStandardMaterial({ map: ctx.fenetres, emissiveMap: ctx.fenetres, emissive: "#FFFFFF", emissiveIntensity: 0.4, roughness: 0.3 }), M(ANTHRA)]); tour.position.set(0, 8.7, -5.1); tour.castShadow = tour.receiveShadow = true; g.add(tour);
@@ -127,11 +136,12 @@ export function batirDirection(L, p, ctx, sous) {
   // accueil
   g.add(boite(3.4, 1.05, 0.7, M(NOIR), 0, 0.75, 0.2), boite(3.5, 0.05, 0.8, M(BLANC), 0, 1.3, 0.2), boite(3.2, 0.06, 0.02, lum(BLANC, 0.5), 0, 0.5, 0.56)); chaise(g, 0, -0.5, 0);
   // bureau de direction
-  L.spots.push(poste(g, -5.6, -2.2, ctx, GRIS, true)); tapis(g, -5.6, -1.6, 4, 3.4, "#17171B"); etagere(g, -8.2, -2, Math.PI / 2, 2.6, 2); ecranMural(g, -6.3, -6.66, 0, 2.6, 1.3, ctx.ecrans[3], 1.9);
+  const bu = bureaux(g, nb, ctx, nb > 1 ? p.couleur : GRIS, true, nb > 1 ? { x0: -7.2, x1: -1.4, z0: -2.4, z1: 1.8, cols: 3, dx: 2.9, dz: 2.6 } : { x0: -5.6, x1: -5.6, z0: -2.2, z1: -2.2, cols: 1 }); L.spots.push(...bu.spots);
+  tapis(g, nb > 1 ? bu.cx : -5.6, nb > 1 ? bu.cz - 0.5 : -1.6, nb > 1 ? bu.w + 0.6 : 4, nb > 1 ? bu.d + 0.4 : 3.4, "#17171B"); etagere(g, -8.2, -2, Math.PI / 2, 2.6, 2); ecranMural(g, -6.3, -6.66, 0, 2.6, 1.3, ctx.ecrans[3], 1.9);
   // salle du conseil
   L.pause.push(...salleReunion(g, 5.3, -2.3, 5.4, 3.6, ctx, "#8A8A90", 6));
   toilettes(g, 5.2, -6.7, ctx);
-  canape(g, -5.4, 2.3, Math.PI, 2.6); tableBasse(g, -5.4, 1.25); plante(g, -7.8, 2.4, 1.6); plante(g, 7.8, 2.4, 1.6); plante(g, 2.4, 0.4, 1.1);
+  if (bu.rows < 3) { canape(g, -5.4, 2.3, Math.PI, 2.6); tableBasse(g, -5.4, 1.25); } plante(g, -7.8, 2.4, 1.6); plante(g, 7.8, 2.4, 1.6); plante(g, 2.4, 0.4, 1.1);
   for (const s of [-1, 1]) { g.add(cyl(0.04, 0.05, 5.5, M(GRIS), s * 2.4, 2.9, 6.9, 8)); const d = image(ctx.logo, 1.5, 0.5); d.material.side = THREE.DoubleSide; d.position.set(s * 2.4 + 0.8, 5.2, 6.9); g.add(d); }
 }
 export function batirCafe(L, p, ctx, sous) {

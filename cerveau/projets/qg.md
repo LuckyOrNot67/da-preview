@@ -28,4 +28,12 @@ Règle de Lucas (2026-12-03), appliquée dans la ville 3D (`qg/qg.js`) :
 - Le nom de famille seul n'est pas masqué automatiquement (on ne peut pas l'écrire dans le code public) : les agents ne le recopient jamais.
 - 2026-12-03 : l'adresse nominative de Lucas et son nom ont été retirés du journal ; ils restent dans l'ancien historique git (question posée à Lucas).
 
+## Bureaux des agents (vérifié par Axel, 2026-12-04)
+
+- `qg.py construire` prend toutes les fiches `.claude/agents/*.md` : un nouvel agent (ex. un bras droit) apparaît tout seul dans le QG.
+- Chaque bâtiment a un nombre fixe de postes : Identité 4, Prospection 6, Suivi commercial 6, Technique 1 (il réutilise le bâtiment de la Direction).
+  Les agents prennent les postes dans l'ordre alphabétique ; s'il n'y a plus de poste, l'agent s'assoit au poste n°1 (sur un collègue).
+- État au 2026-12-04, avec les bras droits : Technique = 4 agents sur 1 seul poste ; Identité = 5 agents pour 4 postes (Zoé sur le poste d'Iris).
+  Prospection et Suivi : OK. À corriger par Sam (confié via Max) : un poste par agent dans chaque bâtiment.
+
 Voir : [[organisation]]
