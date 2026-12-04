@@ -1,0 +1,281 @@
+{
+ "ordinateur": [
+  {
+   "ok": true,
+   "scenario": "un seul fond partout",
+   "detail": "[['.barre', 'rgba(12, 12, 15, 0.965)', 'blur(14px)'], ['.ville-bt', 'rgba(12, 12, 15, 0.965)', 'blur(14px)'], ['.ville-menu', 'rgba(12, 12, 15, 0.965)', 'blur(14px)'], ['.mission', 'rgba(12, 12, 15, 0.965)', 'blur(14px)'], ['#panneau', 'rgba(12, 12, 15, 0.965)', 'none'], ['.notif', 'rgba(12, 12, 15,"
+  },
+  {
+   "ok": true,
+   "scenario": "flou : en-tête, Ville, barre du bas seulement",
+   "detail": "[['.barre', 'rgba(12, 12, 15, 0.965)', 'blur(14px)'], ['.ville-bt', 'rgba(12, 12, 15, 0.965)', 'blur(14px)'], ['.ville-menu', 'rgba(12, 12, 15, 0.965)', 'blur(14px)'], ['.mission', 'rgba(12, 12, 15, 0.965)', 'blur(14px)'], ['#panneau', 'rgba(12, 12, 15, 0.965)', 'none'], ['.notif', 'rgba(12, 12, 15,"
+  },
+  {
+   "ok": true,
+   "scenario": "plan : titre + croix communs",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "plan : pas de débordement horizontal",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "taches : titre + croix communs",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "taches : pas de débordement horizontal",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "cerveau : titre + croix communs",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "cerveau : pas de débordement horizontal",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "messages : titre + croix communs",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "messages : pas de débordement horizontal",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "emails : titre + croix communs",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "emails : pas de débordement horizontal",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "e-mails : la saisie du refus est gardée après rafraîchissement",
+   "detail": "tours 6->11"
+  },
+  {
+   "ok": true,
+   "scenario": "messages : texte en cours gardé après rafraîchissement",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "messages : de nouveaux messages sont bien arrivés pendant la saisie",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "messages : glisser un message ouvre la réponse",
+   "detail": "True"
+  },
+  {
+   "ok": true,
+   "scenario": "messages : déposer un fichier l'ajoute à la zone d'écriture",
+   "detail": "[True, 1]"
+  },
+  {
+   "ok": true,
+   "scenario": "profil : même taille que Messages",
+   "detail": "[526, 84, 900, 802] / [526, 84, 900, 802]"
+  },
+  {
+   "ok": true,
+   "scenario": "profil : portrait rond du personnage",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "profil : nom, rôle, pôle, statut, à propos, tâches, forces, cerveau",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "profil : la taille ne bouge pas entre Profil et Cerveau",
+   "detail": "[526, 84, 900, 802] / [526, 84, 900, 802]"
+  },
+  {
+   "ok": true,
+   "scenario": "profil : note du cerveau lue en entier",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "profil : pas de débordement horizontal",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "profil : la croix ramène à la conversation, brouillon intact",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "carte : conversation en panneau étroit",
+   "detail": "[1046, 84, 380, 802]"
+  },
+  {
+   "ok": true,
+   "scenario": "carte : profil même taille que Messages",
+   "detail": "[526, 84, 900, 802]"
+  },
+  {
+   "ok": true,
+   "scenario": "carte : la croix du profil ramène à la conversation",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "aucune erreur dans la console",
+   "detail": ""
+  }
+ ],
+ "telephone": [
+  {
+   "ok": true,
+   "scenario": "un seul fond partout",
+   "detail": "[['.barre', 'rgba(12, 12, 15, 0.965)', 'blur(14px)'], ['.ville-bt', 'rgba(12, 12, 15, 0.965)', 'blur(14px)'], ['.ville-menu', 'rgba(12, 12, 15, 0.965)', 'blur(14px)'], ['.mission', 'rgba(12, 12, 15, 0.965)', 'blur(14px)'], ['#panneau', 'rgba(12, 12, 15, 0.965)', 'none'], ['.notif', 'rgba(12, 12, 15,"
+  },
+  {
+   "ok": true,
+   "scenario": "flou : en-tête, Ville, barre du bas seulement",
+   "detail": "[['.barre', 'rgba(12, 12, 15, 0.965)', 'blur(14px)'], ['.ville-bt', 'rgba(12, 12, 15, 0.965)', 'blur(14px)'], ['.ville-menu', 'rgba(12, 12, 15, 0.965)', 'blur(14px)'], ['.mission', 'rgba(12, 12, 15, 0.965)', 'blur(14px)'], ['#panneau', 'rgba(12, 12, 15, 0.965)', 'none'], ['.notif', 'rgba(12, 12, 15,"
+  },
+  {
+   "ok": true,
+   "scenario": "plan : titre + croix communs",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "plan : pas de débordement horizontal",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "taches : titre + croix communs",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "taches : pas de débordement horizontal",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "cerveau : titre + croix communs",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "cerveau : pas de débordement horizontal",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "messages : titre + croix communs",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "messages : pas de débordement horizontal",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "emails : titre + croix communs",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "emails : pas de débordement horizontal",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "e-mails : la saisie du refus est gardée après rafraîchissement",
+   "detail": "tours 25->29"
+  },
+  {
+   "ok": true,
+   "scenario": "messages : texte en cours gardé après rafraîchissement",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "messages : de nouveaux messages sont bien arrivés pendant la saisie",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "messages : glisser un message ouvre la réponse",
+   "detail": "True"
+  },
+  {
+   "ok": true,
+   "scenario": "messages : déposer un fichier l'ajoute à la zone d'écriture",
+   "detail": "[True, 1]"
+  },
+  {
+   "ok": true,
+   "scenario": "profil : même taille que Messages",
+   "detail": "[8, 76, 374, 684] / [8, 76, 374, 684]"
+  },
+  {
+   "ok": true,
+   "scenario": "profil : portrait rond du personnage",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "profil : nom, rôle, pôle, statut, à propos, tâches, forces, cerveau",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "profil : la taille ne bouge pas entre Profil et Cerveau",
+   "detail": "[8, 76, 374, 684] / [8, 76, 374, 684]"
+  },
+  {
+   "ok": true,
+   "scenario": "profil : note du cerveau lue en entier",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "profil : pas de débordement horizontal",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "profil : la croix ramène à la conversation, brouillon intact",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "carte : profil même taille que Messages",
+   "detail": "[8, 76, 374, 684]"
+  },
+  {
+   "ok": true,
+   "scenario": "carte : la croix du profil ramène à la conversation",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "scenario": "aucune erreur dans la console",
+   "detail": ""
+  }
+ ]
+}

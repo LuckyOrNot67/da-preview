@@ -1,21 +1,12 @@
 {
   "ordinateur": {
-    "erreurs_console": [
-      "[test] clic « Plan » impossible : Page.wait_for_selector: Timeout 8000ms exceeded.",
-      "[test] clic « Tâches » impossible : Page.wait_for_selector: Timeout 8000ms exceeded.",
-      "[test] clic « Cerveau » impossible : Page.wait_for_selector: Timeout 8000ms exceeded.",
-      "[test] clic « Messages » impossible : Page.wait_for_selector: Timeout 8000ms exceeded.",
-      "[test] clic « E-mails » impossible : Page.wait_for_selector: Timeout 8000ms exceeded.",
-      "[test] menu Ville : Locator.wait_for: Timeout 8000ms exceeded."
-    ],
-    "requetes_en_echec": [
-      "http://127.0.0.1:57053/qg/batiments.js?v=20261204f : net::ERR_CONNECTION_RESET"
-    ],
+    "erreurs_console": [],
+    "requetes_en_echec": [],
     "scenarios": [
       {
         "scenario": "profil : s'ouvre",
-        "ok": false,
-        "detail": "Page.wait_for_function: Timeout 8000ms exceeded."
+        "ok": true,
+        "detail": "erreurs de page : "
       },
       {
         "scenario": "modèles écrits en clair (« Opus 5.5 », pas « claude-… »)",
@@ -24,31 +15,21 @@
       },
       {
         "scenario": "Messages → Sam → Profil",
-        "ok": false,
-        "detail": "bloqué à l'étape « ligne « Sam » dans la liste » : Locator.wait_for: Timeout 8000ms exceeded."
+        "ok": true,
+        "detail": "erreurs de page : "
       }
     ],
     "toast": 0,
     "canvas": 1
   },
   "telephone": {
-    "erreurs_console": [
-      "[test] clic « Plan » impossible : Page.wait_for_selector: Timeout 8000ms exceeded.",
-      "[test] clic « Tâches » impossible : Page.wait_for_selector: Timeout 8000ms exceeded.",
-      "[test] clic « Cerveau » impossible : Page.wait_for_selector: Timeout 8000ms exceeded.",
-      "[test] clic « Messages » impossible : Page.wait_for_selector: Timeout 8000ms exceeded.",
-      "[test] clic « E-mails » impossible : Page.wait_for_selector: Timeout 8000ms exceeded.",
-      "[test] menu Ville : Locator.wait_for: Timeout 8000ms exceeded."
-    ],
-    "requetes_en_echec": [
-      "http://127.0.0.1:57053/qg/ville.js?v=20261204f : net::ERR_CONNECTION_RESET",
-      "http://127.0.0.1:57053/qg/donnees.js : net::ERR_CONNECTION_RESET"
-    ],
+    "erreurs_console": [],
+    "requetes_en_echec": [],
     "scenarios": [
       {
         "scenario": "profil : s'ouvre",
-        "ok": false,
-        "detail": "Page.wait_for_function: Timeout 8000ms exceeded."
+        "ok": true,
+        "detail": "erreurs de page : "
       },
       {
         "scenario": "modèles écrits en clair (« Opus 5.5 », pas « claude-… »)",
@@ -57,8 +38,8 @@
       },
       {
         "scenario": "Messages → Sam → Profil",
-        "ok": false,
-        "detail": "bloqué à l'étape « ligne « Sam » dans la liste » : Locator.wait_for: Timeout 8000ms exceeded."
+        "ok": true,
+        "detail": "erreurs de page : "
       }
     ],
     "toast": 0,

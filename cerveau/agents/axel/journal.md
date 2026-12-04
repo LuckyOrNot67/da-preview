@@ -11,3 +11,4 @@ Mon cerveau : [[axel/moi|moi]] · [[axel/facons|façons]] · [[axel/erreurs|erre
 - 2026-12-04 : avis de duo « bureau en 3 temps » (points 1-3 affichage QG pour Sam, 4-5 consignes pour Malo ; Léo relit).
 ## Journal
 ## À trier
+- 2026-12-04 : avis duo DA globale du QG (en-tête + 5 panneaux + profil) : Sam en Fable (demande de Lucas, chantier transversal), Léo relit et teste ; photo = portrait 3D existant, pas d'appel Identité bloquant.

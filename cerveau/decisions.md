@@ -67,6 +67,8 @@ avec son en-tête `tags: decisions, archive`), puis ajoute, change ou retire sa 
 - Un seul endroit de travail à la fois : le Mac (mode local) ou le cloud, jamais les deux en même temps (12-04). [[qg]]
 - Site sur GitHub Pages pour l'instant (Cloudflare peut-être plus tard) ; Hostinger = domaine adsmove.be + e-mails seulement (12-03). [[site]]
 
+- QG : une seule direction artistique : en-tête et tous les panneaux avec le même fond, plus opaque ; mêmes règles (défilement fin, séparations) ; profil d'agent = vraie page de profil, même taille que Messages, cerveau compris (12-04). [[decisions-2026-12]]
+
 ## E-mail
 - Boîte principale = l'adresse nominative de Lucas chez Hostinger (format prénom.nom recommandé, à confirmer) ; pas de global@ (12-03). [[email]]
 - Alias proposés (info@ d'abord, puis info-conducteur@, pub@, factures@, prospection@) : à tester ; un e-mail reçu sur un alias reçoit sa réponse depuis cet alias ; tout arrive dans Gmail (12-03). [[email]]

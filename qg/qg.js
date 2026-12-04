@@ -13,7 +13,7 @@ import { RenderPass } from "./vendor/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "./vendor/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "./vendor/postprocessing/OutputPass.js";
 import { construire } from "./ville.js?v=20261204f";
-import { personnage } from "./perso.js";
+import { personnage } from "./perso.js?v=20261205c";
 import { PLAN, LIBRES, CAFE, CATEGORIES } from "./donnees.js";
 
 try { await Promise.all([document.fonts.load("800 54px 'Inter Tight'"), document.fonts.load("500 34px Inter")]); } catch {}
@@ -254,6 +254,7 @@ function lieu(a) {
 // ---------- Interface ----------
 let vue = "bureau", ouvert = null, vueA = "profil";
 let retourA = null; // d'où on vient quand on ouvre un profil : "carte", "messages:<id>" ou "conv:<id>" (la croix y ramène)
+const brouillons = new Map(); // ce que Lucas a commencé à écrire à un agent (id → texte) : gardé quand il passe par le profil ou un autre panneau, effacé à l'envoi
 let citation = null; // message auquel Lucas est en train de répondre : { a: agent, date, texte }
 const mailsLocaux = new Map(); // décisions sur les e-mails pas encore appliquées par Max (QG en ligne)
 const P = $("#panneau");
@@ -263,13 +264,15 @@ const jourLabel = (d) => (meme(d, Date.now()) ? "Aujourd'hui" : meme(d, Date.now
 /** durée écoulée en mots : « 12 min », « 3 h », « 2 j » */
 const duree = (d) => { const m = Math.max(0, Math.round((Date.now() - new Date(d)) / 60000)); return m < 1 ? "un instant" : m < 60 ? `${m} min` : m < 2880 ? `${Math.round(m / 60)} h` : `${Math.round(m / 1440)} j`; };
 const jourHeure = (d) => { const x = new Date(d), auj = new Date().toDateString() === x.toDateString(); return auj ? heure(x) : x.toLocaleDateString("fr-BE", { day: "numeric", month: "short" }) + " " + heure(x); };
-const tete = (eye) => `<div class="p-haut"><p class="eye">${eye}</p><button type="button" class="fermer" data-act="fermer" aria-label="Fermer">×</button></div>`;
+/** l'en-tête commun à tous les panneaux : titre, précision facultative, croix (voir la référence de style en tête de qg.css) */
+const tete = (titre, sous = "", act = "fermer") => `<div class="p-haut"><h2>${titre}</h2>${sous ? `<span class="fine">${sous}</span>` : ""}<button type="button" class="fermer" data-act="${act}" aria-label="Fermer">×</button></div>`;
 const agentDe = (id) => AGENTS.find((a) => a.id === id);
 const lien = (f) => (f ? `<a class="fichier" href="https://github.com/LuckyOrNot67/da-preview/blob/main/${encodeURI(f)}" target="_blank" rel="noopener">${esc(f.split("/").pop())}</a>` : "");
 let discret = false; // mise à jour silencieuse : pas d'animation d'ouverture
+/** affiche le panneau. conv : une conversation ; vaste : panneau « large » (Messages, Profil, Cerveau, Plan, Tâches, E-mails), sinon étroit */
 function ouvrir(html, conv, vaste) {
   const sc = new Map([...P.querySelectorAll("[data-sc]")].map((x) => [x.dataset.sc, x.scrollTop])); // défilements internes gardés quand le même bloc revient
-  P.classList.toggle("conv", !!conv); P.classList.toggle("msgs", !!conv && vue === "messages"); P.classList.toggle("vaste", vaste === true); P.classList.toggle("fin", vaste === "fin"); P.innerHTML = html; P.hidden = false;
+  P.classList.toggle("conv", !!conv); P.classList.toggle("large", !!vaste || (!!conv && vue === "messages")); P.innerHTML = html; P.hidden = false;
   for (const x of P.querySelectorAll("[data-sc]")) if (sc.has(x.dataset.sc)) x.scrollTop = sc.get(x.dataset.sc); if (discret) return; P.style.animation = "none"; void P.offsetWidth; P.style.animation = ""; }
 function fermer() { P.hidden = true; P.classList.remove("conv"); ouvert = null; retourA = null; if (vue !== "bureau") onglet("bureau", true); }
 // Barre du milieu (message à Max) : un seul point central, qui voit tous les chemins d'ouverture et de fermeture du panneau
@@ -328,7 +331,7 @@ function rafraichirVue() {
   const haut = P.scrollTop;
   discret = true; try { rafraichirVue0(); } finally { discret = false; }
   P.scrollTop = haut; P.querySelectorAll("form.repondre").forEach(peindrePj);
-  for (const x of saisies) { const i = [...P.querySelectorAll("textarea[name=r], #msg")].find((j) => cle(j) === x.k); if (!i) continue; i.value = x.v; i.dispatchEvent(new Event("input", { bubbles: true })); if (x.f) { i.focus({ preventScroll: true }); try { i.setSelectionRange(x.d, x.d); } catch {} } }
+  for (const x of saisies) { const i = [...P.querySelectorAll("textarea[name=r], #msg")].find((j) => cle(j) === x.k); if (!i) continue; const fr = i.closest("form.refus"); if (fr) fr.hidden = false; i.value = x.v; i.dispatchEvent(new Event("input", { bubbles: true })); if (x.f) { i.focus({ preventScroll: true }); try { i.setSelectionRange(x.d, x.d); } catch {} } }
 }
 function rafraichirVue0() {
   if (ouvert?.obj && vueA === "conv" && !P.hidden && $("#fil")) { const f = $("#fil"), bas = f.scrollHeight - f.scrollTop - f.clientHeight < 40; f.innerHTML = filHtml(ouvert); if (bas) f.scrollTop = f.scrollHeight; }
@@ -437,7 +440,7 @@ function panneauPlan() {
   const chips = [["afaire", `À faire · ${nT}`], ["fait", `Fait · ${nF}`], ["tout", "Tout"]].map(([id, n]) => `<button type="button" class="${id === filtreEt ? "on" : ""}" data-act="filtre-etape" data-f="${id}">${n}</button>`).join("");
   const haut = A.n ? `<div class="pl-atoi"><p class="atoi-t"><em class="pastille">${A.n}</em><b>À toi maintenant</b></p>${A.q.map((q) => carteQuestion(q, true)).join("")}${A.m.length ? `<div class="etapes">${A.m.map((e) => etapeHtml(ph, e)).join("")}</div>` : ""}</div>` : `<div class="zone-ok">Rien à faire de ton côté dans cette phase.</div>`;
   const vide = filtreEt === "fait" ? "Rien de fini dans cette phase pour l'instant." : A.m.length && filtreEt === "afaire" ? "Le reste est fait ou n'attend que toi (plus haut)." : "Tout est fait dans cette phase.";
-  ouvrir(`${tete("Plan de suivi")}<div class="v-haut"><h2>Plan</h2><span class="fine">${fait}/${tot} étapes · ${pc(fait, tot)} %${nTout ? ` · ${nTout} à toi` : " · rien à faire de ton côté"}</span></div>
+  ouvrir(`${tete("Plan", `${fait}/${tot} étapes · ${pc(fait, tot)} %${nTout ? ` · ${nTout} à toi` : " · rien à faire de ton côté"}`)}
     <div class="pl-cols"><nav class="pl-nav" aria-label="Phases">${nav}</nav>
     <section class="pl-bloc" style="--c:${coul(ph)}"><div class="pl-tete"><b>${esc(ph.nom)}</b><small>${esc(ph.but ?? "")}</small><span class="pl-av"><span class="barre-p"><i style="width:${pc(nF, ph.etapes.length)}%"></i></span><small>${nF}/${ph.etapes.length}</small></span></div>
     <div class="pl-corps" data-sc="plan-${esc(ph.id)}">${haut}<div class="pl-sep"><p class="eye">Étapes</p><div class="filtres" role="group" aria-label="Filtrer les étapes">${chips}</div></div>
@@ -450,6 +453,12 @@ P.addEventListener("change", async (e) => {
   if (e.target.name === "f") { ajouterPj(e.target.closest("form.repondre"), [...e.target.files]); e.target.value = ""; }
   if (e.target.id === "fichiers") { ajouterPj(e.target.closest("form"), [...e.target.files]); e.target.value = ""; }
 });
+/** le portrait rond d'un agent : son personnage 3D redessiné à plat (même peau, mêmes cheveux, même coiffure, même haut : perso.js > look) ; sans ces infos, son initiale sur la couleur du pôle */
+function portrait(a) {
+  const k = a.obj?.look, coul = a.p.couleur;
+  if (!k) return `<b class="portrait lettre" style="--c:${coul}">${esc(a.nom[0])}</b>`;
+  return `<span class="portrait" style="--c:${coul}" role="img" aria-label="Portrait de ${esc(a.nom)}"><svg viewBox="0 0 64 64" aria-hidden="true">${k.coiffe === 2 ? `<rect x="19.5" y="17" width="25" height="24" rx="7" fill="${k.cheveux}"/>` : ""}${k.coiffe === 1 ? `<circle cx="32" cy="11.5" r="5.5" fill="${k.cheveux}"/>` : ""}<path d="M10 66c0-13 9-19 22-19s22 6 22 19z" fill="${k.haut}" stroke="rgba(244,244,242,.28)"/><rect x="28" y="38" width="8" height="11" rx="3.5" fill="${k.peau}"/><ellipse cx="32" cy="28" rx="10.5" ry="12" fill="${k.peau}"/><path d="M21.2 27c-1-8 4-13.500 10.800-13.500s11.800 5.500 10.800 13.500c-3-4.500-7-6-10.800-6s-7.800 1.500-10.800 6z" fill="${k.cheveux}"/><circle cx="28" cy="29.500" r="1.300" fill="#15151A"/><circle cx="36" cy="29.500" r="1.300" fill="#15151A"/></svg></span>`;
+}
 function ficheAgent(a, sansVol, mode = "profil", retour) {
   if (mode === "profil" && retour !== undefined) retourA = retour; // sans 4e argument (rafraîchissement) : on garde l'origine
   if (mode === "profil" && (retour !== undefined || ouvert !== a)) { fpOnglet = "profil"; fpNote = null; fpTout = null; } // un autre profil, ou une réouverture : on repart de l'onglet Profil
@@ -465,38 +474,48 @@ function ficheAgent(a, sansVol, mode = "profil", retour) {
       ${outils}${chat}`, true);
     if (citation && citation.a !== a.id) citation = null;
     majCite(); peindrePj($("#ecrire"));
+    const br = brouillons.get(a.id); if (br) { $("#msg").value = br; $("#msg").dispatchEvent(new Event("input", { bubbles: true })); }
     const f = $("#fil"); f.scrollTop = f.scrollHeight; if (matchMedia("(hover:hover)").matches) $("#msg").focus({ preventScroll: true });
     marquerLu(a);
   } else {
-    const n = nonLus(a), m = a.memoire ?? {}, L = (k) => (Array.isArray(m[k]) ? m[k] : []), occ = a.occupe?.oui, trs = a.tachesRecentes ?? [];
-    const fais = L("fais").slice(0, 3), forts = L("forts"), appris = L("appris"), erreurs = L("erreurs");
+    const n = nonLus(a), m = a.memoire ?? {}, L = (k) => (Array.isArray(m[k]) ? m[k] : []), occ = a.occupe?.oui, trs = a.tachesRecentes ?? [], c = CERV()[a.id];
+    const fais = L("fais"), forts = L("forts"), appris = L("appris"), erreurs = L("erreurs");
     const ecrireBt = !/^messages:/.test(retourA ?? ""), icone = { fait: "✓", "en cours": "●", "bloqué": "!" };
     const prefs = (a.prefere ?? []).map((f) => NOTES.find((x) => x.f === f || x.f === f + ".md" || x.f.replace(/\.md$/, "") === f.replace(/\.md$/, ""))?.f).filter(Boolean);
     const dCourte = (d) => new Date(d).toLocaleDateString("fr-BE", { day: "numeric", month: "short" });
     const replie = (titre, l) => (l.length ? `<details class="fp-rep"><summary>${titre}<em>${l.length}</em></summary><ul>${l.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></details>` : "");
-    const plus = [fais.length ? `<section><h3>Ce que je fais</h3><ul class="fp-liste">${fais.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></section>` : "",
-      forts.length ? `<section><h3>Mes points forts</h3><div class="tags">${forts.map((s) => `<span class="tag fp-fort">${esc(s)}</span>`).join("")}</div></section>` : "",
-      replie("Ce que j'ai appris", appris), replie("Mes erreurs", erreurs),
-      prefs.length ? `<section><h3>Notes préférées</h3><div class="tags">${prefs.map((f) => `<button type="button" class="tag mono" data-act="note" data-n="${esc(f)}">${esc(f)}</button>`).join("")}</div></section>` : ""].join("");
-    const rang = replie("À ranger", aRanger(a.id).map(rangTexte));
-    if (fpOnglet === "cerveau") { ouvrir(agCerveau(a), false, true); agCharger(a); } else
-    ouvrir(`<div class="p-haut"><p class="eye">Agent · ${esc(a.p.nom)}${a.manager ? " · manager" : ""}</p><button type="button" class="fermer" data-act="profil-fermer" aria-label="Fermer">×</button></div>
-      ${agOnglets(a)}<div class="fp" style="--c:${a.p.couleur}">
-        <div class="fp-haut"><b class="av">${esc(a.nom[0])}</b><div><h2>${esc(a.nom)}</h2><span id="etat-a">${esc(a.titre)} · ${esc(lieu(a))}</span></div><span class="fp-statut ${occ ? "occ" : ""}"><span class="fp-pastille ${occ && a.occupe.suspect ? "sn" : ""}"><i></i>${occ ? (a.occupe.suspect ? esc(snMin(a.occupe)) : "Occupé") : "Libre"}</span></span></div>
-        ${ecrireBt ? `<button type="button" class="btn fp-ecrire" data-act="conv" data-id="${a.id}">Écrire à ${esc(a.nom)}<em class="pastille" id="nb-conv" ${n ? "" : "hidden"}>${n || ""}</em></button>` : ""}
-        <p class="fp-resume">${esc(a.resume || a.fait)}</p>
-        ${occ ? `<div class="fp-cours ${a.occupe.suspect ? "sn" : ""}"><i></i><span>${esc(a.occupe.texte || "Une tâche en cours")}${a.occupe.suspect ? ` · ${esc(snMin(a.occupe))}` : ""}</span></div>` : ""}
-        <section><h3>3 dernières tâches</h3>${trs.length ? `<div class="fp-taches">${trs.slice(0, 3).map((x) => { const sn = x.etat === "en cours" && x.suspect ? snMin(x) : null; return `<div class="${x.etat === "en cours" ? "cours" : x.etat === "fait" ? "fait" : x.etat === "bloqué" ? "bloque" : ""}"><i>${sn ? "!" : icone[x.etat] ?? "·"}</i><span>${esc(x.texte)}</span><small class="${sn ? "sn" : ""}">${esc(sn ?? dCourte(x.date))}</small></div>`; }).join("")}</div>` : `<div class="vide-b">Pas encore de tâche pour ${esc(a.nom)}.</div>`}</section>
-        ${rang ? `<div class="fp-rang">${rang}</div>` : ""}
-        ${plus ? `<details class="fp-plus"><summary>Voir plus</summary><div class="fp-plus-c">${plus}</div></details>` : ""}
-      </div>`);
+    const puces = (l) => `<ul class="fp-liste">${l.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>`;
+    const eq = [["Manager", c?.equipe?.manager], ["Bras droit", c?.equipe?.brasDroit]].filter(([, id]) => id && id !== a.id && agentDe(id));
+    const etatTxt = occ ? (a.occupe.suspect ? esc(snMin(a.occupe)) : "Occupé") : "Libre", notesC = c?.notes ?? [];
+    // le haut de la page, commun aux deux onglets : la taille du panneau ne bouge pas quand on passe de Profil à Cerveau
+    const haut = `${tete("Profil", `${esc(a.p.nom)}${a.manager ? " · manager" : ""}`, "profil-fermer")}
+      <div class="pf-tete" style="--c:${a.p.couleur}">${portrait(a)}<div class="pf-qui"><h2>${esc(a.nom)}</h2><span id="etat-a">${esc(a.titre)} · ${esc(lieu(a))}</span>
+        <div class="tags"><span class="tag"><i></i>Pôle ${esc(a.p.nom)}</span><span class="fp-pastille ${occ ? (a.occupe.suspect ? "sn" : "occ") : ""}"><i></i>${etatTxt}</span></div></div>
+        ${ecrireBt ? `<button type="button" class="btn pf-ecrire" data-act="conv" data-id="${a.id}">Écrire à ${esc(a.nom)}<em class="pastille" id="nb-conv" ${n ? "" : "hidden"}>${n || ""}</em></button>` : ""}</div>${agOnglets(a)}`;
+    // onglet Profil : qui je suis (tiré de la fiche de l'agent, rien d'inventé), mes dernières tâches, mes points forts, puis mon cerveau
+    const page = () => `<div class="p-corps pf" data-sc="pf-${esc(a.id)}" style="--c:${a.p.couleur}">
+        <section><h3>À propos</h3><p class="pf-moi">Je m'appelle ${esc(a.nom)}. Mon poste : ${esc(a.titre)}, pôle ${esc(a.p.nom)}.</p>
+          ${a.fait ? `<p class="eye">Mon rôle</p><p class="lead">${esc(a.fait)}</p>` : ""}
+          ${fais.length ? `<p class="eye">Ce que je fais</p>${puces(fais)}` : ""}
+          ${eq.length ? `<p class="eye">Mon équipe</p><div class="tags">${eq.map(([l, id]) => `<button type="button" class="tag" data-act="profil" data-id="${esc(id)}" style="--c:${agentDe(id).p.couleur}"><i></i>${l} : ${esc(agentDe(id).nom)}</button>`).join("")}</div>` : ""}
+          <p class="eye">Mes outils</p>${outils}</section>
+        ${occ ? `<section><h3>En ce moment</h3><div class="fp-cours ${a.occupe.suspect ? "sn" : ""}"><i></i><span>${esc(a.occupe.texte || "Une tâche en cours")}${a.occupe.suspect ? ` · ${esc(snMin(a.occupe))}` : ""}</span></div></section>` : ""}
+        <section><h3>Dernières tâches</h3>${trs.length ? `<div class="fp-taches">${trs.slice(0, 3).map((x) => { const sn = x.etat === "en cours" && x.suspect ? snMin(x) : null; return `<div class="${x.etat === "en cours" ? "cours" : x.etat === "fait" ? "fait" : x.etat === "bloqué" ? "bloque" : ""}"><i>${sn ? "!" : icone[x.etat] ?? "·"}</i><span>${esc(x.texte)}</span><small class="${sn ? "sn" : ""}">${esc(sn ?? dCourte(x.date))}</small></div>`; }).join("")}</div>` : `<div class="vide-b">Pas encore de tâche pour ${esc(a.nom)}.</div>`}</section>
+        ${forts.length ? `<section><h3>Mes points forts</h3>${puces(forts)}</section>` : ""}
+        <section><h3>Mon cerveau</h3>${c ? `<p class="fine">${notesC.length} notes · ${c.lignes ?? 0} lignes${c.maj ? " · mis à jour le " + esc(dCourteC(c.maj)) : ""}</p>${notesC.length ? `<div class="liste notes-l">${notesC.map(agNoteLigne).join("")}</div>` : ""}` : `<div class="vide-b">Le cerveau personnel de ${esc(a.nom)} n'est pas encore prêt.</div>`}
+          ${replie("Ce que j'ai appris", appris)}${replie("Mes erreurs", erreurs)}${replie("À ranger", aRanger(a.id).map(rangTexte))}
+          ${prefs.length ? `<p class="eye">Mes notes préférées</p><div class="tags">${prefs.map((f) => `<button type="button" class="tag mono" data-act="note" data-n="${esc(f)}">${esc(f)}</button>`).join("")}</div>` : ""}
+          ${c ? `<button type="button" class="btn pf-ouvrir" data-act="fp-onglet" data-t="cerveau">Ouvrir mon cerveau</button>` : ""}</section>
+      </div>`;
+    ouvrir(haut + (fpOnglet === "cerveau" ? agCerveau(a) : page()), false, true); P.scrollTop = 0; // téléphone : la page défile en entier ; on repart du haut, ou de la note qu'on vient d'ouvrir
+    if (fpOnglet === "cerveau") { const z = fpNote && !grand() ? P.querySelector(".ag-lecture") : null; if (z) P.scrollTop = z.offsetTop - 12; agCharger(a); }
   }
   majBadges(); suivi = mode === "conv" && vue === "messages" ? null : a; if (!sansVol) viser(a.obj.position, 16);
 }
 P.addEventListener("submit", async (e) => {
   e.preventDefault();
   if (e.target.id === "ecrire") {
-    const t = $("#msg").value.trim(), a = ouvert; if (!t && !(PJ.get(cleForm(e.target))?.length)) return; $("#msg").value = "";
+    const t = $("#msg").value.trim(), a = ouvert; if (!t && !(PJ.get(cleForm(e.target))?.length)) return; $("#msg").value = ""; brouillons.delete(a.id);
     const extra = citation && citation.a === a.id ? { reponse_a: citation.date, citation: citation.texte } : {}, pj = prendrePj(e.target);
     citation = null; majCite(); if (pj.length) await fichiersA(a, pj, undefined, t, extra); else await ecrireA(a, t, extra);
   }
@@ -580,9 +599,9 @@ function carteMail(c) {
 }
 function panneauEmails() {
   const L = COURRIERS(), att = L.filter((c) => c.etat === "a_valider"), autres = L.filter((c) => c.etat !== "a_valider").sort((x, y) => new Date(y.date) - new Date(x.date));
-  ouvrir(`${tete("E-mails")}<h2>E-mails</h2><p class="lead">Les e-mails préparés par les agents. Rien ne part sans ton OK, et tu en reçois une copie dans la boîte principale.</p>
+  ouvrir(`${tete("E-mails", att.length ? `${att.length} à valider` : "rien à valider")}<div class="p-corps" data-sc="emails"><p class="lead">Les e-mails préparés par les agents. Rien ne part sans ton OK, et tu en reçois une copie dans la boîte principale.</p>
     <h3>À valider <em class="pastille" ${att.length ? "" : "hidden"}>${att.length}</em></h3>${att.length ? att.map(carteMail).join("") : `<div class="vide-b">Aucun e-mail n'attend ta validation.</div>`}
-    ${autres.length ? `<h3>Déjà traités</h3>${autres.map(carteMail).join("")}` : ""}`);
+    ${autres.length ? `<h3>Déjà traités</h3>${autres.map(carteMail).join("")}` : ""}</div>`, false, true);
 }
 
 // rechargement du journal toutes les 60 s : les nouveautés deviennent des notifications
@@ -623,7 +642,7 @@ setTimeout(() => AGENTS.flatMap((a) => fil(a).filter((x) => pourLucas(x) && (!lu
 function fichePole(p) {
   ouvert = p; const A = AGENTS.filter((a) => a.pole === p.id).sort((x, y) => y.manager - x.manager), ici = AGENTS.filter((a) => a.ici.L === p.lot && !a.chemin.length);
   const liste = p.cafe ? ici : A;
-  ouvrir(`${tete(p.vide ? "Terrain" : "Pôle")}<h2>${esc(p.nom)}</h2><p class="lead">${esc(p.role)}</p>
+  ouvrir(`${tete(esc(p.nom), p.vide ? "Terrain" : "Pôle")}<p class="lead">${esc(p.role)}</p>
     ${p.vide ? `<div class="vide-b"><b>Terrain à bâtir</b>Dis à Max quel pôle créer ici : il construit le bâtiment et y installe l'équipe.</div>`
       : `<h3>${p.cafe ? "Ici maintenant" : "Équipe"}</h3>${liste.length ? `<div class="liste">${liste.map((a) => `<button type="button" data-act="agent" data-id="${a.id}" style="--c:${a.p.couleur}"><i class="pt"></i><span><b>${esc(a.nom)}${a.manager ? " · manager" : ""}</b><small>${esc(a.titre)}</small></span><em class="${auTravail(a) && a.occupe?.suspect ? "sn" : ""}">${auTravail(a) ? (a.occupe?.suspect ? esc(snMin(a.occupe)) : "au travail") : "disponible"}</em></button>`).join("")}</div>` : `<div class="vide-b">Personne pour l'instant.</div>`}`}`);
   suivi = null; viser(p.lot.centre, 34);
@@ -652,10 +671,10 @@ function panneauTaches() {
   const blocEchecs = E.length ? `<details class="echecs" ${echecsOuvert ?? grand() ? "open" : ""} aria-label="Échecs"><summary><h3>Échecs <em class="pastille">${E.length}</em></h3></summary><div class="e-liste">${E.map((x) => { const a = agentDe(x.agent); return `<div class="echec"><button type="button" data-act="conv" data-id="${esc(x.agent)}"><b>${esc(x.texte)}</b><small>${esc(a?.nom ?? x.agent)} · ${esc(x.etat)} · ${esc(new Date(x.date).toLocaleDateString("fr-BE", { day: "numeric", month: "short" }))}</small></button>${relancees.has(x.id) ? `<span class="ok-r">Relance envoyée à Max</span>` : (x.relances ?? 0) >= 2 ? "" : `<button type="button" class="relancer" data-act="relancer" data-id="${esc(x.id)}">Relancer</button>`}</div>`; }).join("")}</div></details>` : "";
   const R = aRanger().filter((x) => filtrePole === "tous" || agentDe(x.agent)?.pole === filtrePole);
   const blocRang = R.length ? `<details class="echecs aranger" ${rangOuvert ? "open" : ""} aria-label="À ranger"><summary><h3>À ranger <em class="pastille">${R.length}</em></h3></summary><div class="e-liste">${R.map((x) => `<div class="echec"><button type="button" data-act="profil" data-id="${esc(x.agent)}"><b>${esc(rangTexte(x))}</b><small>${esc(agentDe(x.agent)?.nom ?? x.agent)}${x.oubliee ? " · oubliée" : ""}</small></button>${x.oubliee ? (rangees.has(x.id) ? `<span class="ok-r">Demande envoyée</span>` : `<button type="button" class="relancer ranger" data-act="ranger" data-id="${esc(x.id)}">Ranger maintenant</button>`) : ""}</div>`).join("")}</div></details>` : "";
-  ouvrir(`${tete("Journal réel")}<div class="v-haut"><h2>Tâches</h2><span class="fine">Ce que font vraiment les agents</span></div>${blocEchecs}${blocRang}
+  ouvrir(`${tete("Tâches", "Ce que font vraiment les agents")}${blocEchecs}${blocRang}
     <div class="filtres" role="group" aria-label="Filtrer par statut">${st.map(([id, n, c]) => `<button type="button" class="${id === f ? "on" : ""}" data-act="statut" data-s="${id}">${n}${c != null ? ` · ${c}` : ""}</button>`).join("")}</div>
     <div class="filtres defile" role="group" aria-label="Filtrer par pôle">${puces.map(([id, n]) => `<button type="button" class="${id === filtrePole ? "on" : ""}" data-act="filtre" data-p="${esc(id)}">${esc(n)}</button>`).join("")}</div>
-    <div class="t-liste" data-sc="taches">${corps || `<div class="vide-b">${vide}</div>`}</div>`, false, "fin");
+    <div class="t-liste" data-sc="taches">${corps || `<div class="vide-b">${vide}</div>`}</div>`, false, true);
 }
 // ---------- Cerveau : thèmes (tags), recherche, lecture ----------
 let cvTheme = null, cvNote = null, cvQ = "", cvLire = false;
@@ -711,12 +730,13 @@ function cvLecture() {
 function panneauCerveau(nom, garderQ) {
   if (!cvNote && !nom && grand()) { cvNote = NOTES.find((x) => x.f === "adsmove.md")?.f ?? NOTES[0]?.f ?? null; cvTheme = cvTheme ?? NOTES.find((x) => x.f === cvNote)?.tags?.[0] ?? null; } // ordinateur : une note déjà lue à droite
   if (nom && NOTES.some((x) => x.f === nom)) { cvNote = nom; cvLire = true; if (!garderQ) cvQ = ""; const t = NOTES.find((x) => x.f === nom).tags?.[0]; if (t && !cvThemes().some(([k, L]) => k === cvTheme && L.some((x) => x.f === nom))) cvTheme = t; }
-  ouvrir(`${tete("Cerveau")}<div class="v-haut"><h2>Le cerveau</h2><span class="fine">${NOTES.length} notes · ${cvThemes().length} thèmes</span></div>
+  ouvrir(`${tete("Le cerveau", `${NOTES.length} notes · ${cvThemes().length} thèmes`)}
     <div class="cv-rech"><input type="search" id="cv-q" class="cv-q" placeholder="Chercher une note, un mot, un thème…" aria-label="Chercher dans le cerveau" value="${esc(cvQ)}" autocomplete="off"></div>
     <div class="m-cols cv-cols ${cvLire && cvNote ? "ouvert" : ""}"><div class="m-liste cv-liste" id="cv-liste" data-sc="cv-liste">${cvListe()}</div><div class="m-fil cv-lecture" id="cv-lecture">${cvLecture()}</div></div>`, false, true);
   suivi = null; if (!nom) viser(ville.C.centre, 34);
 }
 P.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches?.("svg .g-n")) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click", { bubbles: true })); } });
+P.addEventListener("input", (e) => { if (e.target.id === "msg" && ouvert?.obj) brouillons.set(ouvert.id, e.target.value); });
 P.addEventListener("input", (e) => { if (e.target.id !== "cv-q") return; cvQ = e.target.value; $("#cv-liste").innerHTML = cvListe(); });
 P.addEventListener("toggle", (e) => { const d = e.target; if (!d.classList?.contains("theme")) return; if (d.open) { cvTheme = d.dataset.t; for (const o of P.querySelectorAll("details.theme[open]")) if (o !== d) o.open = false; } else if (cvTheme === d.dataset.t) cvTheme = null; }, true);
 // ---------- Cerveau personnel d'un agent : onglet « Cerveau » du profil (etat.json > cerveaux) ----------
@@ -797,12 +817,11 @@ function agLecture(a, c) {
     ${tout ? `<div class="note-md" id="ag-texte" data-sc="ag-p-${esc(f)}">${t != null ? md(cvSplit({ t }).corps) : `<p class="fine">Chargement…</p>`}</div>` : `${carte}<button type="button" class="btn ag-tout" data-act="fp-tout">Tout voir · ${n.lignes ?? 0} lignes</button>`}`;
 }
 function agCerveau(a) {
-  const c = CERV()[a.id], eye = `<div class="p-haut"><p class="eye">Agent · ${esc(a.p.nom)} · cerveau</p><button type="button" class="fermer" data-act="profil-fermer" aria-label="Fermer">×</button></div>`;
-  const haut = `<div class="ag-haut" style="--c:${a.p.couleur}"><b class="av">${esc(a.nom[0])}</b><span><b>${esc(a.nom)}</b><small>${c ? `${(c.notes ?? []).length} notes · ${c.lignes ?? 0} lignes${c.maj ? " · mis à jour le " + esc(dCourteC(c.maj)) : ""}` : esc(a.titre)}</small></span></div>`;
-  if (!c) return `${eye}${haut}${agOnglets(a)}<div class="vide-b">Le cerveau personnel de ${esc(a.nom)} n'est pas encore prêt. Il apparaîtra ici dès que ses notes seront rangées.</div>`;
+  const c = CERV()[a.id];
+  if (!c) return `<div class="vide-b">Le cerveau personnel de ${esc(a.nom)} n'est pas encore prêt. Il apparaîtra ici dès que ses notes seront rangées.</div>`;
   const N = c.notes ?? [], themes = [...new Set(N.flatMap((n) => n.tags ?? []))].filter((t) => t !== a.id), rang = aRanger(a.id);
-  return `${eye}${haut}${agOnglets(a)}<div class="ag-cols ${fpNote ? "lit" : ""}" style="--c:${a.p.couleur}">
-    <div class="ag-liste" data-sc="ag-liste"><p class="eye">Ses ${N.length} notes</p><div class="liste">${N.map(agNoteLigne).join("") || `<div class="vide-b">Pas encore de note.</div>`}</div>
+  return `<div class="ag-cols ${fpNote ? "lit" : ""}" style="--c:${a.p.couleur}">
+    <div class="ag-liste" data-sc="ag-liste"><p class="eye">Ses ${N.length} notes · ${c.lignes ?? 0} lignes${c.maj ? " · mis à jour le " + esc(dCourteC(c.maj)) : ""}</p><div class="liste notes-l">${N.map(agNoteLigne).join("") || `<div class="vide-b">Pas encore de note.</div>`}</div>
       ${themes.length ? `<p class="eye">Ses thèmes</p><div class="tags">${themes.map((t) => `<button type="button" class="tag" data-act="fp-theme" data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div>` : ""}
       ${rang.length ? `<details class="fp-rep ag-rang"><summary>À ranger<em>${rang.length}</em></summary><ul>${rang.map((x) => `<li>${esc(rangTexte(x))}</li>`).join("")}</ul></details>` : ""}</div>
     <div class="ag-lecture" data-sc="ag-lecture">${agLecture(a, c)}</div></div>`;
@@ -814,7 +833,8 @@ async function agCharger(a) {
   const k = c.empreinte + n.chemin; let t = cvTextes.get(k);
   if (t == null) { try { t = await lireTexte(n.chemin); cvTextes.set(k, t); } catch { t = null; } }
   if (ouvert !== a || fpOnglet !== "cerveau" || fpNote !== key) return;
-  const z = $("#ag-texte"); if (z) z.innerHTML = t != null ? md(cvSplit({ t }).corps) : `<p class="fine">Impossible de charger cette note pour l'instant.</p>`;
+  const z = $("#ag-texte"); if (!z) return; z.innerHTML = t != null ? md(cvSplit({ t }).corps) : `<p class="fine">Impossible de charger cette note pour l'instant.</p>`;
+  const l = grand() ? null : P.querySelector(".ag-lecture"); if (l) P.scrollTop = l.offsetTop - 12; // téléphone : le texte vient d'arriver, on se place au début de la note
 }
 function onglet(v, silencieux) {
   vue = v; fermerMenus(); document.querySelectorAll(".onglets button").forEach((b) => b.classList.toggle("on", b.dataset.vue === v));
@@ -850,7 +870,7 @@ document.addEventListener("click", (e) => {
   if (a === "filtre-etape") { filtreEt = el.dataset.f; panneauPlan(); }
   if (a === "fp-onglet") { fpOnglet = el.dataset.t; fpNote = null; fpTout = null; if (ouvert?.obj) ficheAgent(ouvert, true, "profil"); }
   if (a === "fp-tout") { fpTout = fpNote; if (ouvert?.obj) ficheAgent(ouvert, true, "profil"); }
-  if (a === "fp-note") { fpNote = el.dataset.k; fpTout = null; if (ouvert?.obj) ficheAgent(ouvert, true, "profil"); }
+  if (a === "fp-note") { fpOnglet = "cerveau"; fpNote = el.dataset.k; fpTout = null; if (ouvert?.obj) ficheAgent(ouvert, true, "profil"); }
   if (a === "fp-retour") { fpNote = null; fpTout = null; if (ouvert?.obj) ficheAgent(ouvert, true, "profil"); }
   if (a === "fp-theme") { cvTheme = el.dataset.t; cvQ = ""; cvLire = false; onglet("cerveau"); }
   if (a === "cv-retour") { cvLire = false; panneauCerveau(); }
@@ -903,7 +923,7 @@ function toucher(e) {
   return u.lot?.pole ? { pole: u.lot.pole } : u.lot?.cerveau || h.object === noyau || h.object === cage ? { cerveau: true } : null;
 }
 canvas.addEventListener("pointerdown", (e) => { bas = [e.clientX, e.clientY]; suivi = null; vol = null; });
-canvas.addEventListener("pointerup", (e) => { if (!bas || Math.hypot(e.clientX - bas[0], e.clientY - bas[1]) > 6) return; const h = toucher(e); if (!h) { if (!P.hidden && !P.querySelector("textarea")?.value.trim()) fermer(); return; } if (h.agent) { onglet("bureau", true); ficheAgent(h.agent, false, "conv"); } else if (h.pole) { onglet("bureau", true); fichePole(h.pole); } else onglet("cerveau"); });
+canvas.addEventListener("pointerup", (e) => { if (!bas || Math.hypot(e.clientX - bas[0], e.clientY - bas[1]) > 6) return; const h = toucher(e); if (!h) { if (!P.hidden && ![...P.querySelectorAll("textarea")].some((z) => z.value.trim())) fermer(); return; } // un clic dans le vide ne ferme jamais un panneau où Lucas a commencé à écrire if (h.agent) { onglet("bureau", true); ficheAgent(h.agent, false, "conv"); } else if (h.pole) { onglet("bureau", true); fichePole(h.pole); } else onglet("cerveau"); });
 canvas.addEventListener("pointermove", (e) => { if (e.buttons) { vise = null; return (bulle.hidden = true); } const h = toucher(e); vise = h?.agent ?? null; canvas.style.cursor = h ? "pointer" : ""; bulle.hidden = !vise; if (vise) { bulle.textContent = `${vise.nom} · ${lieu(vise)}`; bulle.style.left = e.clientX + "px"; bulle.style.top = e.clientY + "px"; } });
 canvas.addEventListener("pointerleave", () => { bulle.hidden = true; vise = null; });
 canvas.addEventListener("wheel", () => { vol = null; suivi = null; }, { passive: true });

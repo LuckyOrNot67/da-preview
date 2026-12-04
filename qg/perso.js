@@ -35,5 +35,7 @@ export function personnage(i, accent) {
     else if (mode === "lit") { A.e.rotation.x = -0.6; B.e.rotation.x = -0.6; A.c.rotation.x = -1.1 + Math.sin(t * 5 + ph) * 0.1; B.c.rotation.x = -1.1; tete.rotation.set(0.2, 0, 0); }
     else { A.e.rotation.x = B.e.rotation.x = 0; A.c.rotation.x = B.c.rotation.x = -0.12; tete.rotation.set(0, Math.sin(t * 0.6 + ph) * 0.5, 0); }
   };
+  // l'apparence, pour redessiner le même personnage à plat (portrait rond du profil, qg.js > portrait)
+  g.look = { peau: PEAUX[i % 6], cheveux: CHEVEUX[(i * 5 + 1) % 6], haut: hautC, coiffe: i % 3 };
   return g;
 }
