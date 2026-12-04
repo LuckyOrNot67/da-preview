@@ -20,4 +20,12 @@ Règle de Lucas (2026-12-03), appliquée dans la ville 3D (`qg/qg.js`) :
 - Plus rien depuis 10 minutes (et aucune tâche en cours) : il peut repartir se promener (cafétéria ou cerveau).
 - Donc : un agent qui finit une mission doit noter `--etat fait` ; une tâche laissée « en cours » le garde au bureau.
 
+## Données personnelles (dépôt public)
+
+- `qg.py` masque toute adresse e-mail du genre prénom.nom@… (ou prénom-nom@…) quand il écrit le journal et quand il fabrique etat.json :
+  elle devient « [adresse nominative masquée] ». Les adresses génériques (info@, contact@, global@…) et les exemples « prénom.nom@ » restent.
+- Conséquence : même Max ne voit pas l'adresse dans le journal. Une adresse perso se règle côté Gmail ou hébergeur, jamais dans le dépôt.
+- Le nom de famille seul n'est pas masqué automatiquement (on ne peut pas l'écrire dans le code public) : les agents ne le recopient jamais.
+- 2026-12-03 : l'adresse nominative de Lucas et son nom ont été retirés du journal ; ils restent dans l'ancien historique git (question posée à Lucas).
+
 Voir : [[organisation]]

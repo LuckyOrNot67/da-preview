@@ -10,6 +10,8 @@
 6. Avant toute action irréversible (suppression, achat, publication, envoi), demander à Lucas.
 7. Aucun abonnement ou achat sans accord écrit de Lucas. Les agents tournent sur l'abonnement Claude Max, jamais par clé API.
 8. Jamais « partenaire Ayvens ». Aucune marque partenaire non signée.
+9. Présentation à Lucas (2026-12-03) : quand on lui énumère des choses (adresses, étapes, options), toujours une liste à puces,
+   un élément par ligne : « • adresse » puis retour à la ligne, jamais une phrase avec des virgules.
 
 Quand tu fais le travail, c'est toi qui réponds à Lucas dans le QG (--de <ton nom> --a lucas).
 

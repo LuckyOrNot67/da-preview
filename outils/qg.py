@@ -97,6 +97,7 @@ def construire():
     poles = json.loads((RACINE / "entreprise" / "poles.json").read_text(encoding="utf8"))
     ags, e1 = agents({p["id"] for p in poles})
     journal, e2 = lire_journal()
+    journal = masquer(journal)
     plan = json.loads(PLAN.read_text(encoding="utf8")) if PLAN.exists() else {"phases": []}
     coches = {}
     for x in journal:
@@ -117,10 +118,26 @@ def construire():
     return not (e1 or e2)
 
 
+# Dépôt public (RGPD) : une adresse e-mail du genre prénom.nom@… ne doit jamais entrer dans le journal ni dans etat.json.
+# Les adresses génériques (info@, contact@, global@…) restent telles quelles.
+NOMINATIVE = re.compile(r"\b[^\W\d_]+[._-][^\W\d_][\w.-]*@[\w-]+(?:\.[\w-]+)+")
+MODELES = ("prénom.nom@", "nom.prénom@", "prenom.nom@", "nom.prenom@")  # simples exemples de format, pas de vraie personne
+
+
+def masquer(x):
+    if isinstance(x, str):
+        return NOMINATIVE.sub(lambda m: m[0] if m[0].lower().startswith(MODELES) else "[adresse nominative masquée]", x)
+    if isinstance(x, dict):
+        return {k: masquer(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [masquer(v) for v in x]
+    return x
+
+
 def ecrire(ligne):
     JOURNAL.parent.mkdir(exist_ok=True)
     with JOURNAL.open("a", encoding="utf8") as f:
-        f.write(json.dumps(ligne, ensure_ascii=False) + "\n")
+        f.write(json.dumps(masquer(ligne), ensure_ascii=False) + "\n")
 
 
 def boite():
@@ -156,7 +173,7 @@ def traite():
     journal, _ = lire_journal()
     for x in journal:
         x.pop("a_traiter", None)
-    JOURNAL.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in journal), encoding="utf8")
+    JOURNAL.write_text("".join(json.dumps(masquer(x), ensure_ascii=False) + "\n" for x in journal), encoding="utf8")
     construire()
 
 

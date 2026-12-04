@@ -2,6 +2,12 @@
 
 Chaque décision de Lucas, datée. La plus récente en haut. Un agent ne revient pas sur une décision notée ici.
 
+- 2026-12-03 : présentation : quand on énumère des choses à Lucas, liste à puces, un élément par ligne (« • adresse » puis retour à la ligne). Règle 9 de [[regles]], pour tous les agents. (Malo)
+- 2026-12-03 : e-mail : Lucas change la boîte principale : ce sera son adresse nominative (prénom.nom@adsmove.be), PAS global@. Raison : si global@ et les alias ne marchent pas, l'adresse achetée reste utile. global@ et les alias viennent en plus, en alias de cette boîte, si le test réussit. Remplace la décision global@ du même jour. Voir [[email]]. (Malo)
+
+- 2026-12-03 : e-mail : format de l'adresse nominative : Lucas hésite entre nom.prénom et prénom.nom et demande l'avis de Malo ; Malo recommande prénom.nom. Choix final à confirmer (non recopié ici : dépôt public). (Malo)
+- 2026-12-03 : e-mail : Lucas veut aussi une adresse nominative (prénom.nom@adsmove.be, écrite dans le QG, non recopiée ici : dépôt public). Rôle exact (alias de global@ ou vraie boîte) à confirmer. global@ reste la boîte principale. (Malo)
+
 - 2026-12-03 : prix : **pas encore de prix définitif**. Les prix du site restent indicatifs ; aucun prix ferme dans un e-mail (X) tant que Lucas ne l'a pas fixé.
 - 2026-12-03 : cibles de départ de la prospection = **chauffeurs de taxi, particuliers, et agences/entreprises qui ont des voitures en leasing (une flotte)**.
   Remplace la proposition de Hugo (PME avec camionnettes en n°1). Voir [[cible]].
@@ -57,3 +63,6 @@ Chaque décision de Lucas, datée. La plus récente en haut. Un agent ne revient
 - 2026-12-03 : quand Lucas parle directement à un agent (ex. Hugo), Max n'écrit RIEN dans cette conversation : l'agent fait lui-même son accusé (« je vais au bureau… ») et sa réponse. Max n'y intervient que si l'agent lui remonte un souci, sous la forme « Hugo m'a remonté X, je le confie à Y ». Voir [[organisation]].
 - 2026-12-03 : règle du bureau, précisée par Lucas (tous les agents) : l'accusé « je vais au bureau… » n'est dit que si l'agent n'est pas déjà au bureau (pas de tâche en cours et pas de message de lui depuis plus de 10 min). Tant que la conversation continue, il est encore là : il répond directement, sans accusé. (Malo)
 - 2026-12-03 : les taxis, particuliers et agences avec flotte sont des **porteurs** : adsmove les paie (argent ou activités) pour porter la pub des annonceurs. Ils ne paient pas. Voir [[modele]].
+- 2026-12-03 : e-mail : Lucas valide global@adsmove.be comme boîte principale, à condition que Malo confirme que toute la structure (boîte + alias + réponse depuis l'alias) est viable. Boîte pas encore créée.
+- 2026-12-03 : e-mail : Lucas n'a plus besoin de global@. Pas d'alias global@ à créer : la boîte nominative suffit comme principale. Les autres alias (info@, factures@, info-conducteur@…) restent à tester. (Malo)
+- 2026-12-03 : e-mail : boîte principale = adresse nominative ; alias à créer pour le reste. Proposition de Malo (à confirmer par Lucas) : info@, info-conducteur@, pub@, factures@, prospection@. info@ en premier, test d'envoi depuis l'alias, puis les autres.
