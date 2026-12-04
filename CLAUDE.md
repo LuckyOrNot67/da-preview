@@ -113,10 +113,10 @@ demander avant toute action irréversible ou tout achat ; jamais « partenaire A
 - Dépôt **public** `LuckyOrNot67/da-preview` (Lucas l'a repassé en public le 2026-12-03), publié par GitHub Pages depuis `main`.
   Le QG se lit sans clé ; la clé GitHub de Lucas (dans son navigateur) ne sert qu'à envoyer.
 - **Mode local (principal)** : le dossier est sur le Bureau du Mac de Lucas (`~/Desktop/adsmove`). Il l'ouvre dans Visual Studio Code et tape
-  une seule commande : `bash lancer.sh`. Ça rattrape GitHub, lance le QG sur http://localhost:4400/qg/ (`outils/local.py`) et l'ouvre.
+  une seule commande : `bash lancer.sh`. Ça prend la version de GitHub, lance le QG sur http://localhost:4400/qg/ (`outils/local.py`) et l'ouvre.
   Chaque message de Lucas lance `claude -p` avec `outils/consigne-max.md` (réponse en quelques secondes) ; tout se met à jour sur le Mac.
-  Sauvegarde complète sur GitHub (`outils/publier.sh`, jamais bloquée par un conflit : la version du Mac gagne) au démarrage, puis toutes les heures,
-  ou au clic sur le voyant « GitHub » du QG. Les agents ne lancent pas publier.sh eux-mêmes.
+  GitHub (Lucas, 2026-12-04) : `lancer.sh` prend d'office la version de GitHub au lancement (GitHub gagne en cas de conflit) ; ensuite rien ne part
+  tout seul : seul le clic de Lucas sur le voyant « GitHub » du QG envoie le travail du Mac (`outils/publier.sh`, le Mac gagne). Les agents ne lancent pas publier.sh eux-mêmes.
 - **Aperçus** : pour montrer le site ou l'application à Lucas, l'agent concerné lance `python3 outils/apercu.py site` (ou `application`, `lancement`)
   et lui donne le lien affiché. L'aperçu se ferme seul après 3 h sans utilisation ; le QG, lui, reste ouvert. Tout s'arrête quand Lucas ferme VS Code.
 - Secours en ligne : `.github/workflows/max.yml` lance Max (Claude Code, abonnement Max via le secret CLAUDE_CODE_OAUTH_TOKEN, installé par Lucas) dès qu'un fichier arrive dans `entreprise/boite/`. Dans ce mode, réponds toujours dans le QG, jamais ailleurs.

@@ -116,3 +116,10 @@ Ce que Lucas voyait : messages qui disparaissent après rechargement, agent qui 
 - **Piles** : l'état d'une tâche se lit par date, pas par ordre du fichier (une fusion GitHub peut mélanger les lignes).
 - Tâches en attente annulées car déjà faites ici : sam-double-coche, sam-pastille-attente, malo-relance-apres-maj.
 - **À faire par la Technique** : la règle « le Mac gagne » de la sauvegarde peut encore écraser un travail fait ailleurs ; tant que c'est le cas, personne ne touche `qg/` depuis le cloud pendant qu'un agent y travaille sur le Mac.
+
+## GitHub : qui gagne, et quand ça part (décision de Lucas, 2026-12-04)
+- **Au lancement** (`bash lancer.sh`) : le Mac prend d'office la version de GitHub. Si un même passage a changé des deux côtés, GitHub gagne. Ce qui n'existe que sur le Mac est gardé. Rien n'est envoyé. Le travail du Mac d'avant est repéré par la branche locale `avant-rattrapage`.
+- **Ensuite, rien ne part tout seul** : plus de sauvegarde automatique (ni au démarrage, ni chaque heure, ni après une tâche).
+- **Clic sur le voyant « GitHub »** (barre du haut) : envoie le travail du Mac ; là, le Mac gagne. Le voyant est orange « à envoyer » quand le Mac a du travail que GitHub n'a pas.
+- Conséquence : le secours en ligne et le cloud ne voient le travail du Mac qu'après un clic. Avant de travailler ailleurs que sur le Mac : cliquer d'abord.
+- Remplace : sauvegarde automatique au démarrage et toutes les heures, « la version du Mac gagne » partout.

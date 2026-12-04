@@ -3,8 +3,15 @@
 # Ne laisse JAMAIS le dépôt bloqué au milieu d'un « rebase » : soit ça passe, soit tout est remis comme avant.
 # - entreprise/journal.jsonl : fusion « union » (.gitattributes) : on garde les lignes des deux côtés.
 # - entreprise/etat.json : fichier fabriqué : on garde le nôtre puis on le reconstruit.
+# Deux façons (règle de Lucas, 2026-12-04) :
+#   bash outils/publier.sh "message"        → ENVOI (clic sur le voyant GitHub du QG) : en cas de conflit, la version du Mac gagne, puis on pousse.
+#   bash outils/publier.sh --github-gagne   → RATTRAPAGE (au lancement, lancer.sh) : en cas de conflit, la version de GitHub gagne ; rien n'est poussé.
+#     Le travail du Mac est d'abord enregistré (commit) : rien n'est perdu, il reste dans l'historique.
 set -u
 cd "$(dirname "$0")/.."
+GAGNANT=mac; [ "${1:-}" = "--github-gagne" ] && { GAGNANT=github; shift; }
+# pendant un « rebase », « ours » = GitHub et « theirs » = le travail du Mac
+if [ "$GAGNANT" = github ]; then COTE=ours; else COTE=theirs; fi
 export GIT_EDITOR=true GIT_TERMINAL_PROMPT=0
 git config merge.qg-etat.name "état du QG : garder le nôtre, il est reconstruit"
 git config merge.qg-etat.driver true
@@ -55,7 +62,7 @@ resoudre() {
       case "$f" in
         entreprise/journal.jsonl) python3 outils/fusion_journal.py || git checkout -q --theirs -- "$f" ;;
         entreprise/etat.json) git checkout -q --ours -- "$f" 2>/dev/null ;;
-        *) git checkout -q --theirs -- "$f" 2>/dev/null; echo "$(date '+%F %T') conflit réglé (version du Mac gardée) : $f" >> entreprise/.conflits.log ;;
+        *) git checkout -q --$COTE -- "$f" 2>/dev/null; echo "$(date '+%F %T') conflit réglé (version $GAGNANT gardée) : $f" >> entreprise/.conflits.log ;;
       esac
       if [ -e "$f" ]; then git add -- "$f"; else git rm -q --cached -- "$f" 2>/dev/null; fi
     done
@@ -74,11 +81,14 @@ git diff --cached --name-only --diff-filter=A -z -- entreprise/boite | xargs -0 
 # Rien ne part (ni commit, ni envoi) si un secret est trouvé : on retire tout de l'index, le travail reste sur le Mac.
 if ! controle_secrets; then git reset -q --; exit 2; fi
 git diff --cached --quiet || git commit -qm "${1:-Sauvegarde du QG}"
+# Rattrapage : on garde un repère sur le travail du Mac tel qu'il était (branche locale « avant-rattrapage »), au cas où GitHub gagne sur un fichier.
+[ "$GAGNANT" = github ] && git branch -f avant-rattrapage HEAD >/dev/null 2>&1
 for i in 1 2 3 4; do
-  if git pull -q --rebase -X theirs origin main >/dev/null 2>&1 || resoudre; then
+  if git pull -q --rebase -X $COTE origin main >/dev/null 2>&1 || resoudre; then
     # Après le pull : la sortie normale est cachée, les ATTENTION à jour restent visibles.
     python3 outils/qg.py construire >/dev/null
     git diff --quiet -- entreprise/etat.json || { git add entreprise/etat.json; git commit -qm "QG : état reconstruit"; }
+    if [ "$GAGNANT" = github ]; then echo "Rattrapé : le Mac a la version de GitHub (rien n'est envoyé)."; exit 0; fi
     if [ -z "$(git log origin/main..HEAD --oneline 2>/dev/null)" ]; then echo "Publié."; exit 0; fi
     sortie=$(git push -q origin main 2>&1) && { echo "Publié."; exit 0; }
     case "$sortie" in *Authentication*|*"could not read Username"*|*"Permission denied"*|*403*)

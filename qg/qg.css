@@ -246,6 +246,7 @@ button.maquette { cursor: pointer; background: none; }
 #sy-github { cursor: pointer; } #sy-github:hover { color: var(--fg); }
 .synchro i { width: 7px; height: 7px; border-radius: 50%; background: #3DDC97; flex: none; }
 .synchro i.ko { background: #FF5C7A; }
+.synchro i.att { background: #FFC24B; }
 .synchro i.roue { width: 10px; height: 10px; background: none; border: 2px solid rgba(244, 244, 242, 0.25); border-top-color: var(--fg); animation: roue 0.8s linear infinite; }
 @keyframes roue { to { transform: rotate(360deg); } }
 

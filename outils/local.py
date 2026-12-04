@@ -13,7 +13,8 @@ Puis ouvrir http://localhost:4400/qg/
   des agents différents travaillent en même temps seulement sur des chantiers différents (zone). À chaque fin de tâche, Max est réveillé pour la suite éventuelle.
 - Le code du QG (qg/) est servi depuis une copie : ce qu'un agent modifie n'arrive chez Lucas que lorsqu'il clique sur l'icône
   « nouvelle version » (tout d'un coup, une fois le travail fini). Si la nouvelle version ne démarre pas, retour à l'ancienne.
-- Max sauvegarde ensuite sur GitHub (outils/publier.sh).
+- GitHub (règle de Lucas, 2026-12-04) : lancer.sh prend la version de GitHub au lancement ; ensuite rien ne part tout seul,
+  seulement au clic de Lucas sur le voyant « GitHub » (outils/publier.sh, la version du Mac gagne). Plus de sauvegarde automatique.
 """
 import datetime, json, os, re, shutil, subprocess, sys, threading, time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -64,7 +65,7 @@ def sauver(force=False):
             r = subprocess.run(["bash", "outils/publier.sh", "Sauvegarde du QG (Mac)"], cwd=RACINE, capture_output=True, text=True,
                                env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
             if r.returncode == 0:
-                sauvegarde.update(derniere=time.time(), erreur=None)
+                sauvegarde.update(derniere=time.time(), erreur=None, a_envoyer=False)
                 TRACE.write_text(str(sauvegarde["derniere"]))
                 journal("Sauvegarde GitHub OK.")
             else:
@@ -126,11 +127,22 @@ def fermer_apercus_oublies():
             journal(f"Aperçu « {nom} » fermé (pas utilisé depuis 3 h).")
 
 
+def a_envoyer():
+    """Le Mac a-t-il du travail que GitHub n'a pas ? (fichiers modifiés ou enregistrements pas encore poussés)"""
+    try:
+        g = lambda *x: subprocess.run(["git", *x], cwd=RACINE, capture_output=True, text=True, timeout=20).stdout.strip()
+        return bool(g("status", "--porcelain", "--untracked-files=normal")) or g("rev-list", "--count", "origin/main..HEAD") not in ("", "0")
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def relance():
-    """Toutes les minutes : sauvegarde si la dernière date d'une heure (ou réessaie toutes les 5 min après un échec). Ferme les aperçus oubliés."""
+    """Toutes les minutes : regarde s'il y a du travail du Mac pas encore envoyé sur GitHub (pour le voyant) et ferme les aperçus oubliés.
+    Rien n'est envoyé tout seul : c'est le clic de Lucas sur le voyant qui envoie."""
     while True:
+        if not sauvegarde["en_cours"]:
+            sauvegarde["a_envoyer"] = a_envoyer()
         time.sleep(60)
-        sauver()
         fermer_apercus_oublies()
 
 
@@ -211,7 +223,6 @@ def un_max(prise):
         maxs.pop(prise, None)
         maj_etat()
         etat["dernier"] = time.time()
-    sauver()
     distribuer()  # ce qui est arrivé pendant que toutes les places étaient prises
 
 
@@ -281,7 +292,6 @@ def un_agent(agent, t):
             construire()
             panne["oui"] = False
             distribuer()
-            sauver()
             if code != 0:  # sans doute une limite d'usage ou une coupure : on laisse 10 min avant de prendre la suivante
                 repos[agent] = time.time() + 600
     except Exception as e:  # noqa: BLE001
@@ -517,8 +527,7 @@ if __name__ == "__main__":
     journal_qg.verser()
     journal_qg.liberer()  # ce qu'un Max avait réservé avant une coupure redevient à prendre
     construire()
-    journal("Mise à jour avec GitHub (ce qui a changé depuis la dernière fois)…")
-    sauver(force=True)  # au démarrage : on rattrape tout ce qui a changé en ligne et on sauvegarde le travail du Mac
+    sauvegarde_finie.set()  # le rattrapage de GitHub est fait par lancer.sh AVANT ce programme ; rien ne part tout seul ensuite
     threading.Thread(target=relance, daemon=True).start()
     # la sauvegarde de démarrage rattrape GitHub : une fois finie, on sert tout de suite le code du QG rattrapé (Lucas vient de lancer)
     threading.Thread(target=lambda: (sauvegarde_finie.wait(timeout=600), copier_qg()), daemon=True).start()

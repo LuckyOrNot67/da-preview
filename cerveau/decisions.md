@@ -65,6 +65,7 @@ avec son en-tête `tags: decisions, archive`), puis ajoute, change ou retire sa 
 - Pas de préparation de la prospection (liste d'entreprises, e-mails) avant la fin de l'identité (12-04).
 
 ## Technique et hébergement
+- **GitHub** (2026-12-04) : au lancement le Mac prend la version de GitHub (GitHub gagne) ; ensuite rien ne part tout seul, seulement au clic sur le voyant « GitHub » du QG (le Mac gagne). Voir [[qg]].
 - Tout reste dans le dépôt da-preview, **public** (12-03).
 - Les agents ont accès à tout sur le Mac de Lucas, tests compris, avec garde-fous (pas de suppression en masse, de sudo, de push direct, de lecture des secrets) ; outils de test dans `~/.adsmove-tests` (12-04). [[qg]]
 - Un seul endroit de travail à la fois : le Mac (mode local) ou le cloud, jamais les deux en même temps (12-04). [[qg]]

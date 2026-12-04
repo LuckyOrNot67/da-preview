@@ -634,11 +634,11 @@ function majSynchro(s) {
   const b = $("#synchro"); if (!b) return; b.hidden = false; const g = s.sauvegarde || {};
   $("#sy-local").innerHTML = `<i class="ok"></i>Local à jour · ${hhmm(s.maj_locale)}`;
   const gh = $("#sy-github"); gh.classList.toggle("tourne", !!g.en_cours); gh.classList.toggle("ko", !!g.erreur && !g.en_cours);
-  gh.innerHTML = g.en_cours ? `<i class="roue"></i>GitHub · sauvegarde…` : `<i class="${g.erreur ? "ko" : "ok"}"></i>GitHub · ${g.erreur ? "à refaire" : hhmm(g.derniere)}`;
+  gh.innerHTML = g.en_cours ? `<i class="roue"></i>GitHub · envoi…` : `<i class="${g.erreur ? "ko" : g.a_envoyer ? "att" : "ok"}"></i>GitHub · ${g.erreur ? "à refaire" : g.a_envoyer ? "à envoyer" : hhmm(g.derniere)}`;
   const mb = $("#maj-bt"); if (mb && s.qg?.prete && mb.hidden) mb.hidden = false; // allumée, elle reste fixe jusqu'au clic : jamais de clignotement
-  gh.title = g.erreur ? `Dernière sauvegarde impossible : ${g.erreur}. Clique pour réessayer.` : "Sauvegardé automatiquement au plus une fois par heure quand tu travailles. Clique pour sauvegarder maintenant.";
+  gh.title = g.erreur ? `Dernière sauvegarde impossible : ${g.erreur}. Clique pour réessayer.` : (g.a_envoyer ? "Le travail fait sur ce Mac n'est pas encore sur GitHub. " : "") + "Rien ne part tout seul : clique pour envoyer le travail du Mac sur GitHub.";
 }
-document.addEventListener("click", (e) => { if (e.target.closest("#sy-github")) fetch("/api/sauver", { method: "POST" }).then(() => infoBulle("Sauvegarde GitHub lancée.")); });
+document.addEventListener("click", (e) => { if (e.target.closest("#sy-github")) fetch("/api/sauver", { method: "POST" }).then(() => infoBulle("Envoi sur GitHub lancé.")); });
 // icône « nouvelle version » : jamais de rechargement automatique, c'est Lucas qui clique
 // Décision de Lucas (decisions-2026-12, « mise à jour du QG en un seul coup ») : les flèches ne s'allument que quand le travail est
 // FINI. Donc : empreinte du code (version_qg d'etat.json, refaite à chaque ligne de journal) différente de celle du chargement,
