@@ -1,3 +1,7 @@
+---
+tags: lucas, regles, communication
+resume: Comment écrire un message ou une question à Lucas.
+---
 # Écrire à Lucas
 
 Règle de Lucas (2026-12-04), pour **tous** les agents, Max compris, dans le QG comme dans le plan.

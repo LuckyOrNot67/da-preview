@@ -1,3 +1,7 @@
+---
+tags: lucas, organisation
+resume: Comment Lucas voit l'équipe et travaille (ses raisons, ses goûts).
+---
 # Lucas : comment il voit l'équipe et comment il travaille
 
 Ce qu'on a compris de Lucas (fondateur, seul). Les règles qui en découlent sont dans [[organisation]] et [[regles]] ;

@@ -1,3 +1,7 @@
+---
+tags: offre, entreprise, conducteurs
+resume: Le modèle adsmove : annonceurs et porteurs (à lire en premier).
+---
 # Le modèle adsmove (à lire en premier)
 
 adsmove met en relation **deux côtés** :

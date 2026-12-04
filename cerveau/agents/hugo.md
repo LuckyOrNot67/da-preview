@@ -1,3 +1,7 @@
+---
+tags: agents, prospection, manager
+resume: Fiche de Hugo (Responsable prospection · manager) : spécialités, réussites, ratés, préférences.
+---
 # Hugo · Responsable prospection · manager
 
 Fiche de progression de Hugo (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »).

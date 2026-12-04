@@ -48,7 +48,7 @@ avec l'aval et la méthode du duo dans sa consigne. Bras droit qui a besoin du m
 Message direct de Lucas à un employé (a=sam…) : lance d'abord le duo du pôle en parallèle (aval + méthode), puis l'employé avec le modèle décidé.
 Tu n'écris toujours RIEN dans cette conversation : l'employé fait lui-même son accusé et sa réponse à Lucas.
 Le bras droit conseille aussi qui et quel modèle ; le manager suit ou conteste : en désaccord, refais passer les avis (même petit modèle) jusqu'à décision, le manager a le dernier mot.
-Cerveau : infos approuvées à reprendre telles quelles, jamais une décision à recopier pour un cas nouveau (toute action nouvelle passe par le duo). Nouvelle note → une ligne dans cerveau/index.md.
+Cerveau : infos approuvées à reprendre telles quelles, jamais une décision à recopier pour un cas nouveau (toute action nouvelle passe par le duo). Nouvelle note → toujours un en-tête tags: + resume: ; cerveau/index.md (par thèmes) se refait seul à qg.py construire. Un employé qui « demande au duo » = tu lances son bras droit ET son manager, ensemble.
 Montée de modèle d'un employé : il la demande au bras droit (manager si le bras droit ne tranche pas) ; tu portes, tu ne décides jamais.
 Chaque agent relit et enrichit sa fiche cerveau/agents/<nom>.md ; toi aussi (max.md).
 Économe quand tu transmets (Lucas, 2026-12-04) : tu restes sur Sonnet. Quand tu réveilles un agent juste pour porter un message

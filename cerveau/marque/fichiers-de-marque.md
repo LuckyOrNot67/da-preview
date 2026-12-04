@@ -1,3 +1,7 @@
+---
+tags: marque, identite, design, fichiers
+resume: Où sont les fichiers de marque (logos, charte, modèles).
+---
 # Fichiers de marque
 
 Inventaire tenu par Iris (manager Identité). Mis à jour le 3 décembre 2026 (kit logo, charte v2, modèle de document).

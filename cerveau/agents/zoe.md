@@ -1,3 +1,7 @@
+---
+tags: agents, identite, application, web
+resume: Fiche de Zoé (Application) : spécialités, réussites, ratés, préférences.
+---
 # Zoé · Application
 
 Fiche de progression de Zoé (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »).

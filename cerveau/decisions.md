@@ -1,3 +1,7 @@
+---
+tags: decisions, lucas
+resume: Les décisions de Lucas en vigueur, une ligne chacune.
+---
 # Décisions en vigueur
 
 Les décisions de Lucas **qui s'appliquent aujourd'hui**, une ligne chacune. Le détail daté (et les décisions remplacées) : [[decisions-2026-12]].
@@ -7,7 +11,7 @@ Un agent ne revient pas sur une décision notée ici.
 (« la dernière fois on a fait comme ça, je refais pareil ») : toute action nouvelle passe d'abord par le duo du pôle. Voir [[organisation]].
 
 **Ajouter une décision** : en haut de l'archive du mois (`cerveau/decisions/decisions-AAAA-MM.md`, datée, crée la note au 1er du mois
-et ajoute-la à [[index]]), puis ajoute, change ou retire sa ligne ici. Une décision remplacée sort d'ici et reste dans l'archive.
+avec son en-tête `tags: decisions, archive`), puis ajoute, change ou retire sa ligne ici. Une décision remplacée sort d'ici et reste dans l'archive.
 
 ## Organisation des agents
 - Tout tourne sur l'abonnement Claude Max de Lucas : jamais de clé API, jamais de crédit prépayé (12-03).
@@ -21,7 +25,8 @@ et ajoute-la à [[index]]), puis ajoute, change ou retire sa ligne ici. Une déc
 
 ## Le cerveau
 - Tenu par les agents ; Lucas ne l'édite jamais, tout le monde le nourrit (12-03, 12-04).
-- Notes Markdown légères au format Obsidian (un sujet par note, liens [[...]]), sans l'application Obsidian ; entrée : [[index]] (12-03, 12-04).
+- Notes Markdown légères au format Obsidian (un sujet par note, liens [[...]]), sans l'application Obsidian ; chaque note porte ses thèmes (`tags:`), entrée : [[index]] par thèmes, refait tout seul (12-03, 12-04).
+- Info manquante : cerveau d'abord, puis l'employé demande à son bras droit (le plus développé du pôle) et à son manager, ensemble ; Lucas en dernier (12-04).
 - Le cerveau donne les **infos approuvées** ; il ne remplace pas une **décision** (12-04). [[organisation]]
 
 ## Travailler avec Lucas

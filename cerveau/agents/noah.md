@@ -1,3 +1,7 @@
+---
+tags: agents, prospection, rgpd, bras-droit
+resume: Fiche de Noah (Bras droit · Prospection) : spécialités, réussites, ratés, préférences.
+---
 # Noah · Bras droit · Prospection
 
 Fiche de progression de Noah (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »).

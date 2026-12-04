@@ -1,3 +1,7 @@
+---
+tags: marque, communication, regles
+resume: Ton à employer, mots interdits.
+---
 # Ton et interdits
 
 - Vers les clients : vouvoiement, phrases courtes, pas de jargon, concret.

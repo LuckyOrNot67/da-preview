@@ -1,3 +1,6 @@
+---
+tags: agents, journal, prospection
+---
 # Journal de Hugo
 
 Ce que Hugo a appris et fait, le plus récent en haut.

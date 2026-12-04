@@ -1,3 +1,7 @@
+---
+tags: crm, commercial, prospection
+resume: Le CRM des prospects et ses étapes.
+---
 # CRM
 
 Pas de CRM avant le 3 décembre 2026 : adsmove en crée un. Fichier : crm/prospects.csv (une ligne par entreprise).

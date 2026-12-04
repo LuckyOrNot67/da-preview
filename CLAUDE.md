@@ -75,10 +75,11 @@ Lucas travaille dans le QG, pas dans le chat. **Au début de chaque session** :
 ## Mémoire et suivi
 
 - `cerveau/` : la mémoire partagée, des notes Markdown légères (format Obsidian, un sujet par note, liens `[[note]]`). Les agents la tiennent ; Lucas ne l'édite pas.
-  Point d'entrée : `cerveau/index.md` (une ligne par note ; toute nouvelle note y est ajoutée).
+  Point d'entrée : `cerveau/index.md`, le sommaire **par thèmes**, refait tout seul par `qg.py construire` (`outils/index_cerveau.py`) :
+  chaque note porte en tête `tags:` (ses thèmes) et `resume:` (une ligne) ; jamais d'édition de l'index à la main.
   Décisions de Lucas : datées en haut de l'archive du mois `cerveau/decisions/decisions-AAAA-MM.md`, et leur ligne dans `cerveau/decisions.md` (décisions en vigueur, court).
 - **Le cerveau donne des infos, pas des décisions** (règle de Lucas, 2026-12-04) : une info approuvée (logo, phrase du site, adresse, prix, offre, charte) se reprend telle quelle ;
-  une action nouvelle (créer, ajouter, changer, configurer) ne se déduit jamais d'une décision passée, elle passe d'abord par le duo. Info manquante : cerveau, puis duo, puis Lucas.
+  une action nouvelle (créer, ajouter, changer, configurer) ne se déduit jamais d'une décision passée, elle passe d'abord par le duo. Info manquante : cerveau, puis l'employé demande aux agents au-dessus de lui (son bras droit, l'agent le plus développé du pôle, et son manager, ensemble), Lucas en dernier.
 - **Le cerveau est toujours nourri** (règle de Lucas, 2026-12-04) : tout le monde le nourrit (agents et Max), Lucas jamais ; ce qu'il dit est rangé
   par celui qui le reçoit. À la fin de chaque tâche, chacun range ce qu'il a appris ou reçu au bon endroit (décisions → archive du mois + `decisions.md` ;
   goûts et façon de travailler de Lucas → `cerveau/lucas.md` ou la note du sujet ; savoir-faire → sa fiche agent ; faits → la note du sujet), sans doublon,

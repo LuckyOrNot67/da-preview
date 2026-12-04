@@ -1,3 +1,6 @@
+---
+tags: agents, journal, identite
+---
 # Journal de Iris
 
 Ce que Iris a appris et fait, le plus récent en haut.

@@ -1,3 +1,7 @@
+---
+tags: email, outils, technique, qg
+resume: Envoi des e-mails depuis le QG (clic « OK » de Lucas).
+---
 # Envoi des e-mails depuis le QG
 
 Les agents préparent les e-mails ; **rien ne part sans le clic de Lucas** (voir [[regles]]).

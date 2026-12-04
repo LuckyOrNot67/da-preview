@@ -1,3 +1,7 @@
+---
+tags: conducteurs, offre
+resume: Les porteurs (conducteurs) et ce qu'ils reçoivent.
+---
 # Conducteurs (porteurs)
 
 Tout le modèle est dans [[modele]] (à lire d'abord). En bref :

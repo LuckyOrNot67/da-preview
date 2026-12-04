@@ -1,3 +1,7 @@
+---
+tags: agents, direction, organisation
+resume: Fiche de Max (Direction · CEO des agents) : spécialités, réussites, ratés, préférences.
+---
 # Max · Direction · CEO des agents
 
 Fiche de progression de Max (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »).

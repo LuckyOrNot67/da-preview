@@ -1,3 +1,6 @@
+---
+tags: agents, journal, identite
+---
 # Journal de Nino
 
 Ce que Nino a appris et fait, le plus récent en haut.

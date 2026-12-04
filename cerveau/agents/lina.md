@@ -1,3 +1,7 @@
+---
+tags: agents, commercial, crm
+resume: Fiche de Lina (CRM et relances) : spécialités, réussites, ratés, préférences.
+---
 # Lina · CRM et relances
 
 Fiche de progression de Lina (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »).

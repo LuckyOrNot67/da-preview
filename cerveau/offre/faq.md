@@ -1,3 +1,7 @@
+---
+tags: offre, site, commercial
+resume: Réponses officielles aux questions fréquentes.
+---
 # Questions fréquentes (réponses officielles, reprises du site)
 
 ## Annonceurs

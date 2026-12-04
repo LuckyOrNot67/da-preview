@@ -1,3 +1,7 @@
+---
+tags: agents, technique, qg, bras-droit
+resume: Fiche de Léo (Bras droit technique) : spécialités, réussites, ratés, préférences.
+---
 # Léo · Bras droit technique
 
 Fiche de progression de Léo (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »).

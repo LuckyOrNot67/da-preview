@@ -1,3 +1,7 @@
+---
+tags: agents, technique, manager
+resume: Fiche d'Axel (Responsable technique · manager) : spécialités, réussites, ratés, préférences.
+---
 # Axel · Responsable technique · manager
 
 Fiche de progression de Axel (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »).
@@ -33,3 +37,4 @@ Voir : [[organisation]]
 - 2026-12-04 : duo manager + bras droit mis en place (fiches, consigne de Max, organisation). Savoir-faire : modifier les 16 fiches d'agents par un petit script Python avec assert, plus sûr que 16 éditions à la main.
 - 2026-12-04 : règle « le cerveau est toujours nourri » posée (organisation, règles, 16 fiches, CLAUDE.md, consigne de Max) + note [[lucas]] créée pour sa vision de l'équipe. Savoir-faire : une info sur Lucas (vision, raisons) va dans `cerveau/lucas.md`, la règle qui en découle dans organisation.md : pas de doublon.
 - 2026-12-04 : cerveau léger (index, decisions.md court + archive mensuelle, infos oui / décisions non) + le bras droit conseille le « qui ». Réussite : copie de l'archive vérifiée par `diff` (rien perdu). Piège : un nouveau sous-dossier de `cerveau/` = une catégorie à déclarer dans `qg/donnees.js`, sinon le panneau Cerveau du QG plante ; et les liens `[[...]]` du QG se résolvent par nom de fichier seul (d'où `decisions-2026-12.md`, pas `2026-12.md`).
+- 2026-12-04 : sommaire du cerveau généré (`outils/index_cerveau.py`, lancé par `qg.py construire`) à partir des `tags:` en tête de chaque note ; « demander au duo » écrit explicitement (bras droit + manager, ensemble). Savoir-faire : un en-tête `---` en tête de note ne gêne ni le QG ni `qg.py rappels` (vérifié).

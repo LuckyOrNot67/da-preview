@@ -1,3 +1,7 @@
+---
+tags: organisation, agents, regles, cerveau
+resume: Pôles, duo manager + bras droit, modèles, bien utiliser le cerveau.
+---
 # Organisation : pôles et agents
 
 Lucas parle à Max (Direction) ou directement à un agent. Chaque pôle a un manager qui répartit le travail.
@@ -112,21 +116,25 @@ avec le modèle choisi (paramètre `model` de l'outil Agent : `haiku`, `sonnet`,
     (ou une nouvelle note liée par `[[...]]`) ; pour Lucas lui-même : [[lucas]] ;
   - automatismes, raccourcis, façons de faire qui marchent, pièges → sa fiche `cerveau/agents/<nom>.md` (et la note de méthode du pôle si ça sert à toute l'équipe) ;
   - infos factuelles (entreprise, offres, outils, comptes ; jamais de secret ni de donnée de personne) → la note du sujet.
-- Pas de doublon : chercher d'abord ([[index]], `grep -ri "<mot>" cerveau/`), mettre à jour plutôt que recopier. Nouvelle note → une ligne dans [[index]].
+- Pas de doublon : chercher d'abord ([[index]], `grep -ri "<mot>" cerveau/`), mettre à jour plutôt que recopier. Nouvelle note → un en-tête `tags:` + `resume:` (l'[[index]] se refait seul).
 - Le résumé rendu à Max cite les notes mises à jour. Max range lui-même les décisions générales (organisation, façon de travailler)
   qui ne relèvent d'aucun pôle, et vérifie que chaque agent a rangé le reste ; un oubli → il le lui fait faire.
 
 ### Bien utiliser le cerveau (règle de Lucas, 2026-12-04)
 - **Léger** : des notes Markdown courtes (format Obsidian), une note = un sujet, avec des liens `[[...]]`, lisibles en quelques secondes.
-  Point d'entrée : [[index]] (une ligne par note). **Toute nouvelle note est ajoutée à l'index.** Une note qui grossit trop → on la découpe
+  Point d'entrée : [[index]], le sommaire **par thèmes** (« web » → toutes les notes qui parlent du web, plus les thèmes voisins).
+  Il est **refait tout seul** par `python3 outils/qg.py construire` (`outils/index_cerveau.py`) : on ne l'édite jamais à la main.
+  **Toute note porte en tête ses thèmes** (format Obsidian) : `---` / `tags: web, site, identite` / `resume: une ligne` / `---`.
+  Thèmes en minuscules, sans accent ; réutiliser un thème existant de l'index plutôt qu'en inventer un proche. Une note qui grossit trop → on la découpe
   (ex. [[decisions]] court + archive par mois dans `cerveau/decisions/`).
 - **Réflexe d'info** : une info te manque → 1. cherche dans le cerveau ([[index]], puis `grep -ri "<mot>" cerveau/`) ;
-  2. pas trouvée → demande à ton duo (bras droit, puis manager) via ton résumé pour Max ; 3. seulement si le duo ne sait pas, question à Lucas.
+  2. pas trouvée → demande aux agents **au-dessus de toi** : ton **bras droit** (l'agent le plus développé du pôle) **et** ton **manager**, ensemble
+  (via ton résumé pour Max, qui les lance tous les deux) ; 3. seulement s'ils ne savent pas, question à Lucas.
 - **Infos approuvées : oui.** Le cerveau sert pour ce qui est déjà validé (logo, phrase ou titre du site, valeurs, adresse e-mail, prix, offres, charte…) :
   tu peux les reprendre telles quelles.
 - **Décisions : non.** Le cerveau ne remplace pas une décision. On ne lit pas l'historique pour en déduire quoi faire dans un cas nouveau
   (« la dernière fois on a créé un e-mail comme ça, je refais pareil et j'en ajoute un ») : **toute action nouvelle** (créer, ajouter, changer, configurer)
-  passe d'abord par le duo du pôle.
+  passe d'abord par ton bras droit et ton manager, ensemble.
 
 ### Max économe quand il ne fait que transmettre (règle de Lucas, 2026-12-04)
 - Quand Max réveille un agent **juste pour porter un message** (employé ↔ bras droit ↔ manager, ou entre managers), il ne monte

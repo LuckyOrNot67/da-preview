@@ -1,3 +1,7 @@
+---
+tags: agents, identite, reseaux, communication
+resume: Fiche de Nino (Réseaux et contenus) : spécialités, réussites, ratés, préférences.
+---
 # Nino · Réseaux et contenus
 
 Fiche de progression de Nino (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »).

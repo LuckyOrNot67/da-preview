@@ -1,3 +1,7 @@
+---
+tags: entreprise, offre
+resume: Qui est adsmove, en quelques lignes (à lire en premier).
+---
 # adsmove
 
 Agence belge de publicité sur véhicules. Fondateur : Lucas, seul.

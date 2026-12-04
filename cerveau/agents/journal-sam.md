@@ -1,3 +1,6 @@
+---
+tags: agents, journal, technique
+---
 # Journal de Sam (QG)
 
 ## 2026-12-03 · Règle du bureau

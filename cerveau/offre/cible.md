@@ -1,3 +1,7 @@
+---
+tags: prospection, offre, conducteurs
+resume: Qui prospecter en premier.
+---
 # Cible : qui prospecter
 
 **Décision de Lucas (2026-12-03)** : on commence par

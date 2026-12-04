@@ -1,3 +1,7 @@
+---
+tags: agents, identite, marque, manager
+resume: Fiche d'Iris (Directrice artistique · manager Identité) : spécialités, réussites, ratés, préférences.
+---
 # Iris · Directrice artistique · manager Identité
 
 Fiche de progression de Iris (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »).

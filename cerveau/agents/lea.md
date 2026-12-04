@@ -1,3 +1,7 @@
+---
+tags: agents, prospection, crm
+resume: Fiche de Léa (Recherche et qualification) : spécialités, réussites, ratés, préférences.
+---
 # Léa · Recherche et qualification
 
 Fiche de progression de Léa (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »).

@@ -1,3 +1,7 @@
+---
+tags: agents, identite, marque, design, bras-droit
+resume: Fiche de Jade (Bras droit · Direction artistique) : spécialités, réussites, ratés, préférences.
+---
 # Jade · Bras droit · Direction artistique
 
 Fiche de progression de Jade (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »).

@@ -1,3 +1,7 @@
+---
+tags: email, technique
+resume: Boîte e-mail, alias, Hostinger, Gmail.
+---
 # E-mail
 
 Le nom de domaine est choisi et les adresses existent. Fournisseur de messagerie : Hostinger. Domaine : adsmove.be. Adresse principale : l'adresse nominative de Lucas, prénom.nom@adsmove.be (décision de Lucas, 2026-12-03, remplace global@). Boîte pas encore créée.

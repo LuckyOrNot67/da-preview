@@ -1,3 +1,7 @@
+---
+tags: marque, identite, design
+resume: Identité visuelle : logo, couleurs, typo.
+---
 # Identité visuelle
 
 État : charte v2 et kit logo faits le 3 décembre 2026 (voir [[fichiers-de-marque]]).

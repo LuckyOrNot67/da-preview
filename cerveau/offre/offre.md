@@ -1,3 +1,7 @@
+---
+tags: offre, site, web
+resume: Supports, zones, durées (source : le site).
+---
 # Offre (source : le site)
 
 - Supports : voitures de particuliers (présence locale), taxis (centre-ville, toute la journée), flottes d'entreprise (les véhicules du client, à ses couleurs).

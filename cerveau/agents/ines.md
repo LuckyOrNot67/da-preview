@@ -1,3 +1,7 @@
+---
+tags: agents, prospection, email, communication
+resume: Fiche d'Inès (Rédaction des e-mails) : spécialités, réussites, ratés, préférences.
+---
 # Inès · Rédaction des e-mails
 
 Fiche de progression de Inès (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »).

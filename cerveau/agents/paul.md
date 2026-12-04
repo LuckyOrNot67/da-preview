@@ -1,3 +1,7 @@
+---
+tags: agents, commercial, prix, manager
+resume: Fiche de Paul (Responsable commercial · manager) : spécialités, réussites, ratés, préférences.
+---
 # Paul · Responsable commercial · manager
 
 Fiche de progression de Paul (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »).

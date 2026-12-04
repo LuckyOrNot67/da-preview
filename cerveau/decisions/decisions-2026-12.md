@@ -1,8 +1,13 @@
+---
+tags: decisions, archive
+resume: Archive datée des décisions de décembre 2026 (détail, décisions remplacées).
+---
 # Décisions · décembre 2026 (archive complète)
 
 Toutes les décisions de Lucas de décembre 2026, datées, telles qu'elles ont été notées. La plus récente en haut.
 Certaines ont été remplacées depuis : ce qui est **en vigueur** est dans [[decisions]]. Une nouvelle décision du mois s'ajoute en haut de cette note.
 
+- 2026-12-04 : **sommaire par thèmes, toujours à jour** et **« demander au duo » précisé**. Chaque note porte en tête ses thèmes (`tags:`) et un `resume:` ; [[index]] est refait tout seul à chaque `qg.py construire` : une section par thème, une note sous plusieurs thèmes, les thèmes voisins liés. Toute nouvelle note a ses tags. « Demander au duo » = l'employé demande aux agents au-dessus de lui : son bras droit (l'agent le plus développé du pôle) et son manager, ensemble. Voir [[organisation]]. (Axel)
 - 2026-12-04 : **le bras droit conseille aussi le « qui »**. Dans le duo, le bras droit dit comment faire et les risques, mais aussi à qui confier et avec quel modèle (« Léa serait bien pour ce point »). Le manager suit ou conteste avec ses raisons (ratés passés, préférences de l'agent) ; s'ils ne sont pas d'accord, Max refait passer les avis (petit modèle) jusqu'à décision ; le manager garde le dernier mot. D'où les fiches `cerveau/agents/<nom>.md` : réussites, ratés, préférences, à remplir après chaque tâche. Voir [[organisation]]. (Axel)
 - 2026-12-04 : **bien utiliser le cerveau**. Le cerveau = des notes Markdown légères (format Obsidian : un sujet par note, courte, liens [[...]]), lisibles en quelques secondes ; point d'entrée [[index]], toute nouvelle note y est ajoutée. Réflexe : une info manque → chercher d'abord dans le cerveau, puis demander à son duo (bras droit / manager), Lucas en dernier. Le cerveau sert pour les **infos approuvées** (logo, phrase du site, valeurs, adresse e-mail, prix, offres, charte), reprises telles quelles. Il ne **remplace pas une décision** : on ne déduit pas d'une décision passée ce qu'il faut faire dans un cas nouveau ; toute action nouvelle (créer, ajouter, changer, configurer) passe d'abord par le duo. [[decisions]] devient court (décisions en vigueur) ; le détail daté est archivé par mois dans `cerveau/decisions/`. Voir [[organisation]]. (Axel)
 - 2026-12-04 : QG : une photo/vidéo ajoutée devient une pièce jointe qui attend ; elle part avec le texte de Lucas quand il envoie (jamais toute seule tout de suite). Un seul message de confirmation par sujet (pas deux pour le micro). (Sam)

@@ -1,3 +1,7 @@
+---
+tags: agents, identite, site, web
+resume: Fiche de Tom (Site web) : spécialités, réussites, ratés, préférences.
+---
 # Tom · Site web
 
 Fiche de progression de Tom (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »).

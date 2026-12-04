@@ -1,3 +1,7 @@
+---
+tags: agents, commercial, bras-droit
+resume: Fiche d'Eva (Bras droit · Suivi commercial) : spécialités, réussites, ratés, préférences.
+---
 # Eva · Bras droit · Suivi commercial
 
 Fiche de progression de Eva (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »).

@@ -1,3 +1,7 @@
+---
+tags: web, site, identite
+resume: Le site : pages, aperçu, hébergement.
+---
 # Site
 
 Aperçu en ligne : https://luckyornot67.github.io/da-preview/site/ (noindex pour l'instant).

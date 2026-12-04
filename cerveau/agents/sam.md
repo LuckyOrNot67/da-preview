@@ -1,3 +1,7 @@
+---
+tags: agents, technique, qg, web
+resume: Fiche de Sam (Développeur du QG) : spécialités, réussites, ratés, préférences.
+---
 # Sam · Développeur du QG
 
 Fiche de progression de Sam (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »).

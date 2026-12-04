@@ -1,3 +1,7 @@
+---
+tags: rappels, lucas, organisation
+resume: Rappels pour Lucas et travaux d'agents à date fixe.
+---
 # Rappels
 
 Tenus par Max. Un rappel par ligne, deux genres :

@@ -25,6 +25,7 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import courriers  # e-mails à valider (entreprise/courriers/)
+import index_cerveau  # sommaire du cerveau (cerveau/index.md), refait à chaque construction
 
 RACINE = Path(__file__).resolve().parent.parent
 JOURNAL = RACINE / "entreprise" / "journal.jsonl"
@@ -86,6 +87,7 @@ def notes():
         rel = f.relative_to(RACINE / "cerveau")
         t = f.read_text(encoding="utf8")
         sortie.append({"f": f.name, "chemin": f"cerveau/{rel.as_posix()}", "cat": rel.parts[0] if len(rel.parts) > 1 else "racine",
+                       "tags": index_cerveau.tags_de(index_cerveau.entete(t)[0]),
                        "liens": sorted({l + ".md" for l in re.findall(r"\[\[([^\]|#]+)", t)}), "t": t})
     noms = {n["f"] for n in sortie}
     for n in sortie:
@@ -97,6 +99,7 @@ def construire():
     poles = json.loads((RACINE / "entreprise" / "poles.json").read_text(encoding="utf8"))
     ags, e1 = agents({p["id"] for p in poles})
     journal, e2 = lire_journal()
+    e3 = index_cerveau.construire_index()
     plan = json.loads(PLAN.read_text(encoding="utf8")) if PLAN.exists() else {"phases": []}
     coches = {}
     for x in journal:
@@ -111,7 +114,7 @@ def construire():
     etat = {"maj": maintenant(), "poles": poles, "agents": ags, "notes": notes(), "plan": plan, "journal": journal,
             "courriers": courriers.tous()}
     SORTIE.write_text(json.dumps(etat, ensure_ascii=False, indent=1), encoding="utf8")
-    for e in e1 + e2:
+    for e in e1 + e2 + e3:
         print("ATTENTION :", e, file=sys.stderr)
     print(f"QG reconstruit : {len(ags)} agents, {len(etat['notes'])} notes, {len(journal)} lignes de journal.")
     return not (e1 or e2)

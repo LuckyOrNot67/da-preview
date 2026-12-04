@@ -1,3 +1,7 @@
+---
+tags: agents, technique, email, outils
+resume: Fiche de Malo (Outils et automatisations) : spécialités, réussites, ratés, préférences.
+---
 # Malo · Outils et automatisations
 
 Fiche de progression de Malo (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »).
