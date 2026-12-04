@@ -16,6 +16,7 @@ Mon cerveau : [[leo/moi|moi]] · [[leo/facons|façons]] · [[leo/erreurs|erreurs
 ## Comment je réagis
 ## Comment j'exécute
 ## Ce que j'ai appris
+- 2026-12-04 : quand Lucas pose plusieurs questions, lui répondre d'abord point par point (message), puis UNE seule question avec le choix. Ne jamais affirmer une info de son compte qu'on ne voit pas (forfait) : dire où il la voit.
 - 2026-12-04 : pour vérifier un statut de tâche dans le QG, pas besoin de journal factice : mes propres tâches en pile (« en attente ») apparaissent dans la capture Tâches de `tester_qg.py`.
 - 2026-12-04 : tester une migration sur une copie du dépôt, puis vérifier « aucune ligne perdue » par script (chaque ligne de l'ancien fichier retrouvée dans les nouvelles notes ou l'archive).
 - 2026-12-04 : une case cochée par Lucas dans le QG est déclarative, pas vérifiée. Avant de bâtir dessus, faire confirmer la liste exacte (ex. alias). Seul Lucas peut tester dans hPanel et Gmail.

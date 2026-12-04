@@ -10,4 +10,5 @@ Mon cerveau : [[axel/moi|moi]] · [[axel/facons|façons]] · [[axel/erreurs|erre
 - Un duo en désaccord sur un fait se tranche par une vérification dans git, pas par l'avis.
 - Anticiper ce dont un test a besoin (outil installé ?) dès qu'on décide « les agents testent ».
 - 2026-12-04 : question à Lucas pleine de jargon (« commandes de test », identifiant q-droits-tests) ; et durée inventée relayée par Sam. À ne plus faire : une idée, choix « si oui / si non », jamais de durée. Voir [[ecrire-a-lucas]].
+- 2026-12-04 : question « on crée le premier alias ? » posée à Lucas alors qu'une question proche (valider les adresses) était déjà ouverte, et avant qu'il ait reçu la liste. Lucas l'a relevé. À ne plus faire : une seule question par sujet ; on ne demande « on crée ? » qu'après lui avoir donné la liste complète.
 ## Erreurs qui reviennent

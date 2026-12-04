@@ -67,3 +67,24 @@ L'adresse retirée du QG le 3/12 était l'adresse pro nominative (pas une adress
 - 2026-12-04 (annule la suite de la coche, décision d'Axel et Léo) : la coche « creer-alias » de 19 h 10 était aussi une erreur de Lucas, décochée. Aucun alias n'est créé à notre connaissance. Questions q-alias et alias-contact rouvertes, q-alias-crees annulée (sans objet). Règle remise : rien n'est coché ni fermé avant les 3 tests.
 
 Voir : [[crm]] · [[site]]
+
+## Demande de Lucas sur les alias (2026-12-04, soir)
+
+- Aucun alias créé : il attend une liste « ultra pertinente » pour toute la boîte, les importants d'abord.
+- À vérifier pour lui : nombre d'alias possibles (il croit 5, non confirmé), et si on peut en supprimer un puis en recréer un.
+
+## Limites Hostinger vérifiées (Malo, 2026-12-04, pages officielles lues)
+- Alias par boîte : Starter 5, Standard 10, Premium 30 (page de vente Hostinger « business email »). Forfait de Lucas : X (visible dans Hostinger > Emails).
+- Supprimer un alias libère la place pour un autre nom ; pas de renommage (supprimer puis recréer). Gestion : Emails > Mailboxes > « Email Alias ». Compteur « x sur 5 » : pas vu dans l'aide.
+- Recevoir : tout arrive dans la boîte principale. Répondre/envoyer depuis un alias : OK dans le webmail Hostinger (champ « De », nom affiché réglable).
+- **Point dur** : Hostinger écrit que l'envoi depuis un alias ne marche QUE dans son webmail, pas dans les apps externes (Gmail, Apple Mail, donc le QG aussi). Non supporté = peut marcher ou être refusé : test 3 décisif. Sinon : webmail, plan B (vraies boîtes) ou QG depuis la boîte principale.
+- Liste proposée par importance : contact@, annonceurs@, conducteurs@, prospection@, partenariats@ ; factures@ plus tard. Brouillon pour Léo : livrables/technique/2026-12-04-liste-alias/reponse.md. Écart signalé : decisions.md garde l'ancienne liste du 12-03 (info@…).
+- Note : prospection en nombre depuis le domaine = risque de réputation (indésirables) ; à voir avec le pôle Prospection.
+
+## Liste revue avec la réponse de Lucas (Léo, 2026-12-04, soir)
+- Réponse de Lucas : contact@ OK ; prospection@ NON ; partenariats → nom plus global ; annonceurs/conducteurs OK sous la forme « info.annonceur ».
+- Liste reposée (question q-alias-liste, mise à jour, pas de doublon) : contact@, info.annonceur@, info.conducteur@, partenaires@. 4 alias, 1 place libre sur 5 (factures@ plus tard ; pro@ en réserve). Rien créé avant son oui.
+- Point dans un alias : NON écrit dans l'aide Hostinger (pages alias Hostinger Email, Titan et webmail lues le 4/12, rien sur les caractères). Indice : la boîte nominative de Lucas contient déjà un point. Si refusé à la création : tiret (info-annonceur@).
+- Risque remonté à Axel (pour Hugo), pas à Lucas : sans prospection@, les réponses aux e-mails d'approche arriveront sur l'adresse d'envoi (souvent contact@ ou la nominative) ; prospection en nombre depuis le domaine = risque de réputation.
+- Astuce : l'aide Hostinger se cherche par `https://www.hostinger.com/support/wp-json/wp/v2/search?search=<mots>` (l'ancien lien support.hostinger.com redirige vers une mauvaise page).
+- 2026-12-04, 20 h : Lucas « j'ai pas compris » → réexpliqué sans technique : 4 adresses en plus, toutes dans sa boîte habituelle, écrites en entier avec un exemple de qui écrit. Même question q-alias-liste, rien créé avant son oui.

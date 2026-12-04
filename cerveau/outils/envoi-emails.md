@@ -38,7 +38,9 @@ Sans toucher à la vraie boîte : lancer un faux serveur (`python3 -m aiosmtpd -
 
 ## Ce qui est vérifié (Malo, 2026-12-03)
 
-**Sources en ligne : PAS vérifiées aujourd'hui.** L'accès au web (recherche et lecture de pages) a été refusé à Malo pendant cette mission.
+**Mise à jour 2026-12-04 : pages Hostinger lues, voir [[email]] (« Limites Hostinger vérifiées »). Point dur : Hostinger ne documente l'envoi depuis un alias que dans son webmail, pas dans Gmail ni une app externe (donc test 2 et 3 décisifs).** Ancien lien d'aide (1583295) mort : remplacé par https://www.hostinger.com/support/5240877-how-to-set-up-an-email-alias-with-hostinger-email/
+
+**Sources en ligne (2026-12-03) : PAS vérifiées ce jour-là.** L'accès au web (recherche et lecture de pages) a été refusé à Malo pendant cette mission.
 Rien ci-dessous ne vient donc d'une source lue ce jour. Pages à relire dès que l'accès web est ouvert :
 - Hostinger, alias : https://support.hostinger.com/en/articles/1583295-how-to-create-an-email-alias-at-hostinger
 - Hostinger, réglages IMAP/SMTP : https://support.hostinger.com/en/articles/1575756-how-to-get-email-account-configuration-details-for-hostinger-email

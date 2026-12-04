@@ -40,3 +40,7 @@ Mon cerveau : [[leo/moi|moi]] · [[leo/facons|façons]] · [[leo/erreurs|erreurs
   - Testé pour de vrai sur une copie sans git (port 4491, faux claude) : relance sur changement disque, attente du travail en cours, code cassé gardé à l'écart.
   - Relance manuelle de Lucas regroupée avec ma relecture « deux V ».
 - 2026-12-04 : relecture deux V (Sam, bon) + icône bloquée (Malo, bon mais serveur pas relancé). Fermé ma tâche pour libérer la flèche, vérifié prete=oui, message à Lucas.
+- 2026-12-04 : relecture liste des alias (Malo) : bonne recherche (sources Hostinger, point dur envoi hors webmail trouvé).
+  - Corrigé : « Tu avais raison : 5 » affirmait son forfait (inconnu) ; réponses aux 3 demandes d'abord, liste en une seule question (q-alias-liste), où voir le forfait chez Hostinger.
+- 2026-12-04 (Opus 5.5, aval d'Axel) : liste des alias revue avec la réponse de Lucas : contact@, info.annonceur@, info.conducteur@, partenaires@ (q-alias-liste mise à jour, 1 message). Point dans un alias non écrit dans l'aide Hostinger (indice : sa boîte nominative en a un ; repli tiret). Risque réponses de prospection remonté à Axel pour Hugo.
+- 2026-12-04 (Opus 5.5, aval d'Axel) : Lucas « j'ai pas compris » sur la liste des adresses → un message simple (4 adresses en entier + qui écrit, toutes dans sa boîte habituelle) et q-alias-liste simplifiée.
