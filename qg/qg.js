@@ -443,8 +443,21 @@ function etapeQuestion(ph, e) {
   const etat = e.fait ? "Fait" : r ? "Répondu · l'équipe s'en occupe" : q && q.etat === "ouverte" ? "Réponds à la question de " + nomDe(de) + ", en haut de ce bloc" : "En attente";
   return `<div class="etape ${e.fait ? "faite" : ""}"><span class="rond">${e.fait || r ? "✓" : "?"}</span><span><b>${esc(e.texte)}</b>${e.detail ? `<small>${esc(e.detail)}</small>` : ""}<small class="par">${esc(etat)}</small></span>${quiHtml(e.qui)}</div>`;
 }
+// Case cochée (ou décochée) par Lucas : rien ne part pendant 1 minute. Un petit chrono à côté de « Toi » ; recliquer annule.
+// À la fin du chrono seulement, la case est validée pour de bon et l'équipe est prévenue (demande de Lucas, 2026-12-04, après des clics par erreur).
+const DELAI_COCHE = 60000, cochesEnAttente = new Map(); // "phase/etape" → { fait, fin, minuteur }
+const resteCoche = (fin) => `Annuler · ${Math.max(0, Math.ceil((fin - Date.now()) / 1000))} s`;
+function basculerCoche(id, fait) {
+  const p = cochesEnAttente.get(id);
+  if (p) { clearTimeout(p.minuteur); cochesEnAttente.delete(id); return; } // reclic pendant le chrono : annulé, rien n'est parti
+  const minuteur = setTimeout(async () => { cochesEnAttente.delete(id); try { await boiter({ type: "coche", id, fait }); } catch {} rafraichirVue(); }, DELAI_COCHE);
+  cochesEnAttente.set(id, { fait, fin: Date.now() + DELAI_COCHE, minuteur });
+}
+setInterval(() => { for (const el of document.querySelectorAll("[data-fin-coche]")) el.textContent = resteCoche(+el.dataset.finCoche); }, 1000);
 function etapeHtml(ph, e) {
   if (e.question) return etapeQuestion(ph, e);
+  const att = cochesEnAttente.get(`${ph.id}/${e.id}`);
+  if (att) return `<label class="etape en-validation ${e.qui === "lucas" ? "a-toi" : ""}"><input type="checkbox" data-coche="${esc(ph.id)}/${esc(e.id)}" ${att.fait ? "checked" : ""}><span><b>${esc(e.texte)}</b><small>${att.fait ? "Cochée : validée à la fin du chrono." : "Décochée : prise en compte à la fin du chrono."} Reclique pour annuler.</small></span><em class="pill chrono" data-fin-coche="${att.fin}">${resteCoche(att.fin)}</em>${quiHtml(e.qui)}</label>`;
   return `<label class="etape ${e.fait ? "faite" : ""} ${e.qui === "lucas" && !e.fait ? "a-toi" : ""}"><input type="checkbox" data-coche="${esc(ph.id)}/${esc(e.id)}" ${e.fait ? "checked" : ""}><span><b>${esc(e.texte)}</b>${e.detail ? `<small>${esc(e.detail)}</small>` : ""}${e.fait && e.par ? `<small class="par">Coché par ${esc(nomDe(e.par))} · ${jourHeure(e.date)}</small>` : ""}</span>${quiHtml(e.qui)}</label>`;
 }
 let phaseSel = null, filtreEt = "afaire";
@@ -471,7 +484,7 @@ function panneauPlan() {
 }
 P.addEventListener("change", async (e) => {
   const c = e.target.closest("[data-coche]");
-  if (c) { try { await boiter({ type: "coche", id: c.dataset.coche, fait: c.checked }); } catch { c.checked = !c.checked; } rafraichirVue(); return; }
+  if (c) { basculerCoche(c.dataset.coche, c.checked); rafraichirVue(); return; }
   if (e.target.name === "f") { ajouterPj(e.target.closest("form.repondre"), [...e.target.files]); e.target.value = ""; }
   if (e.target.id === "fichiers") { ajouterPj(e.target.closest("form"), [...e.target.files]); e.target.value = ""; }
 });

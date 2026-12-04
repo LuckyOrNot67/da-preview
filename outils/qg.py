@@ -478,7 +478,8 @@ def construire():
     e3 = index_cerveau.construire_index()
     plan = json.loads(PLAN.read_text(encoding="utf8")) if PLAN.exists() else {"phases": []}
     coches = {}
-    for x in journal:
+    # par date et non par ordre du fichier : après une fusion avec GitHub, les lignes peuvent être mélangées (la dernière coche fait foi)
+    for x in sorted(journal, key=lambda x: (_dt(x.get("date", "")) or datetime.datetime.min.replace(tzinfo=ZoneInfo("Europe/Brussels")))):
         if x.get("type") == "coche":
             coches[x["id"]] = {"fait": x.get("fait", True), "par": x["de"], "date": x["date"]}
     for ph in plan["phases"]:

@@ -206,6 +206,8 @@ button.maquette { cursor: pointer; background: none; }
 .etape input { margin-top: 3px; width: 18px; height: 18px; accent-color: #3DDC97; flex: none; }
 .etape span { flex: 1; display: grid; gap: 2px; } .etape small { color: var(--mut); font-size: 12px; }
 .etape.faite b { text-decoration: line-through; color: var(--mut); }
+.etape.en-validation { outline: 1px dashed rgba(255, 194, 75, 0.7); }
+.pill.chrono { background: rgba(255, 194, 75, 0.18); color: #FFC24B; font-variant-numeric: tabular-nums; align-self: center; }
 .etape.a-toi { outline: 1px solid rgba(255, 92, 122, 0.5); }
 .resp { font-style: normal; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: color-mix(in srgb, var(--c) 22%, transparent); color: var(--fg); white-space: nowrap; }
 .resp.moi { --c: #FF5C7A; }

@@ -135,3 +135,9 @@ Ce que Lucas voyait : messages qui disparaissent après rechargement, agent qui 
 - L'en-tête, la barre du bas et les notifications gardent leur léger flou.
 - Voyant « à envoyer » (corrigé le 2026-12-04) : il s'allumait à tort juste après le lancement, parce que le fichier d'état est refabriqué à chaque fois. Il compare maintenant le vrai contenu avec GitHub, sans ce fichier.
 - Pour Lucas, deux gestes seulement : `bash lancer.sh` = récupérer GitHub ; clic sur le voyant « GitHub » = envoyer le travail du Mac.
+
+## Cases du plan : une minute pour annuler (demande de Lucas, 2026-12-04, fait par Max)
+- Lucas avait coché par erreur des cases « À toi maintenant » (Identité) sans pouvoir revenir en arrière. Les 6 cases ont été remises à « pas fait ».
+- Maintenant : un clic sur une case lance un chrono de 60 s (« Annuler · 59 s ») à côté de « Toi ». Recliquer annule, rien n'est parti. À la fin du chrono seulement, la case est validée et l'équipe prévenue. Pareil pour décocher.
+- Si la page est rechargée pendant le chrono, la case n'est pas validée.
+- La dernière coche fait foi **par date** (et non par ordre du fichier), côté QG et côté `construire`.

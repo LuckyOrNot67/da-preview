@@ -51,6 +51,7 @@ avec son en-tête `tags: decisions, archive`), puis ajoute, change ou retire sa 
 - Le cerveau donne les **infos approuvées** ; il ne remplace pas une **décision** (12-04). [[organisation]]
 
 ## Travailler avec Lucas
+- **Cases du plan** (2026-12-04) : une case cochée n'est validée qu'après 1 minute ; pendant ce chrono, Lucas peut annuler en recliquant. Voir [[qg]].
 - Tout se fait dans le QG, pas dans le chat ; Max relève le QG automatiquement (12-03). [[qg]]
 - QG : les données se mettent à jour toutes seules ; nouvelle version du code = icône de flèches, Lucas clique quand il veut ; jamais de rechargement forcé, jamais perdre ce qu'il tape ou dicte (12-04). [[qg]]
 - QG : micro dans toutes les zones d'écriture, aucune limite de longueur de texte (12-04). [[qg]]
