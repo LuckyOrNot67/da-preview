@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-04T12:25:42+01:00",
+ "maj": "2026-12-04T12:25:51+01:00",
  "poles": [
   {
    "id": "direction",
@@ -7047,6 +7047,13 @@
     "cerveau/erreurs.md",
     "cerveau/projets/qg.md"
    ]
+  },
+  {
+   "date": "2026-12-04T12:25:51+01:00",
+   "type": "message",
+   "de": "max",
+   "a": "lucas",
+   "texte": "Tu avais raison, et ce n'était pas tes agents : c'était un mélange de deux versions du QG, par ma faute. **C'est réparé. Dans le terminal : Ctrl+C, puis** bash outils/publier.sh maj ; bash lancer.sh\n• L'icône verte ne clignote plus : allumée, elle reste, et le clic applique vraiment le travail des agents.\n• « En attente » s'affiche bien « En attente », plus « En cours ».\n• Les deux petits V sont propres : gris, puis bleus quand c'est vu."
   }
  ],
  "courriers": [],
