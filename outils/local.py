@@ -159,7 +159,7 @@ def max_travaille():
             env["GIT_TERMINAL_PROMPT"] = "0"  # git ne doit jamais bloquer en demandant un mot de passe
             try:
                 r = subprocess.run([CLAUDE, "-p", CONSIGNE.read_text(encoding="utf8").replace("{declencheur}", "QG local"),
-                                    "--output-format", "text", "--allowedTools", OUTILS],
+                                    "--model", "sonnet", "--output-format", "text", "--allowedTools", OUTILS],
                                    cwd=RACINE, env=env, capture_output=True, text=True, timeout=3600)
                 journal("Max a fini." if r.returncode == 0 else f"Max a eu un problème : {r.stderr.strip()[-400:]}")
                 if r.stdout.strip():

@@ -41,7 +41,7 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           EV: ${{ github.event_name }}
         run: |
-          claude -p "$(sed "s/{declencheur}/$EV/" outils/consigne-max.md)" --output-format text \
+          claude -p "$(sed "s/{declencheur}/$EV/" outils/consigne-max.md)" --model sonnet --output-format text \
             --allowedTools "Read,Write,Edit,Glob,Grep,Task,Agent,Bash(python3 outils/*),Bash(bash outils/publier.sh:*),Bash(git status:*),Bash(git log:*),Bash(ls:*)"
       - if: always() && steps.go.outputs.ok
         name: Publier ce qui reste
