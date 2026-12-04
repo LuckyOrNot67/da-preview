@@ -16,6 +16,7 @@ Mon cerveau : [[sam/moi|moi]] · [[sam/facons|façons]] · [[sam/erreurs|erreurs
 ## Comment je réagis
 ## Comment j'exécute
 ## Ce que j'ai appris
+- 2026-12-04 : un nouvel état de tâche (ex. « en attente ») se traite partout où l'état est affiché : liste, carte (`carteTache`), conversation. Chercher `grep -n '"en cours"' qg/qg.js` et vérifier que chaque endroit connaît le nouvel état. Une fonction écrite mais jamais appelée (`rangPile`) = signe d'un oubli.
 - 2026-12-04 : tester dans le navigateur avant de dire « c'est prêt ». C'est ce qui a permis de réparer l'écran noir pour de bon. Regarder la console et faire une capture ordinateur + téléphone.
 - 2026-12-04 : avant d'ajouter une fonction, chercher si le nom existe déjà (`grep -n "nom" qg/*.js`), et ne jamais envoyer sans avoir ouvert la page.
 - 2026-12-04 : réutiliser `retenus` (déjà masqué par `fil()` et `ouvertes()`) comme « messages pas encore écrits » évite de toucher au reste.
@@ -49,3 +50,4 @@ Mon cerveau : [[sam/moi|moi]] · [[sam/facons|façons]] · [[sam/erreurs|erreurs
 - 2026-12-05 : changement de texte sur 16 fiches = script Python avec remplacements exacts qui s'arrête si une phrase n'est pas trouvée une seule fois, puis grep et `yaml.safe_load` des en-têtes.
   - Avant de « réparer » un en-tête YAML, vérifier qui le lit : `outils/qg.py` (`entete`) coupe au 1er « : » sans enlever les guillemets, donc mettre une valeur entre guillemets les ferait apparaître dans le QG.
 - 2026-12-04 : une note de cerveau sans plafond s'affiche en 2 temps : carte légère (chiffres, dernières lignes, conseil) puis « Tout voir » qui charge le texte à la demande ; sous-points `  - ` rendus en retrait (`li.sous`).
+- 2026-12-04 : double V WhatsApp = deux V identiques, le 2e décalé, et sa petite branche coupée net après le croisement avec la grande branche du 1er (`M1 6.5 4.5 10 11 2` + `M7.8 8.3 9.5 10 16 2`, viewBox 0 0 17 12). Heure + V sous la bulle claire (frère de la bulle dans `.fil`), le mot en `title` + texte caché `.lecteur`.

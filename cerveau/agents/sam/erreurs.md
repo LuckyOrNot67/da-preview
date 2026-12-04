@@ -6,6 +6,8 @@ resume: Sam : toutes mes erreurs et ce que je ne refais plus.
 Équipe : manager [[axel]] · bras droit [[leo]] · pôle technique
 Mon cerveau : [[sam/moi|moi]] · [[sam/facons|façons]] · [[sam/erreurs|erreurs]] · [[sam/outils|outils]] · [[sam/recus|reçus]] · [[sam/journal|journal]]
 ## Mes erreurs
+- 2026-12-04 : le « nouveau look » du QG a effacé le style des coches (`.accuse`) : coches dessinées en pâtés noirs, Lucas l'a vu (« double V beugé »). En plus « Vu » s'allumait dès que Max avait lu.
+  - À ne plus faire : avant de réécrire la feuille de style, lister les classes que qg.js fabrique et vérifier qu'elles ont encore un style.
 - Tester avant d'annoncer : la nuit du 2026-12-04, 4 tâches de suite marquées « non testé en navigateur » (micro, pièce jointe, mise en forme des bulles).
 - Envoyer un seul message par sujet : il a envoyé deux messages pour la même chose (micro), Lucas a cru à deux micros (2026-12-04).
 - 2026-12-04 (constat Léo) : « bureau en 3 temps » livré dans `qg/qg.js` sans `node --check` (Bash refusé, blocage de permission, pas une faute). Code relu par Léo : cohérent.

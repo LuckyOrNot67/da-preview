@@ -11,3 +11,4 @@ Mon cerveau : [[iris/moi|moi]] · [[iris/facons|façons]] · [[iris/erreurs|erre
 - 2026-12-03 : kit logo, charte v2, devis et lettre.
 ## Journal
 ## À trier
+- 2026-12-04 : accord donné à Axel pour le bleu « vu » dans le QG seulement ; à vérifier : lisibilité sur fond clair (environ 2,1:1 sur blanc).

@@ -94,6 +94,80 @@ def verifier_conv_sam(page, res, pe):
     res.append({"scenario": "Messages → Sam → Profil", "ok": not pe[avant:], "detail": "erreurs de page : " + " | ".join(pe[avant:])})
 
 
+# Coches sous les messages de Lucas (« le double V est beugé », Lucas, 2026-12-04). Lignes de test ajoutées à la COPIE de l'état,
+# datées en 2099 (après tout le vrai journal) : texte repère → (destinataire, champs, état attendu).
+T = "2099-01-01T10:{:02d}:00+01:00"
+COCHES_TEST = [
+    ("TEST-COCHE-ancien-repondu", "sam", {"date": T.format(0)}, "Vu"),  # ancien message, sans « vu » : Sam a répondu après
+    ("TEST-COCHE-vu-repondu", "sam", {"date": T.format(2), "vu": T.format(3)}, "Vu"),
+    ("TEST-COCHE-vu-sans-reponse", "sam", {"date": T.format(10), "vu": T.format(11)}, "Transmis"),
+    ("TEST-COCHE-ancien-sans-reponse", "sam", {"date": T.format(12)}, "Transmis"),
+    ("TEST-COCHE-pas-lu", "sam", {"date": T.format(14), "a_traiter": True}, "Envoyé"),
+    ("TEST-COCHE-max-lu", "max", {"date": T.format(20), "vu": T.format(21)}, "Vu"),
+    ("TEST-COCHE-max-ancien", "max", {"date": T.format(22)}, "Vu"),
+    ("TEST-COCHE-max-pas-lu", "max", {"date": T.format(24), "a_traiter": True}, "Envoyé"),
+]
+REPONSE_TEST = {"date": T.format(5), "type": "message", "de": "sam", "a": "lucas", "texte": "TEST-COCHE-reponse-de-sam"}
+
+
+def lignes_coches():
+    return [{"type": "message", "de": "lucas", "a": a, "texte": t, **champs} for t, a, champs, _ in COCHES_TEST] + [REPONSE_TEST]
+
+
+def verifier_coches(page, res, pe, nom):
+    """Ouvre les conversations de Sam et de Max et lit la coche sous chaque message de test (mot + classe + nombre de coches)."""
+    avant, faux = len(pe), []
+    for qui in ("sam", "max"):
+        try:
+            page.evaluate("() => document.querySelector('[data-act=\"fermer\"]')?.click()")
+            cliquer(page, page.get_by_role("button", name="Messages"))
+            cliquer(page, page.locator(f'[data-act="msg"][data-id="{qui}"]'))
+            page.wait_for_selector("#panneau #fil", state="attached", timeout=8000)
+        except Exception as e:  # noqa: BLE001
+            faux.append(f"conversation {qui} : {str(e).splitlines()[0]}")
+            continue
+        lus = page.evaluate("""() => Object.fromEntries([...document.querySelectorAll('#panneau .msg.moi')].map((m) => {
+            const t = m.nextElementSibling?.matches('time.accuse') ? m.nextElementSibling : null; return [m.querySelector('p')?.textContent || '',
+            t ? { mot: t.dataset.mot, cls: t.className, n: t.querySelectorAll('path').length,
+                  couleur: getComputedStyle(t).color } : null]; }))""")
+        for texte, a, _, attendu in COCHES_TEST:
+            if a != qui:
+                continue
+            v = lus.get(texte)
+            classe = {"Envoyé": "env", "Transmis": "tr", "Vu": "vu"}[attendu]
+            if not v or v["mot"] != attendu or classe not in v["cls"].split() or v["n"] != (1 if attendu == "Envoyé" else 2):
+                faux.append(f"{texte} : attendu « {attendu} », lu {v}")
+        page.screenshot(path=str(SORTIE / f"{nom}-coches-{qui}.png"))
+    res.append({"scenario": "coches Envoyé / Transmis / Vu (Sam et Max)", "ok": not faux and not pe[avant:],
+                "detail": " | ".join(faux + pe[avant:])})
+
+
+def verifier_version_servie():
+    """Le QG local du Mac (s'il tourne) : quelle version sert-il vraiment à Lucas (copie entreprise/.qg-servi), et l'icône de nouvelle
+    version est-elle proposée (`prete`) ? Le test du navigateur, lui, porte sur qg/ : sans ce contrôle, un code juste peut rester
+    invisible pour Lucas (2026-12-04). Information seulement : un agent Technique au travail bloque l'icône normalement."""
+    import urllib.request
+    sys.path.insert(0, str(RACINE / "outils"))
+    import qg as journal_qg
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:4400/api/etat", timeout=3) as r:
+            etat = json.load(r).get("qg") or {}
+    except Exception:  # noqa: BLE001
+        return {"local": False, "message": "QG local éteint : rien à vérifier"}
+    servie, prete = etat.get("servie"), bool(etat.get("prete"))
+    vraie, copie = journal_qg.version_qg(RACINE / "qg"), journal_qg.version_qg(RACINE / "entreprise" / ".qg-servi")
+    if servie != copie:
+        msg = "ATTENTION : /api/etat annonce une version différente de la copie servie (le QG local tourne-t-il depuis un autre dossier ?)"
+    elif servie == vraie:
+        msg = "OK : Lucas voit la dernière version"
+    elif prete:
+        msg = "OK : nouvelle version prête, l'icône de flèches s'affiche chez Lucas (il clique)"
+    else:
+        msg = ("ATTENTION : Lucas voit une ancienne version et l'icône n'est pas proposée (fichiers modifiés il y a moins de 30 s, "
+               "ou un agent Technique travaille encore : normal pendant une tâche, à revérifier après l'avoir fermée)")
+    return {"local": True, "servie": servie, "copie_servie": copie, "qg": vraie, "prete": prete, "message": msg}
+
+
 def main():
     try:
         from playwright.sync_api import sync_playwright
@@ -112,7 +186,9 @@ def main():
         if (RACINE / "site" / sous).is_dir():
             shutil.copytree(RACINE / "site" / sous, copie / "site" / sous)
     (copie / "entreprise").mkdir()
-    shutil.copy(RACINE / "entreprise" / "etat.json", copie / "entreprise" / "etat.json")
+    etat = json.loads((RACINE / "entreprise" / "etat.json").read_text(encoding="utf-8"))
+    etat["journal"] = etat.get("journal", []) + lignes_coches()  # lignes de test des coches (copie seulement)
+    (copie / "entreprise" / "etat.json").write_text(json.dumps(etat, ensure_ascii=False), encoding="utf-8")
     SORTIE.mkdir(parents=True, exist_ok=True)
 
     class Serveur(http.server.ThreadingHTTPServer):  # plusieurs connexions à la fois (Chrome en ouvre plusieurs : sinon RESET)
@@ -175,6 +251,7 @@ def main():
                 page.screenshot(path=str(SORTIE / f"{nom}-profil.png"))
                 verifier_conv_sam(page, res, pe)
                 page.screenshot(path=str(SORTIE / f"{nom}-conv-sam-profil.png"))
+                verifier_coches(page, res, pe, nom)
                 rapport[nom] = {"erreurs_console": erreurs, "requetes_en_echec": echecs, "scenarios": res,
                                 "toast": page.locator("#toast").count(), "canvas": page.locator("canvas").count()}
                 ctx.close()
@@ -184,9 +261,12 @@ def main():
         serveur.shutdown()
         serveur.server_close()
         shutil.rmtree(copie, ignore_errors=True)
-    (SORTIE / "rapport.json").write_text(json.dumps(rapport, ensure_ascii=False, indent=2), encoding="utf-8")
+    version = verifier_version_servie()
+    (SORTIE / "rapport.json").write_text(json.dumps({**rapport, "version_servie": version}, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(rapport, ensure_ascii=False, indent=2))
     print(f"Captures : {SORTIE}")
+    print("Version servie à Lucas :", version["message"], "" if not version["local"] else
+          f"(servie {version['servie']}, qg/ {version['qg']}, prête {version['prete']})")
     for nom, v in rapport.items():
         for s in v.get("scenarios", []):
             print(("OK   " if s["ok"] else "ECHEC"), nom, "-", s["scenario"], s["detail"] if not s["ok"] else "")

@@ -24,3 +24,4 @@ resume: Identité visuelle : logo, couleurs, typo.
 - Recherches de marque passées dans le dépôt : da-logo/, da-logos-adsmove/, da-typos-adsmove/, da-nom/, da-intertight/, moodboard/
 
 Voir aussi : [[ton-et-interdits]] · [[fichiers-de-marque]]
+- Exception (avis Iris à Axel, 2026-12-04) : dans le QG seulement (outil interne), le bleu #53BDEB est admis pour les accusés « vu » (2 V), à la demande de Lucas. Ce n'est pas une couleur de marque : jamais sur le site, l'application, les documents ou les posts.

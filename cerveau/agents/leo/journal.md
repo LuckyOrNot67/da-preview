@@ -12,6 +12,7 @@ Mon cerveau : [[leo/moi|moi]] · [[leo/facons|façons]] · [[leo/erreurs|erreurs
   - corrigé 2 bugs (sujet `[global:…]` rendu connu par la note générée elle-même ; note générée citée dans un `range`), message de transmettre, reset de « Tout voir » ; 36 lignes longues découpées (max, axel, leo, malo, sam), aucun mot ni ligne datée perdus.
 - 2026-12-04 (Opus) : étape 1 mémoire sans plafond : règles (cahier §11 + contrat Malo/Sam, organisation, fiche-agent, regles n° 12, 16 consignes « chercher »). Aucun code touché.
 ## Journal
+- 2026-12-04 (Opus 5.5) : relecture de la pastille « En attente » de Sam (`carteTache`, `.pill.att`, `rangPile`) : OK à l'écran ordinateur + téléphone (tester_qg 8/8, 0 erreur console) ; aucune correction. Le filtre « En cours · N » compte aussi les tâches en attente (choix voulu, pas un bug).
 - 2026-12-04 (Sonnet) : relecture + test du lot cerveau de Malo (migration sur copie, relance, construire, aucune ligne perdue) puis vraie migration des 17 agents ; `aRanger` = 0 après un `range`. Seul correctif : un `[[...]]` d'exemple n'est plus compté comme lien cassé.
 - 2026-12-04 (Sonnet) : étape b, lot C : règles du cerveau personnel (organisation.md : cerveau perso, transmission active, montée de modèle à 30 min, « Rien ne se perd »), 16 fiches `.claude/agents`, CLAUDE.md et consigne-max.
 - 2026-12-04 : relecture des reprises de Malo (CLAUDE.md, consigne-max, 16 fiches) : OK, en-têtes inchangés, cohérent avec decisions.md. Astuce : `git diff -U0 | grep` sur `model:`/`tools:` pour vérifier les en-têtes d'un coup.
@@ -32,3 +33,10 @@ Mon cerveau : [[leo/moi|moi]] · [[leo/facons|façons]] · [[leo/erreurs|erreurs
 - 2026-12-04 : relecture finale modèles par pôle (Opus) : consigne-max corrigée, « Opus 5.5 » lisible au QG, 4 en-têtes YAML réparés, test QG recentré sur l'interface (code 0, 30 s), règles vérification + montée de modèle spontanée ajoutées.
 - 2026-12-04 : réparation du test du profil (Opus 5.5, décision d'Axel). Pas de bug QG reproduit (17 conversations et profils sans erreur). `outils/tester_qg.py` : profil par bouton injecté + scénario « Messages → Sam → Profil » avec étape et erreurs de page. Code 0 dans le cloud. À relire par Sam ; à relancer sur le Mac.
 - 2026-12-04 : relecture DA du QG + chrono + icône de nouvelle version (leo-relecture-da-timer) **annulée par Lucas** (« stop », « je vais la faire moi », 10:21). Reprise après coupure : rien n'avait été touché, tâche fermée « annulé ». Entre-temps Max a réparé le chrono et l'icône (10:44) ; la DA de Sam reste non relue par moi.
+- 2026-12-04 : relecture des coches de Sam (leo-relecture-coches) : aucune correction du QG.
+  - Logique juste : « vu » posé à la lecture de la boîte, avant que l'agent réponde ; Max = Vu dès lu ; anciens messages comparés à leur date.
+  - Ajout d'un scénario « coches » à `tester_qg.py` (8 cas, ordinateur + téléphone) : tout OK.
+- 2026-12-04 : relecture relance après mise à jour (Malo) : OK sans correction.
+  - Testé pour de vrai sur une copie sans git (port 4491, faux claude) : relance sur changement disque, attente du travail en cours, code cassé gardé à l'écart.
+  - Relance manuelle de Lucas regroupée avec ma relecture « deux V ».
+- 2026-12-04 : relecture deux V (Sam, bon) + icône bloquée (Malo, bon mais serveur pas relancé). Fermé ma tâche pour libérer la flèche, vérifié prete=oui, message à Lucas.

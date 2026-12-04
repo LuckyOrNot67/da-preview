@@ -17,6 +17,11 @@
         "scenario": "Messages → Sam → Profil",
         "ok": true,
         "detail": "erreurs de page : "
+      },
+      {
+        "scenario": "coches Envoyé / Transmis / Vu (Sam et Max)",
+        "ok": true,
+        "detail": ""
       }
     ],
     "toast": 0,
@@ -40,9 +45,22 @@
         "scenario": "Messages → Sam → Profil",
         "ok": true,
         "detail": "erreurs de page : "
+      },
+      {
+        "scenario": "coches Envoyé / Transmis / Vu (Sam et Max)",
+        "ok": true,
+        "detail": ""
       }
     ],
     "toast": 0,
     "canvas": 1
+  },
+  "version_servie": {
+    "local": true,
+    "servie": "dbf87eda9e",
+    "copie_servie": "dbf87eda9e",
+    "qg": "7e53fc1238",
+    "prete": false,
+    "message": "ATTENTION : Lucas voit une ancienne version et l'icône n'est pas proposée (fichiers modifiés il y a moins de 30 s, ou un agent Technique travaille encore : normal pendant une tâche, à revérifier après l'avoir fermée)"
   }
 }

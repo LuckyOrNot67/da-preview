@@ -156,6 +156,12 @@ h3 { font: 800 13px/1 var(--d); letter-spacing: 0.02em; text-transform: uppercas
 .c-haut span b { font: 800 19px/1.1 var(--d); text-transform: uppercase; letter-spacing: -0.02em; }
 .c-haut small { color: var(--mut); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .msg time { display: block; margin-top: 3px; font-size: 10.5px; opacity: 0.5; }
+/* sous la bulle de Lucas, sur le fond sombre (jamais dans la bulle claire) : heure + V comme WhatsApp.
+   Envoyé = 1 V gris, Transmis = 2 V gris, Vu = 2 V bleus. Le mot reste en infobulle et pour le lecteur d'écran. */
+.fil > time.accuse { align-self: flex-end; display: flex; align-items: center; gap: 4px; margin: -5px 4px 0 0; font-size: 10.5px; font-weight: 600; color: var(--mut); }
+.accuse svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.accuse.vu svg { color: #53BDEB; }
+.lecteur { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .conv-btn { gap: 10px; }
 .pastille { display: inline-grid; place-items: center; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: #FF5C7A; color: #fff; font: 700 11px/1 var(--b); font-style: normal; }
 .onglets .pastille { margin-left: 6px; vertical-align: 1px; }

@@ -305,16 +305,17 @@ addEventListener("resize", majBarre);
 // ---------- Discussion ----------
 // Ce que Lucas écrit ici part dans le dépôt (entreprise/boite/). Les agents ne tournent que dans une session Claude :
 // Max lit la boîte au début de chaque session, répond et fait suivre. La réponse revient ici.
-const COCHE = `<svg viewBox="0 0 16 12" width="14" height="11" aria-hidden="true"><path d="M1.5 6.5 5 10l6.5-8"/></svg>`, COCHES = `<svg viewBox="0 0 22 12" width="19" height="11" aria-hidden="true"><path d="M1.5 6.5 5 10l6.5-8"/><path d="M9.5 9 10.5 10 17 2"/></svg>`;
-/** où en est un message de Lucas : « Envoyé » (pas encore lu), « Transmis » (Max l'a lu et le porte à l'agent), « Vu » (lu par celui à qui il écrit) */
+const COCHE = `<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M1 6.5 4.5 10 11 2"/></svg>`, COCHES = `<svg viewBox="0 0 17 12" width="17" height="12" aria-hidden="true"><path d="M1 6.5 4.5 10 11 2"/><path d="M7.8 8.3 9.5 10 16 2"/></svg>`;
+/** où en est un message de Lucas : « Envoyé » (pas encore lu), « Transmis » (Max l'a lu et le porte à l'agent), « Vu » (lu par celui à qui il écrit).
+ * Message à un agent : « Vu » seulement quand cet agent a écrit à Lucas après (bug vu par Lucas, 2026-12-04 : « Vu » s'allumait dès que Max avait fini de lire). */
 function accuse(x) {
   if (x.en_attente || (x.a_traiter && !x.vu)) return ["env", "Envoyé", COCHE];
   const dest = x.a && x.a !== "max" && agentDe(x.a);
-  if (!dest || !x.a_traiter) return ["vu", "Vu", COCHES];
+  if (!dest) return ["vu", "Vu", COCHES];
   const t = new Date(x.vu || x.date);
-  return ETAT.journal.some((y) => y.de === x.a && new Date(y.date) >= t) ? ["vu", "Vu", COCHES] : ["tr", "Transmis", COCHES];
+  return ETAT.journal.some((y) => y.de === x.a && y.a === "lucas" && new Date(y.date) >= t) ? ["vu", "Vu", COCHES] : ["tr", "Transmis", COCHES];
 }
-const accuseHtml = (x) => { const [c, mot, svg] = accuse(x); return `<time class="accuse ${c}">${heure(x.date)} · ${mot}${svg}</time>`; };
+const accuseHtml = (x) => { const [c, mot, svg] = accuse(x); return `<time class="accuse ${c}" title="${mot}" data-mot="${mot}">${heure(x.date)}${svg}<span class="lecteur">${mot}</span></time>`; };
 function formReponse(q) { return `<form class="repondre" data-q="${esc(q.id)}" data-a="${esc(q.de)}" autocomplete="off"><textarea name="r" rows="1" placeholder="Ta réponse…" aria-label="Ta réponse"></textarea>${q.type === "demande" ? `<label class="plus" title="Envoyer un fichier"><input type="file" name="f" hidden>+</label>` : ""}<button type="submit" aria-label="Envoyer">↑</button></form>`; }
 function carteQuestion(q, avecQui) {
   const a = agentDe(q.de), fini = repondu(q) || q.etat !== "ouverte";
@@ -329,7 +330,7 @@ function citeHtml(x) {
 }
 function bulleHtml(x) {
   if (x.type === "question" || x.type === "demande") { const q = dernier(x.type).find((y) => y.id === x.id && y.de === x.de) ?? x; return x === ETAT.journal.find((y) => y.type === x.type && y.id === x.id && y.de === x.de) ? carteQuestion(q) : ""; }
-  if (x.de === "lucas") return `<div class="msg moi">${x.type === "reponse" ? `<small class="de">Réponse</small>` : ""}${citeHtml(x)}${x.texte && x.type !== "fichier" ? `<p>${esc(x.texte)}</p>` : ""}${x.type === "fichier" ? `${x.texte && x.texte !== x.nom ? `<p>${esc(x.texte)}</p>` : ""}${lien(x.fichier)}` : ""}${accuseHtml(x)}</div>`;
+  if (x.de === "lucas") return `<div class="msg moi">${x.type === "reponse" ? `<small class="de">Réponse</small>` : ""}${citeHtml(x)}${x.texte && x.type !== "fichier" ? `<p>${esc(x.texte)}</p>` : ""}${x.type === "fichier" ? `${x.texte && x.texte !== x.nom ? `<p>${esc(x.texte)}</p>` : ""}${lien(x.fichier)}` : ""}</div>${accuseHtml(x)}`;
   if (x.type === "message" || x.type === "rapport") return `<div class="msg agent${x.type === "message" ? " glissable" : ""}" ${x.type === "message" ? `data-d="${esc(x.date)}"` : ""}>${x.type === "rapport" ? `<small class="de">Rapport de ${esc(nomDe(x.de))}</small>` : ""}${citeHtml(x)}<div class="txt">${fmt(x.texte)}</div>${lien(x.fichier)}<time>${heure(x.date)}</time></div>`;
   const e = etatNorm(x.etat);
   return `<div class="msg sys">${e === "en attente" ? "En attente" : e === "en cours" ? "Commence" : e === "fait" ? "Terminé" : e === "bloqué" ? "Bloqué" : esc(e)} : ${esc(x.texte)} ${lien(x.fichier)} · ${heure(x.date)}</div>`;

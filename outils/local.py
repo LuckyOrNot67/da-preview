@@ -16,7 +16,7 @@ Puis ouvrir http://localhost:4400/qg/
 - GitHub (règle de Lucas, 2026-12-04) : lancer.sh prend la version de GitHub au lancement ; ensuite rien ne part tout seul,
   seulement au clic de Lucas sur le voyant « GitHub » (outils/publier.sh, la version du Mac gagne). Plus de sauvegarde automatique.
 """
-import datetime, json, os, re, shutil, subprocess, sys, threading, time
+import datetime, hashlib, json, os, re, shutil, subprocess, sys, threading, time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -26,6 +26,21 @@ import courriers  # e-mails à valider ; l'envoi n'a lieu qu'ici, sur le Mac de 
 import qg as journal_qg  # le journal (verser, réserver, traiter) : mêmes fonctions que `python3 outils/qg.py`
 
 RACINE = Path(__file__).resolve().parent.parent
+FICHIER = Path(__file__).resolve()
+
+
+def hacher(f):
+    try:
+        return hashlib.sha1(Path(f).read_bytes()).hexdigest()
+    except OSError:
+        return None
+
+
+# Empreinte du code chargé en mémoire (ce fichier + les modules d'outils/ importés : qg.py, courriers.py…).
+# Piège du 2026-12-04 : la sauvegarde de démarrage avait changé ce fichier APRÈS son lancement ; le processus gardait l'ancien code
+# (sans les piles) et les tâches « en attente » ne partaient jamais. Voir relancer_si_besoin().
+EMPREINTE = {str(f): hacher(f) for f in sorted({FICHIER} | {Path(m.__file__).resolve() for m in list(sys.modules.values())
+                                                             if getattr(m, "__file__", None) and Path(m.__file__).resolve().parent == FICHIER.parent})}
 BOITE, RECUS = RACINE / "entreprise" / "boite", RACINE / "entreprise" / "recus"
 CONSIGNE = RACINE / "outils" / "consigne-max.md"
 PORT = int(os.environ.get("PORT", "4400"))
@@ -83,7 +98,7 @@ OUBLI = 3 * 3600
 apercus = {}  # nom → {"port", "serveur", "vu"}
 
 
-def ouvrir_apercu(nom):
+def ouvrir_apercu(nom, port=None):
     if nom not in APERCUS:
         raise KeyError(nom)
     if nom in apercus:
@@ -103,7 +118,7 @@ def ouvrir_apercu(nom):
         def log_message(self, *a):
             suivi["vu"] = time.time()  # quelqu'un regarde l'aperçu : il reste ouvert
 
-    port = 4401
+    port = port or 4401
     while any(x["port"] == port for x in apercus.values()):
         port += 1
     while True:
@@ -302,10 +317,65 @@ def un_agent(agent, t):
             travailleurs.pop(agent, None)
 
 
+requetes = {"n": 0}  # requêtes POST et envois d'e-mails en cours : jamais de relance au milieu
+verrou_requetes = threading.Lock()
+relance_ratee = {"empreinte": None}  # nouveau code qui ne démarre pas : on garde l'ancien et on ne réessaie pas le même
+
+
+class Occupe:
+    def __enter__(self):
+        with verrou_requetes:
+            requetes["n"] += 1
+
+    def __exit__(self, *a):
+        with verrou_requetes:
+            requetes["n"] -= 1
+
+
+def relancer_si_besoin():
+    """Le code (ce fichier, qg.py, courriers.py…) a changé sur le disque (sauvegarde GitHub ou travail de la Technique) : le processus
+    se relance lui-même (os.execve, même terminal), SEULEMENT quand personne ne travaille (aucun Max, aucun agent, aucune sauvegarde,
+    aucune requête). Le nouveau code est d'abord essayé à part : s'il ne démarre pas, on garde l'ancien et la Technique est prévenue."""
+    e = {f: hacher(f) for f in EMPREINTE}
+    if e == EMPREINTE or e == relance_ratee["empreinte"]:
+        return
+    if maxs or travailleurs or not reprise_finie.is_set() or sauvegarde["en_cours"]:
+        return
+    essai = subprocess.run([sys.executable, str(FICHIER)], cwd=RACINE, env={**os.environ, "QG_ESSAI": "1"},
+                           capture_output=True, text=True, timeout=120)
+    if essai.returncode != 0:
+        relance_ratee["empreinte"] = e
+        journal(f"Le nouveau code du QG local ne démarre pas : on garde l'ancien. {essai.stderr.strip()[-300:]}")
+        journal_qg.ecrire({"date": journal_qg.maintenant(), "type": "message", "de": "qg", "a": "axel", "a_traiter": True,
+                           "texte": "Le nouveau code du QG local (outils/) ne démarre pas : le QG continue avec l'ancien. "
+                                    f"À réparer. Erreur : {essai.stderr.strip()[-300:]}"})
+        construire()
+        distribuer()
+        return
+    if not verrou.acquire(blocking=False):  # une sauvegarde démarre
+        return
+    try:
+        with verrou_maxs, verrou_requetes:  # plus personne ne peut démarrer (Max, agent, requête) jusqu'à la relance
+            if maxs or travailleurs or requetes["n"] or sauvegarde["en_cours"]:
+                return
+            journal("Le code a changé : le QG local se relance avec la nouvelle version (rien n'est perdu).")
+            env = {**os.environ, "QG_RELANCE": "1", "QG_APERCUS": json.dumps({n: a["port"] for n, a in apercus.items()}),
+                   "QG_REFUSEE": qg_refusee["version"] or ""}
+            sys.stdout.flush()
+            sys.stderr.flush()
+            os.execve(sys.executable, [sys.executable, str(FICHIER)], env)
+    finally:
+        verrou.release()
+
+
 def veille_piles():
-    """Toutes les 3 s : y a-t-il une tâche en attente pour un agent libre ? (Max vient peut-être d'en confier une.)"""
+    """Toutes les 3 s : le code a-t-il changé (relance si tout le monde est libre) ? Y a-t-il une tâche en attente pour un agent libre ?"""
     while True:
         time.sleep(3)
+        try:
+            relancer_si_besoin()
+        except Exception as e:  # noqa: BLE001
+            journal(f"Relance : {type(e).__name__} {e}")
         try:
             servir_piles()
         except Exception as e:  # noqa: BLE001
@@ -330,13 +400,28 @@ def copier_qg():
     tmp.rename(QG_SERVI)
 
 
-def technique_au_travail():
-    """Un agent Technique a-t-il une tâche « en cours » (dernier état de chaque tâche du journal) ?"""
-    dernier = {}
+ACTIF = 30 * 60  # une tâche « en cours » sans aucune ligne de son agent au journal depuis 30 min ne bloque plus la nouvelle version
+
+
+def technique_au_travail(maintenant=None):
+    """Un agent Technique est-il vraiment en train de travailler ? = une tâche « en cours » (dernier état de chaque tâche) dont l'agent
+    a écrit au journal depuis moins de 30 min. Les tâches « en attente » ne comptent pas (personne n'écrit dedans) ; une tâche
+    « en cours » oubliée ne bloque plus l'icône de nouvelle version (2026-12-04 : Lucas restait sur l'ancienne version)."""
+    dernier, vu = {}, {}
     for x in journal_qg.lire_journal()[0]:
-        if x.get("type") == "tache" and x.get("de") in TECHNIQUE:
-            dernier[(x["de"], x.get("id"))] = x.get("etat")
-    return any(e in ("en cours", "en attente") for e in dernier.values())
+        qui = x.get("de")
+        if qui not in TECHNIQUE:
+            continue
+        try:
+            quand = datetime.datetime.fromisoformat(x.get("date", "")).timestamp()
+        except (TypeError, ValueError):
+            quand = None
+        if quand is not None:
+            vu[qui] = max(vu.get(qui, 0), quand)
+        if x.get("type") == "tache":
+            dernier[(qui, x.get("id"))] = x.get("etat")
+    t = maintenant or time.time()
+    return any(e == "en cours" and t - vu.get(qui, 0) < ACTIF for (qui, _), e in dernier.items())
 
 
 def etat_qg():
@@ -408,8 +493,9 @@ def envoi_en_attente():
     while True:
         time.sleep(20)
         try:
-            if courriers.envoyer_en_attente():
-                construire()
+            with Occupe():
+                if courriers.envoyer_en_attente():
+                    construire()
         except Exception as e:  # noqa: BLE001
             journal(f"Envoi des e-mails : {type(e).__name__}")
 
@@ -455,6 +541,10 @@ class QG(SimpleHTTPRequestHandler):
         return super().do_GET()
 
     def do_POST(self):
+        with Occupe():
+            return self.poster()
+
+    def poster(self):
         if not self.client_address[0].startswith("127.") and self.client_address[0] != "::1":
             return self.repondre(403, {"erreur": "local seulement"})
         u = urlparse(self.path)
@@ -521,19 +611,33 @@ class QG(SimpleHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    if os.environ.get("QG_ESSAI"):  # relancer_si_besoin() vérifie que le nouveau code se charge, sans rien lancer
+        sys.exit(0)
     os.chdir(RACINE)
-    copier_qg()  # (re)lancer le QG = partir de la dernière version du code
-    shutil.rmtree(QG_AVANT, ignore_errors=True)
+    relancee = bool(os.environ.pop("QG_RELANCE", None))  # relance après un changement de code : Lucas a déjà le QG ouvert
+    deja_a_jour = bool(os.environ.pop("QG_DEJA_A_JOUR", None))  # lancer.sh vient de faire la mise à jour avec GitHub
+    if relancee:
+        qg_refusee["version"] = os.environ.pop("QG_REFUSEE", "") or None
+        for nom, port in json.loads(os.environ.pop("QG_APERCUS", "") or "{}").items():  # les aperçus ouverts restent au même lien
+            try:
+                ouvrir_apercu(nom, port)
+            except Exception as e:  # noqa: BLE001
+                journal(f"Aperçu « {nom} » non rouvert : {e}")
+    else:
+        copier_qg()  # (re)lancer le QG = partir de la dernière version du code (pas à la relance : c'est Lucas qui clique)
+        shutil.rmtree(QG_AVANT, ignore_errors=True)
     journal_qg.verser()
     journal_qg.liberer()  # ce qu'un Max avait réservé avant une coupure redevient à prendre
     construire()
     sauvegarde_finie.set()  # le rattrapage de GitHub est fait par lancer.sh AVANT ce programme ; rien ne part tout seul ensuite
     threading.Thread(target=relance, daemon=True).start()
-    # la sauvegarde de démarrage rattrape GitHub : une fois finie, on sert tout de suite le code du QG rattrapé (Lucas vient de lancer)
-    threading.Thread(target=lambda: (sauvegarde_finie.wait(timeout=600), copier_qg()), daemon=True).start()
-    threading.Thread(target=reprise_apres_coupure, daemon=True).start()
+    if not relancee:
+        # la sauvegarde de démarrage rattrape GitHub : une fois finie, on sert tout de suite le code du QG rattrapé (Lucas vient de lancer)
+        threading.Thread(target=lambda: (sauvegarde_finie.wait(timeout=600), copier_qg()), daemon=True).start()
+        threading.Thread(target=reprise_apres_coupure, daemon=True).start()
     threading.Thread(target=veille_piles, daemon=True).start()
     threading.Thread(target=envoi_en_attente, daemon=True).start()
     distribuer()
-    print(f"\n  QG adsmove en local : http://localhost:{PORT}/qg/\n  Max répond ici en quelques secondes. Laisse cette fenêtre ouverte (Ctrl+C pour arrêter).\n", flush=True)
+    if not relancee:
+        print(f"\n  QG adsmove en local : http://localhost:{PORT}/qg/\n  Max répond ici en quelques secondes. Laisse cette fenêtre ouverte (Ctrl+C pour arrêter).\n", flush=True)
     ThreadingHTTPServer(("127.0.0.1", PORT), QG).serve_forever()

@@ -13,6 +13,8 @@ Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erre
 - 2026-12-04 : règles « plan par pôle », « un seul endroit », « terminal une fois » et rafraîchissement du QG (CLAUDE.md, consigne-max, 16 fiches agents ; QG hors code).
 - 2026-12-04 : phase « QG » ajoutée au plan (en dernier, avance en parallèle), 5 étapes faites + 3 à faire, 9 = 9 coches métier conservées.
 ## À trier
+- 2026-12-04 : icône de nouvelle version débloquée : `technique_au_travail` ignore les tâches en attente et les « en cours » sans ligne au journal depuis 30 min (7 cas testés) ; `tester_qg.py` affiche la version servie à Lucas (test : tout OK). Le QG local se relance seul avec ce code. Non commité (consigne).
 - 2026-12-05 : modèles par pôle, partie 2 : reprise après coupure suit le modèle de la fiche de l'agent ; identifiant `claude-opus-5-5` vérifié sur le CLI. Non commité (consigne).
 - 2026-12-04 : `publier.sh` : `construire` muet avant le pull, ATTENTION visibles après le pull et avant « Échec ». Testé à blanc (faux distant + clone) : périmé masqué, à jour affiché, secret bloque (code 2). Non commité (consigne).
 - 2026-12-04 : `tester_qg.py` passé sur un serveur multi-connexions (fin des RESET sur le Mac). Testé : code 0, aucun RESET. Non commité (consigne).
+- 2026-12-04 : « relance après mise à jour » : `lancer.sh` met à jour avant de lancer Python ; `local.py` se relance seul (execve) si son code change, quand personne ne travaille. Testé sur copie avec faux claude : 5 tâches parties, pas de relance pendant un agent, code cassé refusé (message à Axel), aperçu gardé, même processus. Non commité (consigne). Relecture Léo demandée.

@@ -16,6 +16,7 @@ Mon cerveau : [[leo/moi|moi]] · [[leo/facons|façons]] · [[leo/erreurs|erreurs
 ## Comment je réagis
 ## Comment j'exécute
 ## Ce que j'ai appris
+- 2026-12-04 : pour vérifier un statut de tâche dans le QG, pas besoin de journal factice : mes propres tâches en pile (« en attente ») apparaissent dans la capture Tâches de `tester_qg.py`.
 - 2026-12-04 : tester une migration sur une copie du dépôt, puis vérifier « aucune ligne perdue » par script (chaque ligne de l'ancien fichier retrouvée dans les nouvelles notes ou l'archive).
 - 2026-12-04 : une case cochée par Lucas dans le QG est déclarative, pas vérifiée. Avant de bâtir dessus, faire confirmer la liste exacte (ex. alias). Seul Lucas peut tester dans hPanel et Gmail.
 - 2026-12-04 : pour un état affiché, mieux vaut que le QG déduise lui-même les 3 temps (marche / arrivé / résultat) depuis l'état de l'agent que de compter sur le texte écrit par l'agent (regex fragile). Max exclu du « travaille » dans le QG (statut/maxOccupe).
@@ -51,3 +52,6 @@ Mon cerveau : [[leo/moi|moi]] · [[leo/facons|façons]] · [[leo/erreurs|erreurs
 - 2026-12-04 [global:memoire] : découper une ligne longue sans perdre un mot : couper au « ; » ou « . » hors backticks et parenthèses, puis comparer la suite des mots avant/après (sous-points `  - ` retirés) et le nombre de lignes datées.
 - 2026-12-04 : tout ce qui dépend de l'heure (durées, « sans nouvelle ») se calcule dans le navigateur, jamais figé dans `etat.json` : un écran qui ne se redessine que sur changement de données ne voit pas le temps passer.
 - 2026-12-04 : tester `local.py` sans effet de bord : `import local`, `local.RACINE = copie`, servir `local.QG` sur un port libre (sans le bloc `__main__` : ni Max, ni sauvegarde GitHub). Ne pas passer `directory=` : `QG.__init__` le fixe déjà.
+- 2026-12-04 : pour tester un affichage qui dépend du journal, j'ajoute des lignes repères datées en 2099 à la COPIE de `etat.json` (jamais au vrai) et je lis le DOM bulle par bulle : cas couverts même sans vraies données.
+- 2026-12-04 : tester `local.py` en entier sans risque : copie rsync SANS `.git` (aucun push possible), `PATH` avec un faux `claude`, `PORT` libre, `QG_DEJA_A_JOUR=1`.
+  - Ne jamais demander à Lucas un Ctrl+C pendant qu'un agent travaille : les agents sont des enfants de `local.py`.
