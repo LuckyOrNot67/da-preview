@@ -70,10 +70,13 @@ demander avant toute action irréversible ou tout achat ; jamais « partenaire A
 
 - Dépôt **public** `LuckyOrNot67/da-preview` (Lucas l'a repassé en public le 2026-12-03), publié par GitHub Pages depuis `main`.
   Le QG se lit sans clé ; la clé GitHub de Lucas (dans son navigateur) ne sert qu'à envoyer.
-- **Mode local (principal)** : sur le Mac de Lucas, `python3 outils/local.py` sert le QG sur http://localhost:4400/qg/ et lance `claude -p`
-  avec `outils/consigne-max.md` dès qu'il écrit (réponse en quelques secondes, sans clé GitHub). Le Mac est la source : la sauvegarde
-  GitHub (`outils/publier.sh`, sans jamais laisser de rebase bloqué) se fait au démarrage et après le travail si la dernière date d'1 h ou plus,
-  ou quand Lucas clique le voyant « GitHub » du QG. Les agents ne lancent pas publier.sh eux-mêmes en local.
+- **Mode local (principal)** : le dossier est sur le Bureau du Mac de Lucas (`~/Desktop/adsmove`). Il l'ouvre dans Visual Studio Code et tape
+  une seule commande : `bash lancer.sh`. Ça rattrape GitHub, lance le QG sur http://localhost:4400/qg/ (`outils/local.py`) et l'ouvre.
+  Chaque message de Lucas lance `claude -p` avec `outils/consigne-max.md` (réponse en quelques secondes) ; tout se met à jour sur le Mac.
+  Sauvegarde complète sur GitHub (`outils/publier.sh`, jamais bloquée par un conflit : la version du Mac gagne) au démarrage, puis toutes les heures,
+  ou au clic sur le voyant « GitHub » du QG. Les agents ne lancent pas publier.sh eux-mêmes.
+- **Aperçus** : pour montrer le site ou l'application à Lucas, l'agent concerné lance `python3 outils/apercu.py site` (ou `application`, `lancement`)
+  et lui donne le lien affiché. L'aperçu se ferme seul après 3 h sans utilisation ; le QG, lui, reste ouvert. Tout s'arrête quand Lucas ferme VS Code.
 - Secours en ligne : `.github/workflows/max.yml` lance Max (Claude Code, abonnement Max via le secret CLAUDE_CODE_OAUTH_TOKEN, installé par Lucas) dès qu'un fichier arrive dans `entreprise/boite/`. Dans ce mode, réponds toujours dans le QG, jamais ailleurs.
 - Vérification locale (dans le cloud) : `python3 -m http.server 4400` à la racine, puis Playwright (Chromium déjà installé ;
   pour le QG en 3D : `--use-gl=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`).

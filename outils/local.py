@@ -26,7 +26,7 @@ OUTILS = ("Read,Write,Edit,Glob,Grep,Task,Agent,Bash(python3 outils/*),Bash(bash
           "Bash(git status:*),Bash(git log:*),Bash(ls:*)")
 
 TRACE = RACINE / "entreprise" / ".sauvegarde"  # heure de la dernière sauvegarde GitHub (non versionné)
-INTERVALLE = 3600  # on sauvegarde au plus une fois par heure, et seulement quand on travaille
+INTERVALLE = 3600  # sauvegarde complète sur GitHub toutes les heures tant que le QG tourne (et au démarrage, et au clic)
 sauvegarde = {"en_cours": False, "derniere": float(TRACE.read_text()) if TRACE.exists() else None, "erreur": None}
 verrou = threading.Lock()
 reveil = threading.Event()
@@ -61,12 +61,62 @@ def sauver(force=False):
 etat = {"occupe": False, "depuis": None, "dernier": None, "pour": []}
 
 
+# ---------- Aperçus (site, application…) lancés à la demande d'un agent, fermés après 3 h sans utilisation ----------
+APERCUS = {"site": "site", "application": "site/application", "lancement": "lancement"}  # nom → dossier servi
+OUBLI = 3 * 3600
+apercus = {}  # nom → {"port", "serveur", "vu"}
+
+
+def ouvrir_apercu(nom):
+    if nom not in APERCUS:
+        raise KeyError(nom)
+    if nom in apercus:
+        apercus[nom]["vu"] = time.time()
+        return apercus[nom]["port"]
+    dossier = str(RACINE / APERCUS[nom])
+    suivi = {"vu": time.time()}
+
+    class Apercu(SimpleHTTPRequestHandler):
+        def __init__(self, *a, **k):
+            super().__init__(*a, directory=dossier, **k)
+
+        def end_headers(self):
+            self.send_header("Cache-Control", "no-store")
+            super().end_headers()
+
+        def log_message(self, *a):
+            suivi["vu"] = time.time()  # quelqu'un regarde l'aperçu : il reste ouvert
+
+    port = 4401
+    while any(x["port"] == port for x in apercus.values()):
+        port += 1
+    while True:
+        try:
+            srv = ThreadingHTTPServer(("127.0.0.1", port), Apercu)
+            break
+        except OSError:
+            port += 1
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    apercus[nom] = {"port": port, "serveur": srv, "suivi": suivi}
+    apercus[nom]["vu"] = time.time()
+    journal(f"Aperçu « {nom} » ouvert : http://localhost:{port}/")
+    return port
+
+
+def fermer_apercus_oublies():
+    for nom, a in list(apercus.items()):
+        if time.time() - max(a["vu"], a["suivi"]["vu"]) > OUBLI:
+            a["serveur"].shutdown()
+            del apercus[nom]
+            journal(f"Aperçu « {nom} » fermé (pas utilisé depuis 3 h).")
+
+
 def relance():
-    """Toutes les minutes : si la dernière sauvegarde a échoué, on réessaie (toutes les 5 min) jusqu'à ce que ça passe."""
+    """Toutes les minutes : sauvegarde si la dernière date d'une heure (ou réessaie toutes les 5 min après un échec). Ferme les aperçus oubliés."""
     while True:
         time.sleep(60)
-        if sauvegarde.get("erreur"):
-            sauver()
+        sauver()
+        fermer_apercus_oublies()
 
 
 def destinataires():
@@ -162,7 +212,8 @@ class QG(SimpleHTTPRequestHandler):
         if urlparse(self.path).path == "/api/etat":
             maj = RACINE / "entreprise" / "etat.json"
             return self.repondre(200, {"local": True, **etat, "en_attente": len(list(BOITE.glob("*.json"))),
-                                       "maj_locale": maj.stat().st_mtime if maj.exists() else None, "sauvegarde": sauvegarde})
+                                       "maj_locale": maj.stat().st_mtime if maj.exists() else None, "sauvegarde": sauvegarde,
+                                       "apercus": {n: f"http://localhost:{a['port']}/" for n, a in apercus.items()}})
         return super().do_GET()
 
     def do_POST(self):
@@ -171,6 +222,13 @@ class QG(SimpleHTTPRequestHandler):
         u = urlparse(self.path)
         corps = self.rfile.read(int(self.headers.get("Content-Length", 0)))
         horo = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H-%M-%S-%f")
+        if u.path == "/api/apercu":  # un agent ouvre (ou garde ouvert) un aperçu : python3 outils/apercu.py site
+            nom = parse_qs(u.query).get("nom", [""])[0]
+            try:
+                port = ouvrir_apercu(nom)
+            except KeyError:
+                return self.repondre(404, {"erreur": f"aperçu inconnu ({', '.join(APERCUS)})"})
+            return self.repondre(200, {"lien": f"http://localhost:{port}/"})
         if u.path == "/api/sauver":  # clic de Lucas sur le voyant GitHub
             sauver(force=True)
             return self.repondre(202, {"ok": True})
@@ -207,7 +265,8 @@ class QG(SimpleHTTPRequestHandler):
 if __name__ == "__main__":
     os.chdir(RACINE)
     subprocess.run(["python3", "outils/qg.py", "construire"], cwd=RACINE, capture_output=True)
-    sauver()  # au démarrage : récupère et sauvegarde si la dernière fois date de plus d'une heure
+    journal("Mise à jour avec GitHub (ce qui a changé depuis la dernière fois)…")
+    sauver(force=True)  # au démarrage : on rattrape tout ce qui a changé en ligne et on sauvegarde le travail du Mac
     threading.Thread(target=max_travaille, daemon=True).start()
     threading.Thread(target=relance, daemon=True).start()
     threading.Thread(target=envoi_en_attente, daemon=True).start()
