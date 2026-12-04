@@ -16,7 +16,7 @@ Usage : python3 outils/tester_qg.py
 - Ne télécharge rien : si Playwright ou Chromium manquent, le script le dit et s'arrête.
 - Si `import playwright` échoue, il se relance tout seul avec ~/.adsmove-tests/bin/python (s'il existe).
 """
-import functools, http.server, json, os, shutil, socketserver, sys, tempfile, threading
+import functools, http.server, json, os, shutil, sys, tempfile, threading
 from pathlib import Path
 
 PY_TESTS = Path.home() / ".adsmove-tests" / "bin" / "python"  # Python de test (Playwright), sur le Mac de Lucas
@@ -26,7 +26,9 @@ VUES = {
     "ordinateur": dict(viewport={"width": 1440, "height": 900}),
     "telephone": dict(viewport={"width": 390, "height": 844}, device_scale_factor=2, has_touch=True, is_mobile=True),
 }
-ARGS = ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
+# 3D sans carte graphique (SwiftShader). « --use-angle » marche sur Linux ET sur Mac ; l'ancien « --use-gl=swiftshader » n'est pas
+# reconnu sur Mac : pas de WebGL, qg.js s'arrête net avant ses gestionnaires de clics, et tous les clics du test expirent.
+ARGS = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
 # vues du QG à photographier : (nom du fichier, bouton à cliquer ou None)
 ONGLETS = [("bureau", None), ("plan", "Plan"), ("taches", "Tâches"), ("cerveau", "Cerveau"), ("messages", "Messages"), ("emails", "E-mails")]
 
@@ -111,7 +113,12 @@ def main():
     shutil.copy(RACINE / "entreprise" / "etat.json", copie / "entreprise" / "etat.json")
     SORTIE.mkdir(parents=True, exist_ok=True)
 
-    serveur = socketserver.TCPServer(("127.0.0.1", 0), functools.partial(Silencieux, directory=str(copie)))
+    class Serveur(http.server.ThreadingHTTPServer):  # plusieurs connexions à la fois (Chrome en ouvre plusieurs : sinon RESET)
+        daemon_threads = True
+        allow_reuse_address = True
+        request_queue_size = 64
+
+    serveur = Serveur(("127.0.0.1", 0), functools.partial(Silencieux, directory=str(copie)))
     port = serveur.server_address[1]
     threading.Thread(target=serveur.serve_forever, daemon=True).start()
     garde = threading.Timer(600, lambda: serveur.shutdown())  # fermeture automatique
@@ -140,6 +147,8 @@ def main():
                 page.goto(f"http://127.0.0.1:{port}/qg/index.html", wait_until="load")
                 # la 3D se charge mais on ne l'attend pas (règle de Lucas, 2026-12-04 : on ne teste que ce qui est par-dessus)
                 page.wait_for_selector("canvas", state="attached", timeout=15000)
+                if not page.evaluate("() => !!document.createElement('canvas').getContext('webgl2')"):
+                    erreurs.append("[test] WebGL indisponible dans le navigateur de test : le QG ne peut pas démarrer, les clics qui suivent échoueront (cause = le navigateur de test, pas le QG)")
                 page.wait_for_timeout(1500)  # notifications du chargement (1,2 s)
                 # puis on fige la 3D (plus aucune image calculée) : sans carte graphique, chaque image coûte cher et ralentit chaque clic
                 page.evaluate("() => { window.requestAnimationFrame = () => 0; }")

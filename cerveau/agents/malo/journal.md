@@ -15,3 +15,4 @@ Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erre
 ## À trier
 - 2026-12-05 : modèles par pôle, partie 2 : reprise après coupure suit le modèle de la fiche de l'agent ; identifiant `claude-opus-5-5` vérifié sur le CLI. Non commité (consigne).
 - 2026-12-04 : `publier.sh` : `construire` muet avant le pull, ATTENTION visibles après le pull et avant « Échec ». Testé à blanc (faux distant + clone) : périmé masqué, à jour affiché, secret bloque (code 2). Non commité (consigne).
+- 2026-12-04 : `tester_qg.py` passé sur un serveur multi-connexions (fin des RESET sur le Mac). Testé : code 0, aucun RESET. Non commité (consigne).

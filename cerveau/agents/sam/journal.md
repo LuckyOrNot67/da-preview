@@ -30,3 +30,4 @@ Mon cerveau : [[sam/moi|moi]] · [[sam/facons|façons]] · [[sam/erreurs|erreurs
   - carte de note (lignes, points, datées, taille, badge « partagé », dernières lignes, conseil) + bouton « Tout voir » (texte complet à la demande, sous-points en retrait), badge « N partagés » dans la liste,
   - bloc « Partagé avec tous » + lien vers savoir-des-agents, conseils en petit gris. `qg/qg.js`, `qg/qg.css`, `qg/index.html` (`?v=20261205b`). Testé Playwright 1280×800 et 390×780, avec et sans les nouveaux champs : 0 erreur.
 ## À trier
+- 2026-12-04 · relecture du test du QG (demande d'Axel, diff de Léo) : sélecteurs et bouton injecté justes (le clic remonte au gestionnaire de `document`). Échec sur le Mac reproduit ici à l'identique en coupant WebGL : drapeau 3D `--use-gl=swiftshader` remplacé par `--use-angle=swiftshader` + message clair si WebGL manque. Test cloud : 0. Non vérifié sur le Mac (hypothèse forte, pas preuve).

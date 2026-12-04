@@ -6,7 +6,7 @@ resume: Sam : mes outils, commandes qui marchent, pièges et notes préférées.
 Équipe : manager [[axel]] · bras droit [[leo]] · pôle technique
 Mon cerveau : [[sam/moi|moi]] · [[sam/facons|façons]] · [[sam/erreurs|erreurs]] · [[sam/outils|outils]] · [[sam/recus|reçus]] · [[sam/journal|journal]]
 ## Mes outils
-- Claude Code, GitHub, navigateur de test : `python3 -m http.server 4400` à la racine, puis Playwright (Chromium ; pour la 3D : `--use-gl=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`).
+- Claude Code, GitHub, navigateur de test : `python3 -m http.server 4400` à la racine, puis Playwright (Chromium ; pour la 3D : `--use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`, qui marche aussi sur Mac ; l'ancien `--use-gl=swiftshader` y coupe WebGL).
 - `python3 outils/apercu.py application` (ou `lancement`) pour l'aperçu à donner à Lucas.
 ## Commandes qui marchent
 ## Pièges des outils
@@ -19,3 +19,4 @@ Mon cerveau : [[sam/moi|moi]] · [[sam/facons|façons]] · [[sam/erreurs|erreurs
 - [[fichiers-de-marque]] : les fichiers de marque à utiliser.
 - [[organisation]] : qui fait quoi, modèles et duo.
 - [[ecrire-a-lucas]] : comment écrire à Lucas (1re ligne, puces, une question).
+- 2026-12-04 : sans WebGL, `qg/qg.js` s'arrête à la création du rendu 3D, avant les gestionnaires de clics : aucun onglet ne répond. Signature dans le test : « 6 clics expirés » + « profil : s'ouvre » en échec. Regarder d'abord `[pageerror] Error creating WebGL context` dans le rapport.

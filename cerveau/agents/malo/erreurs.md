@@ -15,6 +15,8 @@ Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erre
 - 2026-12-04 : risque identique à Sam (durées estimées, jargon d'outils). À ne plus faire : pas de durée, pas de nom de fichier ni de commande interne dans un message à Lucas. Voir [[ecrire-a-lucas]].
 - 2026-12-05 [global:outils] : `grep -vxF "$L"` avec une ligne qui commence par « - » : grep la prend pour une option, l'essai est faussé sans erreur visible. Toujours `grep -e "$L"`, et relire la sortie de chaque essai.
 ## Erreurs qui reviennent
+- 2026-12-04 : `tester_qg.py` servait le QG avec `socketserver.TCPServer` (une requête à la fois, file de 5) : Chrome ouvre plusieurs connexions, d'où des RESET sur le Mac et un QG à moitié chargé.
+  - Un serveur de test doit accepter plusieurs connexions : `ThreadingHTTPServer` + `daemon_threads`, `allow_reuse_address`, `request_queue_size = 64` (comme `local.py`).
 - 2026-12-04 : `tester_qg.py` : le clic Playwright attend que le bouton soit « stable » ; avec la 3D qui occupe la page (surtout en rendu logiciel) cet état n'arrive jamais.
   - Toujours `wait_for(visible)` puis clic par `evaluate`, jamais de délai fixe. Le test doit aussi copier `site/fonts` et `site/img` : sinon 404 en console donc code 1.
 - 2026-12-05 : aucune nouvelle erreur sur la tâche « modèle de reprise » ; réflexe gardé : `py_compile` + essai réel de la fonction avant de dire fini.
