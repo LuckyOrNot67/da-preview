@@ -2,7 +2,8 @@
 
 /* ================= RÉFÉRENCE DE STYLE DU QG (2026-12-04) =================
    Tout ce qui est posé sur la carte suit ces règles. Un nouveau panneau les REPREND, il n'en invente pas.
-   1. UN SEUL FOND : var(--surf), partout (en-tête, voyants, menu Ville, barre du bas, panneaux, notifications).
+   1. UN SEUL FOND : var(--surf) pour l'en-tête, la barre du bas et les notifications ; var(--plein), la même couleur sans aucune
+      transparence, pour les panneaux et le menu Ville (on ne doit rien voir de la ville à travers : Lucas, 2026-12-04).
       Flou léger (var(--flou)) seulement sur l'en-tête, le menu Ville et la barre du bas : jamais sur un panneau
       (un grand flou par-dessus la 3D animée la ralentit et clignote au défilement).
    2. UN SEUL TRAIT : var(--edge), pour les contours et toutes les séparations (1 px).
@@ -20,7 +21,7 @@
    ======================================================================== */
 :root {
   --bg: #0B0B0D; --fg: #F4F4F2; --mut: #A2A2A8;
-  --surf: rgba(12, 12, 15, 0.965); --edge: rgba(244, 244, 242, 0.1);
+  --surf: rgba(12, 12, 15, 0.965); --plein: #0C0C0F; --edge: rgba(244, 244, 242, 0.1);
   --carte: rgba(244, 244, 242, 0.05); --creux: rgba(0, 0, 0, 0.3); --survol: rgba(244, 244, 242, 0.08);
   --flou: blur(14px); --ombre: inset 0 0 0 1px var(--edge), 0 20px 50px -20px rgba(0, 0, 0, 0.8);
   --r-p: 26px; --r-c: 16px; --r-s: 12px; --pad: 20px; --gap: 14px; --large: 900px; --fin: 440px; --etroit: 380px;
@@ -29,6 +30,8 @@
 /* 1. le fond commun, et le flou léger des trois barres */
 .barre, .ville-bt, .ville-menu, .mission, .panneau, .notif { background: var(--surf); box-shadow: var(--ombre); }
 .barre, .ville-bt, .ville-menu, .mission { -webkit-backdrop-filter: var(--flou); backdrop-filter: var(--flou); }
+/* panneaux et menu Ville : fond PLEIN (Lucas, 2026-12-04 : « on voit encore trop les objets derrière »). Plus aucune transparence ici. */
+.panneau, .ville-menu { background: var(--plein); }
 /* 6. la barre de défilement : très fine, sombre, la même partout */
 .panneau, .panneau *, .mission textarea, .connexion form { scrollbar-width: thin; scrollbar-color: #3A3A40 transparent; }
 /* 5. le panneau */
