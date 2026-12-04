@@ -142,10 +142,17 @@ const etatNorm = (e) => (FAIT.has(String(e ?? "").trim().toLowerCase()) ? "fait"
 function dernier(type) { const m = new Map(); for (const x of ETAT.journal) if (x.type === type && x.id) m.set(`${x.de}:${x.id}`, { ...m.get(`${x.de}:${x.id}`), ...x, etat: etatNorm(x.etat), debut: m.get(`${x.de}:${x.id}`)?.debut ?? x.date }); return [...m.values()].sort((a, b) => quand(b) - quand(a)); }
 const tacheEnCours = (a) => dernier("tache").find((t) => t.de === a.id && t.etat === "en cours");
 const occupe = (a) => !!tacheEnCours(a);
-/** « sans nouvelle depuis X min » : tâche « en cours » mais rien écrit depuis longtemps (etat.json : suspect, sans_nouvelle_min) */
-const snMin = (s) => (s?.sans_nouvelle_min != null ? `sans nouvelle depuis ${s.sans_nouvelle_min} min` : "sans nouvelle");
-/** pour une tâche du journal : son texte si son agent la signale « sans nouvelle », sinon null */
-const snTache = (x) => { const a = agentDe(x.de), t = a?.tachesRecentes?.find((y) => (y.id && y.id === x.id) || y.texte === x.texte); if (t?.suspect) return snMin(t); if (a?.occupe?.suspect && x.etat === "en cours" && a.occupe.texte === x.texte) return snMin(a.occupe); return null; };
+/** « sans nouvelle depuis X » : tâche « en cours » mais l'agent n'a rien écrit depuis 20 min. Calculé ICI, à l'heure qu'il est
+ * (même règle que taches_suspectes() de qg.py) : sinon le chiffre reste figé tant que le journal ne bouge pas (bug vu par Lucas, 2026-12-04). */
+const SEUIL_SN = 20 * 60000;
+const derniereDe = (id) => { for (let i = ETAT.journal.length - 1; i >= 0; i--) { const x = ETAT.journal[i]; if (x.de === id && x.date) return x.date; } return null; };
+const silence = (id) => { const d = id && id !== "max" && id !== "lucas" ? derniereDe(id) : null; return d && Date.now() - new Date(d) >= SEUIL_SN ? d : null; };
+/** le texte « sans nouvelle depuis … », avec une durée qui avance toute seule (data-depuis, voir le minuteur plus bas) */
+const snTexte = (d, html) => (html ? `sans nouvelle depuis <span data-depuis="${esc(d)}">${duree(d)}</span>` : `sans nouvelle depuis ${duree(d)}`);
+/** pour une tâche du journal : son texte si elle est « en cours » et son agent silencieux, sinon null */
+const snTache = (x, html) => { if (etatNorm(x.etat) !== "en cours") return null; const d = silence(x.de); return d ? snTexte(d, html) : null; };
+/** pour un agent : « sans nouvelle depuis … » s'il a une tâche en cours et ne donne plus signe de vie, sinon null */
+const snAgent = (a, html) => (tacheEnCours(a) ? snTache({ de: a.id, etat: "en cours" }, html) : null);
 // ---------- Le bureau : règle unique (Lucas, 2026-12-04) ----------
 // Un agent (Max compris) est à son bureau si et seulement si il a une tâche « en cours ». Sans tâche, il se balade librement dans la ville.
 function majActivite() { for (const a of AGENTS) a.enCours = occupe(a); }
@@ -247,7 +254,7 @@ function lieu(a) {
   const t = tacheEnCours(a);
   if (a.appele) return "rejoint son bureau";
   if (a.chemin.length) return a.ici.s === a.chezLui.s ? "rejoint son bureau" : a.ici.L === cafe ? "va en pause" : "va relire le cerveau";
-  if (t) return a.occupe?.suspect ? snMin(a.occupe) : `travaille : ${t.texte}`;
+  if (t) return snAgent(a) ?? `travaille : ${t.texte}`;
   return a.ici.s === a.chezLui.s ? "à son bureau, disponible" : a.ici.L === cafe ? "en pause, disponible" : "relit le cerveau, disponible";
 }
 
@@ -255,6 +262,8 @@ function lieu(a) {
 let vue = "bureau", ouvert = null, vueA = "profil";
 let retourA = null; // d'où on vient quand on ouvre un profil : "carte", "messages:<id>" ou "conv:<id>" (la croix y ramène)
 const brouillons = new Map(); // ce que Lucas a commencé à écrire à un agent (id → texte) : gardé quand il passe par le profil ou un autre panneau, effacé à l'envoi
+const CLE_BR = "adsmove-qg-brouillons"; // brouillons gardés le temps d'un clic sur « nouvelle version » (rechargement voulu par Lucas)
+const brouillonMax = (() => { try { const o = JSON.parse(sessionStorage.getItem(CLE_BR) || "null"); sessionStorage.removeItem(CLE_BR); if (!o) return ""; for (const [k, v] of Object.entries(o.agents ?? {})) if (v) brouillons.set(k, v); return o.max ?? ""; } catch { return ""; } })();
 let citation = null; // message auquel Lucas est en train de répondre : { a: agent, date, texte }
 const mailsLocaux = new Map(); // décisions sur les e-mails pas encore appliquées par Max (QG en ligne)
 const P = $("#panneau");
@@ -269,10 +278,10 @@ const tete = (titre, sous = "", act = "fermer") => `<div class="p-haut"><h2>${ti
 const agentDe = (id) => AGENTS.find((a) => a.id === id);
 const lien = (f) => (f ? `<a class="fichier" href="https://github.com/LuckyOrNot67/da-preview/blob/main/${encodeURI(f)}" target="_blank" rel="noopener">${esc(f.split("/").pop())}</a>` : "");
 let discret = false; // mise à jour silencieuse : pas d'animation d'ouverture
-/** affiche le panneau. conv : une conversation ; vaste : panneau « large » (Messages, Profil, Cerveau, Plan, Tâches, E-mails), sinon étroit */
+/** affiche le panneau. conv : une conversation ; vaste : true = panneau « large » (Messages, Profil, Cerveau, Plan, E-mails), "fin" = colonne fine (Tâches), sinon étroit */
 function ouvrir(html, conv, vaste) {
   const sc = new Map([...P.querySelectorAll("[data-sc]")].map((x) => [x.dataset.sc, x.scrollTop])); // défilements internes gardés quand le même bloc revient
-  P.classList.toggle("conv", !!conv); P.classList.toggle("large", !!vaste || (!!conv && vue === "messages")); P.innerHTML = html; P.hidden = false;
+  P.classList.toggle("conv", !!conv); P.classList.toggle("large", vaste === true || (!!conv && vue === "messages")); P.classList.toggle("fin", vaste === "fin"); P.innerHTML = html; P.hidden = false;
   for (const x of P.querySelectorAll("[data-sc]")) if (sc.has(x.dataset.sc)) x.scrollTop = sc.get(x.dataset.sc); if (discret) return; P.style.animation = "none"; void P.offsetWidth; P.style.animation = ""; }
 function fermer() { P.hidden = true; P.classList.remove("conv"); ouvert = null; retourA = null; if (vue !== "bureau") onglet("bureau", true); }
 // Barre du milieu (message à Max) : un seul point central, qui voit tous les chemins d'ouverture et de fermeture du panneau
@@ -418,7 +427,7 @@ function majBadges() {
 // Messages : la liste des agents (pastilles de non-lus) et le fil à droite. Sur téléphone : la liste, puis le fil avec un bouton retour.
 const ordreConvs = () => { const der = (a) => fil(a).at(-1); return [...AGENTS].sort((x, y) => (der(y) ? quand(der(y)) : 0) - (der(x) ? quand(der(x)) : 0)); };
 function listeConvs(sel) {
-  return ordreConvs().map((a) => { const m = fil(a).at(-1), n = nonLus(a); return `<button type="button" class="${a.id === sel ? "sel" : ""}" data-act="msg" data-id="${a.id}" style="--c:${a.p.couleur}"><b class="av">${esc(a.nom[0])}</b><span><b>${esc(a.nom)}</b><small>${m ? esc((m.de === "lucas" ? "Toi : " : "") + m.texte) : esc(a.titre)}</small></span><em class="pastille" data-nbm="${a.id}" ${n ? "" : "hidden"}>${n}</em>${m ? `<em class="t">${jourHeure(m.date)}</em>` : ""}</button>`; }).join("");
+  return ordreConvs().map((a) => { const m = fil(a).at(-1), n = nonLus(a); return `<button type="button" class="${a.id === sel ? "sel" : ""}" data-act="msg" data-id="${a.id}" style="--c:${a.p.couleur}"><b class="av">${esc(a.nom[0])}</b><span><b>${esc(a.nom)}</b><small>${m ? esc((m.de === "lucas" ? "Toi : " : "") + String(m.texte ?? "").replace(/\*\*|__|`/g, "")) : esc(a.titre)}</small></span><em class="pastille" data-nbm="${a.id}" ${n ? "" : "hidden"}>${n}</em>${m ? `<em class="t">${jourHeure(m.date)}</em>` : ""}</button>`; }).join("");
 }
 function panneauMessages() {
   if (matchMedia("(min-width: 761px)").matches) { const L = ordreConvs(); return ficheAgent(L.find((a) => nonLus(a)) ?? L[0], true, "conv"); }
@@ -490,7 +499,7 @@ function ficheAgent(a, sansVol, mode = "profil", retour) {
     const f = $("#fil"); f.scrollTop = f.scrollHeight; if (matchMedia("(hover:hover)").matches) $("#msg").focus({ preventScroll: true });
     marquerLu(a);
   } else {
-    const n = nonLus(a), m = a.memoire ?? {}, L = (k) => (Array.isArray(m[k]) ? m[k] : []), occ = a.occupe?.oui, trs = a.tachesRecentes ?? [], c = CERV()[a.id];
+    const n = nonLus(a), m = a.memoire ?? {}, L = (k) => (Array.isArray(m[k]) ? m[k] : []), tc = tacheEnCours(a), occ = !!tc, sn = snAgent(a, true), trs = a.tachesRecentes ?? [], c = CERV()[a.id];
     const fais = L("fais"), forts = L("forts"), appris = L("appris"), erreurs = L("erreurs");
     const ecrireBt = !/^messages:/.test(retourA ?? ""), icone = { fait: "✓", "en cours": "●", "bloqué": "!" };
     const prefs = (a.prefere ?? []).map((f) => NOTES.find((x) => x.f === f || x.f === f + ".md" || x.f.replace(/\.md$/, "") === f.replace(/\.md$/, ""))?.f).filter(Boolean);
@@ -498,11 +507,11 @@ function ficheAgent(a, sansVol, mode = "profil", retour) {
     const replie = (titre, l) => (l.length ? `<details class="fp-rep"><summary>${titre}<em>${l.length}</em></summary><ul>${l.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></details>` : "");
     const puces = (l) => `<ul class="fp-liste">${l.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>`;
     const eq = [["Manager", c?.equipe?.manager], ["Bras droit", c?.equipe?.brasDroit]].filter(([, id]) => id && id !== a.id && agentDe(id));
-    const etatTxt = occ ? (a.occupe.suspect ? esc(snMin(a.occupe)) : "Occupé") : "Libre", notesC = c?.notes ?? [];
+    const etatTxt = occ ? (sn ?? "Occupé") : "Libre", notesC = c?.notes ?? [];
     // le haut de la page, commun aux deux onglets : la taille du panneau ne bouge pas quand on passe de Profil à Cerveau
     const haut = `${tete("Profil", `${esc(a.p.nom)}${a.manager ? " · manager" : ""}`, "profil-fermer")}
       <div class="pf-tete" style="--c:${a.p.couleur}">${portrait(a)}<div class="pf-qui"><h2>${esc(a.nom)}</h2><span id="etat-a">${esc(a.titre)} · ${esc(lieu(a))}</span>
-        <div class="tags"><span class="tag"><i></i>Pôle ${esc(a.p.nom)}</span><span class="fp-pastille ${occ ? (a.occupe.suspect ? "sn" : "occ") : ""}"><i></i>${etatTxt}</span></div></div>
+        <div class="tags"><span class="tag"><i></i>Pôle ${esc(a.p.nom)}</span><span class="fp-pastille ${occ ? (sn ? "sn" : "occ") : ""}"><i></i>${etatTxt}</span></div></div>
         ${ecrireBt ? `<button type="button" class="btn pf-ecrire" data-act="conv" data-id="${a.id}">Écrire à ${esc(a.nom)}<em class="pastille" id="nb-conv" ${n ? "" : "hidden"}>${n || ""}</em></button>` : ""}</div>${agOnglets(a)}`;
     // onglet Profil : qui je suis (tiré de la fiche de l'agent, rien d'inventé), mes dernières tâches, mes points forts, puis mon cerveau
     const page = () => `<div class="p-corps pf" data-sc="pf-${esc(a.id)}" style="--c:${a.p.couleur}">
@@ -511,8 +520,8 @@ function ficheAgent(a, sansVol, mode = "profil", retour) {
           ${fais.length ? `<p class="eye">Ce que je fais</p>${puces(fais)}` : ""}
           ${eq.length ? `<p class="eye">Mon équipe</p><div class="tags">${eq.map(([l, id]) => `<button type="button" class="tag" data-act="profil" data-id="${esc(id)}" style="--c:${agentDe(id).p.couleur}"><i></i>${l} : ${esc(agentDe(id).nom)}</button>`).join("")}</div>` : ""}
           <p class="eye">Mes outils</p>${outils}</section>
-        ${occ ? `<section><h3>En ce moment</h3><div class="fp-cours ${a.occupe.suspect ? "sn" : ""}"><i></i><span>${esc(a.occupe.texte || "Une tâche en cours")}${a.occupe.suspect ? ` · ${esc(snMin(a.occupe))}` : ""}</span></div></section>` : ""}
-        <section><h3>Dernières tâches</h3>${trs.length ? `<div class="fp-taches">${trs.slice(0, 3).map((x) => { const sn = x.etat === "en cours" && x.suspect ? snMin(x) : null; return `<div class="${x.etat === "en cours" ? "cours" : x.etat === "fait" ? "fait" : x.etat === "bloqué" ? "bloque" : ""}"><i>${sn ? "!" : icone[x.etat] ?? "·"}</i><span>${esc(x.texte)}</span><small class="${sn ? "sn" : ""}">${esc(sn ?? dCourte(x.date))}</small></div>`; }).join("")}</div>` : `<div class="vide-b">Pas encore de tâche pour ${esc(a.nom)}.</div>`}</section>
+        ${occ ? `<section><h3>En ce moment</h3><div class="fp-cours ${sn ? "sn" : ""}"><i></i><span>${esc(tc.texte || "Une tâche en cours")}${sn ? ` · ${sn}` : ""}</span></div></section>` : ""}
+        <section><h3>Dernières tâches</h3>${trs.length ? `<div class="fp-taches">${trs.slice(0, 3).map((x) => { const sn = snTache({ ...x, de: a.id }, true); return `<div class="${x.etat === "en cours" ? "cours" : x.etat === "fait" ? "fait" : x.etat === "bloqué" ? "bloque" : ""}"><i>${sn ? "!" : icone[x.etat] ?? "·"}</i><span>${esc(x.texte)}</span><small class="${sn ? "sn" : ""}">${sn ?? esc(dCourte(x.date))}</small></div>`; }).join("")}</div>` : `<div class="vide-b">Pas encore de tâche pour ${esc(a.nom)}.</div>`}</section>
         ${forts.length ? `<section><h3>Mes points forts</h3>${puces(forts)}</section>` : ""}
         <section><h3>Mon cerveau</h3>${c ? `<p class="fine">${notesC.length} notes · ${c.lignes ?? 0} lignes${c.maj ? " · mis à jour le " + esc(dCourteC(c.maj)) : ""}</p>${notesC.length ? `<div class="liste notes-l">${notesC.map(agNoteLigne).join("")}</div>` : ""}` : `<div class="vide-b">Le cerveau personnel de ${esc(a.nom)} n'est pas encore prêt.</div>`}
           ${replie("Ce que j'ai appris", appris)}${replie("Mes erreurs", erreurs)}${replie("À ranger", aRanger(a.id).map(rangTexte))}
@@ -631,25 +640,45 @@ function majSynchro(s) {
 }
 document.addEventListener("click", (e) => { if (e.target.closest("#sy-github")) fetch("/api/sauver", { method: "POST" }).then(() => infoBulle("Sauvegarde GitHub lancée.")); });
 // icône « nouvelle version » : jamais de rechargement automatique, c'est Lucas qui clique
+// Décision de Lucas (decisions-2026-12, « mise à jour du QG en un seul coup ») : les flèches ne s'allument que quand le travail est
+// FINI. Donc : empreinte du code (version_qg d'etat.json, refaite à chaque ligne de journal) différente de celle du chargement,
+// ET plus aucun agent de la Technique avec une tâche « en cours » (un agent silencieux depuis 20 min ne bloque pas).
+// Si la Technique se remet au travail, elles s'éteignent jusqu'à la fin de ce nouveau travail (pas de clic sur du code à moitié fait).
 const VERSION0 = ETAT.version_qg ?? null, relancees = new Set(), rangees = new Set();
-function versionNouvelle(v) { const b = $("#maj-bt"); if (b && !LOCAL && VERSION0 && v && v !== VERSION0) b.hidden = false; }
-$("#maj-bt")?.addEventListener("click", async (e) => {
-  if (LOCAL) { e.currentTarget.disabled = true; const r = await fetch("/api/appliquer", { method: "POST" }).catch(() => null); if (!r?.ok) { e.currentTarget.disabled = false; return infoBulle("Mise à jour impossible : le serveur local ne répond pas.", false); } try { sessionStorage.setItem("qg-applique", Date.now()); } catch {} }
+window.__dbg = () => ({ v0: VERSION0, ch: AGENTS.filter((a) => a.pole === "technique" && tacheEnCours(a)).map((a) => [a.id, tacheEnCours(a).id, silence(a.id)]) });
+const chantierQG = () => AGENTS.some((a) => a.pole === "technique" && tacheEnCours(a) && !silence(a.id));
+function versionNouvelle(v) { const b = $("#maj-bt"); if (!b || !VERSION0 || !v) return; const montrer = v !== VERSION0 && !chantierQG(); if (b.hidden === montrer) b.hidden = !montrer; }
+$("#maj-bt")?.addEventListener("click", () => {
+  // Lucas a choisi de recharger : ce qu'il était en train d'écrire est gardé et revient après le rechargement
+  try { const m = $("#msg"); if (m && ouvert?.obj && m.value.trim()) brouillons.set(ouvert.id, m.value); sessionStorage.setItem(CLE_BR, JSON.stringify({ max: $("#m-texte")?.value ?? "", agents: Object.fromEntries(brouillons) })); } catch {}
   location.reload();
 });
+if (brouillonMax) { const t = $("#m-texte"); if (t) { t.value = brouillonMax; t.dispatchEvent(new Event("input", { bubbles: true })); } }
 async function rafraichir() {
   try {
-    if (LOCAL) { const s = await (await fetch("/api/etat", { cache: "no-store" })).json(); majSynchro(s); const o = !!s.occupe, p = Array.isArray(s.pour) ? s.pour : [], st = s.statut || ""; if (o !== maxOccupe || p.join() !== maxPour.join() || st !== maxStatut) { maxOccupe = o; maxPour = p; maxStatut = st; signature = ""; } }
-    const e = await charger(); ETAT.echecs = e.echecs ?? []; versionNouvelle(e.version_qg);
-    const sig = `${(e.echecs ?? []).map((f) => f.id + f.relances).join(",")}|${e.journal.length}|${e.journal.at(-1)?.date}|${e.journal.filter((x) => x.a_traiter).length}/${e.journal.filter((x) => x.vu).length}|${e.notes.length}|${maxOccupe}|${(e.courriers ?? []).map((c) => c.id + c.etat + (c.erreur ?? "")).join(",")}|${e.aRanger ?? 0}|${(Array.isArray(e.aRangerListe) ? e.aRangerListe : []).map((x) => x.id + x.oubliee).join(",")}|${Object.values(e.cerveaux ?? {}).map((c) => c.empreinte).join("")}|${e.savoir?.total ?? ""}`;
-    if (sig === signature) return; // rien de neuf : on ne touche pas à l'écran
+    if (LOCAL) { const s = await (await fetch("/api/etat", { cache: "no-store" })).json(); majSynchro(s); const o = !!s.occupe, p = Array.isArray(s.pour) ? s.pour : []; if (o !== maxOccupe || p.join() !== maxPour.join()) { maxOccupe = o; maxPour = p; signature = ""; } }
+    const e = await charger(); ETAT.echecs = e.echecs ?? [];
+    // état des agents calculé par « construire » (occupé, dernières tâches) : suivi lui aussi, sans recharger
+    for (const x of e.agents ?? []) { const a = agentDe(x.id); if (a) { a.occupe = x.occupe; a.tachesRecentes = x.tachesRecentes; } }
+    const sig = `${(e.echecs ?? []).map((f) => f.id + f.relances).join(",")}|${e.journal.length}|${e.journal.at(-1)?.date}|${e.notes.length}|${maxOccupe}|${(e.courriers ?? []).map((c) => c.id + c.etat + (c.erreur ?? "")).join(",")}|${e.aRanger ?? 0}|${(Array.isArray(e.aRangerListe) ? e.aRangerListe : []).map((x) => x.id + x.oubliee).join(",")}|${Object.values(e.cerveaux ?? {}).map((c) => c.empreinte).join("")}|${e.savoir?.total ?? ""}`;
+    if (sig === signature) return versionNouvelle(e.version_qg); // rien de neuf : on ne touche pas à l'écran
     signature = sig; ETAT.journal = e.journal; ETAT.notes = e.notes; ETAT.plan = e.plan; ETAT.courriers = e.courriers ?? []; for (const k of ["cerveaux", "savoir", "aRangerListe", "nonRanges", "erreursSansTrace", "rangesSansTrace"]) ETAT[k] = e[k]; recalculer();
     for (const x of ETAT.journal) { const k = cleJ(x); if (!vus.has(k)) { vus.add(k); const a = agentDe(x.de); if (!a || !pourLucas(x)) continue;
       enFile(k, x, a); } } // « X est en train d'écrire… » puis le message (jamais pour l'historique : il est déjà dans vus)
     majBadges(); rafraichirVue(); if (ouvert?.obj && vueA === "conv" && !P.hidden && $("#fil")) marquerLu(ouvert);
-  } catch {}
+    versionNouvelle(e.version_qg); // après le journal : on sait si la Technique a fini
+  } catch (err) { console.warn("QG : rafraîchissement manqué", err); } // on réessaie dans 2 s ; jamais d'erreur affichée à Lucas
 }
 setInterval(rafraichir, LOCAL ? 2000 : 20000); addEventListener("focus", rafraichir);
+// Le temps passe même quand le journal ne bouge pas (bug vu par Lucas, 2026-12-04 : « En cours · 2 min » figé pendant 7 min).
+// Toutes les 5 s : les durées affichées avancent (data-depuis) ; chaque minute, l'onglet Tâches est redessiné (une tâche peut passer
+// « sans nouvelle » à 20 min). Rien n'est rechargé ; rafraichirVue() garde le défilement et ce que Lucas tape.
+let minuteVue = Math.floor(Date.now() / 60000);
+setInterval(() => {
+  for (const el of document.querySelectorAll("[data-depuis]")) { const t = duree(el.dataset.depuis); if (el.textContent !== t) el.textContent = t; }
+  const m = Math.floor(Date.now() / 60000); if (m === minuteVue) return; minuteVue = m;
+  if (!P.hidden && vue === "taches") rafraichirVue();
+}, 5000);
 // le statut (« travaille », « est en train d'écrire ») n'est redessiné que s'il change
 let sigStatut = "";
 setInterval(() => { const sg = ouvert?.obj ? ouvert.id + statut(ouvert) : ""; if (sg !== sigStatut) { sigStatut = sg; rafraichirVue(); } }, 500);
@@ -661,7 +690,7 @@ function fichePole(p) {
   const liste = p.cafe ? ici : A;
   ouvrir(`${tete(esc(p.nom), p.vide ? "Terrain" : "Pôle")}<p class="lead">${esc(p.role)}</p>
     ${p.vide ? `<div class="vide-b"><b>Terrain à bâtir</b>Dis à Max quel pôle créer ici : il construit le bâtiment et y installe l'équipe.</div>`
-      : `<h3>${p.cafe ? "Ici maintenant" : "Équipe"}</h3>${liste.length ? `<div class="liste">${liste.map((a) => `<button type="button" data-act="agent" data-id="${a.id}" style="--c:${a.p.couleur}"><i class="pt"></i><span><b>${esc(a.nom)}${a.manager ? " · manager" : ""}</b><small>${esc(a.titre)}</small></span><em class="${auTravail(a) && a.occupe?.suspect ? "sn" : ""}">${auTravail(a) ? (a.occupe?.suspect ? esc(snMin(a.occupe)) : "au travail") : "disponible"}</em></button>`).join("")}</div>` : `<div class="vide-b">Personne pour l'instant.</div>`}`}`);
+      : `<h3>${p.cafe ? "Ici maintenant" : "Équipe"}</h3>${liste.length ? `<div class="liste">${liste.map((a) => `<button type="button" data-act="agent" data-id="${a.id}" style="--c:${a.p.couleur}"><i class="pt"></i><span><b>${esc(a.nom)}${a.manager ? " · manager" : ""}</b><small>${esc(a.titre)}</small></span><em class="${snAgent(a) ? "sn" : ""}">${auTravail(a) ? (snAgent(a, true) ?? "au travail") : "disponible"}</em></button>`).join("")}</div>` : `<div class="vide-b">Personne pour l'instant.</div>`}`}`);
   suivi = null; viser(p.lot.centre, 34);
 }
 let filtrePole = "tous", filtreSt = null, echecsOuvert = null, rangOuvert = false;
@@ -671,9 +700,10 @@ const repris = (x) => !!x.id && ETAT.journal.some((y) => y.type === "relance" &&
 const pileDe = (id) => dernier("tache").filter((t) => t.de === id && t.etat === "en attente").sort((a, b) => new Date(a.debut) - new Date(b.debut));
 const rangPile = (x) => { const p = pileDe(x.de), n = p.findIndex((t) => t.id === x.id) + 1; return p.length > 1 ? `En attente · ${n}ᵉ de la pile` : "En attente"; };
 function carteTache(x) {
-  const a = agentDe(x.de), c = a?.p.couleur ?? "#A2A2A8", sn = x.etat === "en cours" ? snTache(x) : null, vieille = Date.now() - quand(x) > 864e5;
-  const pill = x.etat === "en attente" ? ["att", rangPile(x)] : x.etat === "bloqué" ? ["rouge", "Bloqué"] : x.etat === "annulé" ? ["", "Annulé"] : x.etat === "fait" ? ["ok", "Fait"] : sn ? ["sn", sn] : vieille ? ["sn", `sans nouvelle depuis ${duree(x.date)}`] : ["cours", `En cours · ${duree(x.debut)}`];
-  return `<button type="button" class="tl" data-act="conv" data-id="${esc(x.de)}" style="--c:${c}"><span class="tl-h"><i class="av">${esc((a?.nom ?? x.de)[0])}</i><b>${esc(a?.nom ?? x.de)}</b><small>${esc(a?.p.nom ?? "")}</small><time>${esc(jourHeure(x.date))}</time></span><span class="tl-t">${esc(x.texte)}</span><span class="tl-b"><em class="pill ${pill[0]}">${esc(pill[1])}</em>${repris(x) ? `<em class="pill">repris</em>` : ""}${x.fichier ? `<small>Fichier prêt</small>` : ""}</span></button>`;
+  const a = agentDe(x.de), c = a?.p.couleur ?? "#A2A2A8", sn = snTache(x, true), vieille = Date.now() - quand(x) > 864e5;
+  // les durées sont dans un <span data-depuis> : le minuteur les fait avancer sans attendre une nouvelle ligne du journal
+  const pill = x.etat === "bloqué" ? ["rouge", "Bloqué"] : x.etat === "annulé" ? ["", "Annulé"] : x.etat === "fait" ? ["ok", "Fait"] : sn ? ["sn", sn] : vieille ? ["sn", snTexte(x.date, true)] : ["cours", `En cours · <span data-depuis="${esc(x.debut)}">${duree(x.debut)}</span>`];
+  return `<button type="button" class="tl" data-act="conv" data-id="${esc(x.de)}" style="--c:${c}"><span class="tl-h"><i class="av">${esc((a?.nom ?? x.de)[0])}</i><b>${esc(a?.nom ?? x.de)}</b><small>${esc(a?.p.nom ?? "")}</small><time>${esc(jourHeure(x.date))}</time></span><span class="tl-t">${esc(x.texte)}</span><span class="tl-b"><em class="pill ${pill[0]}">${pill[1]}</em>${repris(x) ? `<em class="pill">repris</em>` : ""}${x.fichier ? `<small>Fichier prêt</small>` : ""}</span></button>`;
 }
 // Tâches : une seule colonne fine, une ligne par tâche (agent + pôle, texte, statut, heure)
 function panneauTaches() {
@@ -694,7 +724,7 @@ function panneauTaches() {
   ouvrir(`${tete("Tâches", "Ce que font vraiment les agents")}${blocEchecs}${blocRang}
     <div class="filtres" role="group" aria-label="Filtrer par statut">${st.map(([id, n, c]) => `<button type="button" class="${id === f ? "on" : ""}" data-act="statut" data-s="${id}">${n}${c != null ? ` · ${c}` : ""}</button>`).join("")}</div>
     <div class="filtres defile" role="group" aria-label="Filtrer par pôle">${puces.map(([id, n]) => `<button type="button" class="${id === filtrePole ? "on" : ""}" data-act="filtre" data-p="${esc(id)}">${esc(n)}</button>`).join("")}</div>
-    <div class="t-liste" data-sc="taches">${corps || `<div class="vide-b">${vide}</div>`}</div>`, false, true);
+    <div class="t-liste" data-sc="taches">${corps || `<div class="vide-b">${vide}</div>`}</div>`, false, "fin");
 }
 // ---------- Cerveau : thèmes (tags), recherche, lecture ----------
 let cvTheme = null, cvNote = null, cvQ = "", cvLire = false;
@@ -858,6 +888,8 @@ async function agCharger(a) {
 }
 function onglet(v, silencieux) {
   vue = v; fermerMenus(); document.querySelectorAll(".onglets button").forEach((b) => b.classList.toggle("on", b.dataset.vue === v));
+  // téléphone : la rangée d'onglets défile ; l'onglet ouvert revient à l'écran (sinon Lucas ne voit pas où il est)
+  const on = document.querySelector(".onglets button.on"), bande = on?.parentElement; if (on && bande && bande.scrollWidth > bande.clientWidth) bande.scrollTo({ left: bande.scrollLeft + on.getBoundingClientRect().left - bande.getBoundingClientRect().left - (bande.clientWidth - on.offsetWidth) / 2, behavior: calme ? "auto" : "smooth" });
   if (silencieux) return;
   if (v === "taches") panneauTaches(); else if (v === "plan") panneauPlan(); else if (v === "messages") panneauMessages(); else if (v === "emails") panneauEmails(); else if (v === "cerveau") panneauCerveau(); else { P.hidden = true; ouvert = null; suivi = null; viser(new THREE.Vector3(0, 0, 6), 185); }
 }

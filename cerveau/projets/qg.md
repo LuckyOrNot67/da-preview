@@ -15,6 +15,7 @@ Elle lit qg/etat.json, fabriqué par `python3 outils/qg.py construire` à partir
 
 ## Rafraîchissement (décision de Lucas, 2026-12-04)
 - Les **données** (messages, tâches, plan, agents) se mettent à jour toutes seules (QG local : relu toutes les 2 s).
+- Les **durées** (« En cours · 4 min », « sans nouvelle depuis 21 min ») avancent seules, même sans nouvelle ligne de journal (2026-12-04, Léo) : `<span data-depuis>` remis à jour toutes les 5 s, Tâches redessiné chaque minute ; « sans nouvelle » (20 min sans ligne de l'agent) est calculé dans le navigateur (`silence()`, `snTache()`, `snAgent()` de `qg.js`), plus avec le chiffre figé d'`etat.json`. `occupe` et `tachesRecentes` des agents sont aussi repris à chaque rafraîchissement.
 - Une nouvelle **version du code** du QG (`version_qg`) ne recharge rien : une **icône de flèches** apparaît, Lucas clique quand il veut.
 - **Jamais de rechargement forcé**, et rien de ce que Lucas tape ou dicte ne doit être perdu (zone de texte, pièce jointe en attente).
 
@@ -32,7 +33,7 @@ Elle lit qg/etat.json, fabriqué par `python3 outils/qg.py construire` à partir
 - Un seul fond partout (`--surf`, plus noir et plus opaque qu'avant) : en-tête, voyants, menu Ville, barre du bas, panneaux, notifications. Flou léger seulement sur l'en-tête, le menu Ville et la barre du bas ; jamais sur un panneau (fluidité de la 3D).
 - Un seul trait (`--edge`) pour contours et séparations ; deux niveaux dans un panneau (`--carte` bloc posé, `--creux` zone en creux) ; arrondis `--r-p`, `--r-c`, `--r-s`.
 - Tous les panneaux : même en-tête (titre + précision + croix, puis un trait ; `tete()` dans `qg/qg.js`), même barre de défilement très fine et sombre, la zone de contenu défile (pas le grand panneau).
-- Largeur : `.large` (celle de Messages) pour Messages, Profil, Cerveau, Plan, Tâches, E-mails ; étroite pour la fiche d'un pôle et la conversation ouverte depuis la carte ; toute la largeur sur téléphone.
+- Largeur : `.large` (celle de Messages) pour Messages, Profil, Cerveau, Plan, E-mails ; `.fin` (colonne fine, 440 px) pour Tâches (choix de Lucas, confirmé par Axel le 2026-12-04) ; étroite pour la fiche d'un pôle et la conversation ouverte depuis la carte ; toute la largeur sur téléphone.
 - Profil d'un agent = une page : portrait rond (le personnage 3D redessiné à plat ; sinon l'initiale), nom, poste, pôle, statut, « À propos » (phrase faite des faits de la fiche + « Ce que je fais »), dernières tâches, points forts, puis son cerveau. Onglets Profil / Cerveau dans le même panneau, taille fixe.
   - Les fiches des agents sont écrites à la 3e personne et « Ma valeur pour adsmove » est vide : pour une vraie description en « je », il faut réécrire les fiches (chaque pôle) et passer ces champs dans `etat.json` (`outils/qg.py`).
 - Saisie jamais perdue : brouillon d'un message gardé quand on passe par le profil ; refus d'e-mail gardé au rafraîchissement ; un clic sur la carte ne ferme pas un panneau où un texte est commencé.
@@ -73,7 +74,7 @@ Règle de Lucas (2026-12-04, remplace celle du 2026-12-03), à appliquer dans la
 - Tâche `bloqué` ou `raté` (dernier état) → listée dans `echecs` de `etat.json` (id, agent, pôle, texte, date, `relances`) et par `python3 outils/qg.py echecs`.
 - Relance : bouton du QG → POST `/api/boite` avec `{"type": "relance", "id": "<id de la tâche>"}` (ou `python3 outils/qg.py relancer <id>`). `qg.py boite` le verse au journal (ligne `relance`, `relances` = compteur) ; au-delà de 2 relances par tâche, message clair à Lucas, rien n'est relancé.
 - Protocole de Max : duo du pôle de l'agent → cause → Lucas (action précise) ou agent (remarque, formation dans sa fiche) → tâche relancée. Voir [[organisation]].
-- `version_qg` dans `etat.json` : empreinte (sha1 tronqué, 10 car.) de `qg/*.js`, `*.css`, `*.html` seulement. Le QG compare avec celle de son chargement pour afficher « nouvelle version ». `local.py` renvoie `etat.json` tel quel (`{"local": True, **etat, …}`) : la clé arrive au navigateur sans changement.
+- `version_qg` dans `etat.json` : empreinte (sha1 tronqué, 10 car.) de `qg/*.js`, `*.css`, `*.html` seulement. En ligne, le QG compare avec celle de son chargement. **En local** (2026-12-04, Léo) : `/api/etat` calcule l'empreinte EN DIRECT (`version_qg()` de `local.py`, même calcul, refait seulement si un fichier change) ; la référence est l'empreinte de la première réponse de `/api/etat` au chargement : l'icône apparaît quelques secondes après un changement de code, sans « construire ». Un ancien `local.py` (sans la clé) → repli sur `etat.json`. Clic sur l'icône : brouillon à Max et brouillons des conversations gardés (sessionStorage `adsmove-qg-brouillons`) puis rechargement. Changer `local.py` demande de le relancer (Ctrl+C puis `bash lancer.sh`).
 
 Voir : [[organisation]]
 
@@ -81,7 +82,7 @@ Voir : [[organisation]]
 - `outils/local.py` lance Claude avec `--permission-mode acceptEdits`, `--allowedTools` large (Read, Write, Edit, Glob, Grep, Task, Agent, Bash, WebFetch) et `--disallowedTools` (garde-fous). `.claude/settings.json` porte les mêmes règles. Jamais `bypassPermissions`.
 - Interdit : `rm -r/-rf`, `sudo`, `brew`, `pip` (sauf `~/.adsmove-tests/bin/pip`), tout `git push` et `git -C`, `git reset --hard`, `git clean`, lecture de `.env*` et `~/.ssh`, modification de `.github/workflows/`. Le push GitHub = `publier.sh`, lancé par `local.py` seul.
 - Syntaxe : une règle `Write(...)` est ignorée (seul `Edit(chemin)` couvre toute écriture). Les règles du fichier ne s'appliquent que si le dossier est « de confiance » (Lucas l'a déjà accepté dans VS Code).
-- Tests : `~/.adsmove-tests/bin/python outils/tester_qg.py` (Playwright). `tester_qg.py` s'y relance seul si `import playwright` échoue. Ne teste que l'interface par-dessus la 3D (onglets, menu Ville, profil ; 3D figée après chargement), environ 30 s ; dans le cloud : `pip install playwright==<version du Playwright Node>` et `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`.
+- Tests : `~/.adsmove-tests/bin/python outils/tester_qg.py` (Playwright). `tester_qg.py` s'y relance seul si `import playwright` échoue (corrigé le 2026-12-04 : il compare `sys.prefix`, car le python du venv a le même chemin réel que celui de Homebrew et la relance ne se faisait jamais). Ne teste que l'interface par-dessus la 3D (onglets, menu Ville, profil ; 3D figée après chargement), environ 30 s ; dans le cloud : `pip install playwright==<version du Playwright Node>` et `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`.
 - Vérifié (cloud) : `claude -p` accepte les options ; `rm -rf` et `git push` refusés, `python3` autorisé ; ligne de commande exacte contrôlée avec un faux `claude`.
 
 ## Messages, « Vu » et nouvelle version sur clic (réparé par Max, 2026-12-04, sur accord de Lucas)

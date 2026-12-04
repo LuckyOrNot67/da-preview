@@ -6,11 +6,13 @@ resume: Léo : mes 3 dernières tâches et mon journal.
 Équipe : manager [[axel]] · bras droit (moi) · pôle technique
 Mon cerveau : [[leo/moi|moi]] · [[leo/facons|façons]] · [[leo/erreurs|erreurs]] · [[leo/outils|outils]] · [[leo/recus|reçus]] · [[leo/journal|journal]]
 ## Mes 3 dernières tâches
+- 2026-12-04 (Opus 5.5, décision d'Axel) : relecture DA de Sam + chrono des tâches + icône de nouvelle version. Tâches revenu en colonne fine (`.fin`, 440 px) ;
+  - chrono vivant (`data-depuis` + « sans nouvelle » calculé dans le navigateur), empreinte du QG en direct dans `/api/etat` (`local.py`), brouillons gardés au clic ; onglet actif visible sur téléphone, `**` retirés des aperçus Messages, « Envoyé ✓ » lisible ; `tester_qg.py` se relance enfin dans le venv. Test réel 13/13 + tester_qg 6/6.
 - 2026-12-04 (Opus) : étape 3 « cerveau qui s'enrichit » : relu et testé le lot de Malo (chercher, savoir, ligne disparue, transmettre) et le « Tout voir » de Sam (ordinateur + téléphone, 0 erreur) ;
   - corrigé 2 bugs (sujet `[global:…]` rendu connu par la note générée elle-même ; note générée citée dans un `range`), message de transmettre, reset de « Tout voir » ; 36 lignes longues découpées (max, axel, leo, malo, sam), aucun mot ni ligne datée perdus.
 - 2026-12-04 (Opus) : étape 1 mémoire sans plafond : règles (cahier §11 + contrat Malo/Sam, organisation, fiche-agent, regles n° 12, 16 consignes « chercher »). Aucun code touché.
-- 2026-12-04 (Sonnet) : relecture + test du lot cerveau de Malo (migration sur copie, relance, construire, aucune ligne perdue) puis vraie migration des 17 agents ; `aRanger` = 0 après un `range`. Seul correctif : un `[[...]]` d'exemple n'est plus compté comme lien cassé.
 ## Journal
+- 2026-12-04 (Sonnet) : relecture + test du lot cerveau de Malo (migration sur copie, relance, construire, aucune ligne perdue) puis vraie migration des 17 agents ; `aRanger` = 0 après un `range`. Seul correctif : un `[[...]]` d'exemple n'est plus compté comme lien cassé.
 - 2026-12-04 (Sonnet) : étape b, lot C : règles du cerveau personnel (organisation.md : cerveau perso, transmission active, montée de modèle à 30 min, « Rien ne se perd »), 16 fiches `.claude/agents`, CLAUDE.md et consigne-max.
 - 2026-12-04 : relecture des reprises de Malo (CLAUDE.md, consigne-max, 16 fiches) : OK, en-têtes inchangés, cohérent avec decisions.md. Astuce : `git diff -U0 | grep` sur `model:`/`tools:` pour vérifier les en-têtes d'un coup.
 - 2026-12-04 : accès large des agents (local.py + .claude/settings.json). Appris : `Write(...)` en deny n'est pas valide (seul `Edit(chemin)`) ;

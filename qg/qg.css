@@ -11,7 +11,8 @@
    4. ARRONDIS : var(--r-p) panneau, var(--r-c) carte ou bloc, var(--r-s) petit élément ; 999px pour pilules et boutons.
    5. UN PANNEAU = « .panneau » : en haut « .p-haut » (titre h2 + précision .fine + croix .fermer, puis un trait),
       puis le contenu. Largeur : étroite par défaut (fiche d'un pôle, conversation ouverte depuis la carte) ;
-      « .large » pour Messages, Profil, Cerveau, Plan, Tâches, E-mails. Téléphone : toute la largeur.
+      « .fin » (colonne fine, 440 px) pour Tâches (choix de Lucas, 2026-12-04) ;
+      « .large » pour Messages, Profil, Cerveau, Plan, E-mails. Téléphone : toute la largeur.
    6. DÉFILEMENT : jamais le grand panneau entier ; la zone de contenu défile (« .p-corps » ou une colonne), avec une
       barre très fine et sombre, la même partout (réglée une fois ci-dessous). Bandes horizontales de puces : sans barre.
    7. TITRES : h2 = titre du panneau ; h3 = titre de section ; « .eye » = petit repère gris en majuscules.
@@ -22,7 +23,7 @@
   --surf: rgba(12, 12, 15, 0.965); --edge: rgba(244, 244, 242, 0.1);
   --carte: rgba(244, 244, 242, 0.05); --creux: rgba(0, 0, 0, 0.3); --survol: rgba(244, 244, 242, 0.08);
   --flou: blur(14px); --ombre: inset 0 0 0 1px var(--edge), 0 20px 50px -20px rgba(0, 0, 0, 0.8);
-  --r-p: 26px; --r-c: 16px; --r-s: 12px; --pad: 20px; --gap: 14px; --large: 900px; --etroit: 380px;
+  --r-p: 26px; --r-c: 16px; --r-s: 12px; --pad: 20px; --gap: 14px; --large: 900px; --fin: 440px; --etroit: 380px;
   --d: "Inter Tight", Inter, system-ui, sans-serif; --b: Inter, system-ui, sans-serif; --e4: cubic-bezier(0.165, 0.84, 0.44, 1);
 }
 /* 1. le fond commun, et le flou léger des trois barres */
@@ -33,6 +34,7 @@
 /* 5. le panneau */
 .panneau { position: fixed; z-index: 6; top: 84px; right: 14px; bottom: 14px; width: min(var(--etroit), calc(100vw - 28px)); display: flex; flex-direction: column; gap: var(--gap); padding: var(--pad); border-radius: var(--r-p); overflow-y: auto; animation: entre 0.45s var(--e4) both; transform: translateZ(0); contain: paint; }
 .panneau.large { width: min(var(--large), calc(100vw - 28px)); overflow: hidden; }
+.panneau.fin { width: min(var(--fin), calc(100vw - 28px)); overflow: hidden; }
 .p-haut, .panneau > .c-haut { flex: none; padding-bottom: var(--gap); border-bottom: 1px solid var(--edge); }
 .p-haut { display: flex; align-items: center; gap: 12px; min-height: 47px; }
 .p-haut h2 { font-size: 22px; flex: none; max-width: 100%; }
@@ -103,7 +105,7 @@ h3 { font: 800 13px/1 var(--d); letter-spacing: 0.02em; text-transform: uppercas
   .onglets { margin-left: 0; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
   .onglets button { white-space: nowrap; }
   .onglets button { padding: 8px 10px; font-size: 13px; }
-  .panneau, .panneau.large { top: 76px; bottom: 84px; right: 8px; left: 8px; width: auto; padding: 16px; }
+  .panneau, .panneau.large, .panneau.fin { top: 76px; bottom: 84px; right: 8px; left: 8px; width: auto; padding: 16px; }
   .mission { bottom: 20px; }
 }
 
@@ -202,10 +204,8 @@ button.maquette { cursor: pointer; background: none; }
 .repondre button, .plus { min-width: 40px; min-height: 40px; display: grid; place-items: center; border-radius: 10px; background: var(--fg); color: var(--bg); font-weight: 800; cursor: pointer; }
 .plus { background: rgba(244, 244, 242, 0.12); color: var(--fg); }
 .msg.reglee { opacity: 0.6; } .pq { color: var(--mut); font-size: 13px; }
-/* accusé sous les messages de Lucas : heure · Envoyé ✓ / Transmis ✓✓ / Vu ✓✓ (bleu) */
-.msg time.accuse { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 4px; font-size: 11px; font-weight: 600; opacity: 1; color: rgba(11, 11, 12, 0.55); }
-.accuse svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-.msg time.accuse.vu { color: #0A6CDB; }
+.attente { color: #FFC24B !important; }
+.msg.moi .attente { color: #8A5A00 !important; opacity: 0.9; } /* « Envoyé ✓ » lisible sur la bulle claire de Lucas */
 .connexion[hidden] { display: none; }
 /* glisser un message pour y répondre */
 .msg.glissable { position: relative; touch-action: pan-y; transition: transform 0.22s var(--e4); }
