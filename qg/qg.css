@@ -564,5 +564,5 @@ body.barre-cachee .mission { opacity: 0; visibility: hidden; pointer-events: non
   .panneau.large:has(> .pf-tete) { overflow-y: auto; }
   .panneau:has(> .pf-tete) > .p-corps, .panneau:has(> .pf-tete) > .ag-cols { flex: none; overflow: visible; padding-right: 0; }
   /* téléphone : le bouton Ville est sous le panneau ; on le cache pour qu'il ne se devine pas à travers */
-  body.panneau-ouvert .poles { visibility: hidden; }
+  body.panneau-ouvert .poles { opacity: 0; pointer-events: none; }
 }

@@ -13,6 +13,8 @@ Mon cerveau : [[sam/moi|moi]] · [[sam/facons|façons]] · [[sam/erreurs|erreurs
 - 2026-12-04 [global:qg] : vérifier la syntaxe du QG comme le navigateur : `node --input-type=module --check < qg/qg.js` (attrape les doubles déclarations).
 - 2026-12-04 [global:qg] : avec `python3 -m http.server`, le QG sonde `/api/etat` (404 en console) : bruit du serveur de test, pas une erreur du QG ; filtrer cette URL dans le test.
 - 2026-12-04 : un `h3` en majuscules CSS : `innerText` rend les majuscules, `textContent` le texte d'origine ; tester avec `textContent`.
+- 2026-12-04 [global:qg] : `python3 outils/tester_qg.py` répond « Playwright introuvable » quand `python3` est le même Python que celui de `~/.adsmove-tests` (même chemin réel, il ne se relance pas) : lancer `~/.adsmove-tests/bin/python outils/tester_qg.py`.
+- 2026-12-04 : test complet de l'habillage du QG (fond unique, tailles, saisies gardées, glisser-pour-répondre, dépôt de fichier, profil) : `~/.adsmove-tests/bin/python livrables/technique/2026-12-04-da-qg/test_da.py <racine du dépôt>`.
 ## Mes notes préférées
 - [[qg]] : le QG, son fonctionnement et ses règles.
 - [[identite]] : la marque (couleurs, typo, logo) à reprendre pour le QG.

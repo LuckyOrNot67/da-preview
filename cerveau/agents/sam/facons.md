@@ -35,6 +35,10 @@ Mon cerveau : [[sam/moi|moi]] · [[sam/facons|façons]] · [[sam/erreurs|erreurs
 - 2026-12-04 : pour un état qui dépend de l'ouverture d'un panneau par plusieurs chemins, observer le panneau lui-même (MutationObserver sur `hidden` et `class`) plutôt que patcher chaque chemin.
   - Pour un rafraîchissement qui rappelle `ficheAgent`, ne remettre l'origine (`retourA`) que si elle est passée explicitement. Le `resume:` de la fiche cerveau n'est pas dans `etat.json` : j'utilise `role` ;
   - si Lucas le veut, c'est un ajout dans `outils/qg.py` (Malo/Léo).
+- 2026-12-04 (Fable) : refonte du style = d'abord des variables et des règles communes en tête du CSS (fond, trait, carte, creux, arrondis, panneau, en-tête, défilement), puis on retire les styles propres à chaque panneau ; script Python de remplacements exacts qui s'arrête si une phrase n'est pas trouvée une seule fois.
+  - Un préfixe de ligne CSS peut exister deux fois (`.fp-haut {`) : viser plus long. Une règle `.panneau.large { width }` bat la règle téléphone `.panneau { width: auto }` : répéter le sélecteur dans le bloc téléphone.
+  - Profil : la fiche des agents est écrite à la 3e personne ; je n'invente pas de texte « je » : une phrase faite de faits (nom, poste, pôle) puis les puces de la fiche telles quelles. Portrait = dessin à plat à partir de `a.obj.look` (posé par `perso.js`), sinon initiale.
+  - Téléphone : une page longue (profil) défile en entier via `.panneau:has(> .pf-tete)` ; un élément sous un panneau presque opaque se devine encore (bouton Ville) : le cacher avec `body.panneau-ouvert`.
 - Tester avant d'annoncer : quand Bash est refusé, le dire clairement et faire relire par Léo.
 - 2026-12-04 : tester le QG sans serveur local = `python3 -m http.server` + `page.route` sur `**/api/etat` (200) pour simuler le mode LOCAL, `**/entreprise/etat.json*` pour changer version_qg/echecs, `**/api/boite` pour capter les POST.
   - Un type de journal neuf venant de Lucas (ex. `relance`) doit être exclu de `fil()` sinon il s'affiche dans la conversation.

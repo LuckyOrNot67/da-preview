@@ -22,3 +22,4 @@ Chercher partout : `python3 outils/qg.py chercher <mots>`.
 ## qg
 - 2026-12-04 · [[sam]] · [[sam/outils|outils]] : vérifier la syntaxe du QG comme le navigateur : `node --input-type=module --check < qg/qg.js` (attrape les doubles déclarations).
 - 2026-12-04 · [[sam]] · [[sam/outils|outils]] : avec `python3 -m http.server`, le QG sonde `/api/etat` (404 en console) : bruit du serveur de test, pas une erreur du QG ; filtrer cette URL dans le test.
+- 2026-12-04 · [[sam]] · [[sam/outils|outils]] : `python3 outils/tester_qg.py` répond « Playwright introuvable » quand `python3` est le même Python que celui de `~/.adsmove-tests` (même chemin réel, il ne se relance pas) : lancer `~/.adsmove-tests/bin/python outils/tester_qg.py`.

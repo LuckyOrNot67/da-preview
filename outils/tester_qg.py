@@ -99,7 +99,9 @@ def main():
         from playwright.sync_api import sync_playwright
     except ImportError:
         # Sur le Mac de Lucas, Playwright vit dans un environnement à part (pip système bloqué par Homebrew) : on s'y relance.
-        if os.path.realpath(sys.executable) != os.path.realpath(PY_TESTS) and os.access(PY_TESTS, os.X_OK) and not os.environ.get("ADSMOVE_TEST_RELANCE"):
+        # on compare l'environnement (sys.prefix), pas le chemin réel du programme : le python d'un venv est un lien vers celui de
+        # Homebrew, même chemin réel, et l'ancien test ne se relançait donc jamais (2026-12-04)
+        if Path(sys.prefix).resolve() != PY_TESTS.parent.parent.resolve() and os.access(PY_TESTS, os.X_OK) and not os.environ.get("ADSMOVE_TEST_RELANCE"):
             os.environ["ADSMOVE_TEST_RELANCE"] = "1"  # évite toute boucle
             os.execv(PY_TESTS, [str(PY_TESTS), *sys.argv])
         sys.exit("Playwright est introuvable (ni ici, ni dans " + str(PY_TESTS) + "). Rien n'est téléchargé. "

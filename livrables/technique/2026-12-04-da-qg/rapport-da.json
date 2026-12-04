@@ -63,7 +63,7 @@
   {
    "ok": true,
    "scenario": "e-mails : la saisie du refus est gardée après rafraîchissement",
-   "detail": "tours 6->11"
+   "detail": "tours 5->10"
   },
   {
    "ok": true,
@@ -205,7 +205,7 @@
   {
    "ok": true,
    "scenario": "e-mails : la saisie du refus est gardée après rafraîchissement",
-   "detail": "tours 25->29"
+   "detail": "tours 23->28"
   },
   {
    "ok": true,

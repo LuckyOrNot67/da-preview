@@ -16,4 +16,8 @@ Mon cerveau : [[sam/moi|moi]] · [[sam/facons|façons]] · [[sam/erreurs|erreurs
   - À ne plus faire : pas de délai, pas d'état interne, pas de redite ; on écrit seulement s'il y a un résultat ou une action. Voir [[ecrire-a-lucas]].
 - 2026-12-05 : la classe `.rang` est déjà celle de la zone d'écriture (boutons ronds 36 px) : le bloc « À ranger » des Tâches la portait et s'affichait cassé. Renommée `aranger`. Avant de nommer une classe CSS, `grep -n "\.nom" qg/qg.css`.
 - 2026-12-04 : encore un nom déjà pris (`taille`, fonction de redimensionnement 3D) : QG cassé au 1er test, vu avant livraison. `node --check qg/qg.js` ne le voit pas ; avant chaque nouveau nom : `grep -n "nom\b" qg/qg.js`.
+- 2026-12-04 : deux fois dans la même tâche, un commentaire `//` glissé au milieu d'une ligne longue a mis la fin de la ligne en commentaire (`P.hidden = false` jamais exécuté, puis accolade perdue = QG cassé environ 1 minute sur le Mac).
+  - À ne plus faire : dans `qg/qg.js` (une instruction par longue ligne), un commentaire va sur SA ligne, au-dessus. Et `node --input-type=module --check < qg/qg.js` seul, juste après chaque modification, avant toute autre commande.
+- 2026-12-04 : sur le Mac, le QG local sert `qg/` en direct et la sauvegarde horaire envoie tout sur GitHub : mes fichiers à moitié faits peuvent partir avant la relecture de Léo (c'est arrivé à 10:13, par chance sur une version testée).
+  - À faire pour un gros chantier : travailler sur une copie (`/tmp/...`), tester la copie, puis remplacer les fichiers de `qg/` d'un coup.
 ## Erreurs qui reviennent

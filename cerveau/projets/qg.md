@@ -27,6 +27,16 @@ Elle lit qg/etat.json, fabriqué par `python3 outils/qg.py construire` à partir
 - Le QG a son propre plan « QG » (Technique), séparé de l'Identité : phase « qg » ajoutée en dernier dans `entreprise/plan.json` par Malo (2026-12-04), elle avance en parallèle des autres. Les coches sont des lignes `coche` du journal (`phase/etape`).
 - But : un QG ultra-réaliste, ultra-humain, ultra-propre. Ce qui est fait ou non : voir le journal et la fiche de [[sam]].
 
+## Direction artistique du QG (demande de Lucas, 2026-12-04 ; faite par Sam, à relire par Léo)
+- La référence est écrite en tête de `qg/qg.css` (« RÉFÉRENCE DE STYLE DU QG ») : tout nouveau panneau la reprend, il n'invente pas son style.
+- Un seul fond partout (`--surf`, plus noir et plus opaque qu'avant) : en-tête, voyants, menu Ville, barre du bas, panneaux, notifications. Flou léger seulement sur l'en-tête, le menu Ville et la barre du bas ; jamais sur un panneau (fluidité de la 3D).
+- Un seul trait (`--edge`) pour contours et séparations ; deux niveaux dans un panneau (`--carte` bloc posé, `--creux` zone en creux) ; arrondis `--r-p`, `--r-c`, `--r-s`.
+- Tous les panneaux : même en-tête (titre + précision + croix, puis un trait ; `tete()` dans `qg/qg.js`), même barre de défilement très fine et sombre, la zone de contenu défile (pas le grand panneau).
+- Largeur : `.large` (celle de Messages) pour Messages, Profil, Cerveau, Plan, Tâches, E-mails ; étroite pour la fiche d'un pôle et la conversation ouverte depuis la carte ; toute la largeur sur téléphone.
+- Profil d'un agent = une page : portrait rond (le personnage 3D redessiné à plat ; sinon l'initiale), nom, poste, pôle, statut, « À propos » (phrase faite des faits de la fiche + « Ce que je fais »), dernières tâches, points forts, puis son cerveau. Onglets Profil / Cerveau dans le même panneau, taille fixe.
+  - Les fiches des agents sont écrites à la 3e personne et « Ma valeur pour adsmove » est vide : pour une vraie description en « je », il faut réécrire les fiches (chaque pôle) et passer ces champs dans `etat.json` (`outils/qg.py`).
+- Saisie jamais perdue : brouillon d'un message gardé quand on passe par le profil ; refus d'e-mail gardé au rafraîchissement ; un clic sur la carte ne ferme pas un panneau où un texte est commencé.
+- Test : `livrables/technique/2026-12-04-da-qg/test_da.py` (captures avant/après au même endroit).
 ## Bureau
 
 Règle de Lucas (2026-12-04, remplace celle du 2026-12-03), à appliquer dans la ville 3D (`qg/qg.js`, Sam) :

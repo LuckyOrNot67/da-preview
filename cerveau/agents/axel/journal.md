@@ -12,3 +12,4 @@ Mon cerveau : [[axel/moi|moi]] · [[axel/facons|façons]] · [[axel/erreurs|erre
 ## Journal
 ## À trier
 - 2026-12-04 : avis duo DA globale du QG (en-tête + 5 panneaux + profil) : Sam en Fable (demande de Lucas, chantier transversal), Léo relit et teste ; photo = portrait 3D existant, pas d'appel Identité bloquant.
+- 2026-12-04 : avis duo rafraîchissement du QG + relecture DA de Sam. Ordre : Léo relit/teste la DA, puis Sam (Opus 5.5) corrige le compteur figé et l'icône de version, Léo reteste. Tâches revient en colonne fine (choix explicite de Lucas non remis en cause sans lui).

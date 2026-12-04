@@ -923,7 +923,8 @@ function toucher(e) {
   return u.lot?.pole ? { pole: u.lot.pole } : u.lot?.cerveau || h.object === noyau || h.object === cage ? { cerveau: true } : null;
 }
 canvas.addEventListener("pointerdown", (e) => { bas = [e.clientX, e.clientY]; suivi = null; vol = null; });
-canvas.addEventListener("pointerup", (e) => { if (!bas || Math.hypot(e.clientX - bas[0], e.clientY - bas[1]) > 6) return; const h = toucher(e); if (!h) { if (!P.hidden && ![...P.querySelectorAll("textarea")].some((z) => z.value.trim())) fermer(); return; } // un clic dans le vide ne ferme jamais un panneau où Lucas a commencé à écrire if (h.agent) { onglet("bureau", true); ficheAgent(h.agent, false, "conv"); } else if (h.pole) { onglet("bureau", true); fichePole(h.pole); } else onglet("cerveau"); });
+// un clic dans le vide ne ferme jamais un panneau où Lucas a commencé à écrire
+canvas.addEventListener("pointerup", (e) => { if (!bas || Math.hypot(e.clientX - bas[0], e.clientY - bas[1]) > 6) return; const h = toucher(e); if (!h) { if (!P.hidden && ![...P.querySelectorAll("textarea")].some((z) => z.value.trim())) fermer(); return; } if (h.agent) { onglet("bureau", true); ficheAgent(h.agent, false, "conv"); } else if (h.pole) { onglet("bureau", true); fichePole(h.pole); } else onglet("cerveau"); });
 canvas.addEventListener("pointermove", (e) => { if (e.buttons) { vise = null; return (bulle.hidden = true); } const h = toucher(e); vise = h?.agent ?? null; canvas.style.cursor = h ? "pointer" : ""; bulle.hidden = !vise; if (vise) { bulle.textContent = `${vise.nom} · ${lieu(vise)}`; bulle.style.left = e.clientX + "px"; bulle.style.top = e.clientY + "px"; } });
 canvas.addEventListener("pointerleave", () => { bulle.hidden = true; vise = null; });
 canvas.addEventListener("wheel", () => { vol = null; suivi = null; }, { passive: true });
