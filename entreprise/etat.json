@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-04T09:16:03+01:00",
+ "maj": "2026-12-04T09:20:37+01:00",
  "poles": [
   {
    "id": "direction",
@@ -2661,7 +2661,7 @@
     "malo.md",
     "sam.md"
    ],
-   "t": "---\ntags: savoir, agents, memoire, outils, qg\nresume: Savoir des agents utile à tous (lignes [global:…] de leurs cerveaux), par sujet. Note générée, ne pas éditer.\n---\n# Savoir des agents\nNote générée par `python3 outils/qg.py construire` à partir des lignes `[global:<sujet>]` des cerveaux perso. Corriger la ligne d'origine, jamais ici.\nChercher partout : `python3 outils/qg.py chercher <mots>`.\n\n## memoire\n- 2026-12-05 · [[malo]] · [[malo/facons|facons]] : tester l'alerte « ligne datée disparue » dans une copie du dépôt AVEC son `.git` (elle compare au dernier commit) ; une ligne coupée en sous-points ou déplacée telle quelle dans `journal-<nom>.md` ne doit pas alerter.\n- 2026-12-05 · [[malo]] · [[malo/outils|outils]] : `python3 outils/qg.py chercher <mots> [--agent <nom>] [--json]` fouille tout le cerveau (global, cerveaux perso, archives) ; code 1 = rien trouvé. Lecture seule.\n- 2026-12-04 · [[leo]] · [[leo/facons|facons]] : règle « rien ne se perd » vérifiable sans fichier de plus : comparer chaque ligne datée au dernier commit (date encore là + 80 % de ses mots de 4 lettres ou plus) ; découper ou regrouper passe, supprimer alerte.\n- 2026-12-04 · [[leo]] · [[leo/facons|facons]] : une note générée ne doit jamais servir de preuve pour elle-même : si ses `tags:` rendent « connu » un sujet, l'alerte « sujet inconnu » devient muette. Les thèmes permis viennent des vraies notes seulement.\n- 2026-12-04 · [[leo]] · [[leo/facons|facons]] : découper une ligne longue sans perdre un mot : couper au « ; » ou « . » hors backticks et parenthèses, puis comparer la suite des mots avant/après (sous-points `  - ` retirés) et le nombre de lignes datées.\n\n## outils\n- 2026-12-05 · [[malo]] · [[malo/erreurs|erreurs]] : `grep -vxF \"$L\"` avec une ligne qui commence par « - » : grep la prend pour une option, l'essai est faussé sans erreur visible. Toujours `grep -e \"$L\"`, et relire la sortie de chaque essai.\n- 2026-12-05 · [[malo]] · [[malo/outils|outils]] : `python3 outils/qg.py chercher <mots> [--agent <nom>] [--json]` fouille tout le cerveau (global, cerveaux perso, archives) ; code 1 = rien trouvé. Lecture seule.\n- 2026-12-04 · [[leo]] · [[leo/outils|outils]] : `awk length` compte des octets (accents = 2) : pour la limite des 280 caractères, compter en Python (`len` de la chaîne), comme `cerveaux.py`.\n\n## qg\n- 2026-12-04 · [[sam]] · [[sam/outils|outils]] : vérifier la syntaxe du QG comme le navigateur : `node --input-type=module --check < qg/qg.js` (attrape les doubles déclarations).\n- 2026-12-04 · [[sam]] · [[sam/outils|outils]] : avec `python3 -m http.server`, le QG sonde `/api/etat` (404 en console) : bruit du serveur de test, pas une erreur du QG ; filtrer cette URL dans le test.\n"
+   "t": "---\ntags: savoir, agents, memoire, outils, qg\nresume: Savoir des agents utile à tous (lignes [global:…] de leurs cerveaux), par sujet. Note générée, ne pas éditer.\n---\n# Savoir des agents\nNote générée par `python3 outils/qg.py construire` à partir des lignes `[global:<sujet>]` des cerveaux perso. Corriger la ligne d'origine, jamais ici.\nChercher partout : `python3 outils/qg.py chercher <mots>`.\n\n## memoire\n- 2026-12-05 · [[malo]] · [[malo/facons|facons]] : tester l'alerte « ligne datée disparue » dans une copie du dépôt AVEC son `.git` (elle compare au dernier commit) ; une ligne coupée en sous-points ou déplacée telle quelle dans `journal-<nom>.md` ne doit pas alerter.\n- 2026-12-05 · [[malo]] · [[malo/outils|outils]] : `python3 outils/qg.py chercher <mots> [--agent <nom>] [--json]` fouille tout le cerveau (global, cerveaux perso, archives) ; code 1 = rien trouvé. Lecture seule.\n- 2026-12-04 · [[leo]] · [[leo/facons|facons]] : règle « rien ne se perd » vérifiable sans fichier de plus : comparer chaque ligne datée au dernier commit (date encore là + 80 % de ses mots de 4 lettres ou plus) ; découper ou regrouper passe, supprimer alerte.\n- 2026-12-04 · [[leo]] · [[leo/facons|facons]] : une note générée ne doit jamais servir de preuve pour elle-même : si ses `tags:` rendent « connu » un sujet, l'alerte « sujet inconnu » devient muette. Les thèmes permis viennent des vraies notes seulement.\n- 2026-12-04 · [[leo]] · [[leo/facons|facons]] : découper une ligne longue sans perdre un mot : couper au « ; » ou « . » hors backticks et parenthèses, puis comparer la suite des mots avant/après (sous-points `  - ` retirés) et le nombre de lignes datées.\n\n## outils\n- 2026-12-05 · [[malo]] · [[malo/erreurs|erreurs]] : `grep -vxF \"$L\"` avec une ligne qui commence par « - » : grep la prend pour une option, l'essai est faussé sans erreur visible. Toujours `grep -e \"$L\"`, et relire la sortie de chaque essai.\n- 2026-12-05 · [[malo]] · [[malo/outils|outils]] : `python3 outils/qg.py chercher <mots> [--agent <nom>] [--json]` fouille tout le cerveau (global, cerveaux perso, archives) ; code 1 = rien trouvé. Lecture seule.\n- 2026-12-04 · [[leo]] · [[leo/outils|outils]] : `awk length` compte des octets (accents = 2) : pour la limite des 280 caractères, compter en Python (`len` de la chaîne), comme `cerveaux.py`.\n- 2026-12-04 · [[malo]] · [[malo/erreurs|erreurs]] : dans `publier.sh`, `git pull … || resoudre` est toujours vrai (resoudre rend 0 hors rebase) : le corps de la boucle tourne même si le pull échoue. Penser à ce « toujours vrai » avant d'ajouter une sortie visible dans la boucle (ATTENTION répété 4 fois si le réseau tombe).\n\n## qg\n- 2026-12-04 · [[sam]] · [[sam/outils|outils]] : vérifier la syntaxe du QG comme le navigateur : `node --input-type=module --check < qg/qg.js` (attrape les doubles déclarations).\n- 2026-12-04 · [[sam]] · [[sam/outils|outils]] : avec `python3 -m http.server`, le QG sonde `/api/etat` (404 en console) : bruit du serveur de test, pas une erreur du QG ; filtrer cette URL dans le test.\n"
   }
  ],
  "plan": {
@@ -7897,9 +7897,9 @@
    ]
   },
   "leo": {
-   "empreinte": "38142f32",
+   "empreinte": "85105184",
    "maj": "2026-12-04",
-   "lignes": 147,
+   "lignes": 151,
    "equipe": {
     "manager": "axel",
     "brasDroit": "leo"
@@ -7939,7 +7939,10 @@
     }
    ],
    "partagesTotal": 4,
-   "conseils": [],
+   "conseils": [
+    "erreurs.md : un point de 287 caractères (découper en sous-points)",
+    "journal.md : un point de 321 caractères (découper en sous-points)"
+   ],
    "alertes": [],
    "notes": [
     {
@@ -8004,15 +8007,15 @@
       "leo",
       "erreurs"
      ],
-     "lignes": 16,
-     "points": 6,
-     "datees": 6,
+     "lignes": 17,
+     "points": 7,
+     "datees": 7,
      "globaux": 0,
-     "octets": 1681,
+     "octets": 1981,
      "maj": "2026-12-04",
      "derniers": [
-      "2026-12-04 : message à Lucas avec jargon et durées « 15 à 30 min / 1 h » inventées (équipe Technique). À ne plus faire : « je te dis dès que c'est prêt », pas…",
-      "2026-12-04 : un échec de test « 8 s dépassées » n'est pas forcément un bug : vérifier d'abord que la cible existe vraiment (le modèle n'apparaît pas dans le pr…"
+      "2026-12-04 : un échec de test « 8 s dépassées » n'est pas forcément un bug : vérifier d'abord que la cible existe vraiment (le modèle n'apparaît pas dans le pr…",
+      "2026-12-04 : test « profil : s'ouvre » en échec sur le Mac (tous les clics expirent), non reproduit dans le cloud avec le même état : ne pas conclure à un bug…"
      ],
      "liens": [
       {
@@ -8032,14 +8035,15 @@
       "leo",
       "outils"
      ],
-     "lignes": 19,
-     "points": 8,
-     "datees": 1,
+     "lignes": 21,
+     "points": 10,
+     "datees": 3,
      "globaux": 1,
-     "octets": 1101,
+     "octets": 1631,
      "maj": "2026-12-04",
      "derniers": [
-      "2026-12-04 [global:outils] : awk length compte des octets (accents = 2) : pour la limite des 280 caractères, compter en Python (len de la chaîne), comme cervea…"
+      "2026-12-04 : test du QG dans le cloud : lancer python3 outils/tester_qg.py avec le Python système (Playwright accordé à Chromium 1243 de /opt/pw-browsers). Le…",
+      "2026-12-04 : pour ouvrir un panneau du QG sans dépendre d'un autre écran, injecter un bouton data-act=… data-id=… dans le body et le cliquer (le QG écoute les…"
      ],
      "liens": [
       {
@@ -8095,15 +8099,15 @@
       "leo",
       "journal"
      ],
-     "lignes": 30,
-     "points": 16,
-     "datees": 16,
+     "lignes": 31,
+     "points": 17,
+     "datees": 17,
      "globaux": 0,
-     "octets": 4255,
+     "octets": 4592,
      "maj": "2026-12-04",
      "derniers": [
-      "2026-12-04 : test « À ranger + reprise » OK (construire, ranger→boîte→agent, 1 reprise puis raté, local.py compile, QG pc et téléphone sans erreur).",
-      "2026-12-04 : relecture finale modèles par pôle (Opus) : consigne-max corrigée, « Opus 5.5 » lisible au QG, 4 en-têtes YAML réparés, test QG recentré sur l'inte…"
+      "2026-12-04 : relecture finale modèles par pôle (Opus) : consigne-max corrigée, « Opus 5.5 » lisible au QG, 4 en-têtes YAML réparés, test QG recentré sur l'inte…",
+      "2026-12-04 : réparation du test du profil (Opus 5.5, décision d'Axel). Pas de bug QG reproduit (17 conversations et profils sans erreur). outils/tester_qg.py :…"
      ],
      "liens": [
       {
@@ -8279,9 +8283,9 @@
    ]
   },
   "malo": {
-   "empreinte": "ec16fed3",
+   "empreinte": "7d87ce32",
    "maj": "2026-12-05",
-   "lignes": 136,
+   "lignes": 138,
    "equipe": {
     "manager": "axel",
     "brasDroit": "leo"
@@ -8316,10 +8320,18 @@
      "f": "facons.md",
      "date": "2026-12-05",
      "texte": "tester l'alerte « ligne datée disparue » dans une copie du dépôt AVEC son .git (elle compare au dernier commit) ; une ligne coupée en sous-points ou déplacée t…"
+    },
+    {
+     "sujet": "outils",
+     "f": "erreurs.md",
+     "date": "2026-12-04",
+     "texte": "dans publier.sh, git pull … || resoudre est toujours vrai (resoudre rend 0 hors rebase) : le corps de la boucle tourne même si le pull échoue. Penser à ce « to…"
     }
    ],
-   "partagesTotal": 3,
-   "conseils": [],
+   "partagesTotal": 4,
+   "conseils": [
+    "erreurs.md : un point de 301 caractères (découper en sous-points)"
+   ],
    "alertes": [],
    "notes": [
     {
@@ -8385,15 +8397,15 @@
       "malo",
       "erreurs"
      ],
-     "lignes": 20,
-     "points": 10,
-     "datees": 8,
-     "globaux": 1,
-     "octets": 2570,
+     "lignes": 21,
+     "points": 11,
+     "datees": 9,
+     "globaux": 2,
+     "octets": 2885,
      "maj": "2026-12-05",
      "derniers": [
-      "2026-12-04 : tester_qg.py : le clic Playwright attend que le bouton soit « stable » ; avec la 3D qui occupe la page (surtout en rendu logiciel) cet état n'arri…",
-      "2026-12-05 : aucune nouvelle erreur sur la tâche « modèle de reprise » ; réflexe gardé : py_compile + essai réel de la fonction avant de dire fini."
+      "2026-12-05 : aucune nouvelle erreur sur la tâche « modèle de reprise » ; réflexe gardé : py_compile + essai réel de la fonction avant de dire fini.",
+      "2026-12-04 [global:outils] : dans publier.sh, git pull … || resoudre est toujours vrai (resoudre rend 0 hors rebase) : le corps de la boucle tourne même si le…"
      ],
      "liens": [
       {
@@ -8485,15 +8497,15 @@
       "malo",
       "journal"
      ],
-     "lignes": 16,
-     "points": 6,
-     "datees": 6,
+     "lignes": 17,
+     "points": 7,
+     "datees": 7,
      "globaux": 0,
-     "octets": 1592,
+     "octets": 1838,
      "maj": "2026-12-05",
      "derniers": [
-      "2026-12-04 : phase « QG » ajoutée au plan (en dernier, avance en parallèle), 5 étapes faites + 3 à faire, 9 = 9 coches métier conservées.",
-      "2026-12-05 : modèles par pôle, partie 2 : reprise après coupure suit le modèle de la fiche de l'agent ; identifiant claude-opus-5-5 vérifié sur le CLI. Non com…"
+      "2026-12-05 : modèles par pôle, partie 2 : reprise après coupure suit le modèle de la fiche de l'agent ; identifiant claude-opus-5-5 vérifié sur le CLI. Non com…",
+      "2026-12-04 : publier.sh : construire muet avant le pull, ATTENTION visibles après le pull et avant « Échec ». Testé à blanc (faux distant + clone) : périmé mas…"
      ],
      "liens": [],
      "casses": []
@@ -9561,7 +9573,7 @@
  },
  "savoir": {
   "chemin": "cerveau/savoir-des-agents.md",
-  "total": 9,
+  "total": 10,
   "sujets": [
    {
     "sujet": "memoire",
@@ -9573,7 +9585,7 @@
    },
    {
     "sujet": "outils",
-    "n": 3,
+    "n": 4,
     "agents": [
      "leo",
      "malo"

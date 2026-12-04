@@ -17,3 +17,5 @@ Mon cerveau : [[leo/moi|moi]] · [[leo/facons|façons]] · [[leo/erreurs|erreurs
 - [[organisation]] : répartition, modèles et duo.
 - [[decisions]] : décisions de Lucas en vigueur.
 - [[fiche-agent]] : le gabarit des fiches agents.
+- 2026-12-04 : test du QG dans le cloud : lancer `python3 outils/tester_qg.py` avec le Python système (Playwright accordé à Chromium 1243 de /opt/pw-browsers). Le venv du scratchpad réclame Chromium 1255, absent : « Chromium introuvable ».
+- 2026-12-04 : pour ouvrir un panneau du QG sans dépendre d'un autre écran, injecter un bouton `data-act=… data-id=…` dans le body et le cliquer (le QG écoute les clics sur tout le document). Sonde utile : ouvrir conversation + profil des 17 agents et relever les `pageerror`.

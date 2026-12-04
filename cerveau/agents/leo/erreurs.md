@@ -14,3 +14,4 @@ Mon cerveau : [[leo/moi|moi]] · [[leo/facons|façons]] · [[leo/erreurs|erreurs
 - 2026-12-04 : message à Lucas avec jargon et durées « 15 à 30 min / 1 h » inventées (équipe Technique). À ne plus faire : « je te dis dès que c'est prêt », pas de nom de fichier. Voir [[ecrire-a-lucas]].
 ## Erreurs qui reviennent
 - 2026-12-04 : un échec de test « 8 s dépassées » n'est pas forcément un bug : vérifier d'abord que la cible existe vraiment (le modèle n'apparaît pas dans le profil, seulement dans la conversation ouverte depuis la ville).
+- 2026-12-04 : test « profil : s'ouvre » en échec sur le Mac (tous les clics expirent), non reproduit dans le cloud avec le même état : ne pas conclure à un bug du QG sans le reproduire. Le test isole maintenant le profil (bouton injecté) et note l'étape exacte du parcours Messages → Sam.

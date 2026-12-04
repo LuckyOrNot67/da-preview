@@ -28,3 +28,4 @@ Mon cerveau : [[leo/moi|moi]] · [[leo/facons|façons]] · [[leo/erreurs|erreurs
 ## À trier
 - 2026-12-04 : test « À ranger + reprise » OK (construire, ranger→boîte→agent, 1 reprise puis raté, local.py compile, QG pc et téléphone sans erreur).
 - 2026-12-04 : relecture finale modèles par pôle (Opus) : consigne-max corrigée, « Opus 5.5 » lisible au QG, 4 en-têtes YAML réparés, test QG recentré sur l'interface (code 0, 30 s), règles vérification + montée de modèle spontanée ajoutées.
+- 2026-12-04 : réparation du test du profil (Opus 5.5, décision d'Axel). Pas de bug QG reproduit (17 conversations et profils sans erreur). `outils/tester_qg.py` : profil par bouton injecté + scénario « Messages → Sam → Profil » avec étape et erreurs de page. Code 0 dans le cloud. À relire par Sam ; à relancer sur le Mac.

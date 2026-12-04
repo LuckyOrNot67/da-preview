@@ -12,7 +12,7 @@ Usage : python3 outils/tester_qg.py
 - Résultat : livrables/technique/2026-12-04-tests-qg/ (captures + rapport.json).
 - Ne teste PAS la 3D de la carte (déplacements, lieux, rendu) : règle de Lucas (2026-12-04), il signale lui-même
   les bugs 3D. On vérifie ce qui est par-dessus : chargement sans erreur, onglets (Plan, Tâches, Cerveau, Messages,
-  E-mails), menu Ville, profil d'un agent. La 3D se charge mais on ne l'attend pas. Code 0 = tout va bien.
+  E-mails), menu Ville, profil d'un agent (bouton injecté), parcours Messages → Sam → Profil. La 3D se charge mais on ne l'attend pas. Code 0 = tout va bien.
 - Ne télécharge rien : si Playwright ou Chromium manquent, le script le dit et s'arrête.
 - Si `import playwright` échoue, il se relance tout seul avec ~/.adsmove-tests/bin/python (s'il existe).
 """
@@ -48,20 +48,48 @@ class Silencieux(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-def verifier_profil(page, res):
-    """Ouvre le profil de Sam (Messages → Sam → Profil) et vérifie qu'aucun modèle n'est affiché en identifiant brut (« claude-… »)."""
+PROFIL_OUVERT = "() => /derni.res t.ches/i.test(document.querySelector('#panneau')?.innerText || '')"
+
+
+def verifier_profil(page, res, pe):
+    """Profil de Sam, ouvert sans dépendre d'un autre écran : on injecte un bouton `data-act="profil" data-id="sam"` (le même que
+    celui de la conversation) et on le clique. Puis : aucun modèle affiché en identifiant brut (« claude-… »)."""
     def sc(titre, ok, detail=""):
         res.append({"scenario": titre, "ok": bool(ok), "detail": str(detail)})
+    avant = len(pe)
     try:
-        cliquer(page, page.get_by_role("button", name="Messages"))
-        cliquer(page, page.locator('[data-act="msg"][data-id="sam"]'))
-        cliquer(page, page.locator('[data-act="profil"][data-id="sam"]'))
-        page.wait_for_function("() => /derni.res t.ches/i.test(document.querySelector('#panneau')?.innerText || '')", timeout=8000)
-        sc("profil : s'ouvre", True)
+        page.evaluate("""() => { const b = document.createElement('button'); b.type = 'button'; b.id = 'test-profil';
+          b.dataset.act = 'profil'; b.dataset.id = 'sam'; b.hidden = true; document.body.append(b); b.click(); b.remove(); }""")
+        page.wait_for_function(PROFIL_OUVERT, timeout=8000)
+        sc("profil : s'ouvre", not pe[avant:], "erreurs de page : " + " | ".join(pe[avant:]))
     except Exception as e:  # noqa: BLE001
-        sc("profil : s'ouvre", False, str(e).splitlines()[0])
+        sc("profil : s'ouvre", False, str(e).splitlines()[0] + (" | erreurs de page : " + " | ".join(pe[avant:]) if pe[avant:] else ""))
     bruts = page.evaluate("() => fetch('../entreprise/etat.json').then((r) => r.json()).then((e) => e.agents.filter((a) => /^claude-/.test(a.modele)).map((a) => a.id))")
     sc("modèles écrits en clair (« Opus 5.5 », pas « claude-… »)", not bruts, ", ".join(bruts))
+
+
+def verifier_conv_sam(page, res, pe):
+    """Parcours réel : Messages → Sam (sa conversation, avec ses vrais messages) → bouton Profil.
+    Note l'étape exacte qui casse et les erreurs de page survenues pendant le parcours."""
+    avant, etape = len(pe), "début"
+    try:
+        page.evaluate("() => document.querySelector('[data-act=\"fermer\"]')?.click()")  # on repart d'un écran sans panneau
+        etape = "onglet Messages"
+        cliquer(page, page.get_by_role("button", name="Messages"))
+        etape = "ligne « Sam » dans la liste"
+        cliquer(page, page.locator('[data-act="msg"][data-id="sam"]'))
+        etape = "conversation de Sam affichée"
+        page.wait_for_selector("#panneau #fil", state="attached", timeout=8000)
+        etape = "bouton Profil de la conversation"
+        cliquer(page, page.locator('#panneau [data-act="profil"][data-id="sam"]'))
+        etape = "profil affiché"
+        page.wait_for_function(PROFIL_OUVERT, timeout=8000)
+        etape = "fin"
+    except Exception as e:  # noqa: BLE001
+        res.append({"scenario": "Messages → Sam → Profil", "ok": False, "detail": f"bloqué à l'étape « {etape} » : {str(e).splitlines()[0]}"
+                    + (" | erreurs de page : " + " | ".join(pe[avant:]) if pe[avant:] else "")})
+        return
+    res.append({"scenario": "Messages → Sam → Profil", "ok": not pe[avant:], "detail": "erreurs de page : " + " | ".join(pe[avant:])})
 
 
 def main():
@@ -106,7 +134,8 @@ def main():
                 page.on("console", lambda m, e=erreurs: e.append(f"[{m.type}] {m.text}") if m.type in ("error", "warning") and not m.text.startswith("Failed to load resource") and "GL Driver Message" not in m.text else None)
                 # /api/etat répond 404 hors mode local : c'est le test normal du QG pour savoir s'il tourne sur le Mac, pas une erreur
                 page.on("response", lambda r, e=erreurs: e.append(f"[{r.status}] {r.url}") if r.status >= 400 and not r.url.endswith("/api/etat") else None)
-                page.on("pageerror", lambda x, e=erreurs: e.append(f"[pageerror] {x}"))
+                pe = []  # erreurs de page seules, pour les rattacher à l'étape d'un scénario
+                page.on("pageerror", lambda x, e=erreurs, q=pe: (e.append(f"[pageerror] {x}"), q.append(str(x))))
                 page.on("requestfailed", lambda r, f=echecs: f.append(f"{r.url} : {r.failure}"))
                 page.goto(f"http://127.0.0.1:{port}/qg/index.html", wait_until="load")
                 # la 3D se charge mais on ne l'attend pas (règle de Lucas, 2026-12-04 : on ne teste que ce qui est par-dessus)
@@ -131,8 +160,10 @@ def main():
                 except Exception as e:
                     erreurs.append(f"[test] menu Ville : {str(e).splitlines()[0]}")
                 res = []
-                verifier_profil(page, res)
+                verifier_profil(page, res, pe)
                 page.screenshot(path=str(SORTIE / f"{nom}-profil.png"))
+                verifier_conv_sam(page, res, pe)
+                page.screenshot(path=str(SORTIE / f"{nom}-conv-sam-profil.png"))
                 rapport[nom] = {"erreurs_console": erreurs, "requetes_en_echec": echecs, "scenarios": res,
                                 "toast": page.locator("#toast").count(), "canvas": page.locator("canvas").count()}
                 ctx.close()

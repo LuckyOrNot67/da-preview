@@ -17,6 +17,7 @@ Chercher partout : `python3 outils/qg.py chercher <mots>`.
 - 2026-12-05 · [[malo]] · [[malo/erreurs|erreurs]] : `grep -vxF "$L"` avec une ligne qui commence par « - » : grep la prend pour une option, l'essai est faussé sans erreur visible. Toujours `grep -e "$L"`, et relire la sortie de chaque essai.
 - 2026-12-05 · [[malo]] · [[malo/outils|outils]] : `python3 outils/qg.py chercher <mots> [--agent <nom>] [--json]` fouille tout le cerveau (global, cerveaux perso, archives) ; code 1 = rien trouvé. Lecture seule.
 - 2026-12-04 · [[leo]] · [[leo/outils|outils]] : `awk length` compte des octets (accents = 2) : pour la limite des 280 caractères, compter en Python (`len` de la chaîne), comme `cerveaux.py`.
+- 2026-12-04 · [[malo]] · [[malo/erreurs|erreurs]] : dans `publier.sh`, `git pull … || resoudre` est toujours vrai (resoudre rend 0 hors rebase) : le corps de la boucle tourne même si le pull échoue. Penser à ce « toujours vrai » avant d'ajouter une sortie visible dans la boucle (ATTENTION répété 4 fois si le réseau tombe).
 
 ## qg
 - 2026-12-04 · [[sam]] · [[sam/outils|outils]] : vérifier la syntaxe du QG comme le navigateur : `node --input-type=module --check < qg/qg.js` (attrape les doubles déclarations).

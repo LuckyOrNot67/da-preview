@@ -65,7 +65,8 @@ resoudre() {
 }
 
 resoudre || echo "Un ancien blocage a été annulé (rien n'est perdu)."
-python3 outils/qg.py construire >/dev/null
+# Avant le pull : silencieux (des ATTENTION périmés, déjà réglés en ligne, inquiéteraient Lucas pour rien).
+python3 outils/qg.py construire >/dev/null 2>&1
 git add -A
 # Un message de Lucas pas encore traité (nouveau fichier dans entreprise/boite/) ne part pas sur GitHub :
 # sinon le secours en ligne (max.yml) le traiterait en même temps que le Mac.
@@ -75,7 +76,8 @@ if ! controle_secrets; then git reset -q --; exit 2; fi
 git diff --cached --quiet || git commit -qm "${1:-Sauvegarde du QG}"
 for i in 1 2 3 4; do
   if git pull -q --rebase -X theirs origin main >/dev/null 2>&1 || resoudre; then
-    python3 outils/qg.py construire >/dev/null 2>&1
+    # Après le pull : la sortie normale est cachée, les ATTENTION à jour restent visibles.
+    python3 outils/qg.py construire >/dev/null
     git diff --quiet -- entreprise/etat.json || { git add entreprise/etat.json; git commit -qm "QG : état reconstruit"; }
     if [ -z "$(git log origin/main..HEAD --oneline 2>/dev/null)" ]; then echo "Publié."; exit 0; fi
     sortie=$(git push -q origin main 2>&1) && { echo "Publié."; exit 0; }
@@ -84,4 +86,6 @@ for i in 1 2 3 4; do
   fi
   sleep $((i * 3))
 done
+# Les 4 essais ont échoué : on montre quand même les ATTENTION de la version du Mac.
+python3 outils/qg.py construire >/dev/null
 echo "Échec de la sauvegarde (le travail reste sur le Mac)."; exit 1

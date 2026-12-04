@@ -18,3 +18,4 @@ Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erre
 - 2026-12-04 : `tester_qg.py` : le clic Playwright attend que le bouton soit « stable » ; avec la 3D qui occupe la page (surtout en rendu logiciel) cet état n'arrive jamais.
   - Toujours `wait_for(visible)` puis clic par `evaluate`, jamais de délai fixe. Le test doit aussi copier `site/fonts` et `site/img` : sinon 404 en console donc code 1.
 - 2026-12-05 : aucune nouvelle erreur sur la tâche « modèle de reprise » ; réflexe gardé : `py_compile` + essai réel de la fonction avant de dire fini.
+- 2026-12-04 [global:outils] : dans `publier.sh`, `git pull … || resoudre` est toujours vrai (resoudre rend 0 hors rebase) : le corps de la boucle tourne même si le pull échoue. Penser à ce « toujours vrai » avant d'ajouter une sortie visible dans la boucle (ATTENTION répété 4 fois si le réseau tombe).
