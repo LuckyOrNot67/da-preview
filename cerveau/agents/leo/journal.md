@@ -20,3 +20,4 @@ Mon cerveau : [[leo/moi|moi]] · [[leo/facons|façons]] · [[leo/erreurs|erreurs
 - 2026-12-04 : test navigateur du lot 1 de Sam (ordinateur 1280x800 et téléphone 390x780) : places, saisie, profil, clic bulle, croix, onglets = OK ; 2 défauts d'affichage sur téléphone (voir rapport à Axel : zone de texte de la conversation qui déborde, placeholder de la barre Max coupé).
 - 2026-12-04 : audit du cerveau (Opus) : 6 décisions de la soirée ajoutées, 7 entrées dépassées marquées dans l'archive, contradictions corrigées (decisions.md, organisation.md, qg.md, ecrire-a-lucas.md), 7 erreurs ajoutées ; index 47 notes, 0 ATTENTION.
 ## À trier
+- 2026-12-04 : test « À ranger + reprise » OK (construire, ranger→boîte→agent, 1 reprise puis raté, local.py compile, QG pc et téléphone sans erreur).

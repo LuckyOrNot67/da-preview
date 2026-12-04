@@ -599,16 +599,16 @@ function majSynchro(s) {
 }
 document.addEventListener("click", (e) => { if (e.target.closest("#sy-github")) fetch("/api/sauver", { method: "POST" }).then(() => infoBulle("Sauvegarde GitHub lancée.")); });
 // icône « nouvelle version » : jamais de rechargement automatique, c'est Lucas qui clique
-const VERSION0 = ETAT.version_qg ?? null, relancees = new Set();
+const VERSION0 = ETAT.version_qg ?? null, relancees = new Set(), rangees = new Set();
 function versionNouvelle(v) { const b = $("#maj-bt"); if (b && VERSION0 && v && v !== VERSION0) b.hidden = false; }
 $("#maj-bt")?.addEventListener("click", () => location.reload());
 async function rafraichir() {
   try {
     if (LOCAL) { const s = await (await fetch("/api/etat", { cache: "no-store" })).json(); majSynchro(s); const o = !!s.occupe, p = Array.isArray(s.pour) ? s.pour : []; if (o !== maxOccupe || p.join() !== maxPour.join()) { maxOccupe = o; maxPour = p; signature = ""; } }
     const e = await charger(); ETAT.echecs = e.echecs ?? []; versionNouvelle(e.version_qg);
-    const sig = `${(e.echecs ?? []).map((f) => f.id + f.relances).join(",")}|${e.journal.length}|${e.journal.at(-1)?.date}|${e.notes.length}|${maxOccupe}|${(e.courriers ?? []).map((c) => c.id + c.etat + (c.erreur ?? "")).join(",")}|${e.aRanger ?? 0}|${Object.values(e.cerveaux ?? {}).map((c) => c.empreinte).join("")}`;
+    const sig = `${(e.echecs ?? []).map((f) => f.id + f.relances).join(",")}|${e.journal.length}|${e.journal.at(-1)?.date}|${e.notes.length}|${maxOccupe}|${(e.courriers ?? []).map((c) => c.id + c.etat + (c.erreur ?? "")).join(",")}|${e.aRanger ?? 0}|${(Array.isArray(e.aRangerListe) ? e.aRangerListe : []).map((x) => x.id + x.oubliee).join(",")}|${Object.values(e.cerveaux ?? {}).map((c) => c.empreinte).join("")}`;
     if (sig === signature) return; // rien de neuf : on ne touche pas à l'écran
-    signature = sig; ETAT.journal = e.journal; ETAT.notes = e.notes; ETAT.plan = e.plan; ETAT.courriers = e.courriers ?? []; for (const k of ["cerveaux", "nonRanges", "erreursSansTrace", "rangesSansTrace"]) ETAT[k] = e[k]; recalculer();
+    signature = sig; ETAT.journal = e.journal; ETAT.notes = e.notes; ETAT.plan = e.plan; ETAT.courriers = e.courriers ?? []; for (const k of ["cerveaux", "aRangerListe", "nonRanges", "erreursSansTrace", "rangesSansTrace"]) ETAT[k] = e[k]; recalculer();
     for (const x of ETAT.journal) { const k = cleJ(x); if (!vus.has(k)) { vus.add(k); const a = agentDe(x.de); if (!a || !pourLucas(x)) continue;
       enFile(k, x, a); } } // « X est en train d'écrire… » puis le message (jamais pour l'historique : il est déjà dans vus)
     majBadges(); rafraichirVue(); if (ouvert?.obj && vueA === "conv" && !P.hidden && $("#fil")) marquerLu(ouvert);
@@ -628,12 +628,13 @@ function fichePole(p) {
       : `<h3>${p.cafe ? "Ici maintenant" : "Équipe"}</h3>${liste.length ? `<div class="liste">${liste.map((a) => `<button type="button" data-act="agent" data-id="${a.id}" style="--c:${a.p.couleur}"><i class="pt"></i><span><b>${esc(a.nom)}${a.manager ? " · manager" : ""}</b><small>${esc(a.titre)}</small></span><em class="${auTravail(a) && a.occupe?.suspect ? "sn" : ""}">${auTravail(a) ? (a.occupe?.suspect ? esc(snMin(a.occupe)) : "au travail") : "disponible"}</em></button>`).join("")}</div>` : `<div class="vide-b">Personne pour l'instant.</div>`}`}`);
   suivi = null; viser(p.lot.centre, 34);
 }
-let filtrePole = "tous", filtreSt = null, echecsOuvert = null;
-P.addEventListener("toggle", (e) => { if (e.target.classList?.contains("echecs")) echecsOuvert = e.target.open; }, true);
+let filtrePole = "tous", filtreSt = null, echecsOuvert = null, rangOuvert = false;
+P.addEventListener("toggle", (e) => { if (e.target.classList?.contains("aranger")) rangOuvert = e.target.open; else if (e.target.classList?.contains("echecs")) echecsOuvert = e.target.open; }, true);
+const repris = (x) => !!x.id && ETAT.journal.some((y) => y.type === "relance" && y.reprise === true && y.id === x.id);
 function carteTache(x) {
   const a = agentDe(x.de), c = a?.p.couleur ?? "#A2A2A8", sn = x.etat === "en cours" ? snTache(x) : null, vieille = Date.now() - quand(x) > 864e5;
   const pill = x.etat === "bloqué" ? ["rouge", "Bloqué"] : x.etat === "annulé" ? ["", "Annulé"] : x.etat === "fait" ? ["ok", "Fait"] : sn ? ["sn", sn] : vieille ? ["sn", `sans nouvelle depuis ${duree(x.date)}`] : ["cours", `En cours · ${duree(x.debut)}`];
-  return `<button type="button" class="tl" data-act="conv" data-id="${esc(x.de)}" style="--c:${c}"><span class="tl-h"><i class="av">${esc((a?.nom ?? x.de)[0])}</i><b>${esc(a?.nom ?? x.de)}</b><small>${esc(a?.p.nom ?? "")}</small><time>${esc(jourHeure(x.date))}</time></span><span class="tl-t">${esc(x.texte)}</span><span class="tl-b"><em class="pill ${pill[0]}">${esc(pill[1])}</em>${x.fichier ? `<small>Fichier prêt</small>` : ""}</span></button>`;
+  return `<button type="button" class="tl" data-act="conv" data-id="${esc(x.de)}" style="--c:${c}"><span class="tl-h"><i class="av">${esc((a?.nom ?? x.de)[0])}</i><b>${esc(a?.nom ?? x.de)}</b><small>${esc(a?.p.nom ?? "")}</small><time>${esc(jourHeure(x.date))}</time></span><span class="tl-t">${esc(x.texte)}</span><span class="tl-b"><em class="pill ${pill[0]}">${esc(pill[1])}</em>${repris(x) ? `<em class="pill">repris</em>` : ""}${x.fichier ? `<small>Fichier prêt</small>` : ""}</span></button>`;
 }
 // Tâches : une seule colonne fine, une ligne par tâche (agent + pôle, texte, statut, heure)
 function panneauTaches() {
@@ -650,7 +651,7 @@ function panneauTaches() {
   const E = (ETAT.echecs ?? []).filter((x) => filtrePole === "tous" || x.pole === filtrePole);
   const blocEchecs = E.length ? `<details class="echecs" ${echecsOuvert ?? grand() ? "open" : ""} aria-label="Échecs"><summary><h3>Échecs <em class="pastille">${E.length}</em></h3></summary><div class="e-liste">${E.map((x) => { const a = agentDe(x.agent); return `<div class="echec"><button type="button" data-act="conv" data-id="${esc(x.agent)}"><b>${esc(x.texte)}</b><small>${esc(a?.nom ?? x.agent)} · ${esc(x.etat)} · ${esc(new Date(x.date).toLocaleDateString("fr-BE", { day: "numeric", month: "short" }))}</small></button>${relancees.has(x.id) ? `<span class="ok-r">Relance envoyée à Max</span>` : (x.relances ?? 0) >= 2 ? "" : `<button type="button" class="relancer" data-act="relancer" data-id="${esc(x.id)}">Relancer</button>`}</div>`; }).join("")}</div></details>` : "";
   const R = aRanger().filter((x) => filtrePole === "tous" || agentDe(x.agent)?.pole === filtrePole);
-  const blocRang = R.length ? `<details class="echecs rang" aria-label="À ranger"><summary><h3>À ranger <em class="pastille">${R.length}</em></h3></summary><div class="e-liste">${R.map((x) => `<div class="echec"><button type="button" data-act="profil" data-id="${esc(x.agent)}"><b>${esc(rangTexte(x))}</b><small>${esc(agentDe(x.agent)?.nom ?? x.agent)}</small></button></div>`).join("")}</div></details>` : "";
+  const blocRang = R.length ? `<details class="echecs aranger" ${rangOuvert ? "open" : ""} aria-label="À ranger"><summary><h3>À ranger <em class="pastille">${R.length}</em></h3></summary><div class="e-liste">${R.map((x) => `<div class="echec"><button type="button" data-act="profil" data-id="${esc(x.agent)}"><b>${esc(rangTexte(x))}</b><small>${esc(agentDe(x.agent)?.nom ?? x.agent)}${x.oubliee ? " · oubliée" : ""}</small></button>${x.oubliee ? (rangees.has(x.id) ? `<span class="ok-r">Demande envoyée</span>` : `<button type="button" class="relancer ranger" data-act="ranger" data-id="${esc(x.id)}">Ranger maintenant</button>`) : ""}</div>`).join("")}</div></details>` : "";
   ouvrir(`${tete("Journal réel")}<div class="v-haut"><h2>Tâches</h2><span class="fine">Ce que font vraiment les agents</span></div>${blocEchecs}${blocRang}
     <div class="filtres" role="group" aria-label="Filtrer par statut">${st.map(([id, n, c]) => `<button type="button" class="${id === f ? "on" : ""}" data-act="statut" data-s="${id}">${n}${c != null ? ` · ${c}` : ""}</button>`).join("")}</div>
     <div class="filtres defile" role="group" aria-label="Filtrer par pôle">${puces.map(([id, n]) => `<button type="button" class="${id === filtrePole ? "on" : ""}" data-act="filtre" data-p="${esc(id)}">${esc(n)}</button>`).join("")}</div>
@@ -727,12 +728,13 @@ const dCourteC = (d) => (d ? new Date(d).toLocaleDateString("fr-BE", { day: "num
 /** « À ranger » : paroles de Lucas et échecs pas encore rangés dans le cerveau (etat.json > nonRanges, erreursSansTrace) */
 function aRanger(id) {
   const L = [];
+  if (Array.isArray(ETAT.aRangerListe)) { for (const x of ETAT.aRangerListe) if (!id || x.agent === id) L.push({ agent: x.agent, kind: x.type, texte: x.texte ?? "", min: x.depuis_min ?? 0, id: x.id, oubliee: !!x.oubliee && x.action === "ranger", neuf: true }); return L; }
   for (const x of Array.isArray(ETAT.nonRanges) ? ETAT.nonRanges : []) if (!id || x.a === id) L.push({ agent: x.a, kind: "message", texte: x.texte ?? "", min: x.depuis_min ?? 0 });
   for (const x of Array.isArray(ETAT.erreursSansTrace) ? ETAT.erreursSansTrace : []) if (!id || x.agent === id) L.push({ agent: x.agent, kind: "erreur", texte: x.id ?? "", min: x.depuis_min ?? 0 });
   for (const x of Array.isArray(ETAT.rangesSansTrace) ? ETAT.rangesSansTrace : []) { const ag = ETAT.journal.find((y) => y.date === x.reponse_a)?.a ?? ETAT.journal.find((y) => y.date === x.date)?.de ?? ""; if (!id || ag === id) L.push({ agent: ag, kind: "range", texte: `${String(x.note ?? "").split("/").pop()} (${x.raison ?? ""})`, min: 0 }); }
   return L;
 }
-const rangTexte = (x) => (x.kind === "range" ? `Rangé sans trace : ${x.texte}` : x.kind === "erreur" ? `Échec « ${x.texte} » sans trace · ${dMin(x.min)}` : `Message pas encore rangé : « ${x.texte} » · ${dMin(x.min)}`);
+const rangTexte = (x) => (x.neuf ? `${x.kind === "echec" ? "Échec sans trace" : x.kind === "range_sans_trace" ? "Rangé sans trace" : "Message pas encore rangé"} : ${x.texte} · ${dMin(x.min)}` : x.kind === "range" ? `Rangé sans trace : ${x.texte}` : x.kind === "erreur" ? `Échec « ${x.texte} » sans trace · ${dMin(x.min)}` : `Message pas encore rangé : « ${x.texte} » · ${dMin(x.min)}`);
 const agOnglets = (a) => { const n = aRanger(a.id).length;
   return `<div class="fp-onglets" role="tablist" aria-label="Profil de ${esc(a.nom)}">${[["profil", "Profil"], ["cerveau", "Cerveau"]].map(([t, l]) => `<button type="button" role="tab" aria-selected="${fpOnglet === t}" class="${fpOnglet === t ? "on" : ""}" data-act="fp-onglet" data-t="${t}">${l}${t === "cerveau" && n ? `<em class="fp-pt" title="${n} à ranger"></em>` : ""}</button>`).join("")}</div>`; };
 const noteC = (f) => NOTES.find((x) => x.f === f);
@@ -827,6 +829,7 @@ document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   const a = el.dataset.act;
   if (a === "relancer") { el.disabled = true; boiter({ type: "relance", id: el.dataset.id }).then(() => { relancees.add(el.dataset.id); infoBulle("Relance envoyée à Max"); if (vue === "taches") panneauTaches(); }).catch(() => { el.disabled = false; }); }
+  if (a === "ranger") { el.disabled = true; boiter({ type: "ranger", id: el.dataset.id }).then(() => { rangees.add(el.dataset.id); infoBulle("Demande envoyée à Max"); if (vue === "taches") panneauTaches(); }).catch(() => { el.disabled = false; }); }
   if (a === "filtre") { filtrePole = el.dataset.p; panneauTaches(); }
   if (a === "statut") { filtreSt = el.dataset.s; panneauTaches(); }
   if (a === "phase") { phaseSel = el.dataset.id; panneauPlan(); }

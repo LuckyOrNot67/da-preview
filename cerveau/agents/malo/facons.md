@@ -16,6 +16,7 @@ Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erre
 ## Comment je réagis
 ## Comment j'exécute
 ## Ce que j'ai appris
+- 2026-12-05 : `aRangerListe` (etat.json), bouton `{"type":"ranger"}` (boîte) et reprise après coupure (`qg.py reprise-liste` / `reprise-prendre`, appelés par `local.py` après la sauvegarde GitHub). Piège : `qg.py` affiche « QG reconstruit… » : lire la DERNIÈRE ligne de sa sortie. Test sans vrai claude : faux `claude` dans un dossier mis en tête du PATH, `local.py` importé dans une copie.
 - 2026-12-04 : `publier.sh` bloque avant commit si un motif de secret (clé, jeton, mot de passe en clair) est dans les lignes ajoutées ; affiche le fichier, jamais le secret ; testé dans une copie avec origin nu local (propre publié, faux secret bloqué, rien poussé).
 - 2026-12-04 : ne jamais faire `cat > /tmp/x` sans fichier : ça attend l'entrée et bloque la commande (120 s). Écrire les scripts avec l'outil Write dans le scratchpad.
 - 2026-12-04 : 16 fiches `.claude/agents/` : ligne « écrire à Lucas » ajoutée après « Tu parles comme un collègue humain » (ou avant « Je progresse »), `model:` unique vérifié.

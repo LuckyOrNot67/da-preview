@@ -6,6 +6,7 @@ resume: Malo : toutes mes erreurs et ce que je ne refais plus.
 Équipe : manager [[axel]] · bras droit [[leo]] · pôle technique
 Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erreurs]] · [[malo/outils|outils]] · [[malo/recus|reçus]] · [[malo/journal|journal]]
 ## Mes erreurs
+- 2026-12-05 : une ligne `relance` avec un champ `agent` est comptée comme échec sans trace et comme relance de Lucas : la ligne de reprise n'a donc pas ce champ et `nb_relances` ignore `reprise:true`.
 - 2026-12-04 : tester un script qui écrit dans le journal toujours dans une COPIE du dépôt (`cp -r` dans le scratchpad) ; j'ai lancé `qg.py boite` dans le vrai dépôt par réflexe de lecture (il reconstruit etat.json).
 - Garder en tête une décision récente de Lucas : il lui a fait créer l'alias global@ alors que Lucas venait de décider que sa boîte à son nom serait la principale (2026-12-03).
 - Relire `cerveau/decisions.md` avant de proposer une étape à Lucas : ne pas lui faire faire une chose qu'il vient d'écarter (alias global@, 2026-12-03).

@@ -6,6 +6,7 @@ resume: Sam : mes 3 dernières tâches et mon journal.
 Équipe : manager [[axel]] · bras droit [[leo]] · pôle technique
 Mon cerveau : [[sam/moi|moi]] · [[sam/facons|façons]] · [[sam/erreurs|erreurs]] · [[sam/outils|outils]] · [[sam/recus|reçus]] · [[sam/journal|journal]]
 ## Mes 3 dernières tâches
+- 2026-12-05 (duo, Sonnet) : « À ranger » cliquable (liste `aRangerListe`), bouton « Ranger maintenant » seulement si `oubliee` (POST `ranger`), libellé « repris » (`relance` `reprise:true`). `qg/qg.js`, `qg/qg.css`, `qg/index.html` (?v=20261205a). Testé Playwright 1280x800 et 390x780 sur faux jeu de données : 0 erreur, pas de défilement horizontal, POST capté.
 - 2026-12-04 : onglet Cerveau du profil + compteur « À ranger » (`qg/qg.js`, `qg/qg.css`, `?v=20261204o`). Testé ordi + téléphone, 0 erreur, sans défilement horizontal. Type `range` caché.
 - 2026-12-04 (Opus, décision Axel) : Plan = liste des phases + bloc unique (questions + étapes, phase QG « en parallèle ») ; Tâches = colonne fine. `qg/qg.js`, `qg/qg.css`, `qg/index.html` (?v=20261204n). Testé Playwright ordi + téléphone.
 - 2026-12-04 (décision Axel, Sonnet) : refonte des onglets Plan, Tâches, Cerveau du QG (`qg/qg.js`, `qg/qg.css`, `qg/index.html`, ?v=20261204m). Testé en navigateur ordinateur + téléphone (captures dans le scratchpad). Messages, e-mails, ville 3D non touchés.

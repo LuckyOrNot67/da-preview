@@ -18,6 +18,8 @@
   Reconstruire seulement :  python3 outils/qg.py construire
 
   Échecs (tâches dont le dernier état est bloqué ou raté) :  python3 outils/qg.py echecs
+  Ranger une info oubliée (bouton du QG) : {"type": "ranger", "id": "<id de l'élément de aRangerListe>"} dans /api/boite ; `boite` la transmet à l'agent
+  Reprise après coupure (local.py, au démarrage) : `reprise-liste` / `reprise-prendre <agent> <id>`
   Relancer une tâche en échec (2 relances au maximum) :       python3 outils/qg.py relancer <id-de-la-tâche>
     (le bouton du QG envoie à /api/boite : {"type": "relance", "id": "<id de la tâche>"} ; `boite` le verse dans le journal)
 
@@ -228,7 +230,7 @@ def version_qg():
 
 
 def nb_relances(journal, tache_id):
-    return sum(1 for x in journal if x.get("type") == "relance" and x.get("id") == tache_id)
+    return sum(1 for x in journal if x.get("type") == "relance" and x.get("id") == tache_id and not x.get("reprise"))
 
 
 def echecs(journal, ags=()):
@@ -355,6 +357,102 @@ def tous_les_cerveaux(ags):
     return res
 
 
+def _en_cours(journal):
+    """Dernière ligne `tache` de chaque (agent, id) dont l'état est « en cours » (hors Max et Lucas)."""
+    vues = {}
+    for x in journal:
+        if x.get("type") == "tache" and x.get("de") and x.get("id"):
+            vues[(x["de"], x["id"])] = x
+    return [x for (de, _), x in vues.items() if x.get("etat") == "en cours" and de not in ("max", "lucas")]
+
+
+def a_ranger_liste(journal, ags, non, sans, erreurs):
+    """Contrat §10 : liste détaillée « à ranger » (aRangerListe). `oubliee` = rien ni personne en cours ET l'élément n'est pas rangé."""
+    oubliee = not _en_cours(journal)
+    action = "ranger" if oubliee else None
+    texte_tache = {e["id"]: e["texte"] for e in echecs(journal, ags)}
+    for x in journal:
+        if x.get("type") == "relance" and x.get("id") and x["id"] not in texte_tache:
+            texte_tache[x["id"]] = x.get("texte", "")
+    res = []
+    for n in non:
+        res.append({"id": n["date"], "type": "message", "agent": n["a"], "texte": n["texte"][:80], "depuis_min": n["depuis_min"],
+                    "oubliee": oubliee, "action": action})
+    for e in erreurs:
+        res.append({"id": e["id"], "type": "echec", "agent": e["agent"], "texte": (texte_tache.get(e["id"]) or e["id"])[:80],
+                    "depuis_min": e["depuis_min"], "oubliee": oubliee, "action": action})
+    ici = datetime.datetime.now(ZoneInfo("Europe/Brussels"))
+    for r in sans:
+        ligne = next((x for x in journal if x.get("type") == "range" and x.get("reponse_a") == r["reponse_a"]), {})
+        res.append({"id": r["reponse_a"], "type": "range_sans_trace", "agent": ligne.get("de", ""), "texte": f"{r['note']} : {r['raison']}"[:80],
+                    "depuis_min": _depuis_min(r.get("date"), ici) or 0, "oubliee": oubliee, "action": action})
+    return res
+
+
+def ranger(elem_id):
+    """Bouton « Ranger maintenant » : demande à l'agent concerné de ranger. Ignoré si l'élément n'est plus à ranger. Renvoie (ok, message)."""
+    journal, _ = lire_journal()
+    ags = _ags(journal)
+    non, sans = controle_range(journal)
+    el = next((e for e in a_ranger_liste(journal, ags, non, sans, erreurs_sans_trace(journal, ags)) if e["id"] == elem_id), None)
+    if not el:
+        return False, f"« {elem_id} » n'est plus à ranger : ignoré."
+    if not el["agent"]:
+        return False, f"« {elem_id} » : agent concerné inconnu, ignoré."
+    ecrire({"date": maintenant(), "type": "message", "de": "qg", "a": el["agent"], "reponse_a": elem_id, "a_traiter": True,
+            "texte": f"(à ranger) {elem_id} : range cette info ou dis pourquoi rien à ranger"})
+    return True, f"Demande de rangement envoyée à {el['agent']} pour {elem_id}."
+
+
+# ---------- Reprise après coupure (contrat §10, option B) ----------
+REPRISE_MAX_H = 24
+REPRISE_MAX_TACHES = 3
+
+
+def _reprise_deja(journal, tache_id):
+    return any(x.get("type") == "relance" and x.get("id") == tache_id and x.get("reprise") for x in journal)
+
+
+def candidates_reprise(journal=None, ici=None):
+    """Tâches « en cours » reprenables : hors max/lucas, hors duo (id « duo-… » ; managers ; bras droit en avis), moins de 24 h. 3 au plus."""
+    journal = lire_journal()[0] if journal is None else journal
+    ici = ici or datetime.datetime.now(ZoneInfo("Europe/Brussels"))
+    eq = cerveaux.equipe()
+    res = []
+    for x in sorted(_en_cours(journal), key=lambda t: t.get("date", "")):
+        a = eq.get(x["de"], {})
+        duo = (x["id"].startswith("duo-") or a.get("manager")
+               or (a.get("bras_droit") and re.search(r"\bavis\b", x.get("texte", ""), re.I)))
+        m = _depuis_min(x.get("date"), ici)
+        if duo or m is None or m >= REPRISE_MAX_H * 60:
+            continue
+        res.append({"agent": x["de"], "id": x["id"], "texte": x.get("texte", ""), "depuis_min": m})
+    return res[:REPRISE_MAX_TACHES]
+
+
+def prendre_reprise(agent, tache_id):
+    """Relit l'état juste avant la reprise. Renvoie « reprendre » (ligne `relance` reprise:true écrite), « raté » (2e coupure) ou « sauter »."""
+    journal, _ = lire_journal()
+    if not any(c["agent"] == agent and c["id"] == tache_id for c in candidates_reprise(journal)):
+        return "sauter"
+    if _reprise_deja(journal, tache_id):
+        t = next(x for x in _en_cours(journal) if x["id"] == tache_id and x["de"] == agent)
+        ecrire({"date": maintenant(), "type": "tache", "de": agent, "id": tache_id, "etat": "raté", "texte": t.get("texte", ""),
+                "pourquoi": "coupée deux fois"})
+        construire()
+        return "raté"
+    ecrire({"date": maintenant(), "type": "relance", "de": "local", "a": agent, "id": tache_id,
+            "texte": "reprise après coupure", "reprise": True})
+    construire()
+    return "reprendre"
+
+
+def consigne_reprise(tache_id):
+    return (f"La session a été coupée. Relis `git diff`, `git status` et les fichiers de la tâche {tache_id}, continue là où c'est resté "
+            "sans refaire ce qui est fait. Aucun envoi ni publication sans l'accord de Lucas. "
+            "Ferme la tâche (`--etat fait`) ou, si tu ne peux pas, `--etat bloqué` avec la raison.")
+
+
 def construire():
     poles = json.loads((RACINE / "entreprise" / "poles.json").read_text(encoding="utf8"))
     journal, e2 = lire_journal()
@@ -390,6 +488,7 @@ def construire():
     etat["nonRanges"], etat["rangesSansTrace"] = controle_range(journal)
     etat["erreursSansTrace"] = erreurs_sans_trace(journal, ags)
     etat["aRanger"] = len(etat["nonRanges"]) + len(etat["erreursSansTrace"]) + len(etat["rangesSansTrace"])
+    etat["aRangerListe"] = a_ranger_liste(journal, ags, etat["nonRanges"], etat["rangesSansTrace"], etat["erreursSansTrace"])
     e4 = [f"cerveau de {n} · {al}" for n, c in etat["cerveaux"].items() for al in c["alertes"]]
     e4 += [f"à ranger : parole de Lucas du {n['date']} (pour {n['a']}) sans ligne « range » depuis {n['depuis_min']} min" for n in etat["nonRanges"]]
     e4 += [f"à ranger : échec {r['id']} ({r['agent']}) sans trace dans son cerveau depuis {r['depuis_min']} min" for r in etat["erreursSansTrace"]]
@@ -424,6 +523,11 @@ def boite():
             if not ok:
                 ecrire({"date": maintenant(), "type": "message", "de": "max", "a": "lucas", "texte": msg})
             print("Relance :", msg)
+            continue
+        if x.get("type") == "ranger":  # bouton « Ranger maintenant » : on transmet à l'agent, sauf si déjà rangé
+            f.unlink()
+            ok, msg = ranger(str(x.get("id", "")))
+            print("Ranger :", msg)
             continue
         if x.get("type") == "courrier":  # clic de Lucas sur un e-mail (QG en ligne) : on applique la décision au fichier
             try:
@@ -486,6 +590,10 @@ def main():
     r = sp.add_parser("rappels", help="rappels non faits (code 0 s'il y en a, 3 sinon)")
     r.add_argument("--dus", action="store_true", help="seulement ceux arrivés à échéance")
     r.add_argument("--genre", choices=("lucas", "auto"))
+    sp.add_parser("reprise-liste", help="tâches reprenables après coupure (JSON)")
+    rp = sp.add_parser("reprise-prendre", help="relit l'état puis note la reprise (reprendre | raté | sauter)")
+    rp.add_argument("agent")
+    rp.add_argument("id")
     sp.add_parser("echecs", help="tâches bloquées ou ratées")
     rl = sp.add_parser("relancer", help="relancer une tâche en échec (2 fois au maximum)")
     rl.add_argument("id")
@@ -525,6 +633,12 @@ def main():
         if not E:
             print("Aucun échec.")
         sys.exit(0 if E else 3)
+    if x.cmd == "reprise-liste":
+        print(json.dumps(candidates_reprise(), ensure_ascii=False))
+        return
+    if x.cmd == "reprise-prendre":
+        print(prendre_reprise(x.agent, x.id))
+        return
     if x.cmd == "relancer":
         ok, msg = relancer(x.id)
         print(msg)

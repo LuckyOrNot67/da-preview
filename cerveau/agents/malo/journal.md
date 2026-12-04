@@ -6,6 +6,7 @@ resume: Malo : mes 3 dernières tâches et mon journal.
 Équipe : manager [[axel]] · bras droit [[leo]] · pôle technique
 Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erreurs]] · [[malo/outils|outils]] · [[malo/recus|reçus]] · [[malo/journal|journal]]
 ## Mes 3 dernières tâches
+- 2026-12-05 : lot « À ranger + reprise » (contrat §10, option B) : aRangerListe, bouton ranger, reprise au démarrage. Testé sur copies (1 reprise, 2e = raté, vieille tâche, max 3, état relu).
 - 2026-12-04 : lot « cerveau personnel des agents » : migrer_cerveaux (essai seulement), transmettre, cerveaux/alertes/range dans qg.py, script du crochet (non installé). Testé sur copies.
 - 2026-12-04 : règles « plan par pôle », « un seul endroit », « terminal une fois » et rafraîchissement du QG (CLAUDE.md, consigne-max, 16 fiches agents ; QG hors code).
 - 2026-12-04 : phase « QG » ajoutée au plan (en dernier, avance en parallèle), 5 étapes faites + 3 à faire, 9 = 9 coches métier conservées.

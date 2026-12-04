@@ -35,6 +35,7 @@ INTERVALLE = 3600  # sauvegarde complète sur GitHub toutes les heures tant que 
 sauvegarde = {"en_cours": False, "derniere": float(TRACE.read_text()) if TRACE.exists() else None, "erreur": None}
 verrou = threading.Lock()
 reveil = threading.Event()
+sauvegarde_finie = threading.Event()  # levé quand la sauvegarde de démarrage est terminée (réussie ou non)
 
 
 def sauver(force=False):
@@ -62,6 +63,7 @@ def sauver(force=False):
                 sauvegarde["erreur"] = (r.stdout + r.stderr).strip()[-300:] or "échec"
                 journal(f"Sauvegarde GitHub impossible : {sauvegarde['erreur']}")
             sauvegarde["en_cours"] = False
+            sauvegarde_finie.set()
     threading.Thread(target=tache, daemon=True).start()
 etat = {"occupe": False, "depuis": None, "dernier": None, "pour": []}
 
@@ -180,6 +182,41 @@ def max_travaille():
                 break  # évite une boucle infinie si Claude échoue : on réessaiera au prochain message
 
 
+def qg(*args):
+    return subprocess.run(["python3", "outils/qg.py", *args], cwd=RACINE, capture_output=True, text=True)
+
+
+def reprise_apres_coupure():
+    """Une fois au démarrage, APRÈS la sauvegarde GitHub (contrat « À ranger + reprise », option B) : les tâches restées « en cours »
+    (3 au plus, une par une, état relu avant chacune) sont reprises UNE fois ; la 2e coupure les passe en « raté ». Ne bloque jamais le QG."""
+    try:
+        sauvegarde_finie.wait(timeout=600)
+        liste = json.loads(qg("reprise-liste").stdout or "[]")
+        for c in liste:
+            etat_t = (qg("reprise-prendre", c["agent"], c["id"]).stdout.strip().splitlines() or [""])[-1]  # relit le journal juste avant
+            if etat_t == "raté":
+                journal(f"Tâche {c['id']} ({c['agent']}) coupée deux fois : marquée ratée.")
+                continue
+            if etat_t != "reprendre":
+                continue
+            journal(f"Reprise de la tâche {c['id']} ({c['agent']})…")
+            env = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY",)}
+            env["GIT_TERMINAL_PROMPT"] = "0"
+            consigne = ("La session a été coupée. Relis `git diff`, `git status` et les fichiers de la tâche " + c["id"] +
+                        ", continue là où c'est resté sans refaire ce qui est fait. Aucun envoi ni publication sans l'accord de Lucas. "
+                        "Ferme la tâche (`--etat fait`) ou, si tu ne peux pas, `--etat bloqué` avec la raison.")
+            try:
+                r = subprocess.run([CLAUDE, "-p", consigne, "--agent", c["agent"], "--model", "sonnet", "--output-format", "text",
+                                    "--permission-mode", "acceptEdits", "--allowedTools", OUTILS, "--disallowedTools", INTERDIT],
+                                   cwd=RACINE, env=env, capture_output=True, text=True, timeout=3600)
+                journal(f"Reprise de {c['id']} terminée." if r.returncode == 0 else f"Reprise de {c['id']} : problème {r.stderr.strip()[-300:]}")
+            except Exception as e:  # noqa: BLE001
+                journal(f"Reprise de {c['id']} impossible : {e}")
+        qg("construire")
+    except Exception as e:  # noqa: BLE001
+        journal(f"Reprise après coupure : {type(e).__name__}")
+
+
 def envoi_en_attente():
     """Toutes les 20 s : envoie les e-mails validés par Lucas qui attendent (ex. mot de passe rangé depuis, ou validé en ligne)."""
     while True:
@@ -275,6 +312,7 @@ if __name__ == "__main__":
     sauver(force=True)  # au démarrage : on rattrape tout ce qui a changé en ligne et on sauvegarde le travail du Mac
     threading.Thread(target=max_travaille, daemon=True).start()
     threading.Thread(target=relance, daemon=True).start()
+    threading.Thread(target=reprise_apres_coupure, daemon=True).start()
     threading.Thread(target=envoi_en_attente, daemon=True).start()
     if list(BOITE.glob("*.json")):
         reveil.set()

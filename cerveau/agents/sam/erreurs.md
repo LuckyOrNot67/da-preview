@@ -13,4 +13,5 @@ Mon cerveau : [[sam/moi|moi]] · [[sam/facons|façons]] · [[sam/erreurs|erreurs
 - Ne jamais faire dépendre l'affichage d'un message de l'animation seule (2026-12-03).
 - Toujours refaire la vérification dans le navigateur de test si elle n'a pas pu être lancée (2026-12-03).
 - 2026-12-04 : 05:54 durée inventée (« environ 3 h ») ; 05:53 message sans info (« merci pour le coup de pouce, je suis en pause, j'attends Léo ») qui redisait la question d'Axel. À ne plus faire : pas de délai, pas d'état interne, pas de redite ; on écrit seulement s'il y a un résultat ou une action. Voir [[ecrire-a-lucas]].
+- 2026-12-05 : la classe `.rang` est déjà celle de la zone d'écriture (boutons ronds 36 px) : le bloc « À ranger » des Tâches la portait et s'affichait cassé. Renommée `aranger`. Avant de nommer une classe CSS, `grep -n "\.nom" qg/qg.css`.
 ## Erreurs qui reviennent
