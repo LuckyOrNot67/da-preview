@@ -312,7 +312,12 @@ def controle_range(journal, ici=None):
     for r in ranges:
         dm = _dt(r.get("reponse_a"))
         jour = dm.date().isoformat() if dm else str(r.get("reponse_a", ""))[:10]
-        for chemin in r.get("notes") or []:
+        notes = r.get("notes") or []
+        reelles = [c for c in notes if (RACINE / c).resolve() != cerveaux.SAVOIR.resolve()]
+        if notes and not reelles:  # seule la note générée est citée : aucune vraie trace (cahier §11 B)
+            sans.append({"date": r.get("date", ""), "reponse_a": r.get("reponse_a", ""), "note": notes[0],
+                         "raison": "note générée seule : cite la note d'origine"})
+        for chemin in reelles:  # la note générée, citée en plus d'une vraie note, est simplement ignorée
             f = RACINE / chemin
             dates = cerveaux.DATE.findall(f.read_text(encoding="utf8")) if f.is_file() else []
             if not f.is_file():
@@ -349,14 +354,15 @@ def erreurs_sans_trace(journal, ags, ici=None):
     return sorted(res, key=lambda r: -r["depuis_min"])
 
 
-def tous_les_cerveaux(ags):
+def tous_les_cerveaux(ags, themes=None):
     """etat.json > cerveaux : un résumé léger par agent ayant un dossier (le texte complet se charge à la demande dans le QG)."""
     eq = cerveaux.equipe()
     globales = cerveaux.notes_globales()
+    themes = cerveaux.themes_index() if themes is None else themes
     ids = {a["id"] for a in ags}
     res = {}
     for a in ags:
-        c = cerveaux.cerveau(a["id"], eq, globales, ids)
+        c = cerveaux.cerveau(a["id"], eq, globales, ids, themes)
         if c:
             if a["id"] != "max":
                 al = cerveaux.alerte_rien_recu(c, RIEN_RECU_JOURS, DEPART_RANGE[:10])
@@ -466,6 +472,8 @@ def construire():
     poles = json.loads((RACINE / "entreprise" / "poles.json").read_text(encoding="utf8"))
     journal, e2 = lire_journal()
     ags, e1 = agents({p["id"] for p in poles}, journal)
+    themes = cerveaux.themes_index()  # thèmes des vraies notes globales (la note générée exclue : sinon tout sujet serait « connu »)
+    savoir, _ = cerveaux.savoir(themes=themes)  # avant l'index : la note générée y apparaît avec ses thèmes connus
     e3 = index_cerveau.construire_index()
     plan = json.loads(PLAN.read_text(encoding="utf8")) if PLAN.exists() else {"phases": []}
     coches = {}
@@ -493,7 +501,8 @@ def construire():
     etat = {"maj": maintenant(), "poles": poles, "agents": ags, "notes": notes(), "plan": plan, "journal": journal,
             "courriers": courriers.tous(), "suspectes": sus,
             "echecs": echecs(journal, ags), "version_qg": version_qg()}
-    etat["cerveaux"] = tous_les_cerveaux(ags)
+    etat["cerveaux"] = tous_les_cerveaux(ags, themes)
+    etat["savoir"] = savoir
     etat["nonRanges"], etat["rangesSansTrace"] = controle_range(journal)
     etat["erreursSansTrace"] = erreurs_sans_trace(journal, ags)
     etat["aRanger"] = len(etat["nonRanges"]) + len(etat["erreursSansTrace"]) + len(etat["rangesSansTrace"])
@@ -505,6 +514,10 @@ def construire():
     SORTIE.write_text(json.dumps(etat, ensure_ascii=False, indent=1), encoding="utf8")
     for e in e1 + e2 + e3 + e4:
         print("ATTENTION :", e, file=sys.stderr)
+    cons = {n: len(c.get("conseils", [])) for n, c in etat["cerveaux"].items() if c.get("conseils")}
+    if cons:  # simple conseil de présentation (cahier §11), jamais une alerte, une seule ligne
+        print(f"Conseil : {sum(cons.values())} note(s) avec un point de plus de {cerveaux.MAX_CAR} caractères "
+              f"({', '.join(sorted(cons))}) : découper en sous-points, sans rien supprimer.")
     print(f"QG reconstruit : {len(ags)} agents, {len(etat['notes'])} notes, {len(journal)} lignes de journal.")
     return not (e1 or e2)
 
@@ -603,6 +616,11 @@ def main():
     rp = sp.add_parser("reprise-prendre", help="relit l'état puis note la reprise (reprendre | raté | sauter)")
     rp.add_argument("agent")
     rp.add_argument("id")
+    ch = sp.add_parser("chercher", help="cherche dans tout le cerveau (code 1 si rien n'est trouvé ; lecture seule)")
+    ch.add_argument("mots", nargs="+")
+    ch.add_argument("--agent", help="seulement le cerveau de cet agent (+ son archive)")
+    ch.add_argument("--max", type=int, default=30, help="nombre de résultats affichés (texte)")
+    ch.add_argument("--json", action="store_true")
     sp.add_parser("echecs", help="tâches bloquées ou ratées")
     rl = sp.add_parser("relancer", help="relancer une tâche en échec (2 fois au maximum)")
     rl.add_argument("id")
@@ -634,6 +652,19 @@ def main():
                 "texte": f"Un e-mail attend ta validation (onglet E-mails) : {c['objet']}"})
         print(f"E-mail déposé : {c['id']} (à valider par Lucas)")
         sys.exit(0 if construire() else 1)
+    if x.cmd == "chercher":
+        R = cerveaux.chercher(x.mots, x.agent)
+        if x.json:
+            print(json.dumps(R, ensure_ascii=False, indent=1))
+        elif not R:
+            print(f"Rien trouvé pour « {' '.join(x.mots)} » dans le cerveau. Demande à ton bras droit et ton manager (via Max).")
+        else:
+            for r in R[:max(x.max, 0)]:
+                t = r["texte"] if len(r["texte"]) <= 200 else r["texte"][:199].rstrip() + "…"
+                print(" · ".join([f"{r['chemin']}:{r['ligne']}", r["qui"]] + ([r["date"]] if r["date"] else []) + [t]))
+            print(f"-- {len(R)} résultat{'s' if len(R) > 1 else ''} ({min(len(R), max(x.max, 0))} affiché{'s' if min(len(R), max(x.max, 0)) > 1 else ''}). "
+                  "Rien d'utile ? Demande à ton bras droit et ton manager (via Max).")
+        sys.exit(0 if R else 1)
     if x.cmd == "echecs":
         journal = lire_journal()[0]
         E = echecs(journal, _ags(journal))

@@ -20,7 +20,7 @@ resume: Règles non négociables (envoi, RGPD, secrets, ne rien inventer…).
    une seule question, un message par sujet. Détail : [[ecrire-a-lucas]].
 11. Le cerveau est toujours nourri (2026-12-04) : tout le monde le nourrit sauf Lucas. À la fin de chaque tâche, chacun range
    ce qu'il a appris ou reçu au bon endroit, sans doublon, et cite les notes mises à jour. Détail : [[organisation]].
-12. Cherche avant de demander (2026-12-03, précisé le 2026-12-04) : une info manque → cerveau d'abord ([[index]], [[adsmove]], [[modele]], [[faq]], grep),
+12. Cherche avant de demander (2026-12-03, précisé le 2026-12-04) : une info manque → cerveau d'abord (`python3 outils/qg.py chercher <mots>`, [[index]], [[adsmove]], [[modele]], [[faq]], grep),
    puis demande aux agents au-dessus de toi : ton bras droit (l'agent le plus développé du pôle) et ton manager, ensemble ; Lucas seulement en dernier. Poser à Lucas une question dont la réponse est dans le cerveau, le site ou les livrables est une faute.
 13. Le cerveau donne des infos, pas des décisions (2026-12-04) : une info approuvée (logo, phrase du site, adresse, prix, offre, charte) se reprend telle quelle ;
    une action nouvelle (créer, ajouter, changer, configurer) ne se déduit jamais d'une décision passée : elle passe d'abord par ton bras droit et ton manager, ensemble. Détail : [[organisation]].

@@ -23,7 +23,8 @@ Mon cerveau : [[axel/moi|moi]] · [[axel/facons|façons]] · [[axel/erreurs|erre
 - 2026-12-04 : règles d'organisation posées (hiérarchie, modèles, répartition, fiches de progression), puis spécialités de l'équipe.
 - 2026-12-03 : question à Lucas sur l'ancien historique de l'adresse retirée du QG (ouverte à cette date).
 - 2026-12-04 : un duo en désaccord sur un fait se tranche par une vérification dans git, pas par l'avis.
-- 2026-12-04 : chantier QG « bureau seulement pendant une tâche » + « est en train d'écrire… » : Sam (Sonnet) a codé qg.js/qg.css, Malo (Haiku) les consignes, Léo relit et teste. Tests bloqués : Playwright absent du Mac. Décision : installer sur le Mac est une action nouvelle, donc question `q-installer-playwright` posée (une commande à la fois).
+- 2026-12-04 : chantier QG « bureau seulement pendant une tâche » + « est en train d'écrire… » : Sam (Sonnet) a codé qg.js/qg.css, Malo (Haiku) les consignes, Léo relit et teste. Tests bloqués : Playwright absent du Mac.
+  - Décision : installer sur le Mac est une action nouvelle, donc question `q-installer-playwright` posée (une commande à la fois).
 - 2026-12-04 : une case cochée par Lucas dépasse une question ouverte du même sujet : on la ferme au lieu de la laisser traîner. Étape « identite/creer-alias » cochée : Malo ferme la question alias-contact et met `email.md` à jour ; Léo prépare le guide des 3 tests.
 - 2026-12-04 : une info sur Lucas (vision, raisons) va dans `cerveau/lucas.md`, la règle qui en découle dans `organisation.md` : pas de doublon.
 - 2026-12-04 : sommaire du cerveau généré (`outils/index_cerveau.py`, lancé par `qg.py construire`) à partir des `tags:`. Un en-tête `---` en tête de note ne gêne ni le QG ni `qg.py rappels`.

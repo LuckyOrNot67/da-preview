@@ -13,6 +13,8 @@ Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erre
 - 2026-12-04 (constat Léo) : règle « Qui parle à Lucas » (consigne-max, `qg.py --direct`) livrée sans `py_compile` ni essai (Bash refusé) ; Edit refusé sur `.claude/agents/`. Code relu par Léo : logique correcte. Les fiches `.claude/agents/` restent à compléter.
 - 2026-12-04 : sur `.claude/agents/`, le Edit a été refusé en cours de tâche : vérifier les droits avant de compter sur une édition, et tester le script (`py_compile`) avant de dire fini.
 - 2026-12-04 : risque identique à Sam (durées estimées, jargon d'outils). À ne plus faire : pas de durée, pas de nom de fichier ni de commande interne dans un message à Lucas. Voir [[ecrire-a-lucas]].
+- 2026-12-05 [global:outils] : `grep -vxF "$L"` avec une ligne qui commence par « - » : grep la prend pour une option, l'essai est faussé sans erreur visible. Toujours `grep -e "$L"`, et relire la sortie de chaque essai.
 ## Erreurs qui reviennent
-- 2026-12-04 : `tester_qg.py` : le clic Playwright attend que le bouton soit « stable » ; avec la 3D qui occupe la page (surtout en rendu logiciel) cet état n'arrive jamais. Toujours `wait_for(visible)` puis clic par `evaluate`, jamais de délai fixe. Le test doit aussi copier `site/fonts` et `site/img` : sinon 404 en console donc code 1.
+- 2026-12-04 : `tester_qg.py` : le clic Playwright attend que le bouton soit « stable » ; avec la 3D qui occupe la page (surtout en rendu logiciel) cet état n'arrive jamais.
+  - Toujours `wait_for(visible)` puis clic par `evaluate`, jamais de délai fixe. Le test doit aussi copier `site/fonts` et `site/img` : sinon 404 en console donc code 1.
 - 2026-12-05 : aucune nouvelle erreur sur la tâche « modèle de reprise » ; réflexe gardé : `py_compile` + essai réel de la fonction avant de dire fini.

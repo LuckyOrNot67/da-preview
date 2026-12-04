@@ -10,6 +10,9 @@ Mon cerveau : [[sam/moi|moi]] · [[sam/facons|façons]] · [[sam/erreurs|erreurs
 - `python3 outils/apercu.py application` (ou `lancement`) pour l'aperçu à donner à Lucas.
 ## Commandes qui marchent
 ## Pièges des outils
+- 2026-12-04 [global:qg] : vérifier la syntaxe du QG comme le navigateur : `node --input-type=module --check < qg/qg.js` (attrape les doubles déclarations).
+- 2026-12-04 [global:qg] : avec `python3 -m http.server`, le QG sonde `/api/etat` (404 en console) : bruit du serveur de test, pas une erreur du QG ; filtrer cette URL dans le test.
+- 2026-12-04 : un `h3` en majuscules CSS : `innerText` rend les majuscules, `textContent` le texte d'origine ; tester avec `textContent`.
 ## Mes notes préférées
 - [[qg]] : le QG, son fonctionnement et ses règles.
 - [[identite]] : la marque (couleurs, typo, logo) à reprendre pour le QG.

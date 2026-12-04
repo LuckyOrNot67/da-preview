@@ -8,7 +8,7 @@
 
 Écrit `- AAAA-MM-JJ · de [[<de>]] : <texte>` en bas de la bonne section de cerveau/agents/<a>/recus.md.
 Seuls le manager et le bras droit du pôle de `--a` peuvent transmettre (Max : seulement `remarque`).
-Refusé aussi : texte avec une personne ou un secret (dépôt public), texte trop long, note déjà à 40 lignes (archiver d'abord).
+Refusé aussi : texte avec une personne ou un secret (dépôt public), texte de plus de 240 caractères (la ligne entière reste sous 280 : envoie-le en deux transmissions, rien n'est perdu).
 """
 import argparse
 import sys
@@ -52,7 +52,7 @@ def main():
     if not texte:
         erreur("texte vide.")
     if len(texte) > C.MAX_CAR - 40:
-        erreur(f"texte trop long ({len(texte)} caractères, max {C.MAX_CAR - 40}) : une phrase courte.")
+        erreur(f"texte trop long ({len(texte)} caractères, max {C.MAX_CAR - 40} pour que la ligne reste sous {C.MAX_CAR}) : envoie-le en deux transmissions.")
     r = C.rgpd(texte)
     if r:
         erreur(f"le texte contient une donnée de personne ou un secret ({', '.join(r)}) : le dépôt est public.")
@@ -62,8 +62,6 @@ def main():
     lignes = f.read_text(encoding="utf8").split("\n")
     if lignes and lignes[-1] == "":
         lignes.pop()
-    if len(lignes) + 1 > C.MAX_LIGNES:
-        erreur(f"recus.md de {x.a} a déjà {len(lignes)} lignes (max {C.MAX_LIGNES}) : demande-lui d'archiver les plus anciennes dans journal-{x.a}.md d'abord.")
     titre = f"## {SECTION[x.genre]}"
     if titre not in lignes:
         erreur(f"section « {SECTION[x.genre]} » absente de recus.md de {x.a}.")

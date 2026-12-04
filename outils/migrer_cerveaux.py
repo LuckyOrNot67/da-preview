@@ -128,20 +128,7 @@ def construire_notes(nom, texte, eq, archive):
         entete = ["---", f"tags: agents, {nom}, {n}", f"resume: {C.RESUME_NOTE[n].format(p=p)}", "---",
                   f"# {p} · {C.TITRE_NOTE[n]}", ligne_equipe(nom, eq), ligne_cerveau(nom)]
         blocs = {s: list(contenu.get((n, s), [])) for s in C.SECTIONS_NOTE[n]}
-        coupees = []  # sections d'historique dont on a retiré les plus anciens points (ils restent dans la copie de l'archive)
-
-        def total():
-            return len(entete) + sum(1 + sum(len(x) for x in b) for b in blocs.values()) + len(coupees)
-
-        while total() > C.MAX_LIGNES:
-            cands = [(date_de(x) or "0000", s, i) for s, b in blocs.items() if (n, s) in HISTORIQUE for i, x in enumerate(b)]
-            if not cands:
-                infos.append(f"{n}.md : {total()} lignes, rien de coupable (à raccourcir par l'agent)")
-                break
-            _, s, i = min(cands, key=lambda c: (c[0], c[2]))
-            blocs[s].pop(i)
-            if s not in coupees:
-                coupees.append(s)
+        coupees = []  # plus aucune coupe (cahier §11 : aucun plafond de lignes, le savoir n'est jamais retiré)
         sortie = list(entete)
         for s, b in blocs.items():
             sortie.append(f"## {s}")

@@ -9,3 +9,4 @@ Mon cerveau : [[noah/moi|moi]] · [[noah/facons|façons]] · [[noah/erreurs|erre
 ## Journal
 - Aucune tâche faite à ce jour (poste créé le 2026-12-04).
 ## À trier
+- 2026-12-04 : ligne de 419 caractères de facons.md coupée en sous-points (aucun mot supprimé).

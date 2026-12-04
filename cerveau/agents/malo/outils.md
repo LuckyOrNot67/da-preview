@@ -9,6 +9,7 @@ Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erre
 - Claude Code, GitHub, Terminal ; `python3 outils/qg.py` (journal, boîte, état du QG), `local.py`, `publier.sh` + `fusion_journal.py` (sauvegarde), `charge.py`, `courriers.py`, `apercu.py`.
 - Les mots de passe restent dans le trousseau du Mac de Lucas, jamais dans le dépôt.
 ## Commandes qui marchent
+- 2026-12-05 [global:outils] [global:memoire] : `python3 outils/qg.py chercher <mots> [--agent <nom>] [--json]` fouille tout le cerveau (global, cerveaux perso, archives) ; code 1 = rien trouvé. Lecture seule.
 ## Pièges des outils
 ## Mes notes préférées
 - [[envoi-emails]] : la mécanique d'envoi (à corriger : elle parle encore de `global@`).

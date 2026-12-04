@@ -1,0 +1,23 @@
+---
+tags: savoir, agents, memoire, outils, qg
+resume: Savoir des agents utile à tous (lignes [global:…] de leurs cerveaux), par sujet. Note générée, ne pas éditer.
+---
+# Savoir des agents
+Note générée par `python3 outils/qg.py construire` à partir des lignes `[global:<sujet>]` des cerveaux perso. Corriger la ligne d'origine, jamais ici.
+Chercher partout : `python3 outils/qg.py chercher <mots>`.
+
+## memoire
+- 2026-12-05 · [[malo]] · [[malo/facons|facons]] : tester l'alerte « ligne datée disparue » dans une copie du dépôt AVEC son `.git` (elle compare au dernier commit) ; une ligne coupée en sous-points ou déplacée telle quelle dans `journal-<nom>.md` ne doit pas alerter.
+- 2026-12-05 · [[malo]] · [[malo/outils|outils]] : `python3 outils/qg.py chercher <mots> [--agent <nom>] [--json]` fouille tout le cerveau (global, cerveaux perso, archives) ; code 1 = rien trouvé. Lecture seule.
+- 2026-12-04 · [[leo]] · [[leo/facons|facons]] : règle « rien ne se perd » vérifiable sans fichier de plus : comparer chaque ligne datée au dernier commit (date encore là + 80 % de ses mots de 4 lettres ou plus) ; découper ou regrouper passe, supprimer alerte.
+- 2026-12-04 · [[leo]] · [[leo/facons|facons]] : une note générée ne doit jamais servir de preuve pour elle-même : si ses `tags:` rendent « connu » un sujet, l'alerte « sujet inconnu » devient muette. Les thèmes permis viennent des vraies notes seulement.
+- 2026-12-04 · [[leo]] · [[leo/facons|facons]] : découper une ligne longue sans perdre un mot : couper au « ; » ou « . » hors backticks et parenthèses, puis comparer la suite des mots avant/après (sous-points `  - ` retirés) et le nombre de lignes datées.
+
+## outils
+- 2026-12-05 · [[malo]] · [[malo/erreurs|erreurs]] : `grep -vxF "$L"` avec une ligne qui commence par « - » : grep la prend pour une option, l'essai est faussé sans erreur visible. Toujours `grep -e "$L"`, et relire la sortie de chaque essai.
+- 2026-12-05 · [[malo]] · [[malo/outils|outils]] : `python3 outils/qg.py chercher <mots> [--agent <nom>] [--json]` fouille tout le cerveau (global, cerveaux perso, archives) ; code 1 = rien trouvé. Lecture seule.
+- 2026-12-04 · [[leo]] · [[leo/outils|outils]] : `awk length` compte des octets (accents = 2) : pour la limite des 280 caractères, compter en Python (`len` de la chaîne), comme `cerveaux.py`.
+
+## qg
+- 2026-12-04 · [[sam]] · [[sam/outils|outils]] : vérifier la syntaxe du QG comme le navigateur : `node --input-type=module --check < qg/qg.js` (attrape les doubles déclarations).
+- 2026-12-04 · [[sam]] · [[sam/outils|outils]] : avec `python3 -m http.server`, le QG sonde `/api/etat` (404 en console) : bruit du serveur de test, pas une erreur du QG ; filtrer cette URL dans le test.

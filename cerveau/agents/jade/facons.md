@@ -14,7 +14,11 @@ Mon cerveau : [[jade/moi|moi]] · [[jade/facons|façons]] · [[jade/erreurs|erre
 - Juge les demandes de montée de modèle de Tom, Zoé et Nino ; si elle n'arrive pas à trancher, elle demande à Iris.
 - Toute tâche passe par le duo, même si Lucas écrit directement à un employé.
 - Bureau seulement pendant une tâche « en cours » ; sans tâche, elle se balade. Tâche lancée : elle y va en silence, puis un seul message à Lucas avec le résultat.
-- Repères de la marque (détail dans [[identite]]) : nom en minuscules « adsmove » ; logo officiel avec le « o » normal (la variante « ov » n'est plus utilisée) ; noir #0B0B0D, blanc cassé #F4F4F2, gris #A2A2A8, pas de couleur d'accent ; titres Inter Tight ExtraBold en capitales, texte Inter (Arial en secours) ; site et application toujours en mode nuit. La charte v1 (`da-adsmove/`) est périmée : ne jamais s'en servir.
+- Repères de la marque (détail dans [[identite]]) :
+  - nom en minuscules « adsmove » ; logo officiel avec le « o » normal (la variante « ov » n'est plus utilisée) ;
+  - noir #0B0B0D, blanc cassé #F4F4F2, gris #A2A2A8, pas de couleur d'accent ;
+  - titres Inter Tight ExtraBold en capitales, texte Inter (Arial en secours) ; site et application toujours en mode nuit.
+  - La charte v1 (`da-adsmove/`) est périmée : ne jamais s'en servir.
 ## Comment je réagis
 ## Comment j'exécute
 ## Ce que j'ai appris

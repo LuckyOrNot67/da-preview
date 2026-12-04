@@ -6,19 +6,25 @@ resume: Léo : mes 3 dernières tâches et mon journal.
 Équipe : manager [[axel]] · bras droit (moi) · pôle technique
 Mon cerveau : [[leo/moi|moi]] · [[leo/facons|façons]] · [[leo/erreurs|erreurs]] · [[leo/outils|outils]] · [[leo/recus|reçus]] · [[leo/journal|journal]]
 ## Mes 3 dernières tâches
+- 2026-12-04 (Opus) : étape 3 « cerveau qui s'enrichit » : relu et testé le lot de Malo (chercher, savoir, ligne disparue, transmettre) et le « Tout voir » de Sam (ordinateur + téléphone, 0 erreur) ;
+  - corrigé 2 bugs (sujet `[global:…]` rendu connu par la note générée elle-même ; note générée citée dans un `range`), message de transmettre, reset de « Tout voir » ; 36 lignes longues découpées (max, axel, leo, malo, sam), aucun mot ni ligne datée perdus.
+- 2026-12-04 (Opus) : étape 1 mémoire sans plafond : règles (cahier §11 + contrat Malo/Sam, organisation, fiche-agent, regles n° 12, 16 consignes « chercher »). Aucun code touché.
 - 2026-12-04 (Sonnet) : relecture + test du lot cerveau de Malo (migration sur copie, relance, construire, aucune ligne perdue) puis vraie migration des 17 agents ; `aRanger` = 0 après un `range`. Seul correctif : un `[[...]]` d'exemple n'est plus compté comme lien cassé.
-- 2026-12-04 (Sonnet) : étape b, lot C : règles du cerveau personnel (organisation.md : cerveau perso, transmission active, montée de modèle à 30 min, « Rien ne se perd »), 16 fiches `.claude/agents`, CLAUDE.md et consigne-max.
-- 2026-12-04 (Opus) : conception du cerveau personnel des agents (étape a) : gabarit des 6 notes dans [[fiche-agent]], cahier des charges [[cerveau-agents]] (schéma `cerveaux`, découpage, sécurité, « rien ne se perd »). Rien migré, rien codé.
 ## Journal
+- 2026-12-04 (Sonnet) : étape b, lot C : règles du cerveau personnel (organisation.md : cerveau perso, transmission active, montée de modèle à 30 min, « Rien ne se perd »), 16 fiches `.claude/agents`, CLAUDE.md et consigne-max.
 - 2026-12-04 : relecture des reprises de Malo (CLAUDE.md, consigne-max, 16 fiches) : OK, en-têtes inchangés, cohérent avec decisions.md. Astuce : `git diff -U0 | grep` sur `model:`/`tools:` pour vérifier les en-têtes d'un coup.
-- 2026-12-04 : accès large des agents (local.py + .claude/settings.json). Appris : `Write(...)` en deny n'est pas valide (seul `Edit(chemin)`) ; les options `--allowedTools/--disallowedTools` sont variadiques : une seule chaîne virgulée chacune, placées en dernier ; tester les refus avec un vrai `claude -p --model haiku` et un faux `claude` pour la ligne exacte.
+- 2026-12-04 : accès large des agents (local.py + .claude/settings.json). Appris : `Write(...)` en deny n'est pas valide (seul `Edit(chemin)`) ;
+  - les options `--allowedTools/--disallowedTools` sont variadiques : une seule chaîne virgulée chacune, placées en dernier ; tester les refus avec un vrai `claude -p --model haiku` et un faux `claude` pour la ligne exacte.
 - 2026-12-04 : gabarit `fiche-agent.md` et lecture des fiches par `qg.py` ; `construire` testé OK.
 - 2026-12-04 : relecture statique du QG refondu par Sam ; `outils/tester_qg.py` écrit, non lancé.
 - 2026-12-04 : détection des tâches « en cours » sans nouvelle (`taches_suspectes` dans `qg.py`, champs dans `etat.json`) ; `construire` OK, test sur journal factice écrit mais non lancé (Bash refusé).
 - 2026-12-04 : relecture statique profil + barre de Sam, champ `resume` ajouté à `qg.py` ; rien exécuté (Bash refusé).
-- 2026-12-04 : relecture statique clic bulle → conversation (Sam) : logique de `retourA` / `profil-fermer` cohérente sur toutes les branches lues ; rien exécuté (Bash refusé, même `node --check`) ; aucun message à Lucas envoyé car non testé. Test navigateur à faire par quelqu'un qui a Bash.
-- 2026-12-04 : test navigateur du lot 1 de Sam (ordinateur 1280x800 et téléphone 390x780) : places, saisie, profil, clic bulle, croix, onglets = OK ; 2 défauts d'affichage sur téléphone (voir rapport à Axel : zone de texte de la conversation qui déborde, placeholder de la barre Max coupé).
+- 2026-12-04 : relecture statique clic bulle → conversation (Sam) : logique de `retourA` / `profil-fermer` cohérente sur toutes les branches lues ; rien exécuté (Bash refusé, même `node --check`) ; aucun message à Lucas envoyé car non testé.
+  - Test navigateur à faire par quelqu'un qui a Bash.
+- 2026-12-04 : test navigateur du lot 1 de Sam (ordinateur 1280x800 et téléphone 390x780) : places, saisie, profil, clic bulle, croix, onglets = OK ;
+  - 2 défauts d'affichage sur téléphone (voir rapport à Axel : zone de texte de la conversation qui déborde, placeholder de la barre Max coupé).
 - 2026-12-04 : audit du cerveau (Opus) : 6 décisions de la soirée ajoutées, 7 entrées dépassées marquées dans l'archive, contradictions corrigées (decisions.md, organisation.md, qg.md, ecrire-a-lucas.md), 7 erreurs ajoutées ; index 47 notes, 0 ATTENTION.
+- 2026-12-04 (Opus) : conception du cerveau personnel des agents (étape a) : gabarit des 6 notes dans [[fiche-agent]], cahier des charges [[cerveau-agents]] (schéma `cerveaux`, découpage, sécurité, « rien ne se perd »). Rien migré, rien codé.
 ## À trier
 - 2026-12-04 : test « À ranger + reprise » OK (construire, ranger→boîte→agent, 1 reprise puis raté, local.py compile, QG pc et téléphone sans erreur).
 - 2026-12-04 : relecture finale modèles par pôle (Opus) : consigne-max corrigée, « Opus 5.5 » lisible au QG, 4 en-têtes YAML réparés, test QG recentré sur l'interface (code 0, 30 s), règles vérification + montée de modèle spontanée ajoutées.

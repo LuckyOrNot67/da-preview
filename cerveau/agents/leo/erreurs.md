@@ -9,7 +9,8 @@ Mon cerveau : [[leo/moi|moi]] · [[leo/facons|façons]] · [[leo/erreurs|erreurs
 - 2026-12-04 : seules les commandes `python3 outils/...` simples passent en Bash : `python3 -m py_compile`, un heredoc ou `VAR=x python3 ...` sont refusés. Pour tester, `python3 outils/qg.py construire` suffit comme contrôle de syntaxe.
 - 2026-12-04 : Bash refusé à nouveau pour Léo (même `which node`) : s'arrêter, ne rien contourner, le dire à Max.
 - 2026-12-04 : Bash et Edit sur `.claude/agents/` refusés aussi pour Léo : ne pas contourner (pas de Write à la place), le dire à Max.
-- 2026-12-04 : relecture profil + barre (Sam) faite à la lecture seule (Bash refusé, `node --check` non lancé). Piège vérifié : la barre cachée utilise `visibility:hidden` (pas `display:none`), donc `offsetWidth` reste valable et `majBarre()` ne clignote pas. Ajouté `resume` (en-tête de la fiche) dans `agents[i].resume` de `qg.py`.
+- 2026-12-04 : relecture profil + barre (Sam) faite à la lecture seule (Bash refusé, `node --check` non lancé).
+  - Piège vérifié : la barre cachée utilise `visibility:hidden` (pas `display:none`), donc `offsetWidth` reste valable et `majBarre()` ne clignote pas. Ajouté `resume` (en-tête de la fiche) dans `agents[i].resume` de `qg.py`.
 - 2026-12-04 : message à Lucas avec jargon et durées « 15 à 30 min / 1 h » inventées (équipe Technique). À ne plus faire : « je te dis dès que c'est prêt », pas de nom de fichier. Voir [[ecrire-a-lucas]].
 ## Erreurs qui reviennent
 - 2026-12-04 : un échec de test « 8 s dépassées » n'est pas forcément un bug : vérifier d'abord que la cible existe vraiment (le modèle n'apparaît pas dans le profil, seulement dans la conversation ouverte depuis la ville).

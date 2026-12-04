@@ -16,7 +16,8 @@ Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erre
 ## Comment je réagis
 ## Comment j'exécute
 ## Ce que j'ai appris
-- 2026-12-05 : `aRangerListe` (etat.json), bouton `{"type":"ranger"}` (boîte) et reprise après coupure (`qg.py reprise-liste` / `reprise-prendre`, appelés par `local.py` après la sauvegarde GitHub). Piège : `qg.py` affiche « QG reconstruit… » : lire la DERNIÈRE ligne de sa sortie. Test sans vrai claude : faux `claude` dans un dossier mis en tête du PATH, `local.py` importé dans une copie.
+- 2026-12-05 : `aRangerListe` (etat.json), bouton `{"type":"ranger"}` (boîte) et reprise après coupure (`qg.py reprise-liste` / `reprise-prendre`, appelés par `local.py` après la sauvegarde GitHub).
+  - Piège : `qg.py` affiche « QG reconstruit… » : lire la DERNIÈRE ligne de sa sortie. Test sans vrai claude : faux `claude` dans un dossier mis en tête du PATH, `local.py` importé dans une copie.
 - 2026-12-04 : `publier.sh` bloque avant commit si un motif de secret (clé, jeton, mot de passe en clair) est dans les lignes ajoutées ; affiche le fichier, jamais le secret ; testé dans une copie avec origin nu local (propre publié, faux secret bloqué, rien poussé).
 - 2026-12-04 : ne jamais faire `cat > /tmp/x` sans fichier : ça attend l'entrée et bloque la commande (120 s). Écrire les scripts avec l'outil Write dans le scratchpad.
 - 2026-12-04 : 16 fiches `.claude/agents/` : ligne « écrire à Lucas » ajoutée après « Tu parles comme un collègue humain » (ou avant « Je progresse »), `model:` unique vérifié.
@@ -31,10 +32,15 @@ Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erre
 - 2026-12-03 : tester un correctif avec des changements des deux côtés (Mac et GitHub) avant de le brancher ; la sauvegarde ne bloque plus.
 - 2026-12-03 : deux copies de Max (Mac + secours en ligne) peuvent traiter le même message : `max.yml` attend 3 min, `publier.sh` n'envoie plus les messages non traités.
 - 2026-12-03 : sauvegarde GitHub débloquée puis rendue impossible à bloquer ; structure e-mail (boîte à son nom, alias proposés : contact, annonceurs, conducteurs, partenariats, prospection).
-- 2026-12-04 : chaque `qg.py ajouter` appelle `construire()` à la fin, et le QG local relit `/api/etat` toutes les 2 s : une tâche « en cours » de Max est visible tout de suite, aucun correctif de code nécessaire. Bash m'a été refusé en cours de tâche : j'ai fait les 4 éditions avec Read puis Edit.
+- 2026-12-04 : chaque `qg.py ajouter` appelle `construire()` à la fin, et le QG local relit `/api/etat` toutes les 2 s : une tâche « en cours » de Max est visible tout de suite, aucun correctif de code nécessaire.
+  - Bash m'a été refusé en cours de tâche : j'ai fait les 4 éditions avec Read puis Edit.
 - 2026-12-04 : `.claude/settings.json` (droits Bash de test) : Write refusé, je n'ai pas contourné par Bash. Le dépôt a déjà `outils/tester_qg.py` (Playwright) : l'autoriser plutôt qu'un dossier `outils/tests/`.
-- 2026-12-04 : avant de « déplacer » des étapes du plan, vérifier ce qui existe vraiment (plan.json et son historique git). Les coches sont des lignes `coche` du journal (clé `phase/etape`) : ajouter une phase ne touche aucune coche ; seul un changement d'id de phase ou d'étape oblige à réécrire des coches.
-- 2026-12-04 : tâche duo Technique (aval Axel + Léo) : plan par pôle, un seul endroit de travail, terminal une fois, rafraîchissement du QG ajoutés à CLAUDE.md, consigne-max et les 16 fiches `.claude/agents/` ; « Je regarde ta demande » retiré de consigne-max (erreur de cohérence, [[erreurs]]). Écriture des fiches faite avec un script qui vérifie chaque ancre avant d'écrire.
-- 2026-12-04 : cerveau perso des agents : code partagé dans `outils/cerveaux.py` (équipe, RGPD, lecture du dossier), utilisé par `migrer_cerveaux.py`, `transmettre.py` et `qg.py`. Les bras droits n'ont pas tous `bras_droit: oui` : on lit aussi `titre: Bras droit…`. Tout se teste dans une copie (`cp -r`), jamais `rm -rf $VAR` (refusé : chemin littéral).
+- 2026-12-04 : avant de « déplacer » des étapes du plan, vérifier ce qui existe vraiment (plan.json et son historique git). Les coches sont des lignes `coche` du journal (clé `phase/etape`) : ajouter une phase ne touche aucune coche ;
+  - seul un changement d'id de phase ou d'étape oblige à réécrire des coches.
+- 2026-12-04 : tâche duo Technique (aval Axel + Léo) : plan par pôle, un seul endroit de travail, terminal une fois, rafraîchissement du QG ajoutés à CLAUDE.md, consigne-max et les 16 fiches `.claude/agents/` ;
+  - « Je regarde ta demande » retiré de consigne-max (erreur de cohérence, [[erreurs]]). Écriture des fiches faite avec un script qui vérifie chaque ancre avant d'écrire.
+- 2026-12-04 : cerveau perso des agents : code partagé dans `outils/cerveaux.py` (équipe, RGPD, lecture du dossier), utilisé par `migrer_cerveaux.py`, `transmettre.py` et `qg.py`.
+  - Les bras droits n'ont pas tous `bras_droit: oui` : on lit aussi `titre: Bras droit…`. Tout se teste dans une copie (`cp -r`), jamais `rm -rf $VAR` (refusé : chemin littéral).
 - 2026-12-04 : tester le QG ici : venv Playwright dans le scratchpad + `PLAYWRIGHT_BROWSERS_PATH` vers un dossier de liens (chromium-1243 renommé en 1255). Le cloud est très lent (1 s par lecture de page) : les scénarios chronométrés (« en train d'écrire ») n'y sont pas fiables.
 - 2026-12-05 : lire un réglage d'une fiche agent (`model:`) = petite fonction qui retombe toujours sur une valeur sûre (sonnet) et refuse les noms d'agent bizarres (`../`). Testée sur des agents réels et inventés.
+- 2026-12-05 [global:memoire] : tester l'alerte « ligne datée disparue » dans une copie du dépôt AVEC son `.git` (elle compare au dernier commit) ; une ligne coupée en sous-points ou déplacée telle quelle dans `journal-<nom>.md` ne doit pas alerter.

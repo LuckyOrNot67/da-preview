@@ -1,6 +1,6 @@
 ---
 tags: agents, memoire, qg, outils, technique
-resume: Cahier des charges du cerveau personnel des agents (dossier, 6 notes, cerveaux dans etat.json, migration, sécurité, « rien ne se perd »).
+resume: Cahier des charges du cerveau personnel des agents (dossier, 6 notes, cerveaux dans etat.json, migration, sécurité, « rien ne se perd », mémoire sans plafond, savoir partagé, qg.py chercher).
 ---
 # Cerveau personnel des agents · cahier des charges
 
@@ -27,7 +27,7 @@ Le texte complet **n'est pas inclus** : `notes[].t` pèse déjà ~270 Ko sur ~52
   "equipe": { "manager": "axel", "brasDroit": "leo" },
   "dernierRecu": { "de": "axel", "date": "2026-12-04", "texte": "Simuler le mode local avec page.route…" },
   "versGlobal": ["qg.md", "organisation.md", "ecrire-a-lucas.md"],
-  "alertes": ["erreurs.md : 46 lignes (max 40)"],
+  "alertes": ["erreurs.md : ligne datée disparue (2026-12-04 « message à Lucas avec jargon… »)"],
   "notes": [ {
     "f": "erreurs.md", "chemin": "cerveau/agents/leo/erreurs.md", "titre": "Léo · Mes erreurs",
     "resume": "Toutes les erreurs de Léo et ce qu'il ne refait plus.", "tags": ["agents", "leo", "erreurs"],
@@ -62,15 +62,16 @@ Titre `##` reconnu par son début, en minuscules (même logique que `SECTIONS` d
 
 - Sections neuves vides (titre seul) : Ma valeur, Là où j'ai besoin d'aide, J'aime / n'aime pas, Comment je réfléchis / réagis / j'exécute, Erreurs qui reviennent, Commandes qui marchent, Pièges des outils, tout `recus.md`.
 - Avant d'écrire : **copie intégrale** de l'ancienne fiche en bas de `journal-<nom>.md` (`## Ancienne fiche (copie du AAAA-MM-JJ)`).
-- Note > 40 lignes : garder les points les plus récents, ajouter `- Plus ancien : [[journal-<nom>]]` (le texte est déjà dans la copie).
+- (Migration du 2026-12-04, historique) Note > 40 lignes : points les plus récents gardés + `- Plus ancien : [[journal-<nom>]]`. **Plus de plafond depuis le §11** : ne plus couper ainsi.
 - Texte jamais modifié ni coupé à la migration. Idempotent (renvoi déjà là → on passe). `--essai` : affiche sans écrire. Tester sur une copie du dépôt.
 
 ## 5. `outils/transmettre.py` (Malo)
 `python3 outils/transmettre.py --de leo --a sam --genre astuce|remarque|modele --texte "…"` → ajoute `- AAAA-MM-JJ · de [[leo]] : …` dans la bonne section de `cerveau/agents/sam/recus.md`.
-Refuse si `--de` n'est ni manager ni bras droit du pôle de `--a` (Max : seulement `remarque`), si le texte échoue au contrôle RGPD (§7), ou si la note dépasse 40 lignes (dire d'archiver).
+Refuse si `--de` n'est ni manager ni bras droit du pôle de `--a` (Max : seulement `remarque`), ou si le texte échoue au contrôle RGPD (§7). Plus de refus « note à 40 lignes » (§11). Texte > 240 caractères (pour que la ligne entière, date et « de [[…]] » compris, reste sous 280) : refusé avec « envoie-le en deux transmissions » (présentation, rien n'est perdu).
 
 ## 6. Alertes de `qg.py construire` (Malo ; affichées en `ATTENTION`, jamais bloquantes)
-Note perso > 40 lignes · point > 280 caractères · lien cassé · en-tête sans `tags:`/`resume:` · section exacte manquante · contrôle RGPD (§7) · « Rien ne se perd » (§8).
+Lien cassé · en-tête sans `tags:`/`resume:` · section exacte manquante · contrôle RGPD (§7) · « Rien ne se perd » (§8) · ligne datée disparue d'une note (§11) · sujet `[global:…]` inconnu (§11).
+Plus d'alerte « > 40 lignes » ; « point > 280 caractères » n'est plus une alerte mais un **conseil** (§11).
 
 ## 7. Sécurité
 - **Dépôt public** : aucune personne (nom, e-mail, téléphone, adresse d'un prospect ou client), aucun secret. Contrôle (regex) : e-mail sauf `X@` et `prénom.nom@` ; téléphone `(\+32|0)4\d`… ; IBAN `BE\d{2}` ; jetons `ghp_`, `github_pat_`, `sk-`, `xox`, longues suites hexa/base64 (> 32 car.).
@@ -106,3 +107,73 @@ Constat : l'audit a retrouvé 6 décisions et 7 erreurs jamais rangées. Règle 
 - **Ligne de journal `relance`** : `{"date","type":"relance","de":"local","a":"<agent>","id":"<id de la tâche>","texte":"reprise après coupure","reprise":true}` ; si une `relance` `reprise:true` existe déjà pour cet id → pas de 2e reprise : la tâche passe en `raté` (`--etat raté`, texte « coupée deux fois »), ce qui alimente `aRanger` (type `echec`).
 - **Consigne envoyée à l'agent** : « La session a été coupée. Relis `git diff`, `git status` et les fichiers de la tâche <id>, continue là où c'est resté **sans refaire** ce qui est fait. Aucun envoi ni publication sans l'accord de Lucas. Ferme la tâche (`--etat fait`) ou, si tu ne peux pas, `--etat bloqué` avec la raison. »
 - **QG** : une tâche reprise (ligne `relance` avec `reprise:true`) affiche un petit libellé « repris » à côté de son état (optionnel, aucun autre changement). Malo : `qg.py`, `local.py`, `etat.json`. Sam : bouton et libellé.
+
+## 11. Mémoire sans plafond et savoir partagé (Léo, 2026-12-04 ; décision Axel, suite à [[decisions-2026-12]] « le cerveau s'enrichit, il ne s'efface jamais »)
+
+### 11.0 Contrat pour Malo (scripts) et Sam (QG) : codez en parallèle à partir d'ici
+**A. Tag dans une ligne de cerveau perso.** `[global:<sujet>]`, juste après la date (et après un éventuel `[t-id]`) :
+`- 2026-12-04 [global:playwright] : keyboard.type ~1,6 s par touche en swiftshader : utiliser insertText.`
+`- 2026-12-04 [t-sam-x] [global:tests] [global:qg] : …` (plusieurs tags permis).
+- Regex : `\[global:([a-z0-9][a-z0-9-]*)\]`. `sujet` = un thème de [[index]] (minuscules, sans accent, tirets). Sujet absent de l'index → alerte `ATTENTION` « cerveau de <nom> · <note>.md : sujet global inconnu : <sujet> (prends un thème de l'index, ou ajoute-le aux tags d'une note globale) », la ligne est quand même reprise.
+- Lu dans les 6 notes de `cerveau/agents/<nom>/` seulement (pas dans les notes globales, ni `journal-<nom>.md`). Une ligne taguée garde ses sous-points (lignes suivantes qui commencent par `  - `).
+- Le contrôle RGPD (§7) s'applique comme pour toute ligne perso.
+
+**B. Note générée `cerveau/savoir-des-agents.md`** (écrite par `qg.py construire`, seulement si le contenu change ; jamais éditée à la main) :
+```
+---
+tags: savoir, agents, <sujets utilisés, triés, séparés par ", ">
+resume: Savoir des agents utile à tous (lignes [global:…] de leurs cerveaux), par sujet. Note générée, ne pas éditer.
+---
+# Savoir des agents
+Note générée par `python3 outils/qg.py construire` à partir des lignes `[global:<sujet>]` des cerveaux perso. Corriger la ligne d'origine, jamais ici.
+Chercher partout : `python3 outils/qg.py chercher <mots>`.
+
+## <sujet>
+- 2026-12-04 · [[sam]] · [[sam/outils|outils]] : keyboard.type ~1,6 s par touche en swiftshader : utiliser insertText.
+  - <sous-point recopié tel quel>
+```
+- Sujets en ordre alphabétique ; dans un sujet : date la plus récente d'abord, puis nom d'agent, puis ordre dans la note. Ligne sans date : `- (sans date) · …`, en dernier.
+- Texte = ligne d'origine **entière**, sans la date, sans les tags `[global:…]` ni `[t-id]` (aucune coupure). Une ligne à 2 tags apparaît sous les 2 sujets.
+- `tags:` de la note générée = `savoir, agents` + les sujets **déjà thèmes d'une vraie note globale** (Léo, 2026-12-04, bug « [global:tests] ») : sinon la note générée rendrait connu n'importe quel sujet et l'alerte « sujet inconnu » se contredirait. Un sujet inconnu garde sa section `## <sujet>` et son alerte ; pour le rendre connu, l'ajouter aux `tags:` d'une note globale qui en parle.
+- Aucune ligne taguée : un seul paragraphe `Aucune ligne [global:…] pour l'instant.` après l'intro (pas de `##`), et `tags: savoir, agents`.
+- Elle est une note globale comme les autres (index, `notes[]` avec `t`, liens `[[<nom>/<note>|…]]` valides). Exclue de : la recherche `chercher` (doublon), le contrôle « ligne datée disparue », et elle ne compte pas comme trace d'un `range` (§8) : citée **avec** une vraie note, elle est simplement ignorée ; citée **seule**, alerte « rangé sans trace » (« note générée seule : cite la note d'origine »).
+
+**C. Commande `python3 outils/qg.py chercher <mot> [<mot>…] [--agent <nom>] [--max 30] [--json]`**
+- Cherche dans **tout** `cerveau/` : notes globales, 6 notes de chaque agent, archives (`journal-<nom>.md`, `decisions/`). Exclus : `index.md`, `savoir-des-agents.md`.
+- Une ligne trouvée = elle contient **tous** les mots (minuscules, accents ignorés, mot ≥ 2 lettres). `--agent sam` : seulement `cerveau/agents/sam/` et `journal-sam.md`.
+- Ordre : 1. lignes taguées `[global:…]` ; 2. autres lignes des cerveaux perso ; 3. notes globales ; 4. archives. Dans chaque groupe : date la plus récente d'abord (lignes sans date après), puis chemin, puis n° de ligne.
+- Sortie texte (une ligne par résultat, texte coupé à 200 caractères avec `…`, `**` et backticks retirés) :
+```
+cerveau/agents/sam/outils.md:14 · sam · 2026-12-04 · keyboard.type ~1,6 s par touche en swiftshader : utiliser insertText.
+cerveau/qg.md:40 · global · Le QG lit entreprise/etat.json…
+-- 2 résultats (2 affichés). Rien d'utile ? Demande à ton bras droit et ton manager (via Max).
+```
+  `qui` = nom de l'agent, `global` (note globale) ou `archive`. Rien trouvé : `Rien trouvé pour « <mots> » dans le cerveau. Demande à ton bras droit et ton manager (via Max).`, code de sortie **1** ; sinon code **0**.
+- `--json` : `[{"chemin","ligne","qui","groupe":"global-tag|perso|global|archive","date":"AAAA-MM-JJ"|null,"texte"}]` (texte non coupé), même ordre ; pour les tests.
+- Lecture seule : n'écrit rien, ne reconstruit rien.
+
+**D. `etat.json` (Malo écrit, Sam lit ; faux jeu de données pour Sam dans ce format)**
+- `cerveaux.<nom>.notes[]` : on **ajoute** `"datees": 14` (lignes `- AAAA-MM-JJ` en colonne 0), `"globaux": 2` (lignes taguées), `"octets": 3120`. `points` = lignes `- ` en colonne 0 (les sous-points `  - ` n'en sont pas).
+- `cerveaux.<nom>.partages` : les 5 lignes taguées les plus récentes de l'agent : `[{"sujet":"playwright","f":"outils.md","date":"2026-12-04","texte":"keyboard.type…(160 car.)"}]` ; `partagesTotal` : nombre total.
+- `cerveaux.<nom>.conseils` : `["facons.md : un point de 306 caractères (découper en sous-points)"]` (remplace l'alerte 280 ; **pas** dans `ATTENTION`, une ligne « Conseil » discrète dans la sortie de `construire`).
+- `cerveaux.<nom>.alertes` : on **retire** « N lignes (max 40) » ; on **ajoute** « <note> : ligne datée disparue (<date> « <40 premiers car.>… ») » (point E).
+- `etat.json > savoir` (nouveau, léger) : `{"chemin":"cerveau/savoir-des-agents.md","total":12,"sujets":[{"sujet":"playwright","n":3,"agents":["leo","sam"]}]}` (sujets triés par `n` décroissant).
+- **« Tout voir » = comme aujourd'hui** : le texte complet d'une note perso n'est **pas** dans `etat.json` (il grossit sans plafond) ; le QG le charge à la demande avec `lireTexte(chemin)`, en cache par `empreinte`. `savoir-des-agents.md` est lu comme toute note globale (`notes[].t`).
+- QG (Sam) : carte de note = `derniers` + badge `globaux` si > 0 ; bouton « Tout voir » → texte complet chargé à la demande, sous-points indentés ; bloc « Partagé avec tous » depuis `partages` ; `conseils` en petit, gris. Plus aucun affichage « max 40 ».
+
+**E. Contrôle « ligne datée disparue » (Malo, dans `construire`)**
+- Référence : la version du dernier commit (`git show HEAD:<chemin>`) ; pas de git ou fichier nouveau → pas de contrôle, sans erreur.
+- Notes contrôlées : `moi`, `facons`, `erreurs`, `outils`, `recus` (le savoir) ; `journal.md` contrôlé **avec** son archive `journal-<nom>.md` (une ligne déplacée telle quelle dans l'archive est conservée).
+- Une ligne datée de l'ancienne version est **conservée** si, dans la nouvelle (note, + archive pour le journal) : sa date apparaît encore **et** au moins 80 % de ses mots de 4 lettres ou plus (minuscules, sans accent) apparaissent encore. Couper en sous-points, corriger une faute, regrouper des doublons en gardant leurs dates : pas d'alerte. Supprimer : alerte.
+- L'alerte disparaît quand la ligne est remise, ou après le commit (suppression voulue, ex. donnée de personne retirée pour le RGPD : le dire dans son journal).
+
+**F. Le reste du code** : `MAX_LIGNES` (cerveaux.py) et ses usages retirés (alerte, `transmettre.py`, `migrer_cerveaux.py` ne coupe plus) ; `MAX_CAR = 280` reste pour le conseil et `transmettre.py`.
+Répartition : [[malo]] A, B, C, D (côté `etat.json`), E, F ; [[sam]] D (côté QG). [[leo]] relit et teste les deux lots ; les 12 lignes trop longues se découpent ensuite (étape 3).
+
+### 11.1 Règles (résumé ; détail pour les agents : [[organisation]] « Cerveau personnel », gabarit [[fiche-agent]])
+- **Aucun plafond** de lignes par note. Un agent fort a beaucoup de mémoire.
+- **280 caractères = conseil de présentation** : une idée longue se découpe en une ligne datée + sous-points `  - ` (2 espaces), **aucun mot supprimé**.
+- **Seul le journal se résume** : quand `## Journal` est long, les vieilles lignes partent **telles quelles** dans `journal-<nom>.md`, puis une ligne de résumé `- AAAA-MM-JJ à AAAA-MM-JJ : <résumé> (détail : [[journal-<nom>]])`.
+- **Le savoir** (`moi`, `facons`, `erreurs`, `outils`, `recus`) **n'est jamais résumé ni supprimé**. Seuls les doublons se regroupent, en gardant toutes les dates (ex. `- Annoncer sans tester (2026-12-03, 2026-12-04 ×4) → test d'abord.`).
+- **Savoir utile aux autres** → tag `[global:<sujet>]` sur la ligne ; il remonte seul dans `cerveau/savoir-des-agents.md` (note générée). On ne recopie rien à la main.
+- **Chercher avant de demander** : `python3 outils/qg.py chercher <mots>` fouille le cerveau global et les cerveaux de tous les agents.

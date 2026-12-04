@@ -5,9 +5,11 @@ resume: Gabarit du cerveau personnel de chaque agent (dossier cerveau/agents/<no
 # Gabarit du cerveau d'un agent
 
 Décision de Lucas (2026-12-04, nuit) : chaque agent a **son propre cerveau**, en plus du cerveau global. Cahier des charges technique : [[cerveau-agents]].
-Un dossier `cerveau/agents/<nom>/` avec **6 notes**, ~40 lignes maximum chacune (en-tête compris). L'ancien `cerveau/agents/<nom>.md` devient un **renvoi** (il garde les liens `[[<nom>]]`).
-Les titres `##` ci-dessous sont **exacts** : `outils/qg.py` les lit. Un point = une ligne `- ` courte (une phrase, 280 caractères max).
+Un dossier `cerveau/agents/<nom>/` avec **6 notes**, **sans plafond de lignes** (le cerveau s'enrichit, il ne s'efface jamais : [[cerveau-agents]] §11). L'ancien `cerveau/agents/<nom>.md` devient un **renvoi** (il garde les liens `[[<nom>]]`).
+Les titres `##` ci-dessous sont **exacts** : `outils/qg.py` les lit. Un point = une ligne `- ` courte. **Conseil** : 280 caractères ; plus long → une ligne datée + des sous-points `  - ` (2 espaces), aucun mot supprimé.
 Lignes datées : `- AAAA-MM-JJ : texte`. On **ajoute en bas** (sauf « Mes 3 dernières tâches » : la plus récente en haut, 3 lignes).
+Savoir utile à d'autres agents : `- AAAA-MM-JJ [global:<sujet>] : texte` (sujet = un thème de [[index]]) ; la ligne remonte seule dans `cerveau/savoir-des-agents.md`. Avec un id de tâche : `- AAAA-MM-JJ [t-id] [global:<sujet>] : …`.
+**Le savoir (moi, façons, erreurs, outils, reçus) ne se résume ni ne se supprime jamais** ; seuls les doublons se regroupent (dates gardées). Seul le journal se résume. `qg.py construire` alerte si une ligne datée disparaît.
 Liens : notes globales `[[qg]]` ; mes notes `[[<nom>/erreurs]]` ; un agent `[[axel]]` (son renvoi). Pas de secret, pas de personne (dépôt public).
 
 ## En-tête et 2 premières lignes (les 6 notes)
@@ -40,7 +42,7 @@ Manager : « rend compte à [[max]] » à la place de « manager ». Bras droit 
 ## erreurs.md · toutes mes erreurs
 - `## Mes erreurs` : `- 2026-12-04 : fonction déclarée deux fois, QG noir chez Lucas. Cause : pas testé. À ne plus faire : ouvrir la page avant d'annoncer.`
 - `## Erreurs qui reviennent` : une erreur vue plusieurs fois, regroupée : `- Annoncer sans tester (2026-12-03, 2026-12-04 ×4) → règle : test d'abord.`
-- On ne supprime jamais une erreur : trop de lignes → on regroupe dans « qui reviennent » (dates gardées) ou on archive (voir [[cerveau-agents]]).
+- On ne supprime ni ne résume jamais une erreur : les doublons se regroupent dans « qui reviennent », **toutes les dates gardées**. Pas d'archive pour le savoir.
 
 ## outils.md · tous mes outils
 - `## Mes outils` : `- Navigateur de test : python3 -m http.server 4400 + Playwright (Chromium).`
@@ -59,7 +61,7 @@ Manager : « rend compte à [[max]] » à la place de « manager ». Bras droit 
 - `## Mes 3 dernières tâches` : exactement 3, la plus récente en haut : `- 2026-12-04 : refonte Plan/Tâches, testé ordi + téléphone.`
 - `## Journal` : une ligne par tâche, ajout en bas : `- 2026-12-04 : lot 2 (échecs, Relancer) · Sonnet · testé · fait.`
 - `## À trier` : ce que la migration n'a pas su ranger (l'agent le déplace à sa prochaine tâche).
-- Trop long : les plus anciennes lignes partent dans l'archive [[journal-<nom>]] (fichier existant, hors du dossier).
+- **Seule note qui se résume** : trop long → les plus anciennes lignes partent **telles quelles** dans l'archive [[journal-<nom>]] (hors du dossier), puis une ligne `- AAAA-MM-JJ à AAAA-MM-JJ : <résumé> (détail : [[journal-<nom>]])`.
 
 ## Renvoi `cerveau/agents/<nom>.md` (après migration)
 ```

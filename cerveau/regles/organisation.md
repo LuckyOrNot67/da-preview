@@ -125,6 +125,14 @@ avec le modèle choisi (paramètre `model` de l'outil Agent : `haiku`, `sonnet`,
 - Une info approuvée d'un autre pôle se reprend telle quelle ; doute → validation de son manager ; une action qui demande l'accord d'un autre pôle passe entre managers et bras droits. Le conseil du « qui » (bras droit → manager) s'appuie sur ces dossiers.
 - **Transmission active** : à chaque relecture ou tâche, le manager et le bras droit donnent à l'agent concerné une technique, une piste ou une astuce :
   `python3 outils/transmettre.py --de <nom> --a <agent> --genre astuce|remarque|modele --texte "…"` (refusé hors manager/bras droit du pôle, ou si le texte contient une donnée de personne ou un secret : dépôt public).
+- **Le cerveau s'enrichit, il ne s'efface jamais** (Lucas ; règles appliquées par la Technique le 2026-12-04, détail [[cerveau-agents]] §11) :
+  - **aucun plafond** de lignes par note : un agent fort a beaucoup de mémoire ;
+  - **280 caractères = conseil de présentation** : une idée longue = une ligne datée + des sous-points `  - ` (2 espaces), **aucun mot supprimé** ;
+  - **seul le journal se résume** : ses vieilles lignes partent **telles quelles** dans `journal-<nom>.md`, puis une ligne de résumé avec le lien ;
+  - **le savoir** (`moi`, `facons`, `erreurs`, `outils`, `recus`) n'est **jamais résumé ni supprimé** ; seuls les doublons se regroupent, en gardant toutes leurs dates ;
+  - `qg.py construire` **alerte** si une ligne datée disparaît d'une note (comparé au dernier commit) : on la remet, ou on écrit pourquoi dans son journal (ex. donnée de personne retirée).
+- **Savoir utile aux autres** : un agent ajoute `[global:<sujet>]` après la date de sa ligne (sujet = un thème de [[index]]), ex. `- 2026-12-04 [global:playwright] : …`.
+  La ligne remonte seule dans `cerveau/savoir-des-agents.md` (note générée par `construire`, jamais éditée à la main) : un autre agent qui bloque la trouve en cherchant.
 
 ### Tout le monde nourrit le cerveau (règle de Lucas, 2026-12-04)
 - Employés, bras droits, managers et Max nourrissent `cerveau/`. **Lucas ne le nourrit jamais** : ce qu'il dit, écrit, décide, corrige, reproche ou explique est rangé par celui qui le reçoit.
@@ -142,9 +150,9 @@ avec le modèle choisi (paramètre `model` de l'outil Agent : `haiku`, `sonnet`,
   Point d'entrée : [[index]], le sommaire **par thèmes** (« web » → toutes les notes qui parlent du web, plus les thèmes voisins).
   Il est **refait tout seul** par `python3 outils/qg.py construire` (`outils/index_cerveau.py`) : on ne l'édite jamais à la main.
   **Toute note porte en tête ses thèmes** (format Obsidian) : `---` / `tags: web, site, identite` / `resume: une ligne` / `---`.
-  Thèmes en minuscules, sans accent ; réutiliser un thème existant de l'index plutôt qu'en inventer un proche. Une note qui grossit trop → on la découpe
-  (ex. [[decisions]] court + archive par mois dans `cerveau/decisions/`).
-- **Réflexe d'info** : une info te manque → 1. cherche dans le cerveau ([[index]], puis `grep -ri "<mot>" cerveau/`) ;
+  Thèmes en minuscules, sans accent ; réutiliser un thème existant de l'index plutôt qu'en inventer un proche. Une note **globale** qui grossit trop → on la découpe
+  (ex. [[decisions]] court + archive par mois dans `cerveau/decisions/`). Les cerveaux perso n'ont pas de plafond (voir « Cerveau personnel »).
+- **Réflexe d'info (cherche avant de demander)** : une info te manque → 1. cherche dans le cerveau : `python3 outils/qg.py chercher <mots>` (cerveau global **et** cerveaux de tous les agents, savoir `[global:…]` en premier), puis [[index]] et `grep -ri "<mot>" cerveau/ site/ livrables/` ;
   2. pas trouvée → demande aux agents **au-dessus de toi** : ton **bras droit** (l'agent le plus développé du pôle) **et** ton **manager**, ensemble
   (via ton résumé pour Max, qui les lance tous les deux) ; 3. seulement s'ils ne savent pas, question à Lucas.
 - **Infos approuvées : oui.** Le cerveau sert pour ce qui est déjà validé (logo, phrase ou titre du site, valeurs, adresse e-mail, prix, offres, charte…) :

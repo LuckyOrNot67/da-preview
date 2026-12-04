@@ -7,6 +7,8 @@ Utilisé par migrer_cerveaux.py, transmettre.py et qg.py (construire). Aucun sec
 import datetime
 import hashlib
 import re
+import subprocess
+import unicodedata
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -14,8 +16,11 @@ RACINE = Path(__file__).resolve().parent.parent
 CERVEAU = RACINE / "cerveau"
 AGENTS_DIR = CERVEAU / "agents"
 NOTES = ("moi", "facons", "erreurs", "outils", "recus", "journal")
-MAX_LIGNES = 40
-MAX_CAR = 280
+MAX_CAR = 280  # conseil de présentation seulement (cahier §11) : aucun plafond de lignes, rien n'est coupé
+SAVOIR = CERVEAU / "savoir-des-agents.md"  # note générée (cahier §11 B) : lignes [global:<sujet>] des cerveaux perso
+NOTES_SAVOIR = ("moi", "facons", "erreurs", "outils", "recus")  # contrôlées par « ligne datée disparue » (§11 E) ; journal à part
+TAG_GLOBAL = re.compile(r"\[global:([a-z0-9][a-z0-9-]*)\]")
+TAG_TACHE = re.compile(r"\[t-[^\]\s]+\]")
 
 # Titres `##` exacts de chaque note (gabarit : cerveau/regles/fiche-agent.md)
 SECTIONS_NOTE = {
@@ -149,14 +154,16 @@ def lignes_datees(texte):
     return [l for l in texte.splitlines() if re.match(r"- \d{4}-\d{2}-\d{2}", l)]
 
 
-def cerveau(nom, eq, globales, ids_agents):
-    """Entrée etat.json > cerveaux > <nom> (cahier §3), ou None si l'agent n'a pas (encore) de dossier."""
+def cerveau(nom, eq, globales, ids_agents, themes=None):
+    """Entrée etat.json > cerveaux > <nom> (cahier §3 et §11 D), ou None si l'agent n'a pas (encore) de dossier.
+    `themes` = thèmes de l'index (pour l'alerte « sujet global inconnu ») ; None = pas de contrôle."""
     if not a_un_dossier(nom):
         return None
     textes = lire_notes(nom)
     a = eq.get(nom, {})
     man, bd = chef_de_pole(eq, a.get("pole", ""))
-    alertes, citations, dates, notes_out, recu = [], {}, [], [], None
+    alertes, conseils, citations, dates, notes_out, recu = [], [], {}, [], [], None
+    tagues = lignes_taguees(nom, textes)
     for n in NOTES:
         t = textes[n]
         meta, corps = entete(t)
@@ -183,11 +190,9 @@ def cerveau(nom, eq, globales, ids_agents):
                 citations[cible] = citations.get(cible, 0) + sum(1 for c in LIEN.findall(corps_liens) if c.strip() == cible)
             else:
                 casses.append(cible)
-        if len(lignes) > MAX_LIGNES:
-            alertes.append(f"{n}.md : {len(lignes)} lignes (max {MAX_LIGNES})")
-        for p in pts:
+        for p in pts:  # simple conseil (pas une alerte), une fois par note
             if len(p) - 2 > MAX_CAR:
-                alertes.append(f"{n}.md : un point de {len(p) - 2} caractères (max {MAX_CAR})")
+                conseils.append(f"{n}.md : un point de {len(p) - 2} caractères (découper en sous-points)")
                 break
         for c in casses:
             alertes.append(f"{n}.md : lien cassé [[{c}]]")
@@ -208,7 +213,8 @@ def cerveau(nom, eq, globales, ids_agents):
         notes_out.append({
             "f": f"{n}.md", "chemin": f"cerveau/agents/{nom}/{n}.md", "titre": titre, "resume": meta.get("resume", ""),
             "tags": [x.strip() for x in meta.get("tags", "").split(",") if x.strip()],
-            "lignes": len(lignes), "points": len(pts),
+            "lignes": len(lignes), "points": len(pts), "datees": len(datees),
+            "globaux": sum(1 for x in tagues if x["note"] == n), "octets": len(t.encode("utf8")),
             "maj": max((DATE.match(l[2:]).group(0) for l in datees), default=""),
             "derniers": [_nettoie(l[2:]) for l in datees[-2:]], "liens": liens, "casses": casses})
     return {
@@ -216,7 +222,13 @@ def cerveau(nom, eq, globales, ids_agents):
         "equipe": {"manager": None if nom == "max" else ("max" if nom == man else man), "brasDroit": None if nom == "max" else bd},
         "dernierRecu": recu,
         "versGlobal": [f"{k}.md" for k, _ in sorted(citations.items(), key=lambda kv: (-kv[1], kv[0]))[:5]],
-        "alertes": alertes, "notes": notes_out}
+        "partages": [{"sujet": x["sujets"][0], "f": f"{x['note']}.md", "date": x["date"], "texte": _nettoie(x["texte"])}
+                     for x in sorted(tagues, key=lambda x: (x["date"] or "", -x["n"]), reverse=True)[:5]],
+        "partagesTotal": len(tagues),
+        "conseils": conseils,
+        "alertes": alertes + [f"{x['note']}.md : sujet global inconnu : {s} (prends un thème de l'index, ou ajoute-le aux tags d'une note globale)" for x in tagues for s in x["sujets"] if themes is not None and s not in themes]
+                   + lignes_disparues(nom, textes),
+        "notes": notes_out}
 
 
 def alerte_rien_recu(cerv, jours, depart, aujourdhui_iso=None):
@@ -225,3 +237,206 @@ def alerte_rien_recu(cerv, jours, depart, aujourdhui_iso=None):
     d = (cerv.get("dernierRecu") or {}).get("date") or depart
     ecart = (auj - datetime.date.fromisoformat(d)).days
     return f"recus.md : rien reçu de mon manager ni de mon bras droit depuis {ecart} jours" if ecart >= jours else None
+
+
+# ---------- savoir partagé : lignes [global:<sujet>] (cahier §11 A et B) ----------
+def sans_accent(s):
+    return "".join(c for c in unicodedata.normalize("NFD", s.lower()) if unicodedata.category(c) != "Mn")
+
+
+def lignes_taguees(nom, textes=None):
+    """Lignes `- … [global:<sujet>] …` (colonne 0) des 5 notes de savoir + journal d'un agent, avec leurs sous-points (lignes indentées qui suivent).
+    -> [{agent, note, n (n° de ligne), date|None, sujets, texte (sans date ni tags), sous: [lignes telles quelles]}]"""
+    textes = textes if textes is not None else lire_notes(nom)
+    res = []
+    for note in NOTES:
+        lignes = textes.get(note, "").splitlines()
+        for i, l in enumerate(lignes):
+            if not l.startswith("- ") or not TAG_GLOBAL.search(l):
+                continue
+            sujets = list(dict.fromkeys(TAG_GLOBAL.findall(l)))
+            m = re.match(r"- (\d{4}-\d{2}-\d{2})", l)
+            reste = l[2 + (len(m[1]) if m else 0):]
+            reste = TAG_TACHE.sub("", TAG_GLOBAL.sub("", reste))
+            reste = re.sub(r"^\s*[:·]\s*", "", reste.strip()).strip()
+            sous = []
+            for suite in lignes[i + 1:]:
+                if suite.startswith("  ") and suite.strip():
+                    sous.append(suite.rstrip())
+                else:
+                    break
+            res.append({"agent": nom, "note": note, "n": i + 1, "date": m[1] if m else None, "sujets": sujets, "texte": reste, "sous": sous})
+    return res
+
+
+def agents_avec_dossier():
+    return sorted(d.name for d in AGENTS_DIR.iterdir() if d.is_dir() and a_un_dossier(d.name)) if AGENTS_DIR.exists() else []
+
+
+def themes_index():
+    """Thèmes du cerveau global (tags des notes), sans la note générée ni l'index : ce sont les sujets [global:…] permis."""
+    import index_cerveau
+    th = set()
+    for f in CERVEAU.rglob("*.md"):
+        rel = f.relative_to(CERVEAU)
+        if est_perso(rel) or f == SAVOIR or f.name == "index.md" and len(rel.parts) == 1:
+            continue
+        th.update(index_cerveau.tags_de(index_cerveau.entete(f.read_text(encoding="utf8"))[0]))
+    return th
+
+
+def savoir(noms=None, themes=None):
+    """Réécrit cerveau/savoir-des-agents.md si son contenu change. -> (resume pour etat.json > savoir, change: bool).
+    `themes` = thèmes des vraies notes globales : seuls ceux-là vont dans `tags:` de la note générée. Sinon un sujet inconnu
+    apparaîtrait dans l'index grâce à la note générée elle-même, et l'alerte « sujet global inconnu » se contredirait
+    (bug « [global:tests] », 2026-12-04). Le sujet inconnu garde sa section `## <sujet>` ; None = tous les sujets en tags."""
+    tout = [x for nom in (noms if noms is not None else agents_avec_dossier()) for x in lignes_taguees(nom)]
+    ordre_note = {n: i for i, n in enumerate(NOTES)}
+    par_sujet = {}
+    for x in tout:
+        for s in x["sujets"]:
+            par_sujet.setdefault(s, []).append(x)
+    tags = ["savoir", "agents"] + [s for s in sorted(par_sujet) if s not in ("savoir", "agents") and (themes is None or s in themes)]
+    L = ["---", "tags: " + ", ".join(tags),
+         "resume: Savoir des agents utile à tous (lignes [global:…] de leurs cerveaux), par sujet. Note générée, ne pas éditer.", "---",
+         "# Savoir des agents",
+         "Note générée par `python3 outils/qg.py construire` à partir des lignes `[global:<sujet>]` des cerveaux perso. Corriger la ligne d'origine, jamais ici.",
+         "Chercher partout : `python3 outils/qg.py chercher <mots>`.", ""]
+    if not tout:
+        L += ["Aucune ligne [global:…] pour l'instant.", ""]
+    for s in sorted(par_sujet):
+        L += [f"## {s}"]
+        datees = sorted((x for x in par_sujet[s] if x["date"]), key=lambda x: (x["agent"], ordre_note[x["note"]], x["n"]))
+        datees = sorted(datees, key=lambda x: x["date"], reverse=True)  # tri stable : date décroissante, puis agent, puis ordre
+        sans = sorted((x for x in par_sujet[s] if not x["date"]), key=lambda x: (x["agent"], ordre_note[x["note"]], x["n"]))
+        for x in datees + sans:
+            L.append(f"- {x['date'] or '(sans date)'} · [[{x['agent']}]] · [[{x['agent']}/{x['note']}|{x['note']}]] : {x['texte']}")
+            L += x["sous"]
+        L.append("")
+    contenu = "\n".join(L)
+    change = not SAVOIR.exists() or SAVOIR.read_text(encoding="utf8") != contenu
+    if change:
+        SAVOIR.write_text(contenu, encoding="utf8")
+    sujets = [{"sujet": s, "n": len(v), "agents": sorted({x["agent"] for x in v})} for s, v in par_sujet.items()]
+    return {"chemin": "cerveau/savoir-des-agents.md", "total": len(tout),
+            "sujets": sorted(sujets, key=lambda d: (-d["n"], d["sujet"]))}, change
+
+
+# ---------- « ligne datée disparue » par rapport au dernier commit (cahier §11 E) ----------
+_MOT = re.compile(r"[a-z0-9]{4,}")
+
+
+def versions_commit(chemins):
+    """{chemin relatif à RACINE: texte au dernier commit | None}. Pas de git, pas de commit ou fichier nouveau -> None (aucun contrôle)."""
+    res = {c: None for c in chemins}
+    try:
+        entree = "".join(f"HEAD:{c}\n" for c in chemins).encode("utf8")
+        out = subprocess.run(["git", "cat-file", "--batch"], cwd=RACINE, input=entree, capture_output=True, timeout=20).stdout
+    except (OSError, subprocess.SubprocessError):
+        return res
+    i = 0
+    for c in chemins:
+        j = out.find(b"\n", i)
+        if j < 0:
+            break
+        tete = out[i:j].split()
+        if len(tete) == 3 and tete[1] == b"blob":
+            taille = int(tete[2])
+            res[c] = out[j + 1:j + 1 + taille].decode("utf8", "replace")
+            i = j + 1 + taille + 1
+        else:
+            i = j + 1  # « missing » ou autre : pas de version au dernier commit
+    return res
+
+
+def _blocs(texte):
+    """Blocs = une ligne `- …` en colonne 0 + ses lignes indentées qui suivent."""
+    blocs, cur = [], None
+    for l in texte.splitlines():
+        if l.startswith("- "):
+            cur = [l]
+            blocs.append(cur)
+        elif cur is not None and l.startswith((" ", "\t")) and l.strip():
+            cur.append(l)
+        else:
+            cur = None
+    return ["\n".join(b) for b in blocs]
+
+
+def disparues(ancien, nouveau):
+    """Lignes datées (colonne 0) de `ancien` absentes de `nouveau` : la date n'est plus dans aucun bloc, ou moins de 80 % de ses mots
+    de 4 lettres ou plus (minuscules, sans accent) se retrouvent dans les blocs qui portent encore cette date."""
+    blocs = [sans_accent(b) for b in _blocs(nouveau)]
+    res = []
+    for l in lignes_datees(ancien):
+        d = l[2:12]
+        avec = [b for b in blocs if d in b]
+        if not avec:
+            res.append(l)
+            continue
+        mots = set(_MOT.findall(sans_accent(l[12:])))
+        if mots:
+            pres = set(_MOT.findall(" ".join(avec)))
+            if len(mots & pres) / len(mots) < 0.8:
+                res.append(l)
+    return res
+
+
+def lignes_disparues(nom, textes):
+    """Alertes « <note> : ligne datée disparue (<date> « <40 car.>… ») » pour les notes de savoir et le journal (+ son archive)."""
+    archive = AGENTS_DIR / f"journal-{nom}.md"
+    chemins = [f"cerveau/agents/{nom}/{n}.md" for n in NOTES]
+    anciens = versions_commit(chemins)
+    res = []
+    for n, c in zip(NOTES, chemins):
+        if anciens.get(c) is None:
+            continue
+        nouveau = textes.get(n, "")
+        if n == "journal" and archive.exists():
+            nouveau += "\n" + archive.read_text(encoding="utf8")
+        for l in disparues(anciens[c], nouveau):
+            debut = _nettoie(re.sub(r"^\s*[:·]\s*", "", l[12:].strip()), 200)
+            res.append(f"{n}.md : ligne datée disparue ({l[2:12]} « {debut[:40].rstrip()}… »)")
+    return res
+
+
+# ---------- recherche dans tout le cerveau (cahier §11 C) ----------
+def chercher(mots, agent=None):
+    """Lignes de cerveau/ contenant tous les mots (minuscules, accents ignorés, mots de 2 lettres ou plus). Lecture seule.
+    -> [{chemin, ligne, qui, groupe, date, texte}] dans l'ordre : global-tag, perso, global, archive ; date décroissante (sans date après), chemin, ligne."""
+    mots = [sans_accent(m) for m in mots if len(m) >= 2]
+    if not mots:
+        return []
+    rang = {"global-tag": 0, "perso": 1, "global": 2, "archive": 3}
+    res = []
+    for f in sorted(CERVEAU.rglob("*.md")):
+        rel = f.relative_to(CERVEAU)
+        if f == SAVOIR or rel.as_posix() == "index.md":
+            continue
+        perso = est_perso(rel)
+        archive = (rel.parts[0] == "decisions" and len(rel.parts) > 1) or (rel.parts[0] == "agents" and len(rel.parts) == 2 and f.name.startswith("journal-"))
+        if agent and not ((perso and rel.parts[1] == agent) or rel.as_posix() == f"agents/journal-{agent}.md"):
+            continue
+        for i, l in enumerate(f.read_text(encoding="utf8").splitlines(), 1):
+            if not l.strip() or l.strip() == "---":
+                continue
+            bas = sans_accent(l)
+            if not all(m in bas for m in mots):
+                continue
+            if perso:
+                groupe, qui = ("global-tag" if TAG_GLOBAL.search(l) else "perso"), rel.parts[1]
+            else:
+                groupe, qui = ("archive", "archive") if archive else ("global", "global")
+            m = DATE.search(l)
+            texte = l.strip()
+            texte = texte[2:] if texte.startswith("- ") else texte
+            if m and texte.startswith(m[0]):
+                texte = texte[len(m[0]):]
+            texte = re.sub(r"^\s*[:·]\s*", "", TAG_GLOBAL.sub("", texte).strip()).strip()
+            texte = re.sub(r"\s+", " ", texte.replace("**", "").replace("`", ""))
+            res.append({"chemin": f"cerveau/{rel.as_posix()}", "ligne": i, "qui": qui, "groupe": groupe,
+                        "date": m[0] if m else None, "texte": texte})
+    res.sort(key=lambda r: (r["chemin"], r["ligne"]))
+    res.sort(key=lambda r: r["date"] or "", reverse=True)
+    res.sort(key=lambda r: (rang[r["groupe"]], r["date"] is None))
+    return res
