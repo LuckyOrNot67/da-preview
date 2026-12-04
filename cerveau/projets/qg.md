@@ -141,3 +141,4 @@ Ce que Lucas voyait : messages qui disparaissent après rechargement, agent qui 
 - Maintenant : un clic sur une case lance un chrono de 60 s (« Annuler · 59 s ») à côté de « Toi ». Recliquer annule, rien n'est parti. À la fin du chrono seulement, la case est validée et l'équipe prévenue. Pareil pour décocher.
 - Si la page est rechargée pendant le chrono, la case n'est pas validée.
 - La dernière coche fait foi **par date** (et non par ordre du fichier), côté QG et côté `construire`.
+- Voyant GitHub, texte clarifié (2026-12-04) : Lucas lisait « à envoyer » comme « ta mise à jour n'a pas marché ». Le voyant dit maintenant « GitHub · envoyer mon travail ↑ » (orange : le Mac a du travail en plus, c'est normal dès qu'on a écrit un message) ou « GitHub · à jour ».

@@ -648,9 +648,9 @@ function majSynchro(s) {
   const b = $("#synchro"); if (!b) return; b.hidden = false; const g = s.sauvegarde || {};
   $("#sy-local").innerHTML = `<i class="ok"></i>Local à jour · ${hhmm(s.maj_locale)}`;
   const gh = $("#sy-github"); gh.classList.toggle("tourne", !!g.en_cours); gh.classList.toggle("ko", !!g.erreur && !g.en_cours);
-  gh.innerHTML = g.en_cours ? `<i class="roue"></i>GitHub · envoi…` : `<i class="${g.erreur ? "ko" : g.a_envoyer ? "att" : "ok"}"></i>GitHub · ${g.erreur ? "à refaire" : g.a_envoyer ? "à envoyer" : hhmm(g.derniere)}`;
+  gh.innerHTML = g.en_cours ? `<i class="roue"></i>GitHub · envoi…` : `<i class="${g.erreur ? "ko" : g.a_envoyer ? "att" : "ok"}"></i>GitHub · ${g.erreur ? "à refaire" : g.a_envoyer ? "envoyer mon travail ↑" : `à jour${g.derniere ? " · " + hhmm(g.derniere) : ""}`}`;
   const mb = $("#maj-bt"); if (mb && s.qg?.prete && mb.hidden) mb.hidden = false; // allumée, elle reste fixe jusqu'au clic : jamais de clignotement
-  gh.title = g.erreur ? `Dernière sauvegarde impossible : ${g.erreur}. Clique pour réessayer.` : (g.a_envoyer ? "Le travail fait sur ce Mac n'est pas encore sur GitHub. " : "") + "Rien ne part tout seul : clique pour envoyer le travail du Mac sur GitHub.";
+  gh.title = g.erreur ? `Dernière sauvegarde impossible : ${g.erreur}. Clique pour réessayer.` : (g.a_envoyer ? "Ton Mac est bien à jour. Ce voyant dit seulement que ton Mac a du travail en plus (messages, tâches, cases) que GitHub n'a pas encore. " : "") + "Rien ne part tout seul : clique pour envoyer le travail du Mac sur GitHub.";
 }
 document.addEventListener("click", (e) => { if (e.target.closest("#sy-github")) fetch("/api/sauver", { method: "POST" }).then(() => infoBulle("Envoi sur GitHub lancé.")); });
 // icône « nouvelle version » : jamais de rechargement automatique, c'est Lucas qui clique
