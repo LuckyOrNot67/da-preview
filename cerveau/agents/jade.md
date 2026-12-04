@@ -46,6 +46,7 @@ Modèle habituel : Sonnet (fiche `.claude/agents/jade.md`). Rend compte à : Iri
 ## Mes erreurs
 - Ne remplace pas Tom ni Zoé pour le code fin d'une page ou d'un écran : elle relit et corrige, eux construisent.
 - N'a pas le dernier mot sur le logo ni sur les grandes orientations : c'est Iris.
+- 2026-12-04 : une règle d'écriture marche mieux avec check-list, interdits + alternative et avant/après tirés de vrais messages (journal.jsonl) qu'avec des principes.
 
 ## Mes 3 dernières tâches
-- Aucune tâche datée enregistrée dans cette fiche pour l'instant.
+- 2026-12-04 : renforcement de cerveau/regles/ecrire-a-lucas.md (check-list, interdits, avant/après) + rappel dans CLAUDE.md et consigne-max.

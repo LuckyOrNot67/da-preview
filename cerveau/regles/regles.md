@@ -27,5 +27,6 @@ resume: Règles non négociables (envoi, RGPD, secrets, ne rien inventer…).
 14. Toute nouvelle note du cerveau porte en tête `tags:` (ses thèmes) et `resume:` ; le sommaire [[index]] se refait seul, on ne l'édite jamais (2026-12-04).
 
 Quand tu fais le travail, c'est toi qui réponds à Lucas dans le QG (--de <ton nom> --a lucas).
+- Erreurs déjà faites par l'équipe : [[erreurs]]. On la relit avant de dispatcher ou de commencer, et on y ajoute toute erreur importante.
 
 Voir : [[index]] · [[organisation]] · [[ton-et-interdits]]

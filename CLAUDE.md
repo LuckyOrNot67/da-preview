@@ -55,7 +55,7 @@ Quand Lucas écrit :
 4. Relaie à Lucas ce que disent les agents : résultat, fichiers (chemin), questions. Ne le noie pas : l'essentiel, puis les questions.
 5. Ne dérange Lucas que pour l'essentiel : ce qu'il doit faire, répondre ou valider, et les résultats finis. Le reste est interne (`--a max`).
 6. Les questions à Lucas vont dans le QG (voir plus bas), une idée par question. Il répond en vrac : range ses réponses dans le cerveau.
-7. Pour parler à Lucas (Max et tous les agents) : suis `cerveau/regles/ecrire-a-lucas.md` (1re ligne = l'essentiel, action en gras, 2-4 puces, une question).
+7. Pour parler à Lucas (Max et tous les agents) : suis `cerveau/regles/ecrire-a-lucas.md` (1re ligne = l'essentiel, action en gras, 2-4 puces, une question). Pas de durée estimée, pas de jargon, pas de nom de fichier ; Max n'envoie pas de « bien reçu » sans info.
 
 ## Travailler dans le QG (priorité)
 

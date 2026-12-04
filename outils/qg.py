@@ -14,12 +14,16 @@
     python3 outils/qg.py courrier --de info@adsmove.be --a destinataire@entreprise.be --objet "…" --corps "…" --agent ines
   Reconstruire seulement :  python3 outils/qg.py construire
 
-Types : tache (etat : en cours | fait | bloqué | annulé), message, demande (etat : ouverte | reçue | annulée | plus tard),
+  Échecs (tâches dont le dernier état est bloqué ou raté) :  python3 outils/qg.py echecs
+  Relancer une tâche en échec (2 relances au maximum) :       python3 outils/qg.py relancer <id-de-la-tâche>
+    (le bouton du QG envoie à /api/boite : {"type": "relance", "id": "<id de la tâche>"} ; `boite` le verse dans le journal)
+
+Types : tache (etat : en cours | fait | bloqué | raté | annulé), relance (posée par `relancer` ou par le bouton du QG), message, demande (etat : ouverte | reçue | annulée | plus tard),
 question (etat : ouverte | répondue | annulée), rapport, coche (posé par `cocher` ou par Lucas), reponse et fichier (posés par Lucas depuis le QG).
 Pour une tâche, une demande ou une question, la dernière ligne avec le même id donne l'état actuel.
 Le QG écrit chaque action de Lucas dans entreprise/boite/ (un fichier par action) ; `boite` les verse dans le journal.
 """
-import argparse, datetime, json, os, re, sys
+import argparse, datetime, hashlib, json, os, re, sys
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -33,6 +37,8 @@ SORTIE = RACINE / "entreprise" / "etat.json"
 BOITE = RACINE / "entreprise" / "boite"
 PLAN = RACINE / "entreprise" / "plan.json"
 TYPES = {"tache", "message", "demande", "rapport", "question", "coche"}
+ETATS_ECHEC = ("bloqué", "raté")
+MAX_RELANCES = 2
 # Employés (pas managers ni bras droits) : ils ne posent de question à Lucas que s'il leur a parlé directement (option --direct).
 EMPLOYES = {"tom", "zoe", "nino", "lea", "ines", "lina", "sam", "malo"}
 
@@ -201,6 +207,51 @@ def notes():
     return sortie
 
 
+def version_qg():
+    """Empreinte courte du contenu de qg/*.js, *.css, *.html (seulement le QG : le QG compare avec celle qu'il avait au chargement)."""
+    h = hashlib.sha1()
+    for f in sorted([*(RACINE / "qg").glob("*.js"), *(RACINE / "qg").glob("*.css"), *(RACINE / "qg").glob("*.html")]):
+        h.update(f.name.encode() + b"\0" + f.read_bytes() + b"\0")
+    return h.hexdigest()[:10]
+
+
+def nb_relances(journal, tache_id):
+    return sum(1 for x in journal if x.get("type") == "relance" and x.get("id") == tache_id)
+
+
+def echecs(journal, ags=()):
+    """Tâches dont le DERNIER état est bloqué ou raté (une tâche = son id, la dernière ligne fait foi)."""
+    pole = {a["id"]: a["pole"] for a in ags}
+    vues = {}
+    for x in journal:
+        if x.get("type") == "tache" and x.get("id"):
+            vues[(x.get("de"), x["id"])] = x
+    res = [{"id": x["id"], "agent": x.get("de", ""), "pole": pole.get(x.get("de"), ""), "texte": x.get("texte", ""),
+            "date": x.get("date", ""), "etat": x.get("etat", ""), "relances": nb_relances(journal, x["id"])}
+           for x in vues.values() if x.get("etat") in ETATS_ECHEC]
+    return sorted(res, key=lambda e: e["date"], reverse=True)
+
+
+def _ags(journal):
+    poles = json.loads((RACINE / "entreprise" / "poles.json").read_text(encoding="utf8"))
+    return agents({p["id"] for p in poles}, journal)[0]
+
+
+def relancer(tache_id, texte=""):
+    """Lucas relance une tâche en échec : ligne « relance » au journal (max 2 par tâche). Renvoie (ok, message)."""
+    journal, _ = lire_journal()
+    t = next((e for e in echecs(journal, _ags(journal)) if e["id"] == tache_id), None)
+    if not t:
+        return False, f"« {tache_id} » n'est pas une tâche bloquée ou ratée."
+    if t["relances"] >= MAX_RELANCES:
+        return False, (f"« {tache_id} » a déjà été relancée {MAX_RELANCES} fois : on ne relance pas une 3e fois. "
+                       "Max et le duo du pôle doivent en parler avec Lucas.")
+    ecrire({"date": maintenant(), "type": "relance", "de": "lucas", "a": "max", "id": tache_id, "agent": t["agent"],
+            "pole": t["pole"], "relances": t["relances"] + 1, "a_traiter": True,
+            "texte": texte or f"Relance {t['relances'] + 1}/{MAX_RELANCES} de la tâche « {t['texte']} » ({t['agent']}, {t['etat']})"})
+    return True, f"Relance {t['relances'] + 1}/{MAX_RELANCES} enregistrée pour {tache_id} ({t['agent']})."
+
+
 def construire():
     poles = json.loads((RACINE / "entreprise" / "poles.json").read_text(encoding="utf8"))
     journal, e2 = lire_journal()
@@ -230,7 +281,8 @@ def construire():
             t["suspect"] = bool(ts)
             t["sans_nouvelle_min"] = ts["sans_nouvelle_min"] if ts else 0
     etat = {"maj": maintenant(), "poles": poles, "agents": ags, "notes": notes(), "plan": plan, "journal": journal,
-            "courriers": courriers.tous(), "suspectes": sus}
+            "courriers": courriers.tous(), "suspectes": sus,
+            "echecs": echecs(journal, ags), "version_qg": version_qg()}
     SORTIE.write_text(json.dumps(etat, ensure_ascii=False, indent=1), encoding="utf8")
     for e in e1 + e2 + e3:
         print("ATTENTION :", e, file=sys.stderr)
@@ -255,6 +307,13 @@ def boite():
             continue
         x.update({"de": "lucas", "a_traiter": True})
         x.setdefault("date", maintenant())
+        if x.get("type") == "relance":  # bouton « Relancer » du QG : on vérifie la tâche et le plafond de 2 relances
+            f.unlink()
+            ok, msg = relancer(str(x.get("id", "")), str(x.get("texte", "")))
+            if not ok:
+                ecrire({"date": maintenant(), "type": "message", "de": "max", "a": "lucas", "texte": msg})
+            print("Relance :", msg)
+            continue
         if x.get("type") == "courrier":  # clic de Lucas sur un e-mail (QG en ligne) : on applique la décision au fichier
             try:
                 courriers.decider(str(x.get("id", "")), x.get("decision", ""), x.get("mot", ""))
@@ -316,6 +375,9 @@ def main():
     r = sp.add_parser("rappels", help="rappels non faits (code 0 s'il y en a, 3 sinon)")
     r.add_argument("--dus", action="store_true", help="seulement ceux arrivés à échéance")
     r.add_argument("--genre", choices=("lucas", "auto"))
+    sp.add_parser("echecs", help="tâches bloquées ou ratées")
+    rl = sp.add_parser("relancer", help="relancer une tâche en échec (2 fois au maximum)")
+    rl.add_argument("id")
     c = sp.add_parser("cocher")
     c.add_argument("id")
     c.add_argument("--par", required=True)
@@ -343,6 +405,20 @@ def main():
                 "texte": f"Un e-mail attend ta validation (onglet E-mails) : {c['objet']}"})
         print(f"E-mail déposé : {c['id']} (à valider par Lucas)")
         sys.exit(0 if construire() else 1)
+    if x.cmd == "echecs":
+        journal = lire_journal()[0]
+        E = echecs(journal, _ags(journal))
+        for e in E:
+            print(f"- {e['agent']} ({e['pole']}) · {e['id']} · {e['etat']} · {e['relances']} relance(s) · {e['date']} : {e['texte']}")
+        if not E:
+            print("Aucun échec.")
+        sys.exit(0 if E else 3)
+    if x.cmd == "relancer":
+        ok, msg = relancer(x.id)
+        print(msg)
+        if ok:
+            construire()
+        sys.exit(0 if ok else 1)
     if x.cmd == "boite":
         return boite()
     if x.cmd == "traite":

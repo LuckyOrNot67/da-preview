@@ -20,6 +20,7 @@ Chaque agent a été « embauché » pour un domaine et ne fait que ça. On ne d
 (ex. : Inès écrit des e-mails, elle ne code pas ; Zoé fait l'application, pas le QG).
 - Le code et les outils internes (QG, scripts, automatisations, envoi des e-mails) : pôle Technique (Axel → Léo → Sam, Malo).
 - Le site et l'application : pôle Identité (Tom, Zoé). La marque, les visuels, les textes : pôle Identité.
+- **Identité = la marque d'adsmove seulement** (logo, charte, typo, site, application, posts, visuels) ; **tout ce qui fait tourner l'équipe = Technique** : QG, cerveau, fiches et réglages des agents, règles de fonctionnement et d'écriture des agents (précision de Lucas, 2026-12-04).
 - Un agent a besoin d'un élément d'un autre domaine (logo, typo, texte…) :
   1. il le cherche dans le cerveau, où le pôle responsable l'a rangé ;
   2. s'il n'y est pas, il le demande au **manager** du pôle concerné (pas directement à un agent) ;
@@ -36,6 +37,7 @@ Chaque agent a été « embauché » pour un domaine et ne fait que ça. On ne d
 - **Acquis une fois pour toutes** : ce que Lucas dit (décision, correction, explication) est rangé dans le cerveau et transmis à chaque agent concerné (sa fiche). Il ne doit jamais le répéter.
 - Détail : [[decisions]] et [[qg]]. Remplace la règle des 10 minutes du 2026-12-03.
 - **On ferme toujours sa tâche** (fait, bloqué ou annulé) en fin de travail. Une tâche « en cours » sans nouvelle de son agent depuis 20 min apparaît **suspecte** (`suspect` dans `etat.json`, listée par `qg.py boite` et `qg.py rappels --dus`) : Max prévient le duo du pôle, l'employé ou le bras droit règle (ferme la tâche, ou renvoie une ligne « en cours » pour repousser l'alerte).
+- **Relance d'une tâche en échec** (Lucas, 2026-12-04) : une tâche dont le dernier état est `bloqué` ou `raté` apparaît dans `echecs` (`etat.json`, `python3 outils/qg.py echecs`) ; le bouton « Relancer » du QG (ou `python3 outils/qg.py relancer <id>`) pose une ligne `relance` (2 relances maximum par tâche). Max lance alors le duo du pôle de l'agent : il cherche la cause. Faute de Lucas : on lui dit exactement quoi faire. Faute de l'agent : remarque, réexplication, formation notée dans `cerveau/agents/<nom>.md` (« Erreurs à ne plus refaire »), puis la tâche est relancée.
 
 ## Max dispatche, il ne traite jamais (règle de Lucas, 2026-12-03)
 - Max est le cerveau : il reçoit et répartit les demandes et les questions entre les équipes. Il ne traite **jamais** lui-même

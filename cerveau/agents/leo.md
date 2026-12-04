@@ -54,6 +54,7 @@ Modèle habituel : Sonnet (fiche `.claude/agents/leo.md`). Rend compte à : Axel
 - 2026-12-04 : Bash et Edit sur `.claude/agents/` refusés aussi pour Léo : ne pas contourner (pas de Write à la place), le dire à Max.
 
 - 2026-12-04 : relecture profil + barre (Sam) faite à la lecture seule (Bash refusé, `node --check` non lancé). Piège vérifié : la barre cachée utilise `visibility:hidden` (pas `display:none`), donc `offsetWidth` reste valable et `majBarre()` ne clignote pas. Ajouté `resume` (en-tête de la fiche) dans `agents[i].resume` de `qg.py`.
+- 2026-12-04 : message à Lucas avec jargon et durées « 15 à 30 min / 1 h » inventées (équipe Technique). À ne plus faire : « je te dis dès que c'est prêt », pas de nom de fichier. Voir [[ecrire-a-lucas]].
 
 ## Mes 3 dernières tâches
 - 2026-12-04 : relecture statique clic bulle → conversation (Sam) : logique de `retourA` / `profil-fermer` cohérente sur toutes les branches lues ; rien exécuté (Bash refusé, même `node --check`) ; aucun message à Lucas envoyé car non testé. Test navigateur à faire par quelqu'un qui a Bash.

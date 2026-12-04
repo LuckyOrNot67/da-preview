@@ -54,12 +54,15 @@ Modèle habituel : Sonnet (fiche `.claude/agents/malo.md`). Rend compte à : Axe
 - 2026-12-04 : `.claude/settings.json` (droits Bash de test) : Write refusé, je n'ai pas contourné par Bash. Le dépôt a déjà `outils/tester_qg.py` (Playwright) : l'autoriser plutôt qu'un dossier `outils/tests/`.
 
 ## Mes erreurs
+- 2026-12-04 : tester un script qui écrit dans le journal toujours dans une COPIE du dépôt (`cp -r` dans le scratchpad) ; j'ai lancé `qg.py boite` dans le vrai dépôt par réflexe de lecture (il reconstruit etat.json).
 - Garder en tête une décision récente de Lucas : il lui a fait créer l'alias global@ alors que Lucas venait de décider que sa boîte à son nom serait la principale (2026-12-03).
 - Relire `cerveau/decisions.md` avant de proposer une étape à Lucas : ne pas lui faire faire une chose qu'il vient d'écarter (alias global@, 2026-12-03).
 - 2026-12-04 (constat Léo) : règle « Qui parle à Lucas » (consigne-max, `qg.py --direct`) livrée sans `py_compile` ni essai (Bash refusé) ; Edit refusé sur `.claude/agents/`. Code relu par Léo : logique correcte. Les fiches `.claude/agents/` restent à compléter.
 - 2026-12-04 : sur `.claude/agents/`, le Edit a été refusé en cours de tâche : vérifier les droits avant de compter sur une édition, et tester le script (`py_compile`) avant de dire fini.
+- 2026-12-04 : risque identique à Sam (durées estimées, jargon d'outils). À ne plus faire : pas de durée, pas de nom de fichier ni de commande interne dans un message à Lucas. Voir [[ecrire-a-lucas]].
 
 ## Mes 3 dernières tâches
+- 2026-12-04 : `qg.py` : `version_qg`, état `raté`, `echecs`, `relancer` (2 max, aussi via la boîte), tri de 3 questions techniques ; testé dans une copie du dépôt.
 - 2026-12-04 : droits de test `.claude/settings.json` : contenu prêt, écriture refusée (bloqué, tâche t-malo-droits-tests).
 - 2026-12-04 : règle « Max cohérent avec l'endroit où il est » (consigne-max, organisation, fiche Max, CLAUDE.md) ; vérif construire : OK sans code.
 - 2026-12-04 : chantier mémoire, étape 2 : migration des 17 fiches au gabarit, règles de lecture (organisation, CLAUDE.md, consigne-max ; `.claude/agents/` refusé, 16 lignes à ajouter) ; `qg.py construire` OK (17 agents).

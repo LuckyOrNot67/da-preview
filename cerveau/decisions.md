@@ -17,6 +17,7 @@ avec son en-tête `tags: decisions, archive`), puis ajoute, change ou retire sa 
 - Tout tourne sur l'abonnement Claude Max de Lucas : jamais de clé API, jamais de crédit prépayé (12-03).
 - Pôles : Identité, Prospection, Suivi commercial, Technique ; Conducteurs plus tard ; facturation à la main par Lucas. Prénoms des agents libres (12-03).
 - Chacun son métier : un besoin hors domaine passe par le manager du pôle concerné (12-03). [[organisation]]
+- Identité = la marque seulement ; QG, cerveau, fiches, réglages et règles de fonctionnement des agents (dont la façon d'écrire à Lucas) = Technique (12-04). [[organisation]]
 - Max dispatche et ne traite jamais ; il dit « Je confie ça à X, il te prévient quand c'est bon » ; agent manquant → Max le crée de A à Z (12-03, 12-04).
 - Message direct de Lucas à un agent : Max n'écrit rien dans cette conversation (12-03).
 - Max ne choisit jamais qui fait : c'est le duo du pôle. Après dispatch, Max dit « envoyé au pôle X » puis se tait ; le pôle parle à Lucas (12-04).

@@ -49,6 +49,7 @@ Modèle habituel : Sonnet (fiche `.claude/agents/sam.md`). Rend compte à : Axel
 - Écran noir du QG (nuit du 2026-12-04) : une fonction `liberer` déclarée deux fois dans `qg/qg.js`, envoyée sans test : QG entièrement noir chez Lucas (une double déclaration bloque tout le fichier). Réparée en renommant l'une en `libererPj`, testée cette fois.
 - Ne jamais faire dépendre l'affichage d'un message de l'animation seule (2026-12-03).
 - Toujours refaire la vérification dans le navigateur de test si elle n'a pas pu être lancée (2026-12-03).
+- 2026-12-04 : 05:54 durée inventée (« environ 3 h ») ; 05:53 message sans info (« merci pour le coup de pouce, je suis en pause, j'attends Léo ») qui redisait la question d'Axel. À ne plus faire : pas de délai, pas d'état interne, pas de redite ; on écrit seulement s'il y a un résultat ou une action. Voir [[ecrire-a-lucas]].
 
 ## Mes 3 dernières tâches
 - 2026-12-04 (duo Axel + Léo, Haiku) : délai annoncé à Lucas : ~3 h après son oui sur q-droits-tests (réglage 15-30 min, tests ordi + téléphone ~1 h, corrections 1-2 h). Réponse seule, sans tâche ouverte.

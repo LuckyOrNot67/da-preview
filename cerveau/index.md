@@ -12,13 +12,14 @@ Nouvelle note : un sujet, courte, avec des liens [[...]], et **toujours** un en-
 
 ## Thèmes
 
-[[index#agents|agents]] (23) · [[index#application|application]] (2) · [[index#archive|archive]] (1) · [[index#bras-droit|bras-droit]] (4) · [[index#cerveau|cerveau]] (1) · [[index#commercial|commercial]] (6) · [[index#communication|communication]] (4) · [[index#conducteurs|conducteurs]] (3) · [[index#crm|crm]] (3) · [[index#decisions|decisions]] (2) · [[index#design|design]] (3) · [[index#direction|direction]] (1) · [[index#email|email]] (4) · [[index#entreprise|entreprise]] (2) · [[index#fichiers|fichiers]] (1) · [[index#identite|identite]] (11) · [[index#journal|journal]] (4) · [[index#lucas|lucas]] (4) · [[index#manager|manager]] (4) · [[index#marque|marque]] (5) · [[index#memoire|memoire]] (1) · [[index#offre|offre]] (7) · [[index#organisation|organisation]] (6) · [[index#outils|outils]] (2) · [[index#prix|prix]] (2) · [[index#prospection|prospection]] (7) · [[index#qg|qg]] (5) · [[index#rappels|rappels]] (1) · [[index#regles|regles]] (4) · [[index#reseaux|reseaux]] (1) · [[index#rgpd|rgpd]] (2) · [[index#site|site]] (4) · [[index#technique|technique]] (8) · [[index#web|web]] (7)
+[[index#agents|agents]] (24) · [[index#application|application]] (2) · [[index#archive|archive]] (1) · [[index#bras-droit|bras-droit]] (4) · [[index#cerveau|cerveau]] (1) · [[index#commercial|commercial]] (6) · [[index#communication|communication]] (4) · [[index#conducteurs|conducteurs]] (3) · [[index#crm|crm]] (3) · [[index#decisions|decisions]] (2) · [[index#design|design]] (3) · [[index#direction|direction]] (1) · [[index#email|email]] (4) · [[index#entreprise|entreprise]] (2) · [[index#erreurs|erreurs]] (1) · [[index#fichiers|fichiers]] (1) · [[index#identite|identite]] (11) · [[index#journal|journal]] (4) · [[index#lucas|lucas]] (4) · [[index#manager|manager]] (4) · [[index#marque|marque]] (5) · [[index#memoire|memoire]] (1) · [[index#offre|offre]] (7) · [[index#organisation|organisation]] (7) · [[index#outils|outils]] (2) · [[index#prix|prix]] (2) · [[index#prospection|prospection]] (7) · [[index#qg|qg]] (5) · [[index#rappels|rappels]] (1) · [[index#regles|regles]] (5) · [[index#reseaux|reseaux]] (1) · [[index#rgpd|rgpd]] (2) · [[index#site|site]] (4) · [[index#technique|technique]] (8) · [[index#web|web]] (7)
 
 ## agents
 
 Thèmes voisins : [[index#identite|identite]] · [[index#prospection|prospection]] · [[index#technique|technique]] · [[index#bras-droit|bras-droit]] · [[index#journal|journal]] · [[index#manager|manager]]
 
 - [[axel]] : Fiche d'Axel (Responsable technique · manager) : ce qu'il fait, ce qu'il a appris, ses erreurs.
+- [[erreurs]] : Les erreurs déjà faites par l'équipe, pour ne pas les refaire (à lire avant de dispatcher ou d'agir).
 - [[eva]] : Fiche d'Eva (Bras droit · Suivi commercial) : ce qu'elle fait, ce qu'elle a appris, ses erreurs.
 - [[fiche-agent]] : Gabarit de la fiche de chaque agent (cerveau/agents/<nom>.md) : sections fixes lues par le QG pour le profil.
 - [[hugo]] : Fiche de Hugo (Responsable prospection · manager) : ce qu'il fait, ce qu'il a appris, ses erreurs.
@@ -143,6 +144,12 @@ Thèmes voisins : [[index#offre|offre]] · [[index#conducteurs|conducteurs]]
 - [[adsmove]] : Qui est adsmove, en quelques lignes (à lire en premier).
 - [[modele]] : Le modèle adsmove : annonceurs et porteurs (à lire en premier).
 
+## erreurs
+
+Thèmes voisins : [[index#agents|agents]] · [[index#organisation|organisation]] · [[index#regles|regles]]
+
+- [[erreurs]] : Les erreurs déjà faites par l'équipe, pour ne pas les refaire (à lire avant de dispatcher ou d'agir).
+
 ## fichiers
 
 Thèmes voisins : [[index#design|design]] · [[index#identite|identite]] · [[index#marque|marque]]
@@ -222,8 +229,9 @@ Thèmes voisins : [[index#conducteurs|conducteurs]] · [[index#commercial|commer
 
 ## organisation
 
-Thèmes voisins : [[index#agents|agents]] · [[index#lucas|lucas]] · [[index#regles|regles]] · [[index#cerveau|cerveau]] · [[index#direction|direction]] · [[index#memoire|memoire]]
+Thèmes voisins : [[index#agents|agents]] · [[index#regles|regles]] · [[index#lucas|lucas]] · [[index#cerveau|cerveau]] · [[index#direction|direction]] · [[index#erreurs|erreurs]]
 
+- [[erreurs]] : Les erreurs déjà faites par l'équipe, pour ne pas les refaire (à lire avant de dispatcher ou d'agir).
 - [[fiche-agent]] : Gabarit de la fiche de chaque agent (cerveau/agents/<nom>.md) : sections fixes lues par le QG pour le profil.
 - [[lucas]] : Comment Lucas voit l'équipe et travaille (ses raisons, ses goûts).
 - [[max]] : Fiche de Max (Direction · CEO des agents) : ce qu'il fait, ce qu'il a appris, ses erreurs.
@@ -275,9 +283,10 @@ Thèmes voisins : [[index#lucas|lucas]] · [[index#organisation|organisation]]
 
 ## regles
 
-Thèmes voisins : [[index#communication|communication]] · [[index#organisation|organisation]] · [[index#agents|agents]] · [[index#cerveau|cerveau]] · [[index#lucas|lucas]] · [[index#marque|marque]]
+Thèmes voisins : [[index#organisation|organisation]] · [[index#agents|agents]] · [[index#communication|communication]] · [[index#cerveau|cerveau]] · [[index#erreurs|erreurs]] · [[index#lucas|lucas]]
 
 - [[ecrire-a-lucas]] : Comment écrire un message ou une question à Lucas.
+- [[erreurs]] : Les erreurs déjà faites par l'équipe, pour ne pas les refaire (à lire avant de dispatcher ou d'agir).
 - [[organisation]] : Pôles, duo manager + bras droit, modèles, bien utiliser le cerveau.
 - [[regles]] : Règles non négociables (envoi, RGPD, secrets, ne rien inventer…).
 - [[ton-et-interdits]] : Ton à employer, mots interdits.

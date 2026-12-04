@@ -45,4 +45,11 @@ Règle de Lucas (2026-12-04, remplace celle du 2026-12-03), à appliquer dans la
 - Croix de la conversation : ferme tout. Croix du profil : ramène à la conversation si on en venait (`retourA`), sinon ferme tout.
 - Code : `ficheAgent(a, sansVol, mode, retour)` dans `qg/qg.js` ; modes « conv » et « profil ».
 
+## Échecs, relance et version (décision de Lucas, 2026-12-04)
+
+- Tâche `bloqué` ou `raté` (dernier état) → listée dans `echecs` de `etat.json` (id, agent, pôle, texte, date, `relances`) et par `python3 outils/qg.py echecs`.
+- Relance : bouton du QG → POST `/api/boite` avec `{"type": "relance", "id": "<id de la tâche>"}` (ou `python3 outils/qg.py relancer <id>`). `qg.py boite` le verse au journal (ligne `relance`, `relances` = compteur) ; au-delà de 2 relances par tâche, message clair à Lucas, rien n'est relancé.
+- Protocole de Max : duo du pôle de l'agent → cause → Lucas (action précise) ou agent (remarque, formation dans sa fiche) → tâche relancée. Voir [[organisation]].
+- `version_qg` dans `etat.json` : empreinte (sha1 tronqué, 10 car.) de `qg/*.js`, `*.css`, `*.html` seulement. Le QG compare avec celle de son chargement pour afficher « nouvelle version ». `local.py` renvoie `etat.json` tel quel (`{"local": True, **etat, …}`) : la clé arrive au navigateur sans changement.
+
 Voir : [[organisation]]
