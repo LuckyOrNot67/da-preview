@@ -5,3 +5,10 @@ src/i18n/__pycache__/
 # mode local (Mac de Lucas)
 entreprise/.sauvegarde
 entreprise/.conflits.log
+
+# copie du QG servie en local (mode Mac)
+entreprise/.qg-servi/
+entreprise/.qg-avant/
+entreprise/.qg-tmp/
+entreprise/.journal.verrou
+entreprise/.*.tmp

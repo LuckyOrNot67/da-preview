@@ -121,5 +121,5 @@ demander avant toute action irréversible ou tout achat ; jamais « partenaire A
   et lui donne le lien affiché. L'aperçu se ferme seul après 3 h sans utilisation ; le QG, lui, reste ouvert. Tout s'arrête quand Lucas ferme VS Code.
 - Secours en ligne : `.github/workflows/max.yml` lance Max (Claude Code, abonnement Max via le secret CLAUDE_CODE_OAUTH_TOKEN, installé par Lucas) dès qu'un fichier arrive dans `entreprise/boite/`. Dans ce mode, réponds toujours dans le QG, jamais ailleurs.
 - Vérification locale (dans le cloud) : `python3 -m http.server 4400` à la racine, puis Playwright (Chromium déjà installé ;
-  pour le QG en 3D : `--use-gl=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`).
+  pour le QG en 3D : `--use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`).
 - Parties communes du site : `python3 outils/construire.py`. Infos entreprise : `outils/entreprise.json`. Points ouverts : `A_COMPLETER.md`.

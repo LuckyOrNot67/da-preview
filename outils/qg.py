@@ -28,7 +28,7 @@ question (etat : ouverte | répondue | annulée), rapport, coche (posé par `coc
 Pour une tâche, une demande ou une question, la dernière ligne avec le même id donne l'état actuel.
 Le QG écrit chaque action de Lucas dans entreprise/boite/ (un fichier par action) ; `boite` les verse dans le journal.
 """
-import argparse, datetime, hashlib, json, os, re, sys
+import argparse, contextlib, datetime, hashlib, json, os, re, sys
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -230,10 +230,11 @@ def notes():
     return sortie
 
 
-def version_qg():
-    """Empreinte courte du contenu de qg/*.js, *.css, *.html (seulement le QG : le QG compare avec celle qu'il avait au chargement)."""
-    h = hashlib.sha1()
-    for f in sorted([*(RACINE / "qg").glob("*.js"), *(RACINE / "qg").glob("*.css"), *(RACINE / "qg").glob("*.html")]):
+def version_qg(dossier=None):
+    """Empreinte courte du contenu de qg/*.js, *.css, *.html (seulement le QG : le QG compare avec celle qu'il avait au chargement).
+    `dossier` : une copie du QG (celle que le mode local sert à Lucas) au lieu du vrai dossier."""
+    h, d = hashlib.sha1(), Path(dossier or RACINE / "qg")
+    for f in sorted([*d.glob("*.js"), *d.glob("*.css"), *d.glob("*.html")]):
         h.update(f.name.encode() + b"\0" + f.read_bytes() + b"\0")
     return h.hexdigest()[:10]
 
@@ -511,7 +512,7 @@ def construire():
     e4 += [f"à ranger : parole de Lucas du {n['date']} (pour {n['a']}) sans ligne « range » depuis {n['depuis_min']} min" for n in etat["nonRanges"]]
     e4 += [f"à ranger : échec {r['id']} ({r['agent']}) sans trace dans son cerveau depuis {r['depuis_min']} min" for r in etat["erreursSansTrace"]]
     e4 += [f"rangé sans trace : {r['note']} ({r['raison']}) pour le message du {r['reponse_a']}" for r in etat["rangesSansTrace"]]
-    SORTIE.write_text(json.dumps(etat, ensure_ascii=False, indent=1), encoding="utf8")
+    ecrire_d_un_coup(SORTIE, json.dumps(etat, ensure_ascii=False, indent=1))
     for e in e1 + e2 + e3 + e4:
         print("ATTENTION :", e, file=sys.stderr)
     cons = {n: len(c.get("conseils", [])) for n, c in etat["cerveaux"].items() if c.get("conseils")}
@@ -522,23 +523,51 @@ def construire():
     return not (e1 or e2)
 
 
-def ecrire(ligne):
+def ecrire_d_un_coup(chemin, texte):
+    """Écrit à côté puis remplace : celui qui lit au même moment voit l'ancien fichier entier ou le nouveau entier, jamais une moitié."""
+    tmp = chemin.with_name(f".{chemin.name}.{os.getpid()}.tmp")
+    tmp.write_text(texte, encoding="utf8")
+    os.replace(tmp, chemin)
+
+
+@contextlib.contextmanager
+def verrou_journal():
+    """Un seul écrivain à la fois sur le journal (plusieurs Max et agents écrivent en même temps en mode local)."""
     JOURNAL.parent.mkdir(exist_ok=True)
-    with JOURNAL.open("a", encoding="utf8") as f:
-        f.write(json.dumps(ligne, ensure_ascii=False) + "\n")
+    with open(JOURNAL.parent / ".journal.verrou", "w") as v:
+        try:
+            import fcntl
+            fcntl.flock(v, fcntl.LOCK_EX)
+        except ImportError:  # pas de verrou sur ce système : comme avant
+            pass
+        yield
 
 
-def boite():
-    """Verse dans le journal ce que Lucas a fait dans le QG, puis liste tout ce qui attend une réponse de Max."""
+def _recrire(journal):
+    ecrire_d_un_coup(JOURNAL, "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in journal))
+
+
+def ecrire(ligne):
+    with verrou_journal():
+        with JOURNAL.open("a", encoding="utf8") as f:
+            f.write(json.dumps(ligne, ensure_ascii=False) + "\n")
+
+
+def verser():
+    """Verse TOUT DE SUITE dans le journal ce que Lucas a fait dans le QG (fichiers de entreprise/boite/) : le message ne peut plus
+    disparaître, même si Max est occupé. Chaque ligne garde « a_traiter » jusqu'à ce qu'un Max s'en soit occupé."""
     BOITE.mkdir(exist_ok=True)
+    n = 0
     for f in sorted(BOITE.glob("*.json")):
         try:
             x = json.loads(f.read_text(encoding="utf8"))
         except json.JSONDecodeError:
             print("ATTENTION : boîte illisible", f.name, file=sys.stderr)
             continue
+        x.pop("en_attente", None)  # marque d'affichage du QG, jamais dans le journal
         x.update({"de": "lucas", "a_traiter": True})
         x.setdefault("date", maintenant())
+        n += 1
         if x.get("type") == "relance":  # bouton « Relancer » du QG : on vérifie la tâche et le plafond de 2 relances
             f.unlink()
             ok, msg = relancer(str(x.get("id", "")), str(x.get("texte", "")))
@@ -559,8 +588,48 @@ def boite():
             x.setdefault("texte", f"E-mail {x.get('id')} : {x.get('decision')}")
         ecrire(x)
         f.unlink()
-    journal, _ = lire_journal()
-    a_faire = [x for x in journal if x.get("a_traiter")]
+    return n
+
+
+def prendre(prise):
+    """Mode local : réserve pour UN Max (identifiant `prise`) tout ce qui attend et qu'aucun autre Max n'a pris. Rend les lignes réservées."""
+    with verrou_journal():
+        journal, _ = lire_journal()
+        pris = [x for x in journal if x.get("a_traiter") and not x.get("pris")]
+        for x in pris:
+            x["pris"] = prise
+        if pris:
+            _recrire(journal)
+    return pris
+
+
+def liberer(prise=None):
+    """Rend ce qu'un Max avait réservé sans le finir (ce Max-là, ou tous au démarrage du mode local)."""
+    with verrou_journal():
+        journal, _ = lire_journal()
+        n = 0
+        for x in journal:
+            if x.get("pris") and x.get("a_traiter") and (prise is None or x["pris"] == prise):
+                del x["pris"]
+                n += 1
+        if n:
+            _recrire(journal)
+    return n
+
+
+def boite():
+    """Verse dans le journal ce que Lucas a fait dans le QG, puis liste ce qui attend une réponse de CE Max (et le marque « vu »).
+    Mode local : la variable QG_PRISE dit quelles lignes sont pour ce Max (plusieurs Max peuvent tourner en même temps)."""
+    verser()
+    prise = os.environ.get("QG_PRISE")
+    with verrou_journal():
+        journal, _ = lire_journal()
+        a_faire = [x for x in journal if x.get("a_traiter") and (not prise or x.get("pris") == prise)]
+        nouveaux = [x for x in a_faire if not x.get("vu")]
+        for x in nouveaux:
+            x["vu"] = maintenant()  # le QG affiche « Vu » sous le message de Lucas
+        if nouveaux:
+            _recrire(journal)
     if not a_faire:
         print("Rien de nouveau de Lucas.")
     for x in a_faire:
@@ -570,12 +639,23 @@ def boite():
     construire()
 
 
-def traite():
-    journal, _ = lire_journal()
-    for x in journal:
-        x.pop("a_traiter", None)
-    JOURNAL.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in journal), encoding="utf8")
-    construire()
+def traite(prise=None, reconstruire=True):
+    """Ce que ce Max a lu (« vu ») est traité. Ce qui est arrivé depuis sa lecture reste en attente pour le Max suivant : rien ne se perd."""
+    prise = prise or os.environ.get("QG_PRISE")
+    with verrou_journal():
+        journal, _ = lire_journal()
+        n = 0
+        for x in journal:
+            if x.get("a_traiter") and (x.get("pris") == prise if prise else x.get("vu")):
+                x.pop("a_traiter", None)
+                x.pop("pris", None)
+                x.setdefault("vu", maintenant())
+                n += 1
+        if n:
+            _recrire(journal)
+    if reconstruire:
+        construire()
+    return n
 
 
 def maintenant():

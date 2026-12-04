@@ -296,7 +296,16 @@ addEventListener("resize", majBarre);
 // ---------- Discussion ----------
 // Ce que Lucas écrit ici part dans le dépôt (entreprise/boite/). Les agents ne tournent que dans une session Claude :
 // Max lit la boîte au début de chaque session, répond et fait suivre. La réponse revient ici.
-const enAttente = `<time class="attente">Envoyé ✓</time>`;
+const COCHE = `<svg viewBox="0 0 16 12" width="14" height="11" aria-hidden="true"><path d="M1.5 6.5 5 10l6.5-8"/></svg>`, COCHES = `<svg viewBox="0 0 22 12" width="19" height="11" aria-hidden="true"><path d="M1.5 6.5 5 10l6.5-8"/><path d="M9.5 9 10.5 10 17 2"/></svg>`;
+/** où en est un message de Lucas : « Envoyé » (pas encore lu), « Transmis » (Max l'a lu et le porte à l'agent), « Vu » (lu par celui à qui il écrit) */
+function accuse(x) {
+  if (x.en_attente || (x.a_traiter && !x.vu)) return ["env", "Envoyé", COCHE];
+  const dest = x.a && x.a !== "max" && agentDe(x.a);
+  if (!dest || !x.a_traiter) return ["vu", "Vu", COCHES];
+  const t = new Date(x.vu || x.date);
+  return ETAT.journal.some((y) => y.de === x.a && new Date(y.date) >= t) ? ["vu", "Vu", COCHES] : ["tr", "Transmis", COCHES];
+}
+const accuseHtml = (x) => { const [c, mot, svg] = accuse(x); return `<time class="accuse ${c}">${heure(x.date)} · ${mot}${svg}</time>`; };
 function formReponse(q) { return `<form class="repondre" data-q="${esc(q.id)}" data-a="${esc(q.de)}" autocomplete="off"><textarea name="r" rows="1" placeholder="Ta réponse…" aria-label="Ta réponse"></textarea>${q.type === "demande" ? `<label class="plus" title="Envoyer un fichier"><input type="file" name="f" hidden>+</label>` : ""}<button type="submit" aria-label="Envoyer">↑</button></form>`; }
 function carteQuestion(q, avecQui) {
   const a = agentDe(q.de), fini = repondu(q) || q.etat !== "ouverte";
@@ -311,7 +320,7 @@ function citeHtml(x) {
 }
 function bulleHtml(x) {
   if (x.type === "question" || x.type === "demande") { const q = dernier(x.type).find((y) => y.id === x.id && y.de === x.de) ?? x; return x === ETAT.journal.find((y) => y.type === x.type && y.id === x.id && y.de === x.de) ? carteQuestion(q) : ""; }
-  if (x.de === "lucas") return `<div class="msg moi">${x.type === "reponse" ? `<small class="de">Réponse</small>` : ""}${citeHtml(x)}${x.texte && x.type !== "fichier" ? `<p>${esc(x.texte)}</p>` : ""}${x.type === "fichier" ? `${x.texte && x.texte !== x.nom ? `<p>${esc(x.texte)}</p>` : ""}${lien(x.fichier)}` : ""}${x.en_attente ? enAttente : `<time>${heure(x.date)}</time>`}</div>`;
+  if (x.de === "lucas") return `<div class="msg moi">${x.type === "reponse" ? `<small class="de">Réponse</small>` : ""}${citeHtml(x)}${x.texte && x.type !== "fichier" ? `<p>${esc(x.texte)}</p>` : ""}${x.type === "fichier" ? `${x.texte && x.texte !== x.nom ? `<p>${esc(x.texte)}</p>` : ""}${lien(x.fichier)}` : ""}${accuseHtml(x)}</div>`;
   if (x.type === "message" || x.type === "rapport") return `<div class="msg agent${x.type === "message" ? " glissable" : ""}" ${x.type === "message" ? `data-d="${esc(x.date)}"` : ""}>${x.type === "rapport" ? `<small class="de">Rapport de ${esc(nomDe(x.de))}</small>` : ""}${citeHtml(x)}<div class="txt">${fmt(x.texte)}</div>${lien(x.fichier)}<time>${heure(x.date)}</time></div>`;
   const e = etatNorm(x.etat);
   return `<div class="msg sys">${e === "en cours" ? "Commence" : e === "fait" ? "Terminé" : e === "bloqué" ? "Bloqué" : esc(e)} : ${esc(x.texte)} ${lien(x.fichier)} · ${heure(x.date)}</div>`;
@@ -337,7 +346,7 @@ function rafraichirVue0() {
   if (ouvert?.obj && vueA === "conv" && !P.hidden && $("#fil")) { const f = $("#fil"), bas = f.scrollHeight - f.scrollTop - f.clientHeight < 40; f.innerHTML = filHtml(ouvert); if (bas) f.scrollTop = f.scrollHeight; }
   else if (vue === "plan") panneauPlan(); else if (vue === "taches") panneauTaches(); else if (vue === "messages") panneauMessages(); else if (vue === "emails") panneauEmails();
 }
-async function ecrireA(a, texte, extra = {}) { await boiter({ type: "message", a: a.id, texte, ...extra }); rafraichirVue(); infoBulle(`${a.id === "max" ? "Max le lira" : `Max transmettra à ${a.nom}`} dans quelques minutes.`); }
+async function ecrireA(a, texte, extra = {}) { await boiter({ type: "message", a: a.id, texte, ...extra }); rafraichirVue(); infoBulle(a.id === "max" ? "Max le lit tout de suite." : `Max le porte à ${a.nom}. Tu verras « Vu » sous ton message.`); }
 // Pièces jointes en attente : un fichier choisi s'ajoute à la zone d'écriture (aperçu + croix) et ne part qu'avec le texte, au clic sur envoyer
 const PJ = new Map(), URLS = new WeakMap(); // clé de la zone → [File]
 const cleForm = (f) => f.id === "ecrire" ? "ecrire:" + ouvert?.id : f.id || `q:${f.dataset.a}/${f.dataset.q}`;
@@ -614,18 +623,22 @@ function majSynchro(s) {
   $("#sy-local").innerHTML = `<i class="ok"></i>Local à jour · ${hhmm(s.maj_locale)}`;
   const gh = $("#sy-github"); gh.classList.toggle("tourne", !!g.en_cours); gh.classList.toggle("ko", !!g.erreur && !g.en_cours);
   gh.innerHTML = g.en_cours ? `<i class="roue"></i>GitHub · sauvegarde…` : `<i class="${g.erreur ? "ko" : "ok"}"></i>GitHub · ${g.erreur ? "à refaire" : hhmm(g.derniere)}`;
+  const mb = $("#maj-bt"); if (mb && s.qg) mb.hidden = !s.qg.prete;
   gh.title = g.erreur ? `Dernière sauvegarde impossible : ${g.erreur}. Clique pour réessayer.` : "Sauvegardé automatiquement au plus une fois par heure quand tu travailles. Clique pour sauvegarder maintenant.";
 }
 document.addEventListener("click", (e) => { if (e.target.closest("#sy-github")) fetch("/api/sauver", { method: "POST" }).then(() => infoBulle("Sauvegarde GitHub lancée.")); });
 // icône « nouvelle version » : jamais de rechargement automatique, c'est Lucas qui clique
 const VERSION0 = ETAT.version_qg ?? null, relancees = new Set(), rangees = new Set();
-function versionNouvelle(v) { const b = $("#maj-bt"); if (b && VERSION0 && v && v !== VERSION0) b.hidden = false; }
-$("#maj-bt")?.addEventListener("click", () => location.reload());
+function versionNouvelle(v) { const b = $("#maj-bt"); if (b && !LOCAL && VERSION0 && v && v !== VERSION0) b.hidden = false; }
+$("#maj-bt")?.addEventListener("click", async (e) => {
+  if (LOCAL) { e.currentTarget.disabled = true; const r = await fetch("/api/appliquer", { method: "POST" }).catch(() => null); if (!r?.ok) { e.currentTarget.disabled = false; return infoBulle("Mise à jour impossible : le serveur local ne répond pas.", false); } try { sessionStorage.setItem("qg-applique", Date.now()); } catch {} }
+  location.reload();
+});
 async function rafraichir() {
   try {
     if (LOCAL) { const s = await (await fetch("/api/etat", { cache: "no-store" })).json(); majSynchro(s); const o = !!s.occupe, p = Array.isArray(s.pour) ? s.pour : []; if (o !== maxOccupe || p.join() !== maxPour.join()) { maxOccupe = o; maxPour = p; signature = ""; } }
     const e = await charger(); ETAT.echecs = e.echecs ?? []; versionNouvelle(e.version_qg);
-    const sig = `${(e.echecs ?? []).map((f) => f.id + f.relances).join(",")}|${e.journal.length}|${e.journal.at(-1)?.date}|${e.notes.length}|${maxOccupe}|${(e.courriers ?? []).map((c) => c.id + c.etat + (c.erreur ?? "")).join(",")}|${e.aRanger ?? 0}|${(Array.isArray(e.aRangerListe) ? e.aRangerListe : []).map((x) => x.id + x.oubliee).join(",")}|${Object.values(e.cerveaux ?? {}).map((c) => c.empreinte).join("")}|${e.savoir?.total ?? ""}`;
+    const sig = `${(e.echecs ?? []).map((f) => f.id + f.relances).join(",")}|${e.journal.length}|${e.journal.at(-1)?.date}|${e.journal.filter((x) => x.a_traiter).length}/${e.journal.filter((x) => x.vu).length}|${e.notes.length}|${maxOccupe}|${(e.courriers ?? []).map((c) => c.id + c.etat + (c.erreur ?? "")).join(",")}|${e.aRanger ?? 0}|${(Array.isArray(e.aRangerListe) ? e.aRangerListe : []).map((x) => x.id + x.oubliee).join(",")}|${Object.values(e.cerveaux ?? {}).map((c) => c.empreinte).join("")}|${e.savoir?.total ?? ""}`;
     if (sig === signature) return; // rien de neuf : on ne touche pas à l'écran
     signature = sig; ETAT.journal = e.journal; ETAT.notes = e.notes; ETAT.plan = e.plan; ETAT.courriers = e.courriers ?? []; for (const k of ["cerveaux", "savoir", "aRangerListe", "nonRanges", "erreursSansTrace", "rangesSansTrace"]) ETAT[k] = e[k]; recalculer();
     for (const x of ETAT.journal) { const k = cleJ(x); if (!vus.has(k)) { vus.add(k); const a = agentDe(x.de); if (!a || !pourLucas(x)) continue;
@@ -637,6 +650,7 @@ setInterval(rafraichir, LOCAL ? 2000 : 20000); addEventListener("focus", rafraic
 // le statut (« travaille », « est en train d'écrire ») n'est redessiné que s'il change
 let sigStatut = "";
 setInterval(() => { const sg = ouvert?.obj ? ouvert.id + statut(ouvert) : ""; if (sg !== sigStatut) { sigStatut = sg; rafraichirVue(); } }, 500);
+setInterval(() => { if (!document.hidden && vue === "taches" && !P.hidden) rafraichirVue(); }, 30000);
 // au chargement : les non-lus en notification (les 3 plus récents)
 setTimeout(() => AGENTS.flatMap((a) => fil(a).filter((x) => pourLucas(x) && (!lu[a.id] || quand(x) > new Date(lu[a.id])))).sort((a, b) => quand(a) - quand(b)).slice(-3).forEach(notifier), 1200);
 function fichePole(p) {
@@ -989,3 +1003,6 @@ function boucle() {
 }
 boucle();
 window.__qg = { AGENTS, ETAT, partir, ville, cam, ctrl, libre, cafe, retenus, files, enFile, ecritA, auTravail, auBureau, appeler, rafraichir, recalculer, pas: (n) => { let t = horloge.elapsedTime; for (let i = 0; i < n; i++) { t += 0.05; for (const a of AGENTS) vivre(a, 0.05, t); ville.circuler(0.05, AGENTS); } } };
+// le QG a démarré : le garde-fou de index.html (retour à l'ancienne version si écran noir après une mise à jour) peut se taire
+window.__qgPret = true;
+try { sessionStorage.removeItem("qg-applique"); if (sessionStorage.getItem("qg-revenu")) { sessionStorage.removeItem("qg-revenu"); infoBulle("La nouvelle version ne démarrait pas : je suis revenu à l'ancienne. La Technique est prévenue.", false); } } catch {}

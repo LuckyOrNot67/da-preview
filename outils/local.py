@@ -6,8 +6,11 @@ Puis ouvrir http://localhost:4400/qg/
 
 - Sert le site et le QG (comme GitHub Pages, mais sans cache).
 - Le QG y dépose les messages de Lucas directement dans entreprise/boite/ (pas besoin de clé GitHub).
-- Dès qu'un message arrive, lance Claude Code (`claude -p`, abonnement Claude Max de Lucas) avec outils/consigne-max.md.
-  Un seul Max à la fois ; ce qui arrive pendant qu'il travaille est traité juste après.
+- Dès qu'un message arrive, il est versé dans le journal (il ne peut plus disparaître) et Claude Code est lancé
+  (`claude -p`, abonnement Claude Max de Lucas) avec outils/consigne-max.md. Jusqu'à 3 Max en même temps : Lucas a une réponse
+  même si un gros travail tourne. Chaque Max ne voit que les messages qui lui sont réservés (variable QG_PRISE).
+- Le code du QG (qg/) est servi depuis une copie : ce qu'un agent modifie n'arrive chez Lucas que lorsqu'il clique sur l'icône
+  « nouvelle version » (tout d'un coup, une fois le travail fini). Si la nouvelle version ne démarre pas, retour à l'ancienne.
 - Max sauvegarde ensuite sur GitHub (outils/publier.sh).
 """
 import datetime, json, os, re, shutil, subprocess, sys, threading, time
@@ -17,6 +20,7 @@ from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import courriers  # e-mails à valider ; l'envoi n'a lieu qu'ici, sur le Mac de Lucas
+import qg as journal_qg  # le journal (verser, réserver, traiter) : mêmes fonctions que `python3 outils/qg.py`
 
 RACINE = Path(__file__).resolve().parent.parent
 BOITE, RECUS = RACINE / "entreprise" / "boite", RACINE / "entreprise" / "recus"
@@ -34,13 +38,15 @@ TRACE = RACINE / "entreprise" / ".sauvegarde"  # heure de la dernière sauvegard
 INTERVALLE = 3600  # sauvegarde complète sur GitHub toutes les heures tant que le QG tourne (et au démarrage, et au clic)
 sauvegarde = {"en_cours": False, "derniere": float(TRACE.read_text()) if TRACE.exists() else None, "erreur": None}
 verrou = threading.Lock()
-reveil = threading.Event()
+SANS_SAUVEGARDE = bool(os.environ.get("QG_SANS_SAUVEGARDE"))  # tests seulement : jamais de publier.sh
 sauvegarde_finie = threading.Event()  # levé quand la sauvegarde de démarrage est terminée (réussie ou non)
 
 
 def sauver(force=False):
     """Sauvegarde sur GitHub si la dernière date de plus d'une heure (ou si Lucas clique). Ne bloque jamais le QG."""
-    if sauvegarde["en_cours"]:
+    if sauvegarde["en_cours"] or SANS_SAUVEGARDE:
+        if SANS_SAUVEGARDE:
+            sauvegarde_finie.set()
         return
     if not force and sauvegarde.get("erreur"):  # échec : on réessaie toutes les 5 minutes, sans attendre l'heure
         if time.time() - sauvegarde.get("essai", 0) < 300:
@@ -126,19 +132,6 @@ def relance():
         fermer_apercus_oublies()
 
 
-def destinataires():
-    """À qui Lucas a écrit (champ « a » des messages en attente dans la boîte), pour n'afficher « Max travaille » que dans ces conversations."""
-    pour = []
-    for f in BOITE.glob("*.json"):
-        try:
-            a = json.loads(f.read_text(encoding="utf8")).get("a")
-        except Exception:  # noqa: BLE001
-            continue
-        if isinstance(a, str) and a and a not in pour:
-            pour.append(a)
-    return pour
-
-
 def trouver_claude():
     for c in (shutil.which("claude"), Path.home() / ".local/bin/claude", Path.home() / ".claude/local/claude", "/opt/homebrew/bin/claude", "/usr/local/bin/claude"):
         if c and Path(c).exists():
@@ -153,33 +146,106 @@ def journal(t):
     print(f"[{datetime.datetime.now():%H:%M:%S}] {t}", flush=True)
 
 
-def max_travaille():
-    """Boucle : dès qu'il y a quelque chose dans la boîte, Max (Claude) s'en occupe."""
-    while True:
-        reveil.wait()
-        reveil.clear()
-        while list(BOITE.glob("*.json")):
-            etat.update(occupe=True, depuis=time.time(), pour=destinataires())
-            journal("Message reçu : Max se met au travail…")
-            r = None
-            env = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY",)}  # jamais de clé API : l'abonnement seulement
-            env["GIT_TERMINAL_PROMPT"] = "0"  # git ne doit jamais bloquer en demandant un mot de passe
-            try:
-                r = subprocess.run([CLAUDE, "-p", CONSIGNE.read_text(encoding="utf8").replace("{declencheur}", "QG local"),
-                                    "--model", "sonnet", "--output-format", "text", "--permission-mode", "acceptEdits",
-                                    "--allowedTools", OUTILS, "--disallowedTools", INTERDIT],
-                                   cwd=RACINE, env=env, capture_output=True, text=True, timeout=3600)
-                journal("Max a fini." if r.returncode == 0 else f"Max a eu un problème : {r.stderr.strip()[-400:]}")
-                if r.stdout.strip():
-                    print(r.stdout.strip()[-1500:], flush=True)
-            except Exception as e:  # noqa: BLE001
-                journal(f"Impossible de lancer Claude : {e}")
-                time.sleep(10)
-            subprocess.run(["python3", "outils/qg.py", "construire"], cwd=RACINE, capture_output=True)
-            etat.update(occupe=False, dernier=time.time(), pour=[])
-            sauver()
-            if list(BOITE.glob("*.json")) and (r is None or r.returncode != 0):
-                break  # évite une boucle infinie si Claude échoue : on réessaiera au prochain message
+MAX_EN_MEME_TEMPS = 3  # Lucas doit avoir une réponse même pendant un gros travail ; au-delà, ça attend son tour
+maxs = {}  # identifiant → {"depuis", "pour"} : les Max (Claude) qui tournent en ce moment
+verrou_maxs = threading.Lock()
+panne = {"oui": False}  # un Max a échoué : on ne relance pas en boucle, on réessaie au prochain message de Lucas
+
+
+def construire():
+    subprocess.run(["python3", "outils/qg.py", "construire"], cwd=RACINE, capture_output=True)
+
+
+def maj_etat():
+    etat.update(occupe=bool(maxs), depuis=min((m["depuis"] for m in maxs.values()), default=None),
+                pour=sorted({a for m in maxs.values() for a in m["pour"]}))
+
+
+def distribuer():
+    """S'il y a du nouveau de Lucas que personne n'a pris et une place libre : un Max de plus s'en occupe."""
+    with verrou_maxs:
+        if len(maxs) >= MAX_EN_MEME_TEMPS or panne["oui"]:
+            return
+        prise = f"{time.time_ns():x}"
+        pris = journal_qg.prendre(prise)
+        if not pris:
+            return
+        maxs[prise] = {"depuis": time.time(), "pour": sorted({x["a"] for x in pris if isinstance(x.get("a"), str) and x["a"]})}
+        maj_etat()
+    threading.Thread(target=un_max, args=(prise,), daemon=True).start()
+
+
+def un_max(prise):
+    """Un Max (Claude) s'occupe des messages réservés sous `prise`, puis laisse la place."""
+    journal(f"Message reçu : Max se met au travail… ({len(maxs)} en même temps)")
+    ok = False
+    env = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY",)}  # jamais de clé API : l'abonnement seulement
+    env["GIT_TERMINAL_PROMPT"] = "0"  # git ne doit jamais bloquer en demandant un mot de passe
+    env["QG_PRISE"] = prise  # `qg.py boite` et `qg.py traite` ne touchent que les messages de ce Max
+    try:
+        r = subprocess.run([CLAUDE, "-p", CONSIGNE.read_text(encoding="utf8").replace("{declencheur}", "QG local"),
+                            "--model", "sonnet", "--output-format", "text", "--permission-mode", "acceptEdits",
+                            "--allowedTools", OUTILS, "--disallowedTools", INTERDIT],
+                           cwd=RACINE, env=env, capture_output=True, text=True, timeout=3600)
+        ok = r.returncode == 0
+        journal("Max a fini." if ok else f"Max a eu un problème : {r.stderr.strip()[-400:]}")
+        if r.stdout.strip():
+            print(r.stdout.strip()[-1500:], flush=True)
+    except Exception as e:  # noqa: BLE001
+        journal(f"Impossible de lancer Claude : {e}")
+    try:
+        if ok:
+            journal_qg.traite(prise, reconstruire=False)  # au cas où Max aurait oublié `qg.py traite`
+        else:
+            journal_qg.liberer(prise)  # les messages restent « Envoyé » : repris au prochain message de Lucas ou au prochain lancement
+            panne["oui"] = True
+        construire()
+    except Exception as e:  # noqa: BLE001
+        journal(f"Journal : {type(e).__name__} {e}")
+    with verrou_maxs:
+        maxs.pop(prise, None)
+        maj_etat()
+        etat["dernier"] = time.time()
+    sauver()
+    distribuer()  # ce qui est arrivé pendant que toutes les places étaient prises
+
+
+# ---------- Le code du QG servi à Lucas : une copie, remplacée seulement quand il clique (tout d'un coup, travail fini) ----------
+QG_VRAI, QG_SERVI, QG_AVANT = RACINE / "qg", RACINE / "entreprise" / ".qg-servi", RACINE / "entreprise" / ".qg-avant"
+CALME = 30  # secondes sans modification de qg/ avant de proposer la nouvelle version
+TECHNIQUE = {"axel", "leo", "sam", "malo"}  # ceux qui modifient le QG
+qg_refusee = {"version": None}  # version qui n'a pas démarré chez Lucas (écran noir) : on ne la repropose pas
+
+
+def copier_qg():
+    """Copie qg/ vers la copie servie ; l'ancienne copie est gardée pour pouvoir revenir en arrière."""
+    tmp = QG_SERVI.with_name(".qg-tmp")
+    shutil.rmtree(tmp, ignore_errors=True)
+    shutil.copytree(QG_VRAI, tmp)
+    shutil.rmtree(QG_AVANT, ignore_errors=True)
+    if QG_SERVI.exists():
+        QG_SERVI.rename(QG_AVANT)
+    tmp.rename(QG_SERVI)
+
+
+def technique_au_travail():
+    """Un agent Technique a-t-il une tâche « en cours » (dernier état de chaque tâche du journal) ?"""
+    dernier = {}
+    for x in journal_qg.lire_journal()[0]:
+        if x.get("type") == "tache" and x.get("de") in TECHNIQUE:
+            dernier[(x["de"], x.get("id"))] = x.get("etat")
+    return any(e == "en cours" for e in dernier.values())
+
+
+def etat_qg():
+    """{servie, prete} : `prete` = une nouvelle version FINIE attend le clic de Lucas (jamais pendant qu'un agent écrit dedans)."""
+    servie, vraie = journal_qg.version_qg(QG_SERVI), journal_qg.version_qg(QG_VRAI)
+    prete = False
+    if vraie != servie and vraie != qg_refusee["version"]:
+        fichiers = [f for m in ("*.js", "*.css", "*.html") for f in QG_VRAI.glob(m)]
+        calme = time.time() - max((f.stat().st_mtime for f in fichiers), default=0) > CALME
+        prete = calme and (not maxs or not technique_au_travail())
+    return {"servie": servie, "prete": prete}
 
 
 def qg(*args):
@@ -239,7 +305,7 @@ def envoi_en_attente():
         time.sleep(20)
         try:
             if courriers.envoyer_en_attente():
-                subprocess.run(["python3", "outils/qg.py", "construire"], cwd=RACINE, capture_output=True)
+                construire()
         except Exception as e:  # noqa: BLE001
             journal(f"Envoi des e-mails : {type(e).__name__}")
 
@@ -267,10 +333,18 @@ class QG(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(b)
 
+    def translate_path(self, path):
+        """/qg/… vient de la copie servie (voir copier_qg) : le travail en cours d'un agent n'arrive jamais à moitié chez Lucas."""
+        p = Path(super().translate_path(path))
+        try:
+            return str(QG_SERVI / p.relative_to(QG_VRAI))
+        except ValueError:
+            return str(p)
+
     def do_GET(self):
         if urlparse(self.path).path == "/api/etat":
             maj = RACINE / "entreprise" / "etat.json"
-            return self.repondre(200, {"local": True, **etat, "en_attente": len(list(BOITE.glob("*.json"))),
+            return self.repondre(200, {"local": True, **etat, "en_attente": len(list(BOITE.glob("*.json"))), "qg": etat_qg(),
                                        "maj_locale": maj.stat().st_mtime if maj.exists() else None, "sauvegarde": sauvegarde,
                                        "apercus": {n: f"http://localhost:{a['port']}/" for n, a in apercus.items()}})
         return super().do_GET()
@@ -296,8 +370,28 @@ class QG(SimpleHTTPRequestHandler):
             BOITE.mkdir(parents=True, exist_ok=True)
             (BOITE / f"{horo}.json").write_text(json.dumps(x, ensure_ascii=False, indent=1), encoding="utf8")
             journal(f"Lucas → {x.get('a', '?')} : {x.get('type')} « {str(x.get('texte', ''))[:80]} »")
-            reveil.set()
+            journal_qg.verser()  # tout de suite dans le journal : le message survit à un rechargement, même si Max est occupé
+            construire()
+            panne["oui"] = False
+            distribuer()
             return self.repondre(201, {"ok": True})
+        if u.path == "/api/appliquer":  # clic de Lucas sur l'icône « nouvelle version » : tout le nouveau code d'un coup
+            copier_qg()
+            journal("Nouvelle version du QG appliquée.")
+            return self.repondre(200, {"ok": True, **etat_qg()})
+        if u.path == "/api/revenir":  # la nouvelle version n'a pas démarré chez Lucas : on remet l'ancienne et on prévient la Technique
+            if not QG_AVANT.exists():
+                return self.repondre(409, {"erreur": "pas d'ancienne version"})
+            qg_refusee["version"] = journal_qg.version_qg(QG_VRAI)
+            shutil.rmtree(QG_SERVI, ignore_errors=True)
+            QG_AVANT.rename(QG_SERVI)
+            journal("La nouvelle version du QG ne démarrait pas : retour à l'ancienne.")
+            journal_qg.ecrire({"date": journal_qg.maintenant(), "type": "message", "de": "qg", "a": "axel", "a_traiter": True,
+                               "texte": "La nouvelle version du QG ne démarre pas chez Lucas (écran noir après « appliquer ») : "
+                                        "retour automatique à l'ancienne. À réparer, puis il pourra l'appliquer à nouveau."})
+            construire()
+            distribuer()
+            return self.repondre(200, {"ok": True})
         if u.path == "/api/courrier":  # clic de Lucas sur un e-mail : « valide » (puis envoi) ou « refuse » (avec un petit mot)
             x = json.loads(corps)
             try:
@@ -308,7 +402,7 @@ class QG(SimpleHTTPRequestHandler):
             if c["etat"] == "valide":
                 courriers.envoyer(c["id"])  # seulement ici, après son clic
                 c = courriers.lire(c["id"])
-            subprocess.run(["python3", "outils/qg.py", "construire"], cwd=RACINE, capture_output=True)
+            construire()
             return self.repondre(200, c)
         if u.path == "/api/fichier":
             if len(corps) > 50e6:
@@ -323,14 +417,18 @@ class QG(SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     os.chdir(RACINE)
-    subprocess.run(["python3", "outils/qg.py", "construire"], cwd=RACINE, capture_output=True)
+    copier_qg()  # (re)lancer le QG = partir de la dernière version du code
+    shutil.rmtree(QG_AVANT, ignore_errors=True)
+    journal_qg.verser()
+    journal_qg.liberer()  # ce qu'un Max avait réservé avant une coupure redevient à prendre
+    construire()
     journal("Mise à jour avec GitHub (ce qui a changé depuis la dernière fois)…")
     sauver(force=True)  # au démarrage : on rattrape tout ce qui a changé en ligne et on sauvegarde le travail du Mac
-    threading.Thread(target=max_travaille, daemon=True).start()
     threading.Thread(target=relance, daemon=True).start()
+    # la sauvegarde de démarrage rattrape GitHub : une fois finie, on sert tout de suite le code du QG rattrapé (Lucas vient de lancer)
+    threading.Thread(target=lambda: (sauvegarde_finie.wait(timeout=600), copier_qg()), daemon=True).start()
     threading.Thread(target=reprise_apres_coupure, daemon=True).start()
     threading.Thread(target=envoi_en_attente, daemon=True).start()
-    if list(BOITE.glob("*.json")):
-        reveil.set()
+    distribuer()
     print(f"\n  QG adsmove en local : http://localhost:{PORT}/qg/\n  Max répond ici en quelques secondes. Laisse cette fenêtre ouverte (Ctrl+C pour arrêter).\n", flush=True)
     ThreadingHTTPServer(("127.0.0.1", PORT), QG).serve_forever()

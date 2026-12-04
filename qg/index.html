@@ -23,7 +23,7 @@
     <button type="button" data-vue="messages">Messages<em class="pastille" id="nb-msg" hidden></em></button>
     <button type="button" data-vue="emails">E-mails<em class="pastille" id="nb-mail" hidden></em></button>
   </nav>
-  <button type="button" class="maj-bt" id="maj-bt" hidden aria-label="Nouvelle version du QG" title="Nouvelle version du QG : clique pour recharger"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4.5L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14 4.5L20 15"/><path d="M20 20v-5h-5"/></svg></button>
+  <button type="button" class="maj-bt" id="maj-bt" hidden aria-label="Nouvelle version du QG" title="Nouvelle version du QG prête : clique pour l'appliquer (tes messages restent)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4.5L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14 4.5L20 15"/><path d="M20 20v-5h-5"/></svg></button>
   <button type="button" class="voy-bt" id="voy-bt" aria-expanded="false" aria-controls="voyants" aria-label="État du QG"><i></i><span id="voy-n"></span></button>
   <div class="voyants" id="voyants">
     <span class="synchro" id="synchro" hidden><span id="sy-local"></span><button type="button" id="sy-github"></button></span>
@@ -54,7 +54,8 @@
   <button type="button" class="btn sec" id="cle-plus-tard">Plus tard</button>
 </form></div>
 <noscript>Activez JavaScript pour voir le QG.</noscript>
-<script type="module" src="qg.js?v=20261205c"></script>
+<script src="garde.js?v=20261205d"></script>
+<script type="module" src="qg.js?v=20261205d"></script>
 <script type="module" src="dictee.js?v=20261204d"></script>
 </body>
 </html>

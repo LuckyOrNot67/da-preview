@@ -83,3 +83,16 @@ Voir : [[organisation]]
 - Syntaxe : une règle `Write(...)` est ignorée (seul `Edit(chemin)` couvre toute écriture). Les règles du fichier ne s'appliquent que si le dossier est « de confiance » (Lucas l'a déjà accepté dans VS Code).
 - Tests : `~/.adsmove-tests/bin/python outils/tester_qg.py` (Playwright). `tester_qg.py` s'y relance seul si `import playwright` échoue. Ne teste que l'interface par-dessus la 3D (onglets, menu Ville, profil ; 3D figée après chargement), environ 30 s ; dans le cloud : `pip install playwright==<version du Playwright Node>` et `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`.
 - Vérifié (cloud) : `claude -p` accepte les options ; `rm -rf` et `git push` refusés, `python3` autorisé ; ligne de commande exacte contrôlée avec un faux `claude`.
+
+## Messages, « Vu » et nouvelle version sur clic (réparé par Max, 2026-12-04, sur accord de Lucas)
+Ce que Lucas voyait : messages qui disparaissent après rechargement, agent qui ne répond pas pendant un autre travail, minuteur figé, écran noir, « Envoyé ✓ » pâle qui ne changeait jamais.
+- **Causes** : le message ne vivait que dans `entreprise/boite/` tant que Max n'avait pas fini son travail en cours ; un seul Max à la fois ; `etat.json` pouvait être lu à moitié écrit ; le code du QG modifié par un agent arrivait en direct, même à moitié fait ; la marque `en_attente` restait pour toujours dans le journal.
+- **Message** : versé dans le journal dès l'envoi (`qg.verser`), avec `a_traiter`. Il survit à tout rechargement.
+- **Plusieurs Max** : jusqu'à 3 en même temps (`outils/local.py`). Chacun réserve ses messages (`pris`, variable `QG_PRISE`) ; `qg.py boite` ne liste que les siens et pose `vu` ; `qg.py traite` ne ferme que les siens. Un Max qui échoue rend ses messages ; pas de relance en boucle.
+- **Accusé** sous chaque message de Lucas : « Envoyé » (pas encore lu) → « Transmis » (Max l'a lu, l'agent pas encore) → « Vu » en bleu (Max, ou l'agent a écrit depuis).
+- **Journal** : un seul écrivain à la fois (verrou), fichiers remplacés d'un coup (jamais à moitié écrits).
+- **Code du QG** : le mode local sert une copie (`entreprise/.qg-servi/`, hors dépôt). L'icône verte ne s'allume que quand c'est fini (fichiers calmes 30 s, plus de tâche Technique en cours ou plus aucun Max). Clic = tout appliqué d'un coup, l'historique reste. Écran noir après le clic : retour automatique à l'ancienne version en 25 s (`qg/garde.js`) et message à Axel.
+- **Durées** de l'onglet Tâches : redessinées toutes les 30 s.
+- **Aux agents** : ne plus dire « recharge la page » mais « clique sur l'icône verte en haut quand elle s'allume ». Relancer `bash lancer.sh` applique aussi la dernière version.
+- **Limite connue** : « Vu » pour un agent = il a écrit quelque chose depuis que Max a lu ; ce n'est pas une preuve qu'il a lu ce message précis s'il travaillait déjà sur autre chose.
+- **Testé dans le cloud** avec un faux Claude (envoi, rechargement, 2 Max en parallèle, clic, version cassée) ; pas encore sur le Mac.

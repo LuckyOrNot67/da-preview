@@ -202,7 +202,10 @@ button.maquette { cursor: pointer; background: none; }
 .repondre button, .plus { min-width: 40px; min-height: 40px; display: grid; place-items: center; border-radius: 10px; background: var(--fg); color: var(--bg); font-weight: 800; cursor: pointer; }
 .plus { background: rgba(244, 244, 242, 0.12); color: var(--fg); }
 .msg.reglee { opacity: 0.6; } .pq { color: var(--mut); font-size: 13px; }
-.attente { color: #FFC24B !important; }
+/* accusé sous les messages de Lucas : heure · Envoyé ✓ / Transmis ✓✓ / Vu ✓✓ (bleu) */
+.msg time.accuse { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 4px; font-size: 11px; font-weight: 600; opacity: 1; color: rgba(11, 11, 12, 0.55); }
+.accuse svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.msg time.accuse.vu { color: #0A6CDB; }
 .connexion[hidden] { display: none; }
 /* glisser un message pour y répondre */
 .msg.glissable { position: relative; touch-action: pan-y; transition: transform 0.22s var(--e4); }
