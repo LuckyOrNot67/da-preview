@@ -1,45 +1,54 @@
 {
   "ordinateur": {
-    "erreurs_console": [],
-    "requetes_en_echec": [],
+    "erreurs_console": [
+      "[test] clic « Plan » impossible : Page.wait_for_selector: Timeout 8000ms exceeded.",
+      "[test] clic « Tâches » impossible : Page.wait_for_selector: Timeout 8000ms exceeded.",
+      "[test] clic « Cerveau » impossible : Page.wait_for_selector: Timeout 8000ms exceeded.",
+      "[test] clic « Messages » impossible : Page.wait_for_selector: Timeout 8000ms exceeded.",
+      "[test] clic « E-mails » impossible : Page.wait_for_selector: Timeout 8000ms exceeded.",
+      "[test] menu Ville : Locator.wait_for: Timeout 8000ms exceeded."
+    ],
+    "requetes_en_echec": [
+      "http://127.0.0.1:56415/qg/perso.js : net::ERR_CONNECTION_RESET"
+    ],
     "scenarios": [
       {
         "scenario": "profil : s'ouvre",
-        "ok": true,
-        "detail": "erreurs de page : "
+        "ok": false,
+        "detail": "Locator.wait_for: Timeout 8000ms exceeded."
       },
       {
         "scenario": "modèles écrits en clair (« Opus 5.5 », pas « claude-… »)",
         "ok": true,
         "detail": ""
-      },
-      {
-        "scenario": "Messages → Sam → Profil",
-        "ok": true,
-        "detail": "erreurs de page : "
       }
     ],
     "toast": 0,
     "canvas": 1
   },
   "telephone": {
-    "erreurs_console": [],
-    "requetes_en_echec": [],
+    "erreurs_console": [
+      "[test] clic « Plan » impossible : Page.wait_for_selector: Timeout 8000ms exceeded.",
+      "[test] clic « Tâches » impossible : Page.wait_for_selector: Timeout 8000ms exceeded.",
+      "[test] clic « Cerveau » impossible : Page.wait_for_selector: Timeout 8000ms exceeded.",
+      "[test] clic « Messages » impossible : Page.wait_for_selector: Timeout 8000ms exceeded.",
+      "[test] clic « E-mails » impossible : Page.wait_for_selector: Timeout 8000ms exceeded.",
+      "[test] menu Ville : Locator.wait_for: Timeout 8000ms exceeded."
+    ],
+    "requetes_en_echec": [
+      "http://127.0.0.1:56415/qg/perso.js : net::ERR_CONNECTION_RESET",
+      "http://127.0.0.1:56415/qg/donnees.js : net::ERR_CONNECTION_RESET"
+    ],
     "scenarios": [
       {
         "scenario": "profil : s'ouvre",
-        "ok": true,
-        "detail": "erreurs de page : "
+        "ok": false,
+        "detail": "Locator.wait_for: Timeout 8000ms exceeded."
       },
       {
         "scenario": "modèles écrits en clair (« Opus 5.5 », pas « claude-… »)",
         "ok": true,
         "detail": ""
-      },
-      {
-        "scenario": "Messages → Sam → Profil",
-        "ok": true,
-        "detail": "erreurs de page : "
       }
     ],
     "toast": 0,
