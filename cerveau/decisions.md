@@ -2,6 +2,8 @@
 
 Chaque décision de Lucas, datée. La plus récente en haut. Un agent ne revient pas sur une décision notée ici.
 
+- 2026-12-04 : QG : une photo/vidéo ajoutée devient une pièce jointe qui attend ; elle part avec le texte de Lucas quand il envoie (jamais toute seule tout de suite). Un seul message de confirmation par sujet (pas deux pour le micro). (Sam)
+- 2026-12-04 : quand Max confie une tâche, il dit « Je confie ça à X, il te prévient quand c'est bon » (jamais « il te répond ici »). Rappel de Lucas : Max est le CEO, il délègue TOUT ; s'il manque un agent, Max le crée de A à Z (rôle, compétences, outils, règles, pôle) avant de lui confier la tâche.
 - 2026-12-03 : présentation : quand on énumère des choses à Lucas, liste à puces, un élément par ligne (« • adresse » puis retour à la ligne). Règle 9 de [[regles]], pour tous les agents. (Malo)
 - 2026-12-03 : e-mail : Lucas change la boîte principale : ce sera son adresse nominative (prénom.nom@adsmove.be), PAS global@. Raison : si global@ et les alias ne marchent pas, l'adresse achetée reste utile. global@ et les alias viennent en plus, en alias de cette boîte, si le test réussit. Remplace la décision global@ du même jour. Voir [[email]]. (Malo)
 
@@ -66,3 +68,4 @@ Chaque décision de Lucas, datée. La plus récente en haut. Un agent ne revient
 - 2026-12-03 : e-mail : Lucas valide global@adsmove.be comme boîte principale, à condition que Malo confirme que toute la structure (boîte + alias + réponse depuis l'alias) est viable. Boîte pas encore créée.
 - 2026-12-03 : e-mail : Lucas n'a plus besoin de global@. Pas d'alias global@ à créer : la boîte nominative suffit comme principale. Les autres alias (info@, factures@, info-conducteur@…) restent à tester. (Malo)
 - 2026-12-03 : e-mail : boîte principale = adresse nominative ; alias à créer pour le reste. Proposition de Malo (à confirmer par Lucas) : info@, info-conducteur@, pub@, factures@, prospection@. info@ en premier, test d'envoi depuis l'alias, puis les autres.
+- 2026-12-04 : **écrire à Lucas** (tous les agents, Max compris, messages, questions et plan) : 1re ligne = l'essentiel avec l'action en gras, puis 2-4 puces, une seule question avec des choix, un message par sujet, 5 lignes max, pas de technique. Les questions ouvertes ont été réécrites ainsi. Voir [[ecrire-a-lucas]]. (Iris)

@@ -33,9 +33,9 @@
     },
     {
      "id": "email-pro",
-     "texte": "Choisir ta boîte e-mail principale (ex. global@adsmove.be)",
+     "texte": "Choisir ta boîte e-mail principale",
      "qui": "lucas",
-     "detail": "Les gens verront surtout les alias (info@, factures@…). Tu réponds à la question de Max ; il range l'adresse dans le cerveau, puis Tom la met sur le site et Iris dans la signature et les devis.",
+     "detail": "Fait : ta boîte à ton nom est la principale.",
      "question": "max/q-boite-principale"
     },
     {
@@ -43,14 +43,14 @@
      "texte": "Donner le numéro à afficher",
      "qui": "lucas",
      "question": "iris/q-telephone",
-     "detail": "Tu réponds à la question d'Iris ; le numéro va sur le site, la signature et les devis."
+     "detail": "Pas de numéro pour l'instant : rien à faire. Dis-le quand tu en as un."
     },
     {
      "id": "alias-email",
-     "texte": "Choisir les adresses e-mail à créer en plus (ou aucune)",
+     "texte": "Valider les 5 adresses e-mail en plus",
      "qui": "lucas",
      "question": "iris/q-alias",
-     "detail": "Tu réponds à la question d'Iris ; Malo t'explique ensuite comment les créer."
+     "detail": "Réponds oui ou change un nom. Malo te guide ensuite."
     },
     {
      "id": "creer-alias",
@@ -62,7 +62,7 @@
      "id": "infos-legales",
      "texte": "Donner les infos officielles de l'entreprise",
      "qui": "lucas",
-     "detail": "Tu réponds à la question d'Iris (dès que l'entreprise est déposée) ; elles vont sur le site et les devis.",
+     "detail": "Rien à faire avant le dépôt de l'entreprise (vers le 17 déc.).",
      "question": "iris/q-infos-legales"
     },
     {

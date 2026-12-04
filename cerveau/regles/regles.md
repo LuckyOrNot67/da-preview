@@ -12,6 +12,8 @@
 8. Jamais « partenaire Ayvens ». Aucune marque partenaire non signée.
 9. Présentation à Lucas (2026-12-03) : quand on lui énumère des choses (adresses, étapes, options), toujours une liste à puces,
    un élément par ligne : « • adresse » puis retour à la ligne, jamais une phrase avec des virgules.
+10. Écrire à Lucas (2026-12-04, tous les agents, Max compris) : 1re ligne = l'essentiel, ce qu'il doit faire en gras, puis 2-4 puces,
+   une seule question, un message par sujet. Détail : [[ecrire-a-lucas]].
 
 Quand tu fais le travail, c'est toi qui réponds à Lucas dans le QG (--de <ton nom> --a lucas).
 

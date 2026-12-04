@@ -19,6 +19,20 @@ import { PLAN, LIBRES, CAFE, CATEGORIES } from "./donnees.js";
 try { await Promise.all([document.fonts.load("800 54px 'Inter Tight'"), document.fonts.load("500 34px Inter")]); } catch {}
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+// Mini-format des messages : HTML échappé d'abord, puis lignes, puces « - » / « 1) », **gras**. 1re ligne mise en avant.
+function fmt(v, premiere = true) {
+  const gras = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"), L = String(v ?? "").replace(/\r/g, "").trim().split("\n");
+  let h = "", liste = null, n = 0;
+  const ferme = () => { if (liste) { h += `</${liste}>`; liste = null; } };
+  for (const brut of L) {
+    const t = brut.trim(), p = /^[-•*]\s+(.*)$/.exec(t), o = /^\d+[).]\s+(.*)$/.exec(t);
+    if (p || o) { const k = p ? "ul" : "ol"; if (liste !== k) { ferme(); h += `<${k}>`; liste = k; } h += `<li>${gras((p || o)[1])}</li>`; continue; }
+    ferme();
+    if (!t) { continue; }
+    h += `<span class="${n === 0 && premiere ? "l1" : "lg"}">${gras(t)}</span>`; n++;
+  }
+  ferme(); return h;
+}
 const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // ---------- Le dépôt privé : lecture et écriture avec la clé de Lucas ----------
 const API = "https://api.github.com/repos/LuckyOrNot67/da-preview/contents/", enLocal = ["localhost", "127.0.0.1"].includes(location.hostname);
@@ -236,10 +250,10 @@ function fermer() { P.hidden = true; P.classList.remove("conv"); ouvert = null; 
 // Ce que Lucas écrit ici part dans le dépôt (entreprise/boite/). Les agents ne tournent que dans une session Claude :
 // Max lit la boîte au début de chaque session, répond et fait suivre. La réponse revient ici.
 const enAttente = `<time class="attente">Envoyé ✓</time>`;
-function formReponse(q) { return `<form class="repondre" data-q="${esc(q.id)}" data-a="${esc(q.de)}" autocomplete="off"><input name="r" maxlength="1000" placeholder="Ta réponse…" aria-label="Ta réponse">${q.type === "demande" ? `<label class="plus" title="Envoyer un fichier"><input type="file" name="f" hidden>+</label>` : ""}<button type="submit" aria-label="Envoyer">↑</button></form>`; }
+function formReponse(q) { return `<form class="repondre" data-q="${esc(q.id)}" data-a="${esc(q.de)}" autocomplete="off"><textarea name="r" rows="1" placeholder="Ta réponse…" aria-label="Ta réponse"></textarea>${q.type === "demande" ? `<label class="plus" title="Envoyer un fichier"><input type="file" name="f" hidden>+</label>` : ""}<button type="submit" aria-label="Envoyer">↑</button></form>`; }
 function carteQuestion(q, avecQui) {
   const a = agentDe(q.de), fini = repondu(q) || q.etat !== "ouverte";
-  return `<div class="msg agent demande ${fini ? "reglee" : ""}" style="--c:${a?.p.couleur}"><small class="de">${avecQui ? esc(a?.nom ?? q.de) + " · " : ""}${q.type === "demande" ? "Fichier demandé" : "Question"}${fini ? " · " + (repondu(q) ? "répondu" : esc(q.etat)) : ""}</small><p><b>${esc(q.texte)}</b>${q.pourquoi ? `<br><span class="pq">${esc(q.pourquoi)}</span>` : ""}</p>${fini ? "" : formReponse(q)}<time>${jourHeure(q.date)}</time></div>`;
+  return `<div class="msg agent demande ${fini ? "reglee" : ""}" style="--c:${a?.p.couleur}"><small class="de">${avecQui ? esc(a?.nom ?? q.de) + " · " : ""}${q.type === "demande" ? "Fichier demandé" : "Question"}${fini ? " · " + (repondu(q) ? "répondu" : esc(q.etat)) : ""}</small><div class="txt q">${fmt(q.texte)}${q.pourquoi ? `<div class="pq">${fmt(q.pourquoi, false)}</div>` : ""}</div>${fini ? "" : formReponse(q)}<time>${jourHeure(q.date)}</time></div>`;
 }
 /** la citation d'un message en réponse (champ reponse_a = date du message cité ; citation = son début, gardé au cas où il serait introuvable) */
 function citeHtml(x) {
@@ -250,8 +264,8 @@ function citeHtml(x) {
 }
 function bulleHtml(x) {
   if (x.type === "question" || x.type === "demande") { const q = dernier(x.type).find((y) => y.id === x.id && y.de === x.de) ?? x; return x === ETAT.journal.find((y) => y.type === x.type && y.id === x.id && y.de === x.de) ? carteQuestion(q) : ""; }
-  if (x.de === "lucas") return `<div class="msg moi">${x.type === "reponse" ? `<small class="de">Réponse</small>` : ""}${citeHtml(x)}${x.texte && x.type !== "fichier" ? `<p>${esc(x.texte)}</p>` : ""}${x.type === "fichier" ? `<p>${esc(x.texte)}</p>${lien(x.fichier)}` : ""}${x.en_attente ? enAttente : `<time>${jourHeure(x.date)}</time>`}</div>`;
-  if (x.type === "message" || x.type === "rapport") return `<div class="msg agent${x.type === "message" ? " glissable" : ""}" ${x.type === "message" ? `data-d="${esc(x.date)}"` : ""}>${x.type === "rapport" ? `<small class="de">Rapport de ${esc(nomDe(x.de))}</small>` : ""}${citeHtml(x)}<p>${esc(x.texte)}</p>${lien(x.fichier)}<time>${jourHeure(x.date)}</time></div>`;
+  if (x.de === "lucas") return `<div class="msg moi">${x.type === "reponse" ? `<small class="de">Réponse</small>` : ""}${citeHtml(x)}${x.texte && x.type !== "fichier" ? `<p>${esc(x.texte)}</p>` : ""}${x.type === "fichier" ? `${x.texte && x.texte !== x.nom ? `<p>${esc(x.texte)}</p>` : ""}${lien(x.fichier)}` : ""}${x.en_attente ? enAttente : `<time>${jourHeure(x.date)}</time>`}</div>`;
+  if (x.type === "message" || x.type === "rapport") return `<div class="msg agent${x.type === "message" ? " glissable" : ""}" ${x.type === "message" ? `data-d="${esc(x.date)}"` : ""}>${x.type === "rapport" ? `<small class="de">Rapport de ${esc(nomDe(x.de))}</small>` : ""}${citeHtml(x)}<div class="txt">${fmt(x.texte)}</div>${lien(x.fichier)}<time>${jourHeure(x.date)}</time></div>`;
   return `<div class="msg sys">${x.etat === "en cours" ? "Commence" : x.etat === "fait" ? "Terminé" : x.etat === "bloqué" ? "Bloqué" : esc(x.etat)} : ${esc(x.texte)} ${lien(x.fichier)} · ${jourHeure(x.date)}</div>`;
 }
 // en bas de la conversation : « X va au bureau… » pendant qu'il marche, puis « X travaille » une fois à son bureau
@@ -263,20 +277,50 @@ function infoBulle(t, ok = true) { const n = document.createElement("div"); n.cl
 // la mise à jour automatique ne doit jamais effacer ce que Lucas est en train d'écrire
 function rafraichirVue() {
   const cle = (i) => i.closest("form")?.dataset.q || i.id, actif = document.activeElement;
-  const saisies = [...P.querySelectorAll("input[name=r], #msg")].filter((i) => i.value || i === actif).map((i) => ({ k: cle(i), v: i.value, f: i === actif, d: i.selectionStart }));
+  const saisies = [...P.querySelectorAll("textarea[name=r], #msg")].filter((i) => i.value || i === actif).map((i) => ({ k: cle(i), v: i.value, f: i === actif, d: i.selectionStart }));
   const haut = P.scrollTop;
   discret = true; try { rafraichirVue0(); } finally { discret = false; }
-  P.scrollTop = haut;
-  for (const x of saisies) { const i = [...P.querySelectorAll("input[name=r], #msg")].find((j) => cle(j) === x.k); if (!i) continue; i.value = x.v; if (x.f) { i.focus({ preventScroll: true }); try { i.setSelectionRange(x.d, x.d); } catch {} } }
+  P.scrollTop = haut; P.querySelectorAll("form.repondre").forEach(peindrePj);
+  for (const x of saisies) { const i = [...P.querySelectorAll("textarea[name=r], #msg")].find((j) => cle(j) === x.k); if (!i) continue; i.value = x.v; i.dispatchEvent(new Event("input", { bubbles: true })); if (x.f) { i.focus({ preventScroll: true }); try { i.setSelectionRange(x.d, x.d); } catch {} } }
 }
 function rafraichirVue0() {
   if (ouvert?.obj && vueA === "conv" && !P.hidden && $("#fil")) { const f = $("#fil"), bas = f.scrollHeight - f.scrollTop - f.clientHeight < 40; f.innerHTML = filHtml(ouvert); if (bas) f.scrollTop = f.scrollHeight; }
   else if (vue === "plan") panneauPlan(); else if (vue === "taches") panneauTaches(); else if (vue === "messages") panneauMessages(); else if (vue === "emails") panneauEmails();
 }
 async function ecrireA(a, texte, extra = {}) { await boiter({ type: "message", a: a.id, texte, ...extra }); rafraichirVue(); infoBulle(`${a.id === "max" ? "Max le lira" : `Max transmettra à ${a.nom}`} dans quelques minutes.`); }
-async function fichiersA(a, liste, id) {
-  for (const f of liste) { infoBulle(`Envoi de ${f.name}…`); try { const c = await envoyerFichier(f); if (c) await boiter({ type: "fichier", a: a.id, id, texte: f.name, fichier: c }); } catch {} }
+// Pièces jointes en attente : un fichier choisi s'ajoute à la zone d'écriture (aperçu + croix) et ne part qu'avec le texte, au clic sur envoyer
+const PJ = new Map(), URLS = new WeakMap(); // clé de la zone → [File]
+const cleForm = (f) => f.id === "ecrire" ? "ecrire:" + ouvert?.id : f.id || `q:${f.dataset.a}/${f.dataset.q}`;
+const apercu = (f) => { if (!URLS.has(f)) URLS.set(f, URL.createObjectURL(f)); return URLS.get(f); };
+const liberer = (l) => l.forEach((f) => { if (URLS.has(f)) URL.revokeObjectURL(URLS.get(f)); });
+function peindrePj(f) {
+  if (!f) return;
+  const l = PJ.get(cleForm(f)) ?? []; let z = f.querySelector(".pj");
+  if (!l.length) { z?.remove(); f.classList.remove("avec-pj"); return; }
+  if (!z) { z = document.createElement("div"); z.className = "pj"; const r = f.querySelector(".rang"); if (r) r.before(z); else f.prepend(z); }
+  f.classList.add("avec-pj");
+  z.innerHTML = l.map((x, i) => `<div class="pj-i" title="${esc(x.name)}">${x.type.startsWith("image/") ? `<img src="${apercu(x)}" alt="">` : x.type.startsWith("video/") ? `<video src="${apercu(x)}#t=0.1" muted playsinline preload="metadata"></video>` : `<span class="ic">${esc((x.name.split(".").pop() || "fichier").slice(0, 5).toUpperCase())}</span>`}<small>${esc(x.name)}</small><button type="button" class="pj-x" data-pj-non="${i}" aria-label="Retirer ${esc(x.name)}">×</button></div>`).join("");
+}
+function ajouterPj(f, liste) {
+  if (!f) return; const k = cleForm(f), l = PJ.get(k) ?? [];
+  for (const x of liste) { if (x.size > 20e6) { infoBulle(`${x.name} dépasse 20 Mo : dépose-le plutôt sur Google Drive et envoie le lien.`, false); continue; } l.push(x); }
+  PJ.set(k, l); peindrePj(f);
+}
+function prendrePj(f) { const k = cleForm(f), l = PJ.get(k) ?? []; PJ.delete(k); peindrePj(f); return l; }
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("[data-pj-non]"); if (!b) return;
+  const f = b.closest("form"), k = cleForm(f), l = PJ.get(k) ?? [], [x] = l.splice(+b.dataset.pjNon, 1); if (x) liberer([x]); PJ.set(k, l); peindrePj(f);
+});
+/** fichier(s) + texte dans le même envoi : le texte est collé au premier fichier (une ligne « fichier » du journal par fichier) */
+async function fichiersA(a, liste, id, texte = "", extra = {}) {
+  let ok = false;
+  for (const f of liste) {
+    try { const c = await envoyerFichier(f); if (c) { await boiter({ type: "fichier", a: a.id, id, texte: !ok && texte ? texte : f.name, nom: f.name, fichier: c, ...(ok ? {} : extra) }); ok = true; } } catch {}
+  }
+  liberer(liste);
+  if (!ok && texte) { try { await boiter({ type: id ? "reponse" : "message", a: a.id, id, texte, ...extra }); } catch {} }
   rafraichirVue();
+  if (ok) infoBulle(a.id === "max" ? "Max le lira dans quelques minutes." : `Envoyé à ${a.nom}.`);
 }
 // notifications : au chargement et à chaque mise à jour du journal
 const pile = document.createElement("div"); pile.className = "notifs"; pile.setAttribute("aria-live", "polite"); document.body.append(pile);
@@ -324,8 +368,8 @@ function panneauPlan() {
 P.addEventListener("change", async (e) => {
   const c = e.target.closest("[data-coche]");
   if (c) { try { await boiter({ type: "coche", id: c.dataset.coche, fait: c.checked }); } catch { c.checked = !c.checked; } rafraichirVue(); return; }
-  if (e.target.name === "f") { const f = e.target.closest("form.repondre"); await fichiersA(agentDe(f.dataset.a), [...e.target.files], f.dataset.q); }
-  if (e.target.id === "fichiers") { await fichiersA(ouvert, [...e.target.files]); e.target.value = ""; }
+  if (e.target.name === "f") { ajouterPj(e.target.closest("form.repondre"), [...e.target.files]); e.target.value = ""; }
+  if (e.target.id === "fichiers") { ajouterPj(e.target.closest("form"), [...e.target.files]); e.target.value = ""; }
 });
 function ficheAgent(a, sansVol, mode = "profil") {
   ouvert = a; vueA = mode; const t = dernier("tache").filter((x) => x.de === a.id).slice(0, 6), outils = `<div class="tags">${a.outils.map((o) => `<span class="tag">${esc(o)}</span>`).join("")}<span class="tag mono">${esc(a.modele)}</span></div>`;
@@ -333,10 +377,10 @@ function ficheAgent(a, sansVol, mode = "profil") {
     ouvrir(`<div class="c-haut" style="--c:${a.p.couleur}"><button type="button" class="fermer" data-act="profil" data-id="${a.id}" aria-label="Retour au profil">←</button><b class="av">${esc(a.nom[0])}</b><span><b>${esc(a.nom)}</b><small id="etat-a">${esc(a.titre)} · ${esc(lieu(a))}</small></span><button type="button" class="fermer" data-act="fermer" aria-label="Fermer">×</button></div>
       ${outils}
       <div class="chat" style="--c:${a.p.couleur}"><div class="fil" id="fil">${filHtml(a)}</div>
-        <form class="ecrire" id="ecrire" autocomplete="off"><div class="cite" id="cite" hidden></div><div class="rang"><label class="plus" title="Envoyer des fichiers"><input type="file" id="fichiers" multiple hidden>+</label><input id="msg" maxlength="1000" placeholder="Écrire à ${esc(a.nom)}…" aria-label="Message"><button type="submit" aria-label="Envoyer">↑</button></div></form>
+        <form class="ecrire" id="ecrire" autocomplete="off"><div class="cite" id="cite" hidden></div><div class="rang"><label class="plus" title="Envoyer des fichiers"><input type="file" id="fichiers" multiple hidden>+</label><textarea id="msg" rows="1" placeholder="Écrire à ${esc(a.nom)}…" aria-label="Message"></textarea><button type="submit" aria-label="Envoyer">↑</button></div></form>
         <div class="depot">Dépose tes fichiers ici</div></div>`, true);
     if (citation && citation.a !== a.id) citation = null;
-    majCite();
+    majCite(); peindrePj($("#ecrire"));
     const f = $("#fil"); f.scrollTop = f.scrollHeight; if (matchMedia("(hover:hover)").matches) $("#msg").focus({ preventScroll: true });
     marquerLu(a);
   } else {
@@ -355,16 +399,16 @@ function ficheAgent(a, sansVol, mode = "profil") {
 P.addEventListener("submit", async (e) => {
   e.preventDefault();
   if (e.target.id === "ecrire") {
-    const t = $("#msg").value.trim(); if (!t) return; $("#msg").value = "";
-    const extra = citation && citation.a === ouvert.id ? { reponse_a: citation.date, citation: citation.texte } : {};
-    citation = null; majCite(); await ecrireA(ouvert, t, extra);
+    const t = $("#msg").value.trim(), a = ouvert; if (!t && !(PJ.get(cleForm(e.target))?.length)) return; $("#msg").value = "";
+    const extra = citation && citation.a === a.id ? { reponse_a: citation.date, citation: citation.texte } : {}, pj = prendrePj(e.target);
+    citation = null; majCite(); if (pj.length) await fichiersA(a, pj, undefined, t, extra); else await ecrireA(a, t, extra);
   }
   if (e.target.matches("form.refus")) { const t = e.target.r.value.trim(); e.target.r.disabled = true; await decider(e.target.dataset.q, "refuse", t); rafraichirVue(); return; }
-  if (e.target.matches("form.repondre")) { const t = e.target.r.value.trim(); if (!t) return; e.target.r.disabled = true; try { await boiter({ type: "reponse", id: e.target.dataset.q, a: e.target.dataset.a, texte: t }); infoBulle(`Réponse envoyée à ${nomDe(e.target.dataset.a)}.`); } catch {} rafraichirVue(); }
+  if (e.target.matches("form.repondre")) { const t = e.target.r.value.trim(), nb = PJ.get(cleForm(e.target))?.length; if (!t && !nb) return; e.target.r.disabled = true; if (nb) { await fichiersA(agentDe(e.target.dataset.a), prendrePj(e.target), e.target.dataset.q, t); return; } try { await boiter({ type: "reponse", id: e.target.dataset.q, a: e.target.dataset.a, texte: t }); infoBulle(`Réponse envoyée à ${nomDe(e.target.dataset.a)}.`); } catch {} rafraichirVue(); }
 });
 for (const ev of ["dragenter", "dragover"]) P.addEventListener(ev, (e) => { if (!ouvert?.obj) return; e.preventDefault(); P.classList.add("glisse"); });
 P.addEventListener("dragleave", (e) => { if (!P.contains(e.relatedTarget)) P.classList.remove("glisse"); });
-P.addEventListener("drop", (e) => { if (!ouvert?.obj) return; e.preventDefault(); P.classList.remove("glisse"); if (vueA !== "conv") ficheAgent(ouvert, true, "conv"); fichiersA(ouvert, [...e.dataTransfer.files]); });
+P.addEventListener("drop", (e) => { if (!ouvert?.obj) return; e.preventDefault(); P.classList.remove("glisse"); if (vueA !== "conv") ficheAgent(ouvert, true, "conv"); ajouterPj($("#ecrire"), [...e.dataTransfer.files]); });
 addEventListener("dragover", (e) => e.preventDefault()); addEventListener("drop", (e) => e.preventDefault());
 // ---------- Glisser un message vers la droite pour y répondre (comme iMessage) ----------
 const SEUIL = 56; // en pixels : au-delà, on lâche et la réponse s'ouvre
@@ -432,7 +476,7 @@ function carteMail(c) {
     : c.etat === "refuse" ? `<p class="mail-st">${c.attente ? "Enregistrement en cours. " : ""}${c.mot ? `Ton mot : « ${esc(c.mot)} »` : "Renvoyé à l'agent pour qu'il le revoie."}</p>`
     : c.erreur ? `<p class="mail-st rouge-t">${esc(c.erreur)}</p>` : "";
   const actions = c.etat === "a_valider" ? `<div class="mail-actions"><button type="button" class="btn" data-act="mail-ok" data-id="${esc(c.id)}">OK, envoie</button><button type="button" class="btn mail-non" data-act="mail-non" data-id="${esc(c.id)}">Non / à revoir</button></div>
-    <form class="refus" data-q="${esc(c.id)}" autocomplete="off" hidden><input name="r" maxlength="500" placeholder="Un petit mot pour ${esc(a?.nom ?? "l'agent")} (facultatif)…" aria-label="Un petit mot"><button type="submit" aria-label="Renvoyer à l'agent">↑</button></form>` : "";
+    <form class="refus" data-q="${esc(c.id)}" autocomplete="off" hidden><textarea name="r" rows="1" placeholder="Un petit mot pour ${esc(a?.nom ?? "l'agent")} (facultatif)…" aria-label="Un petit mot"></textarea><button type="submit" aria-label="Renvoyer à l'agent">↑</button></form>` : "";
   return `<article class="mail ${c.etat}" style="--c:${a?.p.couleur ?? "#A2A2A8"}"><div class="mail-haut"><b>${esc(c.objet)}</b><em class="mail-tag">${tag}</em></div>
     <dl><dt>De</dt><dd>${esc(c.de)}</dd><dt>À</dt><dd>${esc(c.a)}</dd></dl><div class="mail-corps">${esc(c.corps)}</div>
     <small class="mail-par">Préparé par ${esc(a?.nom ?? c.agent)} · ${jourHeure(c.date)}</small>${statut}${actions}</article>`;
@@ -545,7 +589,12 @@ document.addEventListener("click", (e) => {
   }
 });
 // barre du bas : un message pour Max, qui le confie au bon agent
-$("#mission").addEventListener("submit", async (e) => { e.preventDefault(); const t = $("#m-texte").value.trim(); if (!t) return; $("#m-texte").value = ""; const m = agentDe("max"); onglet("bureau", true); ficheAgent(m, false, "conv"); await ecrireA(m, t); });
+$("#mission").addEventListener("submit", async (e) => {
+  e.preventDefault(); const t = $("#m-texte").value.trim(); if (!t && !(PJ.get("mission")?.length)) return; $("#m-texte").value = "";
+  const pj = prendrePj(e.currentTarget), m = agentDe("max"); onglet("bureau", true); ficheAgent(m, false, "conv");
+  if (pj.length) await fichiersA(m, pj, undefined, t); else await ecrireA(m, t);
+});
+$("#m-fichiers").addEventListener("change", (e) => { ajouterPj($("#mission"), [...e.target.files]); e.target.value = ""; });
 recalculer();
 
 // clic et survol dans la scène

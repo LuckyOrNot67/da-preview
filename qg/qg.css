@@ -88,6 +88,15 @@ pre.note { white-space: pre-wrap; padding: 14px; border-radius: 14px; background
 .msg { max-width: 86%; padding: 9px 13px; border-radius: 16px; font-size: 13.5px; overflow-wrap: anywhere; }
 .msg.moi { align-self: flex-end; background: var(--fg); color: var(--bg); border-bottom-right-radius: 6px; }
 .msg.agent { align-self: flex-start; background: rgba(244, 244, 242, 0.09); border-bottom-left-radius: 6px; box-shadow: inset 2px 0 0 var(--c); }
+.txt { line-height: 1.4; }
+.txt .l1, .txt .lg { display: block; margin: 0 0 4px; }
+.txt .l1 { font-weight: 650; font-size: 14px; }
+.txt.q .l1 { font-weight: 700; }
+.txt ul, .txt ol { margin: 2px 0 6px; padding-left: 18px; }
+.txt li { margin: 2px 0; padding-left: 2px; }
+.txt b { font-weight: 750; }
+.txt .pq, .txt .pq .lg { font-size: 12.5px; }
+.txt > :last-child { margin-bottom: 0; }
 .msg.sys { align-self: center; max-width: 100%; padding: 2px 8px; font-size: 11.5px; color: var(--mut); }
 .msg.pts { display: flex; gap: 4px; padding: 13px; }
 .msg.pts i { width: 6px; height: 6px; border-radius: 50%; background: var(--mut); animation: pts 1s infinite; }
@@ -218,3 +227,34 @@ button.maquette { cursor: pointer; background: none; }
 
 .etape .rond { width: 18px; height: 18px; margin-top: 2px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(244, 244, 242, 0.3); font-size: 11px; font-weight: 800; }
 .etape.faite .rond { background: #3DDC97; border-color: #3DDC97; color: #0B0B0D; }
+
+/* Dictée vocale (dictee.js) */
+button.micro { display: grid; place-items: center; width: 36px; height: 36px; min-width: 36px; min-height: 36px; padding: 0; border-radius: 50%; flex: none; background: rgba(244, 244, 242, 0.1); color: var(--fg); cursor: pointer; }
+.mission button.micro { width: 42px; height: 42px; background: rgba(244, 244, 242, 0.1); color: var(--fg); }
+.rang button.micro { background: rgba(244, 244, 242, 0.1); color: var(--fg); }
+.repondre button.micro, .refus button.micro { border-radius: 10px; width: 40px; height: 40px; min-width: 40px; min-height: 40px; background: rgba(244, 244, 242, 0.12); color: var(--fg); }
+button.micro:hover { background: rgba(244, 244, 242, 0.2); }
+button.micro.ecoute, .mission button.micro.ecoute, .rang button.micro.ecoute, .repondre button.micro.ecoute, .refus button.micro.ecoute { background: #FF5C7A; color: #0B0B0D; animation: micro-pouls 1.2s ease-in-out infinite; }
+button.micro.refuse { opacity: 0.5; }
+@keyframes micro-pouls { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 92, 122, 0.55); } 50% { box-shadow: 0 0 0 8px rgba(255, 92, 122, 0); } }
+@media (prefers-reduced-motion: reduce) { button.micro.ecoute { animation: none; } }
+
+/* Zones d'écriture sans limite : elles grandissent avec le texte (dictee.js) */
+.mission textarea { padding: 12px 8px 12px 16px; flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-size: 15px; }
+.mission textarea::placeholder, .rang textarea::placeholder { color: #8A8A90; }
+.rang textarea { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-size: 14.5px; padding: 9px 8px; }
+.repondre textarea, .refus textarea { flex: 1; min-width: 0; min-height: 40px; padding: 9px 12px; box-sizing: border-box; border-radius: 10px; border: 1px solid rgba(244, 244, 242, 0.2); background: #0B0B0D; color: var(--fg); font: inherit; }
+.mission textarea, .rang textarea, .repondre textarea, .refus textarea { resize: none; overflow-y: auto; max-height: 40vh; line-height: 1.35; font-family: inherit; color: var(--fg); }
+.mission, .rang, .repondre, .refus { align-items: flex-end; }
+.mission.grand, .rang.grand { border-radius: 22px; }
+
+/* pièces jointes en attente */
+.mission, .repondre { flex-wrap: wrap; }
+.mission textarea, .repondre textarea { flex: 1 1 0; }
+.mission.avec-pj { border-radius: 22px; }
+.mission .plus { width: 42px; height: 42px; border-radius: 50%; font-size: 18px; flex: none; }
+.pj { flex: 0 0 100%; display: flex; gap: 10px; overflow-x: auto; padding: 8px 6px 4px; }
+.pj-i { position: relative; flex: none; width: 72px; display: grid; gap: 3px; }
+.pj-i img, .pj-i video, .pj-i .ic { width: 72px; height: 72px; object-fit: cover; border-radius: 12px; background: rgba(244, 244, 242, 0.1); display: grid; place-items: center; font-size: 12px; font-weight: 800; }
+.pj-i small { font-size: 10px; color: var(--mut); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pj button.pj-x { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; min-width: 22px; min-height: 22px; padding: 0; border-radius: 50%; background: var(--fg); color: var(--bg); font-size: 14px; line-height: 1; display: grid; place-items: center; cursor: pointer; }

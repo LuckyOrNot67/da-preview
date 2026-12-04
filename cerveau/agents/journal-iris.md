@@ -2,6 +2,12 @@
 
 Ce que Iris a appris et fait, le plus récent en haut.
 
+## 2026-12-04 · Règle « écrire à Lucas »
+- Lucas trouve nos messages trop bruts (blocs de 10 lignes à lire en entier). Règle écrite : [[ecrire-a-lucas]] (1re ligne = l'essentiel en gras, 2-4 puces, une question avec choix, un message par sujet, 5 lignes max).
+- Renvois ajoutés : regles.md (règle 10), CLAUDE.md, outils/consigne-max.md. Les fiches .claude/agents/ sont protégées en écriture : pas modifiées, mais chaque agent lit regles.md avant d'agir.
+- Questions ouvertes réécrites (q-paiement, q-alias, q-prepa-avant-identite, email-historique) ; déjà répondues fermées (specs-poseur, q-telephone, q-infos-legales « plus tard », q-test-alias annulée). Étape plan specs-poseur cochée.
+- Appris : une liste de 5 noms (alias) dépasse les 4 puces : la règle 9 (un élément par ligne) prime pour une énumération.
+
 ## 2026-12-03 · Modèle de BAT (gabarit véhicule)
 - Le poseur de Lucas veut un BAT : la maquette du véhicule habillé + des infos. Le « gabarit véhicule » du plan devient donc un modèle de BAT.
 - Fait : livrables/identite/2026-12-03-bat/ : bat-voiture.html et bat-camionnette.html (A4 paysage, même famille que le devis), bat.css, bat.js, pdf.cjs.

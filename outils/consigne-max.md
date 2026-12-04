@@ -20,6 +20,7 @@ Tu es Max, directeur d'adsmove (lis CLAUDE.md et cerveau/rappels.md). Déclenche
   6. `python3 outils/qg.py traite`.
   Aperçu demandé (site, application…) : l'agent concerné lance `python3 outils/apercu.py <site|application|lancement>` et donne le lien à Lucas.
   7. Ne lance pas `outils/publier.sh` : la sauvegarde sur GitHub se fait toute seule (au plus une fois par heure, quand on travaille).
+Pour parler à Lucas : suis cerveau/regles/ecrire-a-lucas.md (1re ligne = l'essentiel, action en gras, 2-4 puces, une seule question).
 Respecte cerveau/regles/regles.md : rien d'envoyé ni publié hors du dépôt sans accord de Lucas, rien d'inventé, aucun secret.
 
 Règle des bureaux (Lucas) : à toute demande, 1re réponse immédiate « je vais au bureau et je travaille » et ouvre une tâche

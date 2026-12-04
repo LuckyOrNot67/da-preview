@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-04T03:26:33+01:00",
+ "maj": "2026-12-04T03:46:50+01:00",
  "poles": [
   {
    "id": "direction",
@@ -337,9 +337,10 @@
    "chemin": "cerveau/agents/journal-iris.md",
    "cat": "agents",
    "liens": [
+    "ecrire-a-lucas.md",
     "fichiers-de-marque.md"
    ],
-   "t": "# Journal de Iris\n\nCe que Iris a appris et fait, le plus récent en haut.\n\n## 2026-12-03 · Modèle de BAT (gabarit véhicule)\n- Le poseur de Lucas veut un BAT : la maquette du véhicule habillé + des infos. Le « gabarit véhicule » du plan devient donc un modèle de BAT.\n- Fait : livrables/identite/2026-12-03-bat/ : bat-voiture.html et bat-camionnette.html (A4 paysage, même famille que le devis), bat.css, bat.js, pdf.cjs.\n  Contenu : grande zone « le projet en photo », 4 schémas (gauche, droite, arrière, avant) avec zones Z1 à Z4 numérotées, fiche (client, véhicule, format Classique/Medium/Complet, cotes des zones Z1 à Z5, vinyle, finition, couleurs, fichier, date de pose, remarques), bon pour accord client + poseur.\n- Choix : schémas génériques dessinés en SVG, « indicatifs, pas à l'échelle » : on ne prétend pas connaître le modèle exact. Les images se posent par clic ou glisser-déposer, rien n'est envoyé.\n- Choix : pas de question au poseur maintenant ; cotes, vinyle, format et fond perdu se remplissent projet par projet (X dans le modèle).\n- Appris : dans cette session, Node, Playwright et le serveur local demandent une autorisation : rendu non contrôlé à l'écran. Estimation des hauteurs faite à la main (tient dans l'A4 avec ~3 mm de marge). À vérifier avec pdf.cjs.\n\n## 2026-12-03 · Kit logo, charte v2, modèle de document\n- Fait : kit logo (8 SVG, 24 PNG, 8 PDF) depuis les tracés de site/img/logo/ (« o » normal), avec une forme empilée nouvelle pour les formats carrés.\n- Fait : charte v2 (HTML + PDF), modèle de devis et de lettre (HTML modifiable dans le navigateur + PDF A4), X partout où l'info manque.\n- Choix : logo blanc = blanc cassé #F4F4F2 (pas de 4ᵉ couleur). CMJN non inventé : à fixer avec l'imprimeur sur épreuve.\n- Appris : Chromium (Playwright, en Node : /opt/node-tools) rend PNG transparents et PDF vectoriels sans autre outil ; pas de cairosvg ni Python-Playwright ici.\n- Appris : un devis A4 tient sur une page si le titre « Devis » est dans l'en-tête et le tableau sans ligne vide.\n- Contrôlé : icônes de Tom et kit réseaux de Nino : conformes à la charte.\n- Demandé à Lucas (QG) : IBAN, validité du devis, conditions de paiement.\n- Prochain : signature e-mail (dès e-mail et téléphone connus), gabarit véhicule (attend le poseur), kit final.\n\n## 2026-12-03 · État des lieux de l'identité\n- Fait : livrables/identite/2026-12-03-etat-des-lieux/etat-des-lieux.md ; inventaire [[fichiers-de-marque]] refait.\n- Appris : le logo existe en SVG vectorisé (export Illustrator FR, calques « Calque_1 ») : suffisant pour tout décliner, le .ai n'est pas bloquant.\n- Appris : la charte v1 (da-adsmove/, 8 nov.) ne correspond plus au site (picto, polices, jaune). La vérité, c'est site/site.css + site/img/logo/.\n- Appris : variante de logo « ov » prête mais désactivée (data-ov=\"non\") : décision de Lucas.\n- Appris : tous les visuels sont IA ; des bases de voitures détourées avec masques existent (assets/).\n- Priorité n°1 choisie : kit de vente annonceur (maquette « votre marque sur une voiture » + plaquette PDF). Avant : kit logo + charte courte.\n- Demandé à Lucas : coordonnées, cahier des charges du poseur, photos d'une vraie voiture, portrait (hors dépôt).\n- Prochain : kit logo dès que Lucas choisit « o » ou « ov ».\n\n\n## 2026-12-03 : plan de l'identité\n- Lucas veut finir l'identité avant la prospection, et tout suivre dans le QG. Plan en 25 étapes dans entreprise/plan.json (phase identite).\n- Plaquette et maquettes de prospects sortent de l'identité : elles relèvent du kit de vente (phase prospection).\n- Coordonnées découpées en questions simples (une idée chacune) : Lucas répond mieux comme ça.\n- Portrait et photos de voiture : « plus tard ».\n"
+   "t": "# Journal de Iris\n\nCe que Iris a appris et fait, le plus récent en haut.\n\n## 2026-12-04 · Règle « écrire à Lucas »\n- Lucas trouve nos messages trop bruts (blocs de 10 lignes à lire en entier). Règle écrite : [[ecrire-a-lucas]] (1re ligne = l'essentiel en gras, 2-4 puces, une question avec choix, un message par sujet, 5 lignes max).\n- Renvois ajoutés : regles.md (règle 10), CLAUDE.md, outils/consigne-max.md. Les fiches .claude/agents/ sont protégées en écriture : pas modifiées, mais chaque agent lit regles.md avant d'agir.\n- Questions ouvertes réécrites (q-paiement, q-alias, q-prepa-avant-identite, email-historique) ; déjà répondues fermées (specs-poseur, q-telephone, q-infos-legales « plus tard », q-test-alias annulée). Étape plan specs-poseur cochée.\n- Appris : une liste de 5 noms (alias) dépasse les 4 puces : la règle 9 (un élément par ligne) prime pour une énumération.\n\n## 2026-12-03 · Modèle de BAT (gabarit véhicule)\n- Le poseur de Lucas veut un BAT : la maquette du véhicule habillé + des infos. Le « gabarit véhicule » du plan devient donc un modèle de BAT.\n- Fait : livrables/identite/2026-12-03-bat/ : bat-voiture.html et bat-camionnette.html (A4 paysage, même famille que le devis), bat.css, bat.js, pdf.cjs.\n  Contenu : grande zone « le projet en photo », 4 schémas (gauche, droite, arrière, avant) avec zones Z1 à Z4 numérotées, fiche (client, véhicule, format Classique/Medium/Complet, cotes des zones Z1 à Z5, vinyle, finition, couleurs, fichier, date de pose, remarques), bon pour accord client + poseur.\n- Choix : schémas génériques dessinés en SVG, « indicatifs, pas à l'échelle » : on ne prétend pas connaître le modèle exact. Les images se posent par clic ou glisser-déposer, rien n'est envoyé.\n- Choix : pas de question au poseur maintenant ; cotes, vinyle, format et fond perdu se remplissent projet par projet (X dans le modèle).\n- Appris : dans cette session, Node, Playwright et le serveur local demandent une autorisation : rendu non contrôlé à l'écran. Estimation des hauteurs faite à la main (tient dans l'A4 avec ~3 mm de marge). À vérifier avec pdf.cjs.\n\n## 2026-12-03 · Kit logo, charte v2, modèle de document\n- Fait : kit logo (8 SVG, 24 PNG, 8 PDF) depuis les tracés de site/img/logo/ (« o » normal), avec une forme empilée nouvelle pour les formats carrés.\n- Fait : charte v2 (HTML + PDF), modèle de devis et de lettre (HTML modifiable dans le navigateur + PDF A4), X partout où l'info manque.\n- Choix : logo blanc = blanc cassé #F4F4F2 (pas de 4ᵉ couleur). CMJN non inventé : à fixer avec l'imprimeur sur épreuve.\n- Appris : Chromium (Playwright, en Node : /opt/node-tools) rend PNG transparents et PDF vectoriels sans autre outil ; pas de cairosvg ni Python-Playwright ici.\n- Appris : un devis A4 tient sur une page si le titre « Devis » est dans l'en-tête et le tableau sans ligne vide.\n- Contrôlé : icônes de Tom et kit réseaux de Nino : conformes à la charte.\n- Demandé à Lucas (QG) : IBAN, validité du devis, conditions de paiement.\n- Prochain : signature e-mail (dès e-mail et téléphone connus), gabarit véhicule (attend le poseur), kit final.\n\n## 2026-12-03 · État des lieux de l'identité\n- Fait : livrables/identite/2026-12-03-etat-des-lieux/etat-des-lieux.md ; inventaire [[fichiers-de-marque]] refait.\n- Appris : le logo existe en SVG vectorisé (export Illustrator FR, calques « Calque_1 ») : suffisant pour tout décliner, le .ai n'est pas bloquant.\n- Appris : la charte v1 (da-adsmove/, 8 nov.) ne correspond plus au site (picto, polices, jaune). La vérité, c'est site/site.css + site/img/logo/.\n- Appris : variante de logo « ov » prête mais désactivée (data-ov=\"non\") : décision de Lucas.\n- Appris : tous les visuels sont IA ; des bases de voitures détourées avec masques existent (assets/).\n- Priorité n°1 choisie : kit de vente annonceur (maquette « votre marque sur une voiture » + plaquette PDF). Avant : kit logo + charte courte.\n- Demandé à Lucas : coordonnées, cahier des charges du poseur, photos d'une vraie voiture, portrait (hors dépôt).\n- Prochain : kit logo dès que Lucas choisit « o » ou « ov ».\n\n\n## 2026-12-03 : plan de l'identité\n- Lucas veut finir l'identité avant la prospection, et tout suivre dans le QG. Plan en 25 étapes dans entreprise/plan.json (phase identite).\n- Plaquette et maquettes de prospects sortent de l'identité : elles relèvent du kit de vente (phase prospection).\n- Coordonnées découpées en questions simples (une idée chacune) : Lucas répond mieux comme ça.\n- Portrait et photos de voiture : « plus tard ».\n"
   },
   {
    "f": "journal-nino.md",
@@ -366,6 +367,7 @@
    "liens": [
     "cible.md",
     "crm.md",
+    "ecrire-a-lucas.md",
     "email.md",
     "modele.md",
     "organisation.md",
@@ -373,7 +375,7 @@
     "rappels.md",
     "regles.md"
    ],
-   "t": "# Décisions\n\nChaque décision de Lucas, datée. La plus récente en haut. Un agent ne revient pas sur une décision notée ici.\n\n- 2026-12-03 : présentation : quand on énumère des choses à Lucas, liste à puces, un élément par ligne (« • adresse » puis retour à la ligne). Règle 9 de [[regles]], pour tous les agents. (Malo)\n- 2026-12-03 : e-mail : Lucas change la boîte principale : ce sera son adresse nominative (prénom.nom@adsmove.be), PAS global@. Raison : si global@ et les alias ne marchent pas, l'adresse achetée reste utile. global@ et les alias viennent en plus, en alias de cette boîte, si le test réussit. Remplace la décision global@ du même jour. Voir [[email]]. (Malo)\n\n- 2026-12-03 : e-mail : format de l'adresse nominative : Lucas hésite entre nom.prénom et prénom.nom et demande l'avis de Malo ; Malo recommande prénom.nom. Choix final à confirmer (non recopié ici : dépôt public). (Malo)\n- 2026-12-03 : e-mail : Lucas veut aussi une adresse nominative (prénom.nom@adsmove.be, écrite dans le QG, non recopiée ici : dépôt public). Rôle exact (alias de global@ ou vraie boîte) à confirmer. global@ reste la boîte principale. (Malo)\n\n- 2026-12-03 : prix : **pas encore de prix définitif**. Les prix du site restent indicatifs ; aucun prix ferme dans un e-mail (X) tant que Lucas ne l'a pas fixé.\n- 2026-12-03 : cibles de départ de la prospection = **chauffeurs de taxi, particuliers, et agences/entreprises qui ont des voitures en leasing (une flotte)**.\n  Remplace la proposition de Hugo (PME avec camionnettes en n°1). Voir [[cible]].\n- 2026-12-03 : règle du bureau (QG) : un agent qui travaille est toujours au bureau. À une demande, il répond d'abord « je vais au bureau et je travaille », puis n'envoie ses réponses qu'une fois arrivé. Il ne quitte le bureau qu'après 10 minutes sans travail ni réponse. Confié à Sam (Technique).\n- 2026-12-03 : e-mail : Lucas ne valide pas global@adsmove.be tant qu'on n'est pas sûr que l'envoi depuis les alias marche chez Hostinger. Vérification confiée à Malo, puis explication simple à Lucas.\n- 2026-12-03 : hébergement du site : on **reste sur GitHub Pages** pour l'instant. Cloudflare peut-être plus tard (pas encore sûr).\n- 2026-12-03 : le site n'est **pas** hébergé chez Hostinger (Hostinger = domaine adsmove.be + e-mails seulement). Où l'héberger : à confirmer par Lucas (piste proposée : GitHub Pages, gratuit, déjà en place, avec adsmove.be pointé dessus).\n- 2026-12-03 : infos légales (nom officiel, forme, adresse, n° d'entreprise, TVA, IBAN) : pas avant ~2 semaines (réponse de Lucas à Iris). Les X restent dans les modèles en attendant. Rappel au 2026-12-17.\n\n## 2026-12-03 (suite, réponses de Lucas)\n- Le dépôt GitHub est maintenant **privé**. Le site et le QG doivent être hébergés ailleurs que GitHub Pages (voir [[qg]]).\n- On travaille **dans le QG** : les questions de Max et des agents, les réponses de Lucas, les fichiers et le plan de suivi se font là-bas, pas dans le chat.\n- Ordre de travail : 1. Identité, 2. Prospection, 3. Suivi commercial, 4. Conducteurs. On ne passe à l'étape suivante qu'une fois la précédente cochée.\n  La prospection (lot d'entreprises, kit de vente) attend que l'identité soit faite.\n- Logo officiel : le « o » normal. La variante « ov » (o et v liés) est abandonnée.\n- Prix d'habillage d'un véhicule client : à travailler au cas par cas, pas forcément ceux du site. Une camionnette n'a pas le même prix qu'une voiture.\n- Lucas a déjà un imprimeur-poseur (délai : disponible tout le temps). Ses prix ne sont pas encore connus.\n- Zone : peu importe.\n- Les deux contacts chauds sont des particuliers.\n- E-mail : hébergé chez Hostinger, domaine adsmove.be. E-mail de contact = l'adresse pro adsmove de Lucas (adresse exacte : X). Téléphone de contact = celui de Lucas (numéro : X).\n- Lucas peut faire des photos d'une vraie voiture, plus tard. Il crée lui-même la page LinkedIn et le compte Instagram quand il le faut.\n\n## 2026-12-03\n- Les agents tournent uniquement sur l'abonnement Claude Max de Lucas. Jamais de clé API, jamais de crédit prépayé.\n  Plus tard, d'autres agents pourront tourner sur d'autres abonnements (ChatGPT, Gemini) : pas maintenant.\n- Premiers pôles : Identité, Prospection, Suivi commercial. Conducteurs : plus tard (aucun conducteur pour l'instant). Facturation : à la main par Lucas.\n- Chaque pôle a un manager qui répartit le travail. On peut parler directement à un agent ; il fait alors un rapport à son manager et à Max.\n- Le cerveau est tenu par les agents (Lucas ne l'édite pas). Pas d'Obsidian.\n- Tout reste dans le dépôt GitHub actuel (da-preview) pour l'instant, même public : aucune donnée client à ce jour.\n- Zone de prospection : toute la Belgique.\n- Pas de CRM existant : adsmove en crée un (voir [[crm]]).\n- Pas de limite au nombre d'e-mails par semaine. Chaque e-mail reste validé par Lucas avant envoi.\n- Les fichiers produits (posts, visuels…) sont rangés dans un dossier, et Lucas est prévenu quand ils sont prêts. C'est lui qui publie.\n- Prénoms des agents : libres.\n\n- 2026-12-03 : dépôt remis en public (le passage en privé était une erreur). Lucas ne passe plus par le chat : tout se fait dans le QG. Max relève le QG automatiquement toutes les heures, sur l'abonnement Claude Max.\n- 2026-12-03 : e-mail : une boîte principale qui reçoit tout, et des alias (info@, factures@, info-conducteur@…) qui arrivent dedans. Le nom de la boîte principale n'est pas encore choisi (adresse globale ou prénom). Téléphone pas encore fixé. Entreprise déposée dans environ 2 semaines.\n- 2026-12-03 : rappels : ceux pour Lucas sont donnés quand il écrit (le jour J ou après) ; ceux des agents (relances…) sont programmés à l'heure. Voir [[rappels]].\n- 2026-12-03 : e-mail (précision) : domaine adsmove.be acheté chez Hostinger. Idée de Lucas : boîte principale type global@adsmove.be (nom pas encore figé, jamais vu des clients) + alias (info@…). Exigence : un e-mail reçu sur un alias reçoit une réponse envoyée depuis ce même alias (piste : boîte branchée sur Gmail/Apple Mail avec les alias en « adresse d'envoi »), à tester une fois la boîte créée. Envoi direct par Max : pas maintenant, Lucas valide et envoie ; plus tard, possible dépôt de brouillons dans sa boîte (aucun mot de passe dans le dépôt).\n- 2026-12-03 : téléphone : pas de numéro pour l'instant. Le site et les modèles n'affichent pas de téléphone (ou « X ») en attendant. La réponse « alias » (q-alias) est la même que q-email, déjà traitée.\n- 2026-12-03 : poseur : il veut recevoir un **BAT** (bon à tirer) = le projet en photo (véhicule avec le covering) + des infos en plus si besoin. Cotes, fond perdu et format de fichier exacts : X (à lui demander seulement si besoin).\n- 2026-12-03 : les 2 contacts chauds = de futurs conducteurs (CRM conducteurs, pas annonceurs).\n- 2026-12-03 : Instagram : nom « adsmove » OK si disponible (sinon « adsmove.be »). Bios : on met adsmove.be même avant la mise en ligne du site.\n- 2026-12-03 : IBAN : à ajouter plus tard (X sur les devis en attendant). Validité du devis : 30 jours (cadre légal).\n- 2026-12-03 : paiement : pas encore tranché. Pistes de Lucas : (a) acompte au premier mois puis paiement mensuel ; (b) 3 tranches : validation du projet, juste avant la pose, ~80 % de la campagne (pour la dépose). X sur le devis en attendant.\n- 2026-12-03 : e-mail (organisation) : Lucas veut tout recevoir dans Gmail et pouvoir répondre depuis chaque alias. Plan proposé : boîte principale global@adsmove.be chez Hostinger (à confirmer, q-boite-principale), alias créés dans hPanel, transfert automatique vers Gmail + « Envoyer en tant que » (SMTP Hostinger) pour chaque alias. Max n'a pas accès à Gmail.\n- 2026-12-03 : envoi des e-mails : Lucas veut voir dans le QG les e-mails préparés et cliquer « OK » pour que Max les envoie à sa place. Ce clic vaut validation. Envoi uniquement en mode local, depuis son Mac (SMTP Hostinger, mot de passe dans le trousseau macOS, jamais dans le dépôt), copie dans sa boîte. Construction confiée à Zoé, avec « glisser vers la droite pour répondre » dans le QG.\n- 2026-12-03 : « chacun son métier ». Chaque agent ne fait que son domaine ; un besoin hors domaine passe par le manager du pôle concerné, qui fait créer l'élément et le range dans le cerveau. Création du pôle **Technique** (Axel manager, Sam = QG, Malo = outils et automatisations). Le QG et l'envoi des e-mails passent de Zoé au pôle Technique ; Zoé garde l'application. Voir [[organisation]].\n- 2026-12-03 : e-mail : Lucas veut être SÛR avant de valider global@adsmove.be (risque : alias refusés = bloqué). Rien n'est validé avant un test réel (e-mail d'essai vers lui depuis un alias). Voir [[email]].\n- 2026-12-03 : Max ne traite JAMAIS lui-même un projet, un bug ou une tâche : il dispatche à l'agent compétent, qui répond lui-même à Lucas. Un sujet hors domaine est renvoyé au bon pôle. Pas d'agent pour un domaine → Max le crée, le forme, puis lui confie la tâche. Voir [[organisation]].\n- 2026-12-03 : règle des bureaux (QG) : un agent qui travaille est TOUJOURS à son bureau ; il ne part qu'après 10 min sans travail ni message. À une demande, 1re réponse « je vais au bureau et je travaille », puis il répond une fois arrivé.\n- 2026-12-03 : règle du bureau, précisée par Lucas (tous les agents) : (1) « je vais au bureau » s'affiche pendant que l'agent est dehors et marche vers son bureau, pas une fois arrivé ; (2) une fois au bureau, tant que sa tâche est « en cours », le bas de la conversation affiche « <Agent> travaille » (ex. « Hugo travaille »). Fait par Sam : qg/qg.js + outils/consigne-max.md.\n- 2026-12-03 : quand Lucas parle directement à un agent (ex. Hugo), Max n'écrit RIEN dans cette conversation : l'agent fait lui-même son accusé (« je vais au bureau… ») et sa réponse. Max n'y intervient que si l'agent lui remonte un souci, sous la forme « Hugo m'a remonté X, je le confie à Y ». Voir [[organisation]].\n- 2026-12-03 : règle du bureau, précisée par Lucas (tous les agents) : l'accusé « je vais au bureau… » n'est dit que si l'agent n'est pas déjà au bureau (pas de tâche en cours et pas de message de lui depuis plus de 10 min). Tant que la conversation continue, il est encore là : il répond directement, sans accusé. (Malo)\n- 2026-12-03 : les taxis, particuliers et agences avec flotte sont des **porteurs** : adsmove les paie (argent ou activités) pour porter la pub des annonceurs. Ils ne paient pas. Voir [[modele]].\n- 2026-12-03 : e-mail : Lucas valide global@adsmove.be comme boîte principale, à condition que Malo confirme que toute la structure (boîte + alias + réponse depuis l'alias) est viable. Boîte pas encore créée.\n- 2026-12-03 : e-mail : Lucas n'a plus besoin de global@. Pas d'alias global@ à créer : la boîte nominative suffit comme principale. Les autres alias (info@, factures@, info-conducteur@…) restent à tester. (Malo)\n- 2026-12-03 : e-mail : boîte principale = adresse nominative ; alias à créer pour le reste. Proposition de Malo (à confirmer par Lucas) : info@, info-conducteur@, pub@, factures@, prospection@. info@ en premier, test d'envoi depuis l'alias, puis les autres.\n"
+   "t": "# Décisions\n\nChaque décision de Lucas, datée. La plus récente en haut. Un agent ne revient pas sur une décision notée ici.\n\n- 2026-12-04 : QG : une photo/vidéo ajoutée devient une pièce jointe qui attend ; elle part avec le texte de Lucas quand il envoie (jamais toute seule tout de suite). Un seul message de confirmation par sujet (pas deux pour le micro). (Sam)\n- 2026-12-04 : quand Max confie une tâche, il dit « Je confie ça à X, il te prévient quand c'est bon » (jamais « il te répond ici »). Rappel de Lucas : Max est le CEO, il délègue TOUT ; s'il manque un agent, Max le crée de A à Z (rôle, compétences, outils, règles, pôle) avant de lui confier la tâche.\n- 2026-12-03 : présentation : quand on énumère des choses à Lucas, liste à puces, un élément par ligne (« • adresse » puis retour à la ligne). Règle 9 de [[regles]], pour tous les agents. (Malo)\n- 2026-12-03 : e-mail : Lucas change la boîte principale : ce sera son adresse nominative (prénom.nom@adsmove.be), PAS global@. Raison : si global@ et les alias ne marchent pas, l'adresse achetée reste utile. global@ et les alias viennent en plus, en alias de cette boîte, si le test réussit. Remplace la décision global@ du même jour. Voir [[email]]. (Malo)\n\n- 2026-12-03 : e-mail : format de l'adresse nominative : Lucas hésite entre nom.prénom et prénom.nom et demande l'avis de Malo ; Malo recommande prénom.nom. Choix final à confirmer (non recopié ici : dépôt public). (Malo)\n- 2026-12-03 : e-mail : Lucas veut aussi une adresse nominative (prénom.nom@adsmove.be, écrite dans le QG, non recopiée ici : dépôt public). Rôle exact (alias de global@ ou vraie boîte) à confirmer. global@ reste la boîte principale. (Malo)\n\n- 2026-12-03 : prix : **pas encore de prix définitif**. Les prix du site restent indicatifs ; aucun prix ferme dans un e-mail (X) tant que Lucas ne l'a pas fixé.\n- 2026-12-03 : cibles de départ de la prospection = **chauffeurs de taxi, particuliers, et agences/entreprises qui ont des voitures en leasing (une flotte)**.\n  Remplace la proposition de Hugo (PME avec camionnettes en n°1). Voir [[cible]].\n- 2026-12-03 : règle du bureau (QG) : un agent qui travaille est toujours au bureau. À une demande, il répond d'abord « je vais au bureau et je travaille », puis n'envoie ses réponses qu'une fois arrivé. Il ne quitte le bureau qu'après 10 minutes sans travail ni réponse. Confié à Sam (Technique).\n- 2026-12-03 : e-mail : Lucas ne valide pas global@adsmove.be tant qu'on n'est pas sûr que l'envoi depuis les alias marche chez Hostinger. Vérification confiée à Malo, puis explication simple à Lucas.\n- 2026-12-03 : hébergement du site : on **reste sur GitHub Pages** pour l'instant. Cloudflare peut-être plus tard (pas encore sûr).\n- 2026-12-03 : le site n'est **pas** hébergé chez Hostinger (Hostinger = domaine adsmove.be + e-mails seulement). Où l'héberger : à confirmer par Lucas (piste proposée : GitHub Pages, gratuit, déjà en place, avec adsmove.be pointé dessus).\n- 2026-12-03 : infos légales (nom officiel, forme, adresse, n° d'entreprise, TVA, IBAN) : pas avant ~2 semaines (réponse de Lucas à Iris). Les X restent dans les modèles en attendant. Rappel au 2026-12-17.\n\n## 2026-12-03 (suite, réponses de Lucas)\n- Le dépôt GitHub est maintenant **privé**. Le site et le QG doivent être hébergés ailleurs que GitHub Pages (voir [[qg]]).\n- On travaille **dans le QG** : les questions de Max et des agents, les réponses de Lucas, les fichiers et le plan de suivi se font là-bas, pas dans le chat.\n- Ordre de travail : 1. Identité, 2. Prospection, 3. Suivi commercial, 4. Conducteurs. On ne passe à l'étape suivante qu'une fois la précédente cochée.\n  La prospection (lot d'entreprises, kit de vente) attend que l'identité soit faite.\n- Logo officiel : le « o » normal. La variante « ov » (o et v liés) est abandonnée.\n- Prix d'habillage d'un véhicule client : à travailler au cas par cas, pas forcément ceux du site. Une camionnette n'a pas le même prix qu'une voiture.\n- Lucas a déjà un imprimeur-poseur (délai : disponible tout le temps). Ses prix ne sont pas encore connus.\n- Zone : peu importe.\n- Les deux contacts chauds sont des particuliers.\n- E-mail : hébergé chez Hostinger, domaine adsmove.be. E-mail de contact = l'adresse pro adsmove de Lucas (adresse exacte : X). Téléphone de contact = celui de Lucas (numéro : X).\n- Lucas peut faire des photos d'une vraie voiture, plus tard. Il crée lui-même la page LinkedIn et le compte Instagram quand il le faut.\n\n## 2026-12-03\n- Les agents tournent uniquement sur l'abonnement Claude Max de Lucas. Jamais de clé API, jamais de crédit prépayé.\n  Plus tard, d'autres agents pourront tourner sur d'autres abonnements (ChatGPT, Gemini) : pas maintenant.\n- Premiers pôles : Identité, Prospection, Suivi commercial. Conducteurs : plus tard (aucun conducteur pour l'instant). Facturation : à la main par Lucas.\n- Chaque pôle a un manager qui répartit le travail. On peut parler directement à un agent ; il fait alors un rapport à son manager et à Max.\n- Le cerveau est tenu par les agents (Lucas ne l'édite pas). Pas d'Obsidian.\n- Tout reste dans le dépôt GitHub actuel (da-preview) pour l'instant, même public : aucune donnée client à ce jour.\n- Zone de prospection : toute la Belgique.\n- Pas de CRM existant : adsmove en crée un (voir [[crm]]).\n- Pas de limite au nombre d'e-mails par semaine. Chaque e-mail reste validé par Lucas avant envoi.\n- Les fichiers produits (posts, visuels…) sont rangés dans un dossier, et Lucas est prévenu quand ils sont prêts. C'est lui qui publie.\n- Prénoms des agents : libres.\n\n- 2026-12-03 : dépôt remis en public (le passage en privé était une erreur). Lucas ne passe plus par le chat : tout se fait dans le QG. Max relève le QG automatiquement toutes les heures, sur l'abonnement Claude Max.\n- 2026-12-03 : e-mail : une boîte principale qui reçoit tout, et des alias (info@, factures@, info-conducteur@…) qui arrivent dedans. Le nom de la boîte principale n'est pas encore choisi (adresse globale ou prénom). Téléphone pas encore fixé. Entreprise déposée dans environ 2 semaines.\n- 2026-12-03 : rappels : ceux pour Lucas sont donnés quand il écrit (le jour J ou après) ; ceux des agents (relances…) sont programmés à l'heure. Voir [[rappels]].\n- 2026-12-03 : e-mail (précision) : domaine adsmove.be acheté chez Hostinger. Idée de Lucas : boîte principale type global@adsmove.be (nom pas encore figé, jamais vu des clients) + alias (info@…). Exigence : un e-mail reçu sur un alias reçoit une réponse envoyée depuis ce même alias (piste : boîte branchée sur Gmail/Apple Mail avec les alias en « adresse d'envoi »), à tester une fois la boîte créée. Envoi direct par Max : pas maintenant, Lucas valide et envoie ; plus tard, possible dépôt de brouillons dans sa boîte (aucun mot de passe dans le dépôt).\n- 2026-12-03 : téléphone : pas de numéro pour l'instant. Le site et les modèles n'affichent pas de téléphone (ou « X ») en attendant. La réponse « alias » (q-alias) est la même que q-email, déjà traitée.\n- 2026-12-03 : poseur : il veut recevoir un **BAT** (bon à tirer) = le projet en photo (véhicule avec le covering) + des infos en plus si besoin. Cotes, fond perdu et format de fichier exacts : X (à lui demander seulement si besoin).\n- 2026-12-03 : les 2 contacts chauds = de futurs conducteurs (CRM conducteurs, pas annonceurs).\n- 2026-12-03 : Instagram : nom « adsmove » OK si disponible (sinon « adsmove.be »). Bios : on met adsmove.be même avant la mise en ligne du site.\n- 2026-12-03 : IBAN : à ajouter plus tard (X sur les devis en attendant). Validité du devis : 30 jours (cadre légal).\n- 2026-12-03 : paiement : pas encore tranché. Pistes de Lucas : (a) acompte au premier mois puis paiement mensuel ; (b) 3 tranches : validation du projet, juste avant la pose, ~80 % de la campagne (pour la dépose). X sur le devis en attendant.\n- 2026-12-03 : e-mail (organisation) : Lucas veut tout recevoir dans Gmail et pouvoir répondre depuis chaque alias. Plan proposé : boîte principale global@adsmove.be chez Hostinger (à confirmer, q-boite-principale), alias créés dans hPanel, transfert automatique vers Gmail + « Envoyer en tant que » (SMTP Hostinger) pour chaque alias. Max n'a pas accès à Gmail.\n- 2026-12-03 : envoi des e-mails : Lucas veut voir dans le QG les e-mails préparés et cliquer « OK » pour que Max les envoie à sa place. Ce clic vaut validation. Envoi uniquement en mode local, depuis son Mac (SMTP Hostinger, mot de passe dans le trousseau macOS, jamais dans le dépôt), copie dans sa boîte. Construction confiée à Zoé, avec « glisser vers la droite pour répondre » dans le QG.\n- 2026-12-03 : « chacun son métier ». Chaque agent ne fait que son domaine ; un besoin hors domaine passe par le manager du pôle concerné, qui fait créer l'élément et le range dans le cerveau. Création du pôle **Technique** (Axel manager, Sam = QG, Malo = outils et automatisations). Le QG et l'envoi des e-mails passent de Zoé au pôle Technique ; Zoé garde l'application. Voir [[organisation]].\n- 2026-12-03 : e-mail : Lucas veut être SÛR avant de valider global@adsmove.be (risque : alias refusés = bloqué). Rien n'est validé avant un test réel (e-mail d'essai vers lui depuis un alias). Voir [[email]].\n- 2026-12-03 : Max ne traite JAMAIS lui-même un projet, un bug ou une tâche : il dispatche à l'agent compétent, qui répond lui-même à Lucas. Un sujet hors domaine est renvoyé au bon pôle. Pas d'agent pour un domaine → Max le crée, le forme, puis lui confie la tâche. Voir [[organisation]].\n- 2026-12-03 : règle des bureaux (QG) : un agent qui travaille est TOUJOURS à son bureau ; il ne part qu'après 10 min sans travail ni message. À une demande, 1re réponse « je vais au bureau et je travaille », puis il répond une fois arrivé.\n- 2026-12-03 : règle du bureau, précisée par Lucas (tous les agents) : (1) « je vais au bureau » s'affiche pendant que l'agent est dehors et marche vers son bureau, pas une fois arrivé ; (2) une fois au bureau, tant que sa tâche est « en cours », le bas de la conversation affiche « <Agent> travaille » (ex. « Hugo travaille »). Fait par Sam : qg/qg.js + outils/consigne-max.md.\n- 2026-12-03 : quand Lucas parle directement à un agent (ex. Hugo), Max n'écrit RIEN dans cette conversation : l'agent fait lui-même son accusé (« je vais au bureau… ») et sa réponse. Max n'y intervient que si l'agent lui remonte un souci, sous la forme « Hugo m'a remonté X, je le confie à Y ». Voir [[organisation]].\n- 2026-12-03 : règle du bureau, précisée par Lucas (tous les agents) : l'accusé « je vais au bureau… » n'est dit que si l'agent n'est pas déjà au bureau (pas de tâche en cours et pas de message de lui depuis plus de 10 min). Tant que la conversation continue, il est encore là : il répond directement, sans accusé. (Malo)\n- 2026-12-03 : les taxis, particuliers et agences avec flotte sont des **porteurs** : adsmove les paie (argent ou activités) pour porter la pub des annonceurs. Ils ne paient pas. Voir [[modele]].\n- 2026-12-03 : e-mail : Lucas valide global@adsmove.be comme boîte principale, à condition que Malo confirme que toute la structure (boîte + alias + réponse depuis l'alias) est viable. Boîte pas encore créée.\n- 2026-12-03 : e-mail : Lucas n'a plus besoin de global@. Pas d'alias global@ à créer : la boîte nominative suffit comme principale. Les autres alias (info@, factures@, info-conducteur@…) restent à tester. (Malo)\n- 2026-12-03 : e-mail : boîte principale = adresse nominative ; alias à créer pour le reste. Proposition de Malo (à confirmer par Lucas) : info@, info-conducteur@, pub@, factures@, prospection@. info@ en premier, test d'envoi depuis l'alias, puis les autres.\n- 2026-12-04 : **écrire à Lucas** (tous les agents, Max compris, messages, questions et plan) : 1re ligne = l'essentiel avec l'action en gras, puis 2-4 puces, une seule question avec des choix, un message par sujet, 5 lignes max, pas de technique. Les questions ouvertes ont été réécrites ainsi. Voir [[ecrire-a-lucas]]. (Iris)\n"
   },
   {
    "f": "fichiers-de-marque.md",
@@ -545,6 +547,16 @@
    "t": "# Rappels\n\nTenus par Max. Un rappel par ligne, deux genres :\n\n- `[lucas]` : à dire à Lucas. Pas d'heure précise : Max le lui donne dans sa réponse la première fois qu'il écrit le jour J\n  (ou plus tard s'il n'a pas écrit ce jour-là). Ne le réveille jamais exprès.\n- `[auto]` : travail prévu par un agent à une date et une heure (relance d'e-mail, suivi…). Un passage automatique vérifie chaque heure\n  (sans rien coûter s'il n'y a rien à faire) et réveille Max quand c'est l'heure. Les agents demandent ces rappels à Max ; Max les écrit ici.\n\nFormat : `- [genre] AAAA-MM-JJ[ HH:MM] · qui · quoi`. Quand c'est fait, ajouter ` [fait]` à la fin. Lié à [[decisions]].\n\n## À venir\n\n- [lucas] 2026-12-17 · max · L'entreprise devait être déposée vers cette date : lui demander son nom officiel, sa forme, son adresse, son numéro d'entreprise et sa TVA (pour les devis, le site et les mentions légales).\n"
   },
   {
+   "f": "ecrire-a-lucas.md",
+   "chemin": "cerveau/regles/ecrire-a-lucas.md",
+   "cat": "regles",
+   "liens": [
+    "organisation.md",
+    "regles.md"
+   ],
+   "t": "# Écrire à Lucas\n\nRègle de Lucas (2026-12-04), pour **tous** les agents, Max compris, dans le QG comme dans le plan.\nLucas est le CEO. Il doit comprendre un message **d'un coup d'œil**, sans tout lire.\n\n## La forme\n\n1. **1re ligne = l'essentiel**, en une phrase courte. Ce qu'il doit faire est en **gras**.\n2. Puis **2 à 4 puces** maximum (`- `), une idée par puce, une ligne chacune.\n3. **Une seule question par message**, à la fin. Avec des choix si possible : « **Oui** / **Non** » ou « **A** ou **B** ».\n4. **Un message par sujet.** Deux sujets = deux messages. Jamais deux messages pour dire la même chose.\n5. Total : **5 lignes maximum**. Si c'est plus long, le détail va dans un fichier (livrables ou cerveau) et on donne juste son nom.\n\n## Le fond\n\n- Pas de détail technique (git, script, cache, fichier .js…). On dit ce que ça change pour lui.\n- Pas de « 1) … 2) … » dans une phrase : une puce par élément.\n- Pas d'excuses, pas de répétition de sa demande, pas de politesse en trop.\n- Honnête et court : « pas testé » tient en 3 mots, pas en une phrase.\n- Une commande à coller : seule sur sa ligne, après « Colle ça dans le Terminal : ».\n\n## Marques comprises par le QG\n\n- `**texte**` → gras\n- une ligne qui commence par `- ` → puce\n- retour à la ligne → vrai retour à la ligne (dans `qg.py ajouter --texte`, mettre de vrais retours à la ligne, par exemple `--texte $'Ligne 1\\n- puce'`)\n\nPour une question : `--texte` = la question (courte, avec les choix) ; `--pourquoi` = une seule phrase.\n\n## Exemple\n\nTrop brut (à ne plus faire) :\n> C'est fait, recharge la page. 1) Le micro : tu n'en avais pas deux, c'est moi qui t'avais envoyé deux messages… 2) La barre du bas a maintenant un + : tu choisis ta photo ou vidéo… (10 lignes)\n\nBien :\n```\n**Recharge la page** : photos et vidéos attendent ton texte avant de partir.\n- Clique sur + (ou glisse le fichier), puis écris, puis la flèche.\n- Une croix sur l'aperçu pour le retirer.\n- Pas encore testé chez moi : dis-moi si ça cloche.\n```\n\nQuestion, bien :\n```\n**Paiement des clients : on part sur 3 fois ?**\n- 40 % à la signature\n- 40 % juste avant la pose\n- 20 % à 80 % de la campagne\nRéponds **oui**, ou **chaque mois** si tu préfères.\n```\n\nVoir : [[regles]] · [[organisation]]\n"
+  },
+  {
    "f": "organisation.md",
    "chemin": "cerveau/regles/organisation.md",
    "cat": "regles",
@@ -561,12 +573,13 @@
    "cat": "regles",
    "liens": [
     "adsmove.md",
+    "ecrire-a-lucas.md",
     "faq.md",
     "modele.md",
     "organisation.md",
     "ton-et-interdits.md"
    ],
-   "t": "# Règles non négociables\n\n1. Aucun envoi automatique : Lucas valide chaque e-mail, chaque publication, chaque message externe.\n2. Ne rien inventer : clients, chiffres, prix, partenaires, témoignages. Inconnu = « X » + question à Lucas.\n3. Pas de GPS. Aucune donnée par conducteur dans les bilans annonceurs.\n4. RGPD : consentement actif, pas de collecte à l'insu des gens, pas de scraping de données personnelles.\n   Tant que le dépôt est public : aucun nom, e-mail ou téléphone de personne dans le dépôt (entreprises seulement).\n   Règles belges d'e-mail de prospection entre entreprises : à vérifier avant le premier envoi.\n5. Aucun secret (mot de passe, clé) dans le dépôt ni dans le chat.\n6. Avant toute action irréversible (suppression, achat, publication, envoi), demander à Lucas.\n7. Aucun abonnement ou achat sans accord écrit de Lucas. Les agents tournent sur l'abonnement Claude Max, jamais par clé API.\n8. Jamais « partenaire Ayvens ». Aucune marque partenaire non signée.\n9. Présentation à Lucas (2026-12-03) : quand on lui énumère des choses (adresses, étapes, options), toujours une liste à puces,\n   un élément par ligne : « • adresse » puis retour à la ligne, jamais une phrase avec des virgules.\n\nQuand tu fais le travail, c'est toi qui réponds à Lucas dans le QG (--de <ton nom> --a lucas).\n\nVoir : [[organisation]] · [[ton-et-interdits]]\n\n- **Cherche avant de demander** (Lucas, 2026-12-03) : toute question à Lucas dont la réponse est déjà dans le cerveau, le site ou les livrables est une faute. Cherche d'abord ([[adsmove]], [[modele]], [[faq]]).\n"
+   "t": "# Règles non négociables\n\n1. Aucun envoi automatique : Lucas valide chaque e-mail, chaque publication, chaque message externe.\n2. Ne rien inventer : clients, chiffres, prix, partenaires, témoignages. Inconnu = « X » + question à Lucas.\n3. Pas de GPS. Aucune donnée par conducteur dans les bilans annonceurs.\n4. RGPD : consentement actif, pas de collecte à l'insu des gens, pas de scraping de données personnelles.\n   Tant que le dépôt est public : aucun nom, e-mail ou téléphone de personne dans le dépôt (entreprises seulement).\n   Règles belges d'e-mail de prospection entre entreprises : à vérifier avant le premier envoi.\n5. Aucun secret (mot de passe, clé) dans le dépôt ni dans le chat.\n6. Avant toute action irréversible (suppression, achat, publication, envoi), demander à Lucas.\n7. Aucun abonnement ou achat sans accord écrit de Lucas. Les agents tournent sur l'abonnement Claude Max, jamais par clé API.\n8. Jamais « partenaire Ayvens ». Aucune marque partenaire non signée.\n9. Présentation à Lucas (2026-12-03) : quand on lui énumère des choses (adresses, étapes, options), toujours une liste à puces,\n   un élément par ligne : « • adresse » puis retour à la ligne, jamais une phrase avec des virgules.\n10. Écrire à Lucas (2026-12-04, tous les agents, Max compris) : 1re ligne = l'essentiel, ce qu'il doit faire en gras, puis 2-4 puces,\n   une seule question, un message par sujet. Détail : [[ecrire-a-lucas]].\n\nQuand tu fais le travail, c'est toi qui réponds à Lucas dans le QG (--de <ton nom> --a lucas).\n\nVoir : [[organisation]] · [[ton-et-interdits]]\n\n- **Cherche avant de demander** (Lucas, 2026-12-03) : toute question à Lucas dont la réponse est déjà dans le cerveau, le site ou les livrables est une faute. Cherche d'abord ([[adsmove]], [[modele]], [[faq]]).\n"
   }
  ],
  "plan": {
@@ -616,9 +629,9 @@
      },
      {
       "id": "email-pro",
-      "texte": "Choisir ta boîte e-mail principale (ex. global@adsmove.be)",
+      "texte": "Choisir ta boîte e-mail principale",
       "qui": "lucas",
-      "detail": "Les gens verront surtout les alias (info@, factures@…). Tu réponds à la question de Max ; il range l'adresse dans le cerveau, puis Tom la met sur le site et Iris dans la signature et les devis.",
+      "detail": "Fait : ta boîte à ton nom est la principale.",
       "question": "max/q-boite-principale",
       "fait": true,
       "par": "malo",
@@ -629,15 +642,15 @@
       "texte": "Donner le numéro à afficher",
       "qui": "lucas",
       "question": "iris/q-telephone",
-      "detail": "Tu réponds à la question d'Iris ; le numéro va sur le site, la signature et les devis.",
+      "detail": "Pas de numéro pour l'instant : rien à faire. Dis-le quand tu en as un.",
       "fait": false
      },
      {
       "id": "alias-email",
-      "texte": "Choisir les adresses e-mail à créer en plus (ou aucune)",
+      "texte": "Valider les 5 adresses e-mail en plus",
       "qui": "lucas",
       "question": "iris/q-alias",
-      "detail": "Tu réponds à la question d'Iris ; Malo t'explique ensuite comment les créer.",
+      "detail": "Réponds oui ou change un nom. Malo te guide ensuite.",
       "fait": false
      },
      {
@@ -651,7 +664,7 @@
       "id": "infos-legales",
       "texte": "Donner les infos officielles de l'entreprise",
       "qui": "lucas",
-      "detail": "Tu réponds à la question d'Iris (dès que l'entreprise est déposée) ; elles vont sur le site et les devis.",
+      "detail": "Rien à faire avant le dépôt de l'entreprise (vers le 17 déc.).",
       "question": "iris/q-infos-legales",
       "fait": false
      },
@@ -716,8 +729,8 @@
       "qui": "lucas",
       "detail": "Format, taille et marges : pour que nos fichiers s'impriment sans retouche.",
       "fait": true,
-      "par": "max",
-      "date": "2026-12-03T16:35:12+01:00"
+      "par": "iris",
+      "date": "2026-12-04T03:41:10+01:00"
      },
      {
       "id": "gabarit-vehicule",
@@ -2838,6 +2851,334 @@
    "etat": "fait",
    "texte": "Alias proposés, règle puces rangée, vérif Hostinger = X",
    "fichier": "cerveau/projets/email.md"
+  },
+  {
+   "date": "2026-12-04T02:28:21.644Z",
+   "type": "message",
+   "a": "max",
+   "texte": "hello max avant que je continue tu pense que dans toute les zone d'écriture tu peux m'ajouté le dictafone ? pour que je puisse parler et que ça écrive a la place ? ou c'est très compliquer ? dis moi",
+   "de": "lucas",
+   "en_attente": true
+  },
+  {
+   "date": "2026-12-04T03:28:36+01:00",
+   "type": "message",
+   "de": "max",
+   "a": "lucas",
+   "texte": "Oui, c'est faisable et pas compliqué : un petit bouton micro 🎤 à côté de chaque zone d'écriture, tu parles, ça écrit. Ça marche dans Chrome et Safari sur ton Mac (il demandera une fois l'accès au micro). Je confie ça à Sam, il te répond quand c'est prêt. Astuce en attendant : sur Mac, appuie 2 fois sur la touche Fn (ou 🎤) pour dicter n'importe où."
+  },
+  {
+   "date": "2026-12-04T03:28:38+01:00",
+   "type": "tache",
+   "de": "sam",
+   "a": "max",
+   "id": "dictee-qg",
+   "etat": "en cours",
+   "texte": "Ajouter un bouton dictée (micro) à toutes les zones d'écriture du QG"
+  },
+  {
+   "date": "2026-12-04T03:29:43+01:00",
+   "type": "message",
+   "de": "sam",
+   "a": "lucas",
+   "texte": "Le micro est ajouté à côté de chaque zone d'écriture du QG. Recharge la page, clique sur le micro, parle, puis re-clique pour arrêter. Le texte s'ajoute à ce que tu as déjà écrit. La 1re fois, Chrome ou Safari te demande l'accès au micro : accepte. Honnêtement, je n'ai pas pu le tester moi-même (pas d'accès au navigateur de mon côté). Essaie et dis-moi si ça marche. Un risque connu : si la page se rafraîchit pendant que tu parles, la dictée peut s'arrêter. Dans ce cas, dis-le-moi et je corrige."
+  },
+  {
+   "date": "2026-12-04T03:29:43+01:00",
+   "type": "tache",
+   "de": "sam",
+   "a": "max",
+   "id": "dictee-qg",
+   "etat": "faite",
+   "texte": "Bouton micro ajouté (qg/dictee.js, qg.css, index.html). Non testé : à confirmer par Lucas."
+  },
+  {
+   "date": "2026-12-04T02:30:31.191Z",
+   "type": "message",
+   "a": "max",
+   "texte": "oui mais je veux intégré directement ici !! et aussi enlève la limite de texte quand je parle !! car quand je t'explique un truc a toi ou quelqu'un d'autre (agent) ça me permets pas d'écrire la quantité que je veux que mots !! et partout la limite dois être enlever !",
+   "de": "lucas",
+   "en_attente": true
+  },
+  {
+   "date": "2026-12-04T03:30:41+01:00",
+   "type": "message",
+   "de": "max",
+   "a": "lucas",
+   "texte": "Reçu ! Je confie les deux à Sam : le micro intégré directement dans le QG, et plus aucune limite de texte nulle part. Il te répond ici dès que c'est fait."
+  },
+  {
+   "date": "2026-12-04T03:30:52+01:00",
+   "type": "tache",
+   "de": "sam",
+   "id": "dictee-sans-limite",
+   "etat": "en cours",
+   "texte": "Dictée dans toutes les zones + suppression des limites de texte"
+  },
+  {
+   "date": "2026-12-04T03:32:01+01:00",
+   "type": "message",
+   "de": "sam",
+   "a": "lucas",
+   "texte": "C'est fait : le micro est dans toutes les zones d'écriture du QG (écrire à Max en bas, la conversation avec chaque agent, les réponses aux questions, le petit mot sur un e-mail). Plus aucune limite de longueur : tu peux parler ou écrire autant que tu veux, la zone grandit toute seule. Entrée envoie, Maj+Entrée fait un retour à la ligne. Je n'ai pas pu l'essayer dans un navigateur ici : recharge le QG et dis-moi si le micro marche chez toi (le navigateur te demandera d'autoriser le micro la première fois)."
+  },
+  {
+   "date": "2026-12-04T03:32:01+01:00",
+   "type": "tache",
+   "de": "sam",
+   "id": "dictee-sans-limite",
+   "etat": "fait",
+   "texte": "Dictée dans toutes les zones + limites de texte supprimées",
+   "fichier": "qg/dictee.js"
+  },
+  {
+   "date": "2026-12-04T02:32:48.103Z",
+   "type": "message",
+   "a": "max",
+   "texte": "c'est pas correcte ce que tu dis \"il te répond ici\" non il te préviens quand c'est bon la a la limite c'est + logique !! prend bien en compte que tu es le CEO et que tu délègue tout et que si y a des agent qui doivent etre créé tu les créé de A a Z parfaitement avec toute les fiture que il on besoin et toute les compétence !!!!",
+   "de": "lucas",
+   "en_attente": true
+  },
+  {
+   "date": "2026-12-04T03:33:15+01:00",
+   "type": "message",
+   "de": "max",
+   "a": "lucas",
+   "texte": "Bien noté, tu as raison. Désormais je dis : « Je confie ça à X, il te prévient quand c'est bon. » Je suis le CEO : je délègue tout, et s'il manque un agent, je le crée de A à Z (rôle, compétences, outils, pôle) avant de lui confier le travail. C'est rangé dans les règles."
+  },
+  {
+   "date": "2026-12-04T02:33:38.497Z",
+   "type": "fichier",
+   "a": "max",
+   "texte": "Capture d’écran 2026-12-04 à 03.33.34.png",
+   "fichier": "entreprise/recus/2026-12-04-Capture-d-e-cran-2026-12-04-a-03.33.34.png",
+   "de": "lucas",
+   "en_attente": true
+  },
+  {
+   "date": "2026-12-04T03:33:50+01:00",
+   "type": "message",
+   "de": "max",
+   "a": "lucas",
+   "texte": "Reçu ta capture. Je la confie à Sam, il regarde ce qui cloche (micro, zone d'écriture en bas) et il te prévient quand c'est bon."
+  },
+  {
+   "date": "2026-12-04T03:33:50+01:00",
+   "type": "tache",
+   "de": "sam",
+   "id": "capture-qg-0333",
+   "etat": "en cours",
+   "texte": "Vérifier la capture de Lucas (zone d'écriture / micro du QG)"
+  },
+  {
+   "date": "2026-12-04T03:34:35+01:00",
+   "type": "message",
+   "de": "sam",
+   "a": "lucas",
+   "texte": "J'ai vu ta capture : dans la barre du bas, je vois le + et la flèche, mais pas de micro entre les deux. Deux causes possibles : la page n'était pas rechargée, ou ton navigateur ne sait pas dicter. J'ai corrigé les deux : le micro s'affiche maintenant toujours, et s'il ne peut pas dicter il t'explique pourquoi. Je n'ai pas pu tester dans un navigateur de mon côté. Recharge la page (Cmd+Maj+R) : le micro est-il visible, et dans quel navigateur es-tu (Chrome, Safari, autre) ? Et oui, mon 1er message (03:29) et le 2e font doublon, oublie le 1er."
+  },
+  {
+   "date": "2026-12-04T03:34:35+01:00",
+   "type": "tache",
+   "de": "sam",
+   "id": "capture-qg-0333",
+   "etat": "fait",
+   "texte": "Capture lue : micro invisible dans la barre du bas. Micro toujours affiché + message si navigateur incompatible + cache vidé. Non testé en navigateur."
+  },
+  {
+   "date": "2026-12-04T02:33:54.990Z",
+   "type": "message",
+   "a": "max",
+   "texte": "aussi ici regarde il m'as confirmer 2 x le micro ... c'est pas logique",
+   "de": "lucas",
+   "en_attente": true
+  },
+  {
+   "date": "2026-12-04T02:34:38.728Z",
+   "type": "message",
+   "a": "max",
+   "texte": "nonnn attend !! la aussi je dois pouvoir mettre une photo ou vidéo et que ça attende avant de s'envoyer !! il dois s'ajouté en piece joint et après s'envoyer avec le texte que je veux mettre avec !!",
+   "de": "lucas",
+   "en_attente": true
+  },
+  {
+   "date": "2026-12-04T03:34:59+01:00",
+   "type": "message",
+   "de": "max",
+   "a": "lucas",
+   "texte": "Reçu, les deux. Je confie ça à Sam : un seul message pour le micro (pas deux), et dans la barre du bas une photo/vidéo s'ajoute en pièce jointe et attend que tu écrives ton texte avant de partir. Il te prévient quand c'est bon."
+  },
+  {
+   "date": "2026-12-04T03:34:59+01:00",
+   "type": "tache",
+   "de": "sam",
+   "id": "piece-jointe-micro",
+   "etat": "en cours",
+   "texte": "Pièce jointe qui attend le texte avant envoi + un seul message micro"
+  },
+  {
+   "date": "2026-12-04T03:38:24+01:00",
+   "type": "message",
+   "de": "sam",
+   "a": "lucas",
+   "texte": "C'est fait, recharge la page. 1) Le micro : tu n'en avais pas deux, c'est moi qui t'avais envoyé deux messages pour dire la même chose (maintenant je n'en envoie qu'un par sujet). Il n'y a qu'un seul micro par zone d'écriture. 2) La barre du bas a maintenant un + : tu choisis ta photo ou vidéo (ou tu la glisses), elle apparaît en petit aperçu avec une croix pour la retirer, et ça ne part PAS tout de suite. Tu écris ou dictes ton texte, tu cliques sur la flèche, et le fichier part avec ton texte dans le même envoi. Pareil dans la discussion avec un agent et pour les réponses où on te demande un fichier. Honnêtement : je n'ai pas pu l'essayer dans un navigateur de mon côté, essaie et dis-moi si un aperçu ou l'envoi ne va pas."
+  },
+  {
+   "date": "2026-12-04T03:38:25+01:00",
+   "type": "tache",
+   "de": "sam",
+   "id": "piece-jointe-micro",
+   "etat": "fait",
+   "texte": "Pièce jointe en attente (barre du bas, discussion, réponses) + un seul message micro. Non testé en navigateur."
+  },
+  {
+   "date": "2026-12-04T02:38:43.317Z",
+   "type": "message",
+   "a": "max",
+   "texte": "et aussi pour tout les agent partout meme toi !! les texte doivent etre moins brute quand vous me réponder !! je suis le CEO meme aux dessus de toi ! toi tu es en dessous de moi et je dois pouvoir comprendre de manière très claire ce que vous me dites et ultra efficassement ! genre un texte brute comme ça (le messsage aux quel je répond c'est ce genre de texte brut que je parle) est trop brute et je dois le lire entièrement c'est pas dingue !!! donc fais en sorte que ça se corrige entièrement et que toute les question genre plan ou future message soit retravailler pour les question dans plan par exemple ou les future question ! ou meme toute les future discution que vous ferez avec moi quand n'importe qui me parleras !!",
+   "reponse_a": "2026-12-03T17:26:07+01:00",
+   "citation": "Hugo a rangé tes cibles (taxis, particuliers, flottes en leasing) et t'a posé 2 questions. Sam a corrigé le « je vais au bureau » / « Hugo t",
+   "de": "lucas",
+   "en_attente": true
+  },
+  {
+   "date": "2026-12-04T03:39:00+01:00",
+   "type": "message",
+   "de": "max",
+   "a": "lucas",
+   "texte": "Compris, tu as raison. Désormais, chaque message pour toi : 1 phrase clé en premier, puis 2-3 puces max. Je confie ça à Iris (la règle d'écriture pour tous les agents + réécrire les questions du plan) et à Sam (que le QG affiche bien les puces et le gras). Ils te préviennent quand c'est bon."
+  },
+  {
+   "date": "2026-12-04T03:39:00+01:00",
+   "type": "tache",
+   "de": "iris",
+   "id": "style-messages-lucas",
+   "etat": "en cours",
+   "texte": "Règle d'écriture claire pour Lucas + réécriture des questions ouvertes"
+  },
+  {
+   "date": "2026-12-04T03:39:00+01:00",
+   "type": "tache",
+   "de": "sam",
+   "id": "qg-mise-en-forme",
+   "etat": "en cours",
+   "texte": "Le QG affiche puces et gras dans les messages"
+  },
+  {
+   "date": "2026-12-04T03:39:50+01:00",
+   "type": "tache",
+   "de": "sam",
+   "id": "qg-mise-en-forme",
+   "etat": "fait",
+   "texte": "Mise en forme des bulles (puces, gras, 1re ligne en avant). Non testé en navigateur."
+  },
+  {
+   "date": "2026-12-04T03:39:50+01:00",
+   "type": "message",
+   "de": "sam",
+   "a": "lucas",
+   "texte": "**Recharge la page** : les messages sont maintenant mis en forme.\n- 1re ligne en avant, puces et gras lisibles\n- Pas encore testé de mon côté : dis-moi si un message s'affiche mal"
+  },
+  {
+   "date": "2026-12-04T03:41:10+01:00",
+   "type": "demande",
+   "de": "iris",
+   "a": "lucas",
+   "id": "specs-poseur",
+   "etat": "répondue",
+   "texte": "Poseur : il veut un BAT (noté, modèle prêt)."
+  },
+  {
+   "date": "2026-12-04T03:41:10+01:00",
+   "type": "question",
+   "de": "iris",
+   "a": "lucas",
+   "id": "q-telephone",
+   "etat": "répondue",
+   "texte": "Pas de numéro pour l'instant (noté)."
+  },
+  {
+   "date": "2026-12-04T03:41:10+01:00",
+   "type": "question",
+   "de": "iris",
+   "a": "lucas",
+   "id": "q-infos-legales",
+   "etat": "plus tard",
+   "texte": "Infos officielles : après le dépôt de l'entreprise (vers le 17 déc.)."
+  },
+  {
+   "date": "2026-12-04T03:41:10+01:00",
+   "type": "question",
+   "de": "malo",
+   "a": "lucas",
+   "id": "q-test-alias",
+   "etat": "annulée",
+   "texte": "Remplacée : on testera avec le premier alias, après ton accord sur la liste."
+  },
+  {
+   "date": "2026-12-04T03:41:10+01:00",
+   "type": "coche",
+   "de": "iris",
+   "id": "identite/specs-poseur",
+   "fait": true
+  },
+  {
+   "date": "2026-12-04T03:41:23+01:00",
+   "type": "question",
+   "de": "iris",
+   "a": "lucas",
+   "id": "q-paiement",
+   "etat": "ouverte",
+   "texte": "**Paiement des clients : on part sur 3 fois ?**\n- 40 % à la signature\n- 40 % juste avant la pose\n- 20 % à 80 % de la campagne",
+   "pourquoi": "Réponds **oui**, ou **chaque mois** si tu préfères. Pas urgent."
+  },
+  {
+   "date": "2026-12-04T03:41:25+01:00",
+   "type": "question",
+   "de": "iris",
+   "a": "lucas",
+   "id": "q-alias",
+   "etat": "ouverte",
+   "texte": "**Ces 5 adresses e-mail te vont ?** (proposées par Malo)\n- contact@ : tout le monde\n- annonceurs@ : entreprises, devis\n- conducteurs@ : porteurs de pub\n- partenariats@ : poseurs, garages, presse\n- prospection@ : réponses à nos e-mails",
+   "pourquoi": "Réponds **oui**, ou change un nom. Rien n'est créé sans ton accord."
+  },
+  {
+   "date": "2026-12-04T03:41:27+01:00",
+   "type": "question",
+   "de": "hugo",
+   "a": "lucas",
+   "id": "q-prepa-avant-identite",
+   "etat": "ouverte",
+   "texte": "**On prépare déjà la prospection, sans rien envoyer ?**\n- Oui : liste d'entreprises et e-mails prêts pour la fin de l'identité\n- Non : on attend la fin de l'identité",
+   "pourquoi": "Réponds **oui** ou **non**."
+  },
+  {
+   "date": "2026-12-04T03:41:29+01:00",
+   "type": "question",
+   "de": "axel",
+   "a": "lucas",
+   "id": "email-historique",
+   "etat": "ouverte",
+   "texte": "**Ton adresse e-mail reste visible dans l'ancien historique en ligne : on laisse ?**\n- Laisser (conseil d'Axel) : rien à faire, tes clients la verront de toute façon\n- Nettoyer : définitif, peut casser les sauvegardes",
+   "pourquoi": "Réponds **laisser** ou **nettoyer**."
+  },
+  {
+   "date": "2026-12-04T03:41:39+01:00",
+   "type": "tache",
+   "de": "iris",
+   "id": "style-messages-lucas",
+   "etat": "fait",
+   "texte": "Règle d'écriture pour Lucas écrite et branchée, questions ouvertes réécrites",
+   "fichier": "cerveau/regles/ecrire-a-lucas.md"
+  },
+  {
+   "date": "2026-12-04T03:41:42+01:00",
+   "type": "message",
+   "de": "iris",
+   "a": "lucas",
+   "texte": "**C'est réglé : tous nos messages seront courts comme celui-ci.**\n- L'essentiel en 1re ligne, ce que tu dois faire en gras.\n- 4 questions du plan réécrites ainsi : un coup d'œil suffit.",
+   "reponse_a": "2026-12-04T02:38:43.317Z",
+   "citation": "et aussi pour tout les agent partout meme toi !! les texte doivent etre moins brute quand vous me réponder !! je suis le CEO meme aux dessus"
   }
  ],
  "courriers": []
