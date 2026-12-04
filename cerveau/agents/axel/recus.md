@@ -7,4 +7,5 @@ resume: Axel : astuces, remarques et décisions de modèle transmises par mon ma
 Mon cerveau : [[axel/moi|moi]] · [[axel/facons|façons]] · [[axel/erreurs|erreurs]] · [[axel/outils|outils]] · [[axel/recus|reçus]] · [[axel/journal|journal]]
 ## Pistes et astuces
 ## Remarques et formations
+- 2026-12-04 · de [[leo]] : Une case que Lucas recoche après « tu la recoches quand c'est validé » se respecte : on ne la retouche plus. On ferme alors les questions en doublon, une seule reste ouverte.
 ## Montées de modèle

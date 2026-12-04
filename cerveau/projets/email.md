@@ -64,5 +64,6 @@ L'adresse retirée du QG le 3/12 était l'adresse pro nominative (pas une adress
 - Tests à venir (consigne : livrables/technique/2026-12-04-tests-alias/consigne.md, envoyée après la réponse de Lucas) :
   1. réception d'un alias dans la boîte principale ; 2. réponse depuis l'alias qui a reçu, même fil ; 3. envoi depuis l'alias.
 - Étape « alias-contact » (question) et « creer-alias » du plan : pas fermées ni cochées tant que les 3 tests ne sont pas réussis.
+- 2026-12-04 (remplace la ligne du dessus, décision du duo Technique) : Lucas a recoché « creer-alias » (18:10Z) ; coche gardée, au sens « adresses créées », pas « testées ». Questions alias-contact et q-alias fermées ; reste ouverte q-alias-crees. Les 3 tests se suivent à part : consigne envoyée après sa réponse, relue par Léo avant.
 
 Voir : [[crm]] · [[site]]

@@ -24,6 +24,8 @@ Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erre
 - 2026-12-04 : migration des 17 fiches au gabarit `fiche-agent.md` (titres exacts, aucune ligne perdue, « X » retirés) ; `.claude/agents/` refusé en édition : la ligne « Ma mémoire » n'y est pas encore. Vérifier les droits sur ce dossier avant une migration.
 - 2026-12-04 : consignes « bureau seulement pendant une tâche » + A/B/C (consigne-max, organisation, projets/qg, fiches agents ; Sam et Max remplacés).
 - 2026-12-04 : tâche « alias » = d'abord vérifier ce qui existe chez Lucas (question sur les préfixes créés), puis écrire la consigne de test ; ne pas l'envoyer avant sa réponse. Une coche « créer-alias » est déclarative : rien n'est fermé avant les 3 tests.
+- 2026-12-04 (corrige la ligne du dessus, décision d'Axel) : une coche d'étape dont Lucas est responsable veut dire « fait de son côté » : on la garde. Les tests se suivent à part (question, tâche).
+  - `qg.py` refuse qu'un employé ferme une question à Lucas : la fermer au nom du duo (`--de axel`) en le disant dans le texte.
 - 2026-12-04 : `mkdir` dans le dépôt demande une autorisation ; l'outil Write crée le fichier et son dossier sans souci.
 - 2026-12-04 : les fiches bougent pendant mon travail (Sam a écrit dans la sienne) : lire la fin de chaque bloc avant de remplacer. Avant de dire fini : grep final sur « je vais au bureau », « 10 min », « 5 min ».
 - 2026-12-04 : `charge.py --pole technique` donne la charge du pôle (outil livré).

@@ -16,4 +16,5 @@ Mon cerveau : [[zoe/moi|moi]] · [[zoe/facons|façons]] · [[zoe/erreurs|erreurs
 ## Comment je réagis
 ## Comment j'exécute
 ## Ce que j'ai appris
+- 2026-12-04 · Une info entreprise dans l'appli ne s'écrit jamais en dur : elle vient de `outils/entreprise.json` via `construire.py` (même règle que le site : vide = « X »).
 - Rien encore enregistré (aucune tâche d'identité notée au journal à ce jour).

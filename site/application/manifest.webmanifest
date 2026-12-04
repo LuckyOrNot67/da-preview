@@ -1,0 +1,16 @@
+{
+  "name": "adsmove · Votre espace",
+  "short_name": "adsmove",
+  "description": "Espace annonceur et espace conducteur adsmove (démo, données fictives).",
+  "lang": "fr-BE",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0B0B0D",
+  "theme_color": "#0B0B0D",
+  "icons": [
+    {"src": "../img/icones/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "../img/icones/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "../img/icones/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

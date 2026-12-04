@@ -5,6 +5,7 @@
 // Annonceur : aucune campagne (il en demande une, adsmove rappelle) ou campagne en cours ; ses bilans sont dans son compte.
 // En pause (fichiers *-v3) : parcourir les campagnes, candidater, réserver soi-même son créneau.
 import { COMPTES, CAMPAGNE, CONDUCTEUR, MISSIONS, VOITURES, PORTEFEUILLE, ANCIENNES, aujourdhui } from "./donnees.js";
+import { ENTREPRISE } from "./entreprise.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const CLE = "adsmove-app-v8";
@@ -297,7 +298,9 @@ const E = {
 };
 
 // ---------- Feuilles du bas : on les ferme en les tirant vers le bas ou en touchant à côté ----------
-const contact = `<div class="carte noire">${ligne({ i: "mail", small: "E-mail", b: "X" })}${ligne({ i: "phone", small: "Téléphone", b: "X" })}</div>`;
+// Coordonnées d'adsmove : lues dans le fichier commun des infos entreprise ; inconnue = « X ».
+const mailA = ENTREPRISE.email, telA = ENTREPRISE.telephone;
+const contact = `<div class="carte noire">${ligne({ i: "mail", small: "E-mail", b: mailA ? `<a href="mailto:${esc(mailA)}">${esc(mailA)}</a>` : "X" })}${ligne({ i: "phone", small: "Téléphone", b: telA ? `<a href="tel:${esc(telA.replace(/[^+0-9]/g, ""))}">${esc(telA)}</a>` : "X" })}</div>`;
 const suiviRetrait = (h) => h.type === "virement"
   ? [["fait", "Demande envoyée", `le ${jm(h.date)}`], [h.emis ? "fait" : "en", "Virement émis par adsmove", h.emis ? `le ${jm(h.emis)}` : "À la fin du mois"], [h.etat === "recu" ? "fait" : h.emis ? "en" : "", "Sur votre compte", h.etat === "recu" ? "Reçu" : "Selon les délais de votre banque"]]
   : [["fait", "Demande envoyée", `le ${jm(h.date)}`], [h.emis ? "fait" : "en", "Bon d'activité préparé", h.emis ? `le ${jm(h.emis)}` : "adsmove le réserve pour vous"], [h.emis ? "fait" : "", "Bon disponible", h.emis ? "Téléchargez-le ci-dessous" : "En PDF, ici même"]];
