@@ -27,6 +27,7 @@ avec son en-tête `tags: decisions, archive`), puis ajoute, change ou retire sa 
 - Travail de fond de Max (réveiller, porter des messages entre agents) : jamais affiché « travaille » (12-04).
 - Hiérarchie à 3 niveaux dans chaque pôle (manager → bras droit → employés), duo manager + bras droit, modèles par niveau, montée de modèle, répartition par spécialité et charge, Max économe (12-04). [[organisation]]
 - Le bras droit conseille aussi le « qui » et le modèle ; le manager suit ou conteste, il garde le dernier mot (12-04). [[organisation]]
+- Le cerveau s'enrichit sans jamais perdre l'important (pas de plafond qui bride le savoir) ; tout savoir utile d'un agent va aussi dans le cerveau global (12-05). [[decisions-2026-12]]
 - Vérifier le QG = l'interface par-dessus la 3D (menus, tâches, plan, cerveau) : pas de bug, modifs présentes, sans tester chaque bouton ; la carte 3D n'est plus testée, Lucas signale ses bugs (12-05). [[decisions-2026-12]]
 - Modèles : Identité et Technique en Opus 5.5 par défaut (Fable sur demande justifiée au duo) ; Prospection et Suivi commercial en Sonnet (Opus ou Fable sur demande justifiée) ; montée de modèle demandée après 15 min sur la même tâche (12-05). [[decisions-2026-12]]
 - Reprise après coupure : option B (rien noter, l'agent relit le travail fait), 1 reprise max par tâche, < 24 h, 3 au plus par démarrage (12-05). [[decisions-2026-12]]
