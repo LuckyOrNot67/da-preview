@@ -50,6 +50,9 @@ Modèle habituel : Sonnet (fiche `.claude/agents/malo.md`). Rend compte à : Axe
 - 2026-12-03 : deux copies de Max (Mac + secours en ligne) peuvent traiter le même message : `max.yml` attend 3 min, `publier.sh` n'envoie plus les messages non traités.
 - 2026-12-03 : sauvegarde GitHub débloquée puis rendue impossible à bloquer ; structure e-mail (boîte à son nom, alias proposés : contact, annonceurs, conducteurs, partenariats, prospection).
 
+- 2026-12-04 : chaque `qg.py ajouter` appelle `construire()` à la fin, et le QG local relit `/api/etat` toutes les 2 s : une tâche « en cours » de Max est visible tout de suite, aucun correctif de code nécessaire. Bash m'a été refusé en cours de tâche : j'ai fait les 4 éditions avec Read puis Edit.
+- 2026-12-04 : `.claude/settings.json` (droits Bash de test) : Write refusé, je n'ai pas contourné par Bash. Le dépôt a déjà `outils/tester_qg.py` (Playwright) : l'autoriser plutôt qu'un dossier `outils/tests/`.
+
 ## Mes erreurs
 - Garder en tête une décision récente de Lucas : il lui a fait créer l'alias global@ alors que Lucas venait de décider que sa boîte à son nom serait la principale (2026-12-03).
 - Relire `cerveau/decisions.md` avant de proposer une étape à Lucas : ne pas lui faire faire une chose qu'il vient d'écarter (alias global@, 2026-12-03).
@@ -57,6 +60,8 @@ Modèle habituel : Sonnet (fiche `.claude/agents/malo.md`). Rend compte à : Axe
 - 2026-12-04 : sur `.claude/agents/`, le Edit a été refusé en cours de tâche : vérifier les droits avant de compter sur une édition, et tester le script (`py_compile`) avant de dire fini.
 
 ## Mes 3 dernières tâches
+- 2026-12-04 : droits de test `.claude/settings.json` : contenu prêt, écriture refusée (bloqué, tâche t-malo-droits-tests).
+- 2026-12-04 : règle « Max cohérent avec l'endroit où il est » (consigne-max, organisation, fiche Max, CLAUDE.md) ; vérif construire : OK sans code.
 - 2026-12-04 : chantier mémoire, étape 2 : migration des 17 fiches au gabarit, règles de lecture (organisation, CLAUDE.md, consigne-max ; `.claude/agents/` refusé, 16 lignes à ajouter) ; `qg.py construire` OK (17 agents).
 - 2026-12-04 : consignes « bureau en 3 temps » (consigne-max, CLAUDE.md, organisation, option `--direct` de `qg.py` ; fiches employés refusées, voir ci-dessus).
 - 2026-12-04 : point alias (question q-alias-crees posée, consigne des 3 tests prête dans `livrables/technique/2026-12-04-tests-alias/`, `cerveau/projets/email.md` mis à jour).

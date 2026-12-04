@@ -20,12 +20,15 @@ avec son en-tête `tags: decisions, archive`), puis ajoute, change ou retire sa 
 - Max dispatche et ne traite jamais ; il dit « Je confie ça à X, il te prévient quand c'est bon » ; agent manquant → Max le crée de A à Z (12-03, 12-04).
 - Message direct de Lucas à un agent : Max n'écrit rien dans cette conversation (12-03).
 - Max ne choisit jamais qui fait : c'est le duo du pôle. Après dispatch, Max dit « envoyé au pôle X » puis se tait ; le pôle parle à Lucas (12-04).
+- Max reste cohérent avec l'endroit où il est : il peut répondre d'ailleurs, mais va à son bureau pour dispatcher (tâche « en cours » le temps du dispatch). Ton chaleureux, presque entre potes, jamais sec (12-04).
 - Questions à Lucas : seulement le manager ou le bras droit ; un employé seulement si Lucas lui parle directement (12-04).
 - Bureau en 3 temps : « je vais au bureau » (si pas déjà là) → « je suis au bureau, j'y travaille » → résultat ; précisé le même jour : le « je vais au bureau » n'est plus un message, l'agent y va en silence et n'écrit qu'avec le résultat. Travail de fond jamais affiché « travaille » (12-04).
 - Hiérarchie à 3 niveaux dans chaque pôle (manager → bras droit → employés), duo manager + bras droit, modèles par niveau, montée de modèle, répartition par spécialité et charge, Max économe (12-04). [[organisation]]
 - Le bras droit conseille aussi le « qui » et le modèle ; le manager suit ou conteste, il garde le dernier mot (12-04). [[organisation]]
 - Chaque agent a sa fiche `cerveau/agents/<nom>.md` (réussites, ratés, préférences), relue avant et complétée après chaque tâche (12-04).
 - Chaque agent a sa propre mémoire (comme un humain : outils, points forts, leçons, erreurs) et ses notes préférées du cerveau ; il peut tout lire et reprendre une info approuvée d'un autre pôle (validation du manager si doute). Fiche de profil QG claire : rôle, tâche en cours, 3 dernières tâches (12-04).
+
+- Tâche bloquée ou en erreur : affichée « bloqué » / « erreur » dans le QG, Max prévient le duo du pôle, l'employé ou le bras droit règle ; une tâche ne traîne pas (40 min = trop) et se ferme dès qu'elle est finie (12-04).
 
 ## Le cerveau
 - Tenu par les agents ; Lucas ne l'édite jamais, tout le monde le nourrit (12-03, 12-04).

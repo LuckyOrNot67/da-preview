@@ -359,3 +359,34 @@ button.micro.refuse { opacity: 0.5; }
 .groupe .liste { margin-top: 8px; }
 .pastille.neutre { background: rgba(244, 244, 242, 0.16); color: var(--fg); }
 .jour-t { margin-top: 6px; text-transform: capitalize; }
+
+/* ---------- Fiche profil visuelle (2026-12-04) ---------- */
+.fp-haut { flex-wrap: wrap; }
+.fp-haut .av { width: 56px; height: 56px; border-radius: 18px; font-size: 24px; }
+.fp-haut > div { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.fp-haut h2 { margin: 0; }
+.fp-haut .fp-statut { flex: none; }
+.fp-ecrire { background: var(--c); color: #0B0B0D; gap: 10px; }
+.fp-ecrire .pastille { background: #0B0B0D; color: #fff; }
+.fp-resume { color: #C9C9CD; font-size: 14.5px; line-height: 1.45; }
+.fp-cours { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px; background: rgba(255, 194, 75, 0.12); color: #FFC24B; font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; }
+.fp-cours i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: currentColor; animation: micro-pouls 1.4s ease-in-out infinite; }
+.fp-taches > div { grid-template-columns: 22px 1fr auto; align-items: center; gap: 10px; }
+.fp-taches i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(244, 244, 242, 0.08); color: var(--mut); font-style: normal; font-size: 11px; font-weight: 800; }
+.fp-taches .fait i { background: rgba(110, 220, 150, 0.16); color: #8EE6AD; }
+.fp-taches .cours i { background: rgba(255, 194, 75, 0.16); color: #FFC24B; }
+.fp-taches .bloque i { background: rgba(255, 92, 122, 0.16); color: #FF5C7A; }
+/* « sans nouvelle depuis X min » : badge orange à la place de « en cours » (qg.js : snMin, snTache) */
+.sn { color: #FFC24B; }
+.fp-pastille.sn { background: rgba(255, 194, 75, 0.16); color: #FFC24B; }
+.liste em.sn { display: inline-block; padding: 3px 9px; border-radius: 999px; background: rgba(255, 194, 75, 0.16); color: #FFC24B; font-weight: 700; white-space: nowrap; }
+.fp-taches small.sn { color: #FFC24B; font-weight: 600; }
+.fp-cours.sn i { animation: none; }
+.fp-plus { border-top: 1px solid var(--edge); padding-top: 10px; }
+.fp-plus > summary { cursor: pointer; font: 800 13px/1.2 var(--d); letter-spacing: 0.02em; text-transform: uppercase; color: var(--mut); }
+.fp-plus-c { display: grid; gap: 14px; padding-top: 12px; }
+
+/* ---------- Barre du milieu : cachée quand un panneau la recouvrirait (posé par majBarre() dans qg.js) ---------- */
+.mission { transition: opacity 0.25s ease; }
+body.barre-cachee .mission { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.2s ease, visibility 0s 0.2s; }
+@media (prefers-reduced-motion: reduce) { .mission, body.barre-cachee .mission { transition: none; } }

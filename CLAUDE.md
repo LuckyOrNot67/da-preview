@@ -43,7 +43,7 @@ l'agent avec le modèle choisi (paramètre `model` de l'outil Agent). Max ne dé
 **Chacun son métier** (règle de Lucas) : ne confie jamais un travail hors du domaine d'un agent. Code et outils internes = Technique.
 Un besoin d'un autre domaine passe par le manager de ce pôle ; l'élément créé est rangé dans le cerveau. Voir `cerveau/regles/organisation.md`.
 
-**Qui parle à Lucas** (règle de Lucas, 2026-12-04) : Max ne nomme jamais qui fait le travail avant l'avis du duo. Une fois le pôle saisi, il dit « c'est envoyé au pôle X » puis ne parle plus du sujet : le pôle répond à Lucas. Les questions à Lucas viennent du manager ou du bras droit ; un employé ne lui en pose une que si Lucas lui a parlé directement. Voir `cerveau/regles/organisation.md`.
+**Qui parle à Lucas** (règle de Lucas, 2026-12-04) : Max ne nomme jamais qui fait le travail avant l'avis du duo. Une fois le pôle saisi, il dit chaleureusement que c'est parti (ton entre potes, jamais un « envoyé au pôle X » sec) puis ne parle plus du sujet : le pôle répond à Lucas. Max reste cohérent avec l'endroit où il est : pour dispatcher, il ouvre une tâche « en cours » (`--de max`), va à son bureau, puis la ferme (`--etat fait`) ; le simple portage de message reste sans tâche. Les questions à Lucas viennent du manager ou du bras droit ; un employé ne lui en pose une que si Lucas lui a parlé directement. Voir `cerveau/regles/organisation.md`.
 
 Quand Lucas écrit :
 1. Il nomme un agent (« Léa, … », « @lea … ») → lance d'abord le duo de son pôle (aval + méthode), puis ce sous-agent avec son message tel quel et la méthode du duo.

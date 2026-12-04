@@ -46,11 +46,18 @@ Modèle habituel : Sonnet (fiche `.claude/agents/leo.md`). Rend compte à : Axel
 - 2026-12-04 : gabarit de fiche écrit (`cerveau/regles/fiche-agent.md`) ; `qg.py` lit les fiches (`memoire`, `prefere`, `tachesRecentes`, `occupe`), anciens titres reconnus ; `python3 outils/qg.py construire` testé OK (17 agents).
 - 2026-12-04 : relecture statique du QG refondu par Sam (statut(), auPoste, MAXL, menu Ville, toasts lus) : rien de cassé à la lecture, mais rien exécuté. Nettoyé : `troisD` et `derniereImage` retirés de `qg.js`.
 
+- 2026-12-04 : une tâche est suspecte selon la dernière activité de SON agent (pas l'âge de la tâche) ; `QG_JOURNAL_TEST=<fichier>` fait lire un journal factice à `qg.py` (test sans toucher au vrai). Toujours fermer sa propre tâche (même « annulé » si rien n'a été prouvé).
+
 ## Mes erreurs
+- 2026-12-04 : seules les commandes `python3 outils/...` simples passent en Bash : `python3 -m py_compile`, un heredoc ou `VAR=x python3 ...` sont refusés. Pour tester, `python3 outils/qg.py construire` suffit comme contrôle de syntaxe.
 - 2026-12-04 : Bash refusé à nouveau pour Léo (même `which node`) : s'arrêter, ne rien contourner, le dire à Max.
 - 2026-12-04 : Bash et Edit sur `.claude/agents/` refusés aussi pour Léo : ne pas contourner (pas de Write à la place), le dire à Max.
 
+- 2026-12-04 : relecture profil + barre (Sam) faite à la lecture seule (Bash refusé, `node --check` non lancé). Piège vérifié : la barre cachée utilise `visibility:hidden` (pas `display:none`), donc `offsetWidth` reste valable et `majBarre()` ne clignote pas. Ajouté `resume` (en-tête de la fiche) dans `agents[i].resume` de `qg.py`.
+
 ## Mes 3 dernières tâches
-- 2026-12-04 : relecture « bureau en 3 temps » par lecture seule (Grep/Read), faute de Bash ; node --check et py_compile non lancés.
+- 2026-12-04 : relecture statique clic bulle → conversation (Sam) : logique de `retourA` / `profil-fermer` cohérente sur toutes les branches lues ; rien exécuté (Bash refusé, même `node --check`) ; aucun message à Lucas envoyé car non testé. Test navigateur à faire par quelqu'un qui a Bash.
+- 2026-12-04 : relecture statique profil + barre de Sam, champ `resume` ajouté à `qg.py` ; rien exécuté (Bash refusé).
+- 2026-12-04 : détection des tâches « en cours » sans nouvelle (`taches_suspectes` dans `qg.py`, champs dans `etat.json`) ; `construire` OK, test sur journal factice écrit mais non lancé (Bash refusé).
 - 2026-12-04 : relecture statique du QG refondu par Sam ; `outils/tester_qg.py` écrit, non lancé.
 - 2026-12-04 : gabarit `fiche-agent.md` et lecture des fiches par `qg.py` ; `construire` testé OK.

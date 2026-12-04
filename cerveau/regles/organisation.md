@@ -31,9 +31,11 @@ Chaque agent a été « embauché » pour un domaine et ne fait que ça. On ne d
 - **Bureau seulement pendant une tâche.** Sans tâche en cours, l'agent n'est pas au bureau : il se promène librement dans la ville (café, cerveau…).
   Les échanges avant une tâche (manager ↔ bras droit, employé ↔ duo) se font là où ils sont.
 - Tâche lancée : il marche jusqu'à son bureau **en silence**, ouvre sa tâche « en cours », travaille, puis envoie **un seul** message à Lucas avec le résultat. Il ferme sa tâche à la fin.
+- **Max cohérent avec l'endroit où il est** (Lucas, 2026-12-04). Il peut répondre de là où il est (« je pose mon café, je file au bureau »), ton chaleureux, presque entre potes, jamais un « envoyé au pôle X » sec. Pour **dispatcher**, il ouvre une tâche « en cours » (`--de max --id … --etat "en cours"`), va à son bureau, puis la ferme (`--etat fait`) une fois le dispatch fini. Le simple portage de message entre agents reste sans tâche. Chaque `qg.py ajouter` reconstruit l'état et le QG local le relit toutes les 2 s : « en cours » est visible tout de suite.
 - **« <Nom> est en train d'écrire… »** s'affiche tout seul dans le QG avant chaque réponse : l'agent n'a rien à faire.
 - **Acquis une fois pour toutes** : ce que Lucas dit (décision, correction, explication) est rangé dans le cerveau et transmis à chaque agent concerné (sa fiche). Il ne doit jamais le répéter.
 - Détail : [[decisions]] et [[qg]]. Remplace la règle des 10 minutes du 2026-12-03.
+- **On ferme toujours sa tâche** (fait, bloqué ou annulé) en fin de travail. Une tâche « en cours » sans nouvelle de son agent depuis 20 min apparaît **suspecte** (`suspect` dans `etat.json`, listée par `qg.py boite` et `qg.py rappels --dus`) : Max prévient le duo du pôle, l'employé ou le bras droit règle (ferme la tâche, ou renvoie une ligne « en cours » pour repousser l'alerte).
 
 ## Max dispatche, il ne traite jamais (règle de Lucas, 2026-12-03)
 - Max est le cerveau : il reçoit et répartit les demandes et les questions entre les équipes. Il ne traite **jamais** lui-même

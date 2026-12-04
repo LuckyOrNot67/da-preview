@@ -1,7 +1,9 @@
 // Zones d'écriture : sans limite de longueur, elles grandissent avec le texte. Entrée envoie, Maj+Entrée = ligne.
 const grandir = (c) => {
   if (c.tagName !== "TEXTAREA") return;
+  const fin = c.selectionStart >= c.value.length - 1 || c.scrollTop + c.clientHeight >= c.scrollHeight - 4 || document.activeElement !== c; // curseur en fin de texte ou zone déjà tout en bas
   c.style.height = "auto"; c.style.height = Math.min(c.scrollHeight, innerHeight * 0.4) + "px";
+  if (fin) c.scrollTop = c.scrollHeight;
   c.parentElement?.classList.toggle("grand", c.scrollHeight > 60);
 };
 document.addEventListener("input", (e) => grandir(e.target));
@@ -67,4 +69,5 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   new MutationObserver((ms) => { for (const m of ms) m.addedNodes.forEach((n) => n.nodeType === 1 && balayer(n)); if (actif && !actif.champ.isConnected) arreter(); }).observe(document.body, { childList: true, subtree: true });
   balayer(document.body);
   document.addEventListener("submit", arreter, true);
+  document.addEventListener("barre-cachee", () => { if (actif?.champ.closest("#mission")) arreter(); }); // barre du milieu cachée : on coupe sa dictée
 }

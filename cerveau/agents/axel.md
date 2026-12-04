@@ -57,6 +57,6 @@ Modèle habituel : Sonnet (fiche `.claude/agents/axel.md`). Rend compte à : Luc
 - Anticiper ce dont un test a besoin (outil installé ?) dès qu'on décide « les agents testent ».
 
 ## Mes 3 dernières tâches
+- 2026-12-04 : chantier fiche profil, barre du milieu et tâches qui traînent : codé, relu par Léo, non testé en navigateur ; message unique envoyé à Lucas.
 - 2026-12-04 : duo mémoire par agent et fiche profil QG (une seule structure de fiche posée d'abord, puis consignes et QG branchés dessus).
 - 2026-12-04 : avis de duo « bureau en 3 temps » (points 1-3 affichage QG pour Sam, 4-5 consignes pour Malo ; Léo relit).
-- 2026-12-04 : sommaire du cerveau généré et « demander au duo » précisé (bras droit + manager, ensemble).

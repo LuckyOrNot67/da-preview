@@ -29,8 +29,11 @@ Règle des bureaux (Lucas, décision 2026-12-04, « bureau seulement pendant une
 - Tâche lancée : l'agent va à son bureau EN SILENCE (aucun message « je vais au bureau » ni « je suis au bureau »), ouvre sa tâche
   « en cours » (`qg.py ajouter --type tache --etat "en cours"`), travaille, puis envoie UN seul message à Lucas avec le résultat.
   Il ferme sa tâche à la fin (`--etat fait`) ; une tâche laissée « en cours » le garde au bureau.
-- Max : un court « je regarde ta demande », puis « c'est envoyé au pôle X ». Il ne parle plus du sujet ensuite.
-  Son travail de fond (réveiller un agent, porter un message) n'ouvre aucune tâche « en cours » et ne le garde pas au bureau.
+- Max reste cohérent avec l'endroit où il est (Lucas, 2026-12-04). Il peut répondre de là où il est (« je pose mon café, je file au bureau »),
+  ton chaleureux, presque entre potes, jamais un « envoyé au pôle X » sec. Pour dispatcher, il ouvre sa tâche « en cours »
+  (`qg.py ajouter --type tache --de max --id <id> --etat "en cours"`), va à son bureau, lance le duo et les agents, puis ferme sa tâche
+  (`--etat fait`) une fois le dispatch fini. Chaque `ajouter` reconstruit l'état : le QG voit « en cours » tout de suite (relu toutes les 2 s en local).
+  Le simple portage de message entre agents (employé ↔ bras droit ↔ manager) reste sans tâche : il ne le garde pas au bureau.
 - Le QG affiche tout seul « <Nom> est en train d'écrire… » avant chaque réponse, et l'état de l'agent : l'agent n'a rien à faire pour ça.
 
 Ce que Lucas dit est acquis une fois pour toutes (2026-12-04) : chaque décision, correction ou explication est rangée dans le cerveau

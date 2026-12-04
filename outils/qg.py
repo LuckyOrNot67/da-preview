@@ -19,7 +19,7 @@ question (etat : ouverte | répondue | annulée), rapport, coche (posé par `coc
 Pour une tâche, une demande ou une question, la dernière ligne avec le même id donne l'état actuel.
 Le QG écrit chaque action de Lucas dans entreprise/boite/ (un fichier par action) ; `boite` les verse dans le journal.
 """
-import argparse, datetime, json, re, sys
+import argparse, datetime, json, os, re, sys
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -28,7 +28,7 @@ import courriers  # e-mails à valider (entreprise/courriers/)
 import index_cerveau  # sommaire du cerveau (cerveau/index.md), refait à chaque construction
 
 RACINE = Path(__file__).resolve().parent.parent
-JOURNAL = RACINE / "entreprise" / "journal.jsonl"
+JOURNAL = Path(os.environ.get("QG_JOURNAL_TEST") or RACINE / "entreprise" / "journal.jsonl")  # la variable ne sert qu'aux tests
 SORTIE = RACINE / "entreprise" / "etat.json"
 BOITE = RACINE / "entreprise" / "boite"
 PLAN = RACINE / "entreprise" / "plan.json"
@@ -119,6 +119,48 @@ def taches_de(journal, agent):
     return recentes, occupe
 
 
+SEUIL_SUSPECTE_MIN = 20  # une tâche « en cours » sans nouvelle de son agent depuis 20 min est suspecte
+INACTIFS = {"lucas"}
+
+
+def _minutes_depuis(date_iso, ici):
+    try:
+        d = datetime.datetime.fromisoformat(date_iso)
+    except (ValueError, TypeError):
+        return None
+    if d.tzinfo is None:
+        d = d.replace(tzinfo=ici.tzinfo)
+    return max(0, int((ici - d).total_seconds() // 60))
+
+
+def taches_suspectes(journal, seuil=SEUIL_SUSPECTE_MIN):
+    """Tâches « en cours » dont l'agent n'a plus donné signe de vie (aucune ligne de journal de sa part) depuis `seuil` min.
+    Un agent repousse l'alerte en renvoyant une ligne tache « en cours » (ou n'importe quelle ligne de journal de sa part)."""
+    ici = datetime.datetime.now(ZoneInfo("Europe/Brussels"))
+    derniere, vues = {}, {}
+    for x in journal:
+        de = x.get("de")
+        if de and de not in INACTIFS and x.get("date"):
+            derniere[de] = x["date"]
+        if x.get("type") == "tache" and de:
+            vues[(de, x.get("id") or x.get("texte", ""))] = x
+    res = []
+    for (de, tid), x in vues.items():
+        if x.get("etat") != "en cours" or de == "max":
+            continue
+        m = _minutes_depuis(derniere.get(de), ici)
+        if m is not None and m >= seuil:
+            res.append({"de": de, "id": tid, "texte": x.get("texte", ""), "depuis": x.get("date", ""), "sans_nouvelle_min": m})
+    return sorted(res, key=lambda s: -s["sans_nouvelle_min"])
+
+
+def afficher_suspectes(journal):
+    sus = taches_suspectes(journal)
+    for s in sus:
+        print(f"! SANS NOUVELLE depuis {s['sans_nouvelle_min']} min · {s['de']} · {s['id']} : {s['texte']} → Max prévient le duo du pôle")
+    return sus
+
+
 def agents(ids_poles, journal=()):
     sortie, erreurs = [], []
     for f in [RACINE / "entreprise" / "max.md", *sorted((RACINE / ".claude" / "agents").glob("*.md"))]:
@@ -131,7 +173,10 @@ def agents(ids_poles, journal=()):
             erreurs.append(f"{f.name} : pôle inconnu « {meta['pole']} »")
         memoire, prefere = fiche(meta["name"])
         recentes, occupe = taches_de(journal, meta["name"])
+        fiche_md = RACINE / "cerveau" / "agents" / f"{meta['name']}.md"
+        resume = entete(fiche_md.read_text(encoding="utf8"))[0].get("resume", "") if fiche_md.exists() else ""
         sortie.append({
+            "resume": resume,
             "memoire": memoire, "prefere": prefere, "tachesRecentes": recentes, "occupe": occupe,
             "id": meta["name"], "nom": meta["nom"], "pole": meta["pole"], "titre": meta["titre"], "role": meta["role"],
             "manager": meta.get("manager") == "oui", "modele": meta.get("model", "session"),
@@ -172,8 +217,20 @@ def construire():
             e["fait"] = bool(c and c["fait"])
             if c:
                 e["par"], e["date"] = c["par"], c["date"]
+    sus = taches_suspectes(journal)
+    par_agent = {}
+    for s in sus:
+        par_agent.setdefault(s["de"], s)  # la plus ancienne en premier (tri décroissant)
+    for a in ags:
+        s = par_agent.get(a.get("id") or a.get("name"))
+        a["occupe"]["suspect"] = bool(s)
+        a["occupe"]["sans_nouvelle_min"] = s["sans_nouvelle_min"] if s else 0
+        for t in a.get("tachesRecentes", []):
+            ts = next((z for z in sus if z["de"] == (a.get("id") or a.get("name")) and z["id"] == t.get("id")), None)
+            t["suspect"] = bool(ts)
+            t["sans_nouvelle_min"] = ts["sans_nouvelle_min"] if ts else 0
     etat = {"maj": maintenant(), "poles": poles, "agents": ags, "notes": notes(), "plan": plan, "journal": journal,
-            "courriers": courriers.tous()}
+            "courriers": courriers.tous(), "suspectes": sus}
     SORTIE.write_text(json.dumps(etat, ensure_ascii=False, indent=1), encoding="utf8")
     for e in e1 + e2 + e3:
         print("ATTENTION :", e, file=sys.stderr)
@@ -213,6 +270,7 @@ def boite():
     for x in a_faire:
         cible = x.get("a") or x.get("id") or ""
         print(f"- {x['date']} · {x['type']} → {cible} : {x.get('texte', '')}" + (f" [fichier : {x['fichier']}]" if x.get("fichier") else ""))
+    afficher_suspectes(journal)
     construire()
 
 
@@ -291,8 +349,12 @@ def main():
         return traite()
     if x.cmd == "rappels":
         L = rappels(x.genre, x.dus)
-        print("\n".join(L) or "Aucun rappel.")
-        sys.exit(0 if L else 3)
+        sus = []
+        if x.dus and x.genre != "lucas":  # tâches « en cours » sans nouvelle : Max prévient le duo du pôle
+            sus = [f"[suspecte] {s['de']} · {s['id']} · sans nouvelle depuis {s['sans_nouvelle_min']} min : {s['texte']}"
+                   for s in taches_suspectes(lire_journal()[0])]
+        print("\n".join(L + sus) or "Aucun rappel.")
+        sys.exit(0 if (L or sus) else 3)
     if x.cmd == "cocher":
         ph, _, et = x.id.partition("/")
         plan = json.loads(PLAN.read_text(encoding="utf8"))

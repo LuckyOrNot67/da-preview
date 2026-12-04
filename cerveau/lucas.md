@@ -32,6 +32,7 @@ les agents la complètent quand ils apprennent quelque chose de lui.
 - Il précise ses règles au fil de l'eau : une nouvelle précision complète la règle existante, elle ne crée pas une deuxième règle.
 - Il veut un QG qui montre la vérité : « travaille » seulement quand on travaille pour lui ; le travail de fond entre agents ne s'affiche pas (2026-12-04).
 - Il attend de Max un ton de manager cool et sympa, pas formel ; une fois le dispatch fait, Max s'efface et le pôle prend le relais (2026-12-04).
+- Il veut un QG ultra-réaliste, ultra-humain, ultra-propre : ce que font les agents à l'écran doit être logique (lieu cohérent avec l'action, places stables au rechargement). Avec Max, relation presque amicale : ton chaleureux et naturel, jamais froid ou administratif (2026-12-04).
 - Comment lui écrire : [[ecrire-a-lucas]].
 
 Voir : [[organisation]] · [[decisions]] · [[adsmove]]
