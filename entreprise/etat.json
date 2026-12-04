@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-04T03:46:50+01:00",
+ "maj": "2026-12-04T03:57:58+01:00",
  "poles": [
   {
    "id": "direction",
@@ -3179,6 +3179,13 @@
    "texte": "**C'est réglé : tous nos messages seront courts comme celui-ci.**\n- L'essentiel en 1re ligne, ce que tu dois faire en gras.\n- 4 questions du plan réécrites ainsi : un coup d'œil suffit.",
    "reponse_a": "2026-12-04T02:38:43.317Z",
    "citation": "et aussi pour tout les agent partout meme toi !! les texte doivent etre moins brute quand vous me réponder !! je suis le CEO meme aux dessus"
+  },
+  {
+   "date": "2026-12-04T03:57:58+01:00",
+   "type": "message",
+   "de": "sam",
+   "a": "lucas",
+   "texte": "Le QG noir est réparé et testé dans un navigateur (ordinateur et téléphone). Dans un 2e terminal de VS Code, tape : bash outils/publier.sh \"maj\"  puis, dans le QG, Cmd+Maj+R pour recharger."
   }
  ],
  "courriers": []

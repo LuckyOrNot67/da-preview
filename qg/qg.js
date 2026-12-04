@@ -292,7 +292,7 @@ async function ecrireA(a, texte, extra = {}) { await boiter({ type: "message", a
 const PJ = new Map(), URLS = new WeakMap(); // clé de la zone → [File]
 const cleForm = (f) => f.id === "ecrire" ? "ecrire:" + ouvert?.id : f.id || `q:${f.dataset.a}/${f.dataset.q}`;
 const apercu = (f) => { if (!URLS.has(f)) URLS.set(f, URL.createObjectURL(f)); return URLS.get(f); };
-const liberer = (l) => l.forEach((f) => { if (URLS.has(f)) URL.revokeObjectURL(URLS.get(f)); });
+const libererPj = (l) => l.forEach((f) => { if (URLS.has(f)) URL.revokeObjectURL(URLS.get(f)); });
 function peindrePj(f) {
   if (!f) return;
   const l = PJ.get(cleForm(f)) ?? []; let z = f.querySelector(".pj");
@@ -309,7 +309,7 @@ function ajouterPj(f, liste) {
 function prendrePj(f) { const k = cleForm(f), l = PJ.get(k) ?? []; PJ.delete(k); peindrePj(f); return l; }
 document.addEventListener("click", (e) => {
   const b = e.target.closest?.("[data-pj-non]"); if (!b) return;
-  const f = b.closest("form"), k = cleForm(f), l = PJ.get(k) ?? [], [x] = l.splice(+b.dataset.pjNon, 1); if (x) liberer([x]); PJ.set(k, l); peindrePj(f);
+  const f = b.closest("form"), k = cleForm(f), l = PJ.get(k) ?? [], [x] = l.splice(+b.dataset.pjNon, 1); if (x) libererPj([x]); PJ.set(k, l); peindrePj(f);
 });
 /** fichier(s) + texte dans le même envoi : le texte est collé au premier fichier (une ligne « fichier » du journal par fichier) */
 async function fichiersA(a, liste, id, texte = "", extra = {}) {
@@ -317,7 +317,7 @@ async function fichiersA(a, liste, id, texte = "", extra = {}) {
   for (const f of liste) {
     try { const c = await envoyerFichier(f); if (c) { await boiter({ type: "fichier", a: a.id, id, texte: !ok && texte ? texte : f.name, nom: f.name, fichier: c, ...(ok ? {} : extra) }); ok = true; } } catch {}
   }
-  liberer(liste);
+  libererPj(liste);
   if (!ok && texte) { try { await boiter({ type: id ? "reponse" : "message", a: a.id, id, texte, ...extra }); } catch {} }
   rafraichirVue();
   if (ok) infoBulle(a.id === "max" ? "Max le lira dans quelques minutes." : `Envoyé à ${a.nom}.`);
