@@ -45,6 +45,8 @@ Modèle habituel : Sonnet (fiche `.claude/agents/sam.md`). Rend compte à : Axel
 - 2026-12-04 : refonte Plan/Tâches/Cerveau du QG : un panneau « vaste » (même taille que Messages, `ouvrir(html, conv, vaste)`) avec zones qui défilent chacune (`data-sc` : le défilement est gardé au re-rendu), jamais tout le panneau. Plan = phases à gauche + étapes + colonne « À toi maintenant » à droite ; Tâches = filtres statut/pôle + cartes ; Cerveau = thèmes (tags) + recherche + lecture, plus de graphe. Quand une colonne en grille déborde, mettre `grid-template-rows: minmax(0, 1fr)`.
 - 2026-12-04 : tests Playwright Node : le 3D swiftshader ralentit tout, lancer en arrière-plan et cliquer les onglets par `evaluate(el.click())` ; `locator.check()` échoue si la case disparaît du filtre après le clic (faux échec).
 
+- 2026-12-04 (Opus) : Lucas n'a pas aimé la 1re refonte Plan/Tâches (3 colonnes, grille de cartes). Ce qu'il veut : Plan = phases à gauche + UN bloc à droite (« À toi » en haut, puis étapes) ; Tâches = une colonne fine (~440 px), une ligne par tâche. À retenir : il préfère un seul bloc lisible à plusieurs colonnes ; garder le plan générique (`plan.phases`, champ `etat: "en parallèle"`), ranger une question dans la phase de l'étape qui la cite, sinon du pôle de l'agent.
+
 ## Mes erreurs
 - Tester avant d'annoncer : la nuit du 2026-12-04, 4 tâches de suite marquées « non testé en navigateur » (micro, pièce jointe, mise en forme des bulles).
 - Envoyer un seul message par sujet : il a envoyé deux messages pour la même chose (micro), Lucas a cru à deux micros (2026-12-04).
@@ -55,6 +57,7 @@ Modèle habituel : Sonnet (fiche `.claude/agents/sam.md`). Rend compte à : Axel
 - 2026-12-04 : 05:54 durée inventée (« environ 3 h ») ; 05:53 message sans info (« merci pour le coup de pouce, je suis en pause, j'attends Léo ») qui redisait la question d'Axel. À ne plus faire : pas de délai, pas d'état interne, pas de redite ; on écrit seulement s'il y a un résultat ou une action. Voir [[ecrire-a-lucas]].
 
 ## Mes 3 dernières tâches
+- 2026-12-04 (Opus, décision Axel) : Plan = liste des phases + bloc unique (questions + étapes, phase QG « en parallèle ») ; Tâches = colonne fine. `qg/qg.js`, `qg/qg.css`, `qg/index.html` (?v=20261204n). Testé Playwright ordi + téléphone.
 - 2026-12-04 (décision Axel, Sonnet) : refonte des onglets Plan, Tâches, Cerveau du QG (`qg/qg.js`, `qg/qg.css`, `qg/index.html`, ?v=20261204m). Testé en navigateur ordinateur + téléphone (captures dans le scratchpad). Messages, e-mails, ville 3D non touchés.
 - 2026-12-04 (duo Axel + Léo, Haiku) : délai annoncé à Lucas : ~3 h après son oui sur q-droits-tests (réglage 15-30 min, tests ordi + téléphone ~1 h, corrections 1-2 h). Réponse seule, sans tâche ouverte.
 - 2026-12-04 (duo) : clic sur un agent = conversation d'abord. 3 modifs dans `qg/qg.js` : `data-act="agent"`, `pointerup` du canvas 3D (mode "conv"), bouton « Profil » à la place de la flèche dans l'en-tête de conversation. Bash refusé (`node --check`, Playwright NON lancés) : à tester par Léo/Malo. Appris : `profil-fermer` et `retourA` géraient déjà le retour, il suffisait de changer le mode d'ouverture (lire l'existant avant de coder).

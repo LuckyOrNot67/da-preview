@@ -384,3 +384,11 @@
 {"date": "2026-12-04T07:11:47+01:00", "type": "tache", "de": "sam", "a": "max", "id": "t-sam-positions-dictee", "etat": "fait", "texte": "Positions dictée : code de Sam testé par Léo, OK"}
 {"date": "2026-12-04T07:11:47+01:00", "type": "tache", "de": "malo", "a": "max", "id": "t-malo-droits-tests", "etat": "fait", "texte": "Droits de tests : .claude/settings.json créé par Léo, tâche résolue"}
 {"date": "2026-12-04T07:11:47+01:00", "type": "tache", "de": "leo", "a": "max", "id": "relecture-qg-sam", "etat": "fait", "texte": "Relecture QG de Sam : Léo a testé les lots 1 et 2, OK"}
+{"date": "2026-12-04T07:21:05+01:00", "type": "coche", "de": "malo", "id": "qg/qg-local", "fait": true}
+{"date": "2026-12-04T07:21:05+01:00", "type": "coche", "de": "malo", "id": "qg/sauvegarde", "fait": true}
+{"date": "2026-12-04T07:21:05+01:00", "type": "coche", "de": "malo", "id": "qg/fiches-agents", "fait": true}
+{"date": "2026-12-04T07:21:05+01:00", "type": "coche", "de": "malo", "id": "qg/cerveau-themes", "fait": true}
+{"date": "2026-12-04T07:21:06+01:00", "type": "coche", "de": "malo", "id": "qg/tests-mac", "fait": true}
+{"date": "2026-12-04T07:21:06+01:00", "type": "tache", "de": "malo", "id": "t-malo-phase-qg", "etat": "fait", "texte": "Plan : nouvelle phase QG (pôle Technique) en dernier, en parallèle des phases métier ; 8 étapes (5 déjà faites cochées) ; coches métier inchangées (9 avant, 9 après)", "fichier": "entreprise/plan.json"}
+{"date": "2026-12-04T07:21:06+01:00", "type": "rapport", "de": "malo", "a": "axel", "texte": "Phase QG ajoutée au plan (en dernier, Identité reste la phase active). Aucune étape QG n'était dans Identité : rien à déplacer, aucune coche à migrer (9 = 9). Aucune question à fermer : tests, réglages et Playwright déjà fermées ; alias laissés ouverts."}
+{"date": "2026-12-04T07:27:11+01:00", "type": "tache", "de": "sam", "id": "sam-qg-refonte", "etat": "fait", "texte": "Plan et Tâches refaits : phases à gauche, un bloc par phase avec étapes et questions ; Tâches en colonne fine."}

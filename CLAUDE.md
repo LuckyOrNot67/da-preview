@@ -66,6 +66,9 @@ Lucas travaille dans le QG, pas dans le chat. **Au début de chaque session** :
   (`--type demande` pour un fichier). Pas de questions dans le chat, sauf s'il en pose une lui-même.
 - Le plan de suivi est `entreprise/plan.json` (phases Identité → Prospection → Suivi commercial → Conducteurs). Une étape finie :
   `qg.py cocher <phase>/<etape> --par <agent>`. On termine l'identité avant de lancer la prospection.
+- Plan par pôle (Lucas, 2026-12-04) : chaque pôle reste dans son plan (Identité dans Identité) ; la Technique a sa phase « QG » à part. Les échanges entre pôles (logo, typo…) passent par le cerveau ou par le manager.
+- Un seul endroit de travail à la fois : le Mac de Lucas normalement, le cloud seulement en secours.
+- Lucas passe une seule fois par le terminal, quand tout est fini : on regroupe les étapes.
 
 ## Rappels (`cerveau/rappels.md`)
 

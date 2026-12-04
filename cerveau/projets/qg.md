@@ -9,8 +9,23 @@ Elle lit qg/etat.json, fabriqué par `python3 outils/qg.py construire` à partir
 - .claude/agents/*.md (les agents), entreprise/poles.json (les pôles),
 - cerveau/**/*.md (les notes ; chaque sous-dossier = une catégorie, déclarée dans `CATEGORIES` de qg/donnees.js : un nouveau sous-dossier doit y être ajouté, sinon le panneau Cerveau plante), entreprise/journal.jsonl (tâches, messages, demandes, rapports).
 - À chaque construction, `outils/index_cerveau.py` refait aussi `cerveau/index.md` (sommaire par thèmes) à partir de l'en-tête `tags:` / `resume:` de chaque note ; une note sans `tags:` est signalée par « ATTENTION ».
-Après un `git push` sur main, le QG se met à jour en une à deux minutes et prévient Lucas des nouveaux messages.
-Lucas ne peut pas écrire aux agents depuis le QG (il faudrait un serveur) : il écrit dans Claude ; le QG copie son message pour lui.
+- **Mode local (principal)** : Lucas tape `bash lancer.sh` sur son Mac ; le QG tourne sur http://localhost:4400/qg/ (`outils/local.py`). Il écrit **dans le QG** ; chaque message lance Max (`claude -p` + `outils/consigne-max.md`).
+- **En ligne (secours)** : après un `git push` sur main, le QG en ligne se met à jour en une à deux minutes ; un fichier dans `entreprise/boite/` lance Max via `.github/workflows/max.yml`.
+- **Un seul endroit de travail à la fois** (Lucas, 2026-12-04) : soit le Mac, soit le cloud, jamais les deux en même temps (deux versions qui se contredisent ; à la sauvegarde, la version du Mac gagne).
+
+## Rafraîchissement (décision de Lucas, 2026-12-04)
+- Les **données** (messages, tâches, plan, agents) se mettent à jour toutes seules (QG local : relu toutes les 2 s).
+- Une nouvelle **version du code** du QG (`version_qg`) ne recharge rien : une **icône de flèches** apparaît, Lucas clique quand il veut.
+- **Jamais de rechargement forcé**, et rien de ce que Lucas tape ou dicte ne doit être perdu (zone de texte, pièce jointe en attente).
+
+## Ce que Lucas veut du QG (demandes du 2026-12-04, pôle Technique)
+- Micro (dictée) dans toutes les zones d'écriture ; aucune limite de longueur de texte ; la zone de texte défile pour montrer la dernière ligne.
+- Photo ou vidéo = pièce jointe qui attend et part avec le texte ; un seul message de confirmation par sujet.
+- Case cochée par erreur dans le plan : annulable environ 30 s avant de partir. Notifications discrètes, pas en plein milieu de l'écran.
+- Places des agents stables au rechargement, cohérentes avec ce qu'ils font ; Max à son bureau pendant un dispatch.
+- Fiche de profil ultra-visuelle (résumé, tâche en cours, 3 dernières tâches) ; clic sur un agent = conversation d'abord ; la barre du milieu s'efface sous un panneau.
+- Le QG a son propre plan « QG » (Technique), séparé de l'Identité : phase « qg » ajoutée en dernier dans `entreprise/plan.json` par Malo (2026-12-04), elle avance en parallèle des autres. Les coches sont des lignes `coche` du journal (`phase/etape`).
+- But : un QG ultra-réaliste, ultra-humain, ultra-propre. Ce qui est fait ou non : voir le journal et la fiche de [[sam]].
 
 ## Bureau
 
@@ -33,11 +48,9 @@ Règle de Lucas (2026-12-04, remplace celle du 2026-12-03), à appliquer dans la
 ## Bureaux des agents (vérifié par Axel, 2026-12-04)
 
 - `qg.py construire` prend toutes les fiches `.claude/agents/*.md` : un nouvel agent (ex. un bras droit) apparaît tout seul dans le QG.
-- Chaque bâtiment a un nombre fixe de postes : Identité 4, Prospection 6, Suivi commercial 6, Technique 1 (il réutilise le bâtiment de la Direction).
-  Les agents prennent les postes dans l'ordre alphabétique ; s'il n'y a plus de poste, l'agent s'assoit au poste n°1 (sur un collègue).
-- État au 2026-12-04, avec les bras droits : Technique = 4 agents sur 1 seul poste ; Identité = 5 agents pour 4 postes (Zoé sur le poste d'Iris).
-  Prospection et Suivi : OK. À corriger par Sam (confié via Max) : un poste par agent dans chaque bâtiment.
-- Droits de test des agents (`claude -p`) : prévus dans `.claude/settings.json` (liste étroite validée par Axel), PAS ENCORE écrit : écriture refusée à Malo le 2026-12-04, en attente.
+- Chaque bâtiment a autant de postes que d'agents dans le pôle (`qg/batiments.js`, calculé au chargement).
+- Corrigé le 2026-12-04 (« un bureau par agent ») : places fixes par pôle, manager d'abord, puis bras droit, puis employés ; plus de poste partagé.
+- Droits des agents (`claude -p`) : `.claude/settings.json` écrit le 2026-12-04 (voir « Accès des agents sur le Mac » plus bas).
 
 ## Panneaux agent : conversation d'abord (règle de Lucas, 2026-12-04)
 

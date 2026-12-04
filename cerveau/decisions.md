@@ -17,19 +17,20 @@ avec son en-tête `tags: decisions, archive`), puis ajoute, change ou retire sa 
 - Tout tourne sur l'abonnement Claude Max de Lucas : jamais de clé API, jamais de crédit prépayé (12-03).
 - Pôles : Identité, Prospection, Suivi commercial, Technique ; Conducteurs plus tard ; facturation à la main par Lucas. Prénoms des agents libres (12-03).
 - Chacun son métier : un besoin hors domaine passe par le manager du pôle concerné (12-03). [[organisation]]
+- Chaque pôle reste dans son plan et son travail ; le QG a son propre plan « QG » (Technique). Besoin d'un autre pôle → cerveau, puis manager de ce pôle (12-04). [[organisation]]
 - Identité = la marque seulement ; QG, cerveau, fiches, réglages et règles de fonctionnement des agents (dont la façon d'écrire à Lucas) = Technique (12-04). [[organisation]]
 - Max dispatche et ne traite jamais ; il dit « Je confie ça à X, il te prévient quand c'est bon » ; agent manquant → Max le crée de A à Z (12-03, 12-04).
 - Message direct de Lucas à un agent : Max n'écrit rien dans cette conversation (12-03).
-- Max ne choisit jamais qui fait : c'est le duo du pôle. Après dispatch, Max dit « envoyé au pôle X » puis se tait ; le pôle parle à Lucas (12-04).
+- Max ne choisit jamais qui fait : c'est le duo du pôle. Après dispatch, Max dit chaleureusement que c'est parti au pôle, puis se tait ; le pôle parle à Lucas (12-04).
 - Max reste cohérent avec l'endroit où il est : il peut répondre d'ailleurs, mais va à son bureau pour dispatcher (tâche « en cours » le temps du dispatch). Ton chaleureux, presque entre potes, jamais sec (12-04).
 - Questions à Lucas : seulement le manager ou le bras droit ; un employé seulement si Lucas lui parle directement (12-04).
-- Bureau en 3 temps : « je vais au bureau » (si pas déjà là) → « je suis au bureau, j'y travaille » → résultat ; précisé le même jour : le « je vais au bureau » n'est plus un message, l'agent y va en silence et n'écrit qu'avec le résultat. Travail de fond jamais affiché « travaille » (12-04).
+- Travail de fond de Max (réveiller, porter des messages entre agents) : jamais affiché « travaille » (12-04).
 - Hiérarchie à 3 niveaux dans chaque pôle (manager → bras droit → employés), duo manager + bras droit, modèles par niveau, montée de modèle, répartition par spécialité et charge, Max économe (12-04). [[organisation]]
 - Le bras droit conseille aussi le « qui » et le modèle ; le manager suit ou conteste, il garde le dernier mot (12-04). [[organisation]]
 - Chaque agent a sa fiche `cerveau/agents/<nom>.md` (réussites, ratés, préférences), relue avant et complétée après chaque tâche (12-04).
 - Chaque agent a sa propre mémoire (comme un humain : outils, points forts, leçons, erreurs) et ses notes préférées du cerveau ; il peut tout lire et reprendre une info approuvée d'un autre pôle (validation du manager si doute). Fiche de profil QG claire : rôle, tâche en cours, 3 dernières tâches (12-04).
-
 - Tâche bloquée ou en erreur : affichée « bloqué » / « erreur » dans le QG, Max prévient le duo du pôle, l'employé ou le bras droit règle ; une tâche ne traîne pas (40 min = trop) et se ferme dès qu'elle est finie (12-04).
+- Échec visible + bouton « Relancer » (2 fois max) : le duo cherche la faute ; faute de Lucas → on lui dit exactement quoi faire ; faute de l'agent → remarque, réexplication, formation dans sa fiche, puis relance (12-04). [[organisation]]
 
 ## Le cerveau
 - Tenu par les agents ; Lucas ne l'édite jamais, tout le monde le nourrit (12-03, 12-04).
@@ -39,6 +40,9 @@ avec son en-tête `tags: decisions, archive`), puis ajoute, change ou retire sa 
 
 ## Travailler avec Lucas
 - Tout se fait dans le QG, pas dans le chat ; Max relève le QG automatiquement (12-03). [[qg]]
+- QG : les données se mettent à jour toutes seules ; nouvelle version du code = icône de flèches, Lucas clique quand il veut ; jamais de rechargement forcé, jamais perdre ce qu'il tape ou dicte (12-04). [[qg]]
+- QG : micro dans toutes les zones d'écriture, aucune limite de longueur de texte (12-04). [[qg]]
+- Étapes dans le terminal : tout préparer d'abord, Lucas y passe une seule fois (12-04). [[ecrire-a-lucas]]
 - Écrire à Lucas : 1re ligne = l'essentiel, action en gras, 2-4 puces, une question, un message par sujet ; énumération = un élément par ligne (12-03, 12-04). [[ecrire-a-lucas]]
 - Bureau seulement pendant une tâche : sans tâche, l'agent se balade librement dans la ville (café, etc.) ; les échanges avant la tâche se font où ils sont ; tâche lancée → il marche à son bureau sans prévenir Lucas, travaille, puis envoie le résultat (12-04, remplace 12-03).
 - QG : « <Nom> est en train d'écrire… » animé avant chaque réponse à Lucas, durée selon la longueur (12-04).
@@ -51,7 +55,8 @@ avec son en-tête `tags: decisions, archive`), puis ajoute, change ou retire sa 
 
 ## Technique et hébergement
 - Tout reste dans le dépôt da-preview, **public** (12-03).
-- Les agents peuvent lancer leurs tests sur le Mac de Lucas (ex. QG dans un navigateur invisible) (12-04).
+- Les agents ont accès à tout sur le Mac de Lucas, tests compris, avec garde-fous (pas de suppression en masse, de sudo, de push direct, de lecture des secrets) ; outils de test dans `~/.adsmove-tests` (12-04). [[qg]]
+- Un seul endroit de travail à la fois : le Mac (mode local) ou le cloud, jamais les deux en même temps (12-04). [[qg]]
 - Site sur GitHub Pages pour l'instant (Cloudflare peut-être plus tard) ; Hostinger = domaine adsmove.be + e-mails seulement (12-03). [[site]]
 
 ## E-mail

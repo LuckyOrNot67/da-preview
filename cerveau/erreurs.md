@@ -7,6 +7,13 @@ resume: Les erreurs déjà faites par l'équipe, pour ne pas les refaire (à lir
 Une ligne par erreur : date, qui, ce qui s'est passé, la bonne façon. Le détail reste dans la fiche de l'agent ([[max]], [[sam]]…).
 Chaque agent qui fait (ou voit) une erreur importante l'ajoute ici, en haut. Relire avant de dispatcher ou de commencer une tâche.
 
+- 2026-12-04 · Max : à la cafétéria, a dit « je regarde ta demande » puis « c'est envoyé » sans passer par son bureau. Incohérent : on ne dispatche pas sans son ordinateur. Il peut répondre d'où il est (« je pose mon café, je file au bureau »), mais dispatche depuis son bureau (tâche « en cours »). [[organisation]]
+- 2026-12-04 · Max : a écrit « il te répond ici ». Faux : « Je confie ça à X, il te prévient quand c'est bon ».
+- 2026-12-04 · Sam, Léo : tâches laissées « en cours » 17 et 46 min sans nouvelle ; Lucas ne savait pas si c'était cassé. Fermer sa tâche (fait, bloqué ou annulé) dès qu'on s'arrête. [[organisation]]
+- 2026-12-04 · Sam : deux messages pour le même sujet (micro) ; Lucas a cru avoir deux micros. Un seul message par sujet. [[ecrire-a-lucas]]
+- 2026-12-04 · Technique : question « e-mail historique » que Lucas n'a pas pu comprendre (« j'ai pas compris quel email il y a encore »). Une question doit se comprendre sans rien savoir du chantier. [[ecrire-a-lucas]]
+- 2026-12-03 · Max : a confié le QG à Zoé (pôle Identité, application). Faux : QG = Technique ; chacun son métier. Le travail du QG a aussi été mêlé aux tâches et questions de l'Identité : le QG a maintenant son propre plan « QG ». [[organisation]]
+- 2026-12-03 · Max : a écrit dans la conversation de Lucas avec Hugo (« Hugo va au travail »). Message direct à un agent : Max n'écrit rien ; au plus « Hugo m'a remonté X, je le confie à Y ».
 - 2026-12-04 · Max : a confié la façon d'écrire des agents à l'**Identité**. Faux : Identité = la marque (logo, charte, typo, site, posts) ; QG, cerveau, fiches et règles des agents = **Technique**. Se demander « marque ou fonctionnement de l'équipe ? » avant de choisir le pôle. [[organisation]]
 - 2026-12-04 · Max : a nommé directement des employés (« Sam fait ça, Malo fait ça »). Faux : Max donne la demande au **duo manager + bras droit**, qui choisit qui fait et avec quel modèle.
 - 2026-12-04 · Sam : code envoyé sans test (même nom déclaré deux fois) → QG en écran noir. Toujours tester dans un navigateur avant de dire « c'est prêt ».

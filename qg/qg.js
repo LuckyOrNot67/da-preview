@@ -170,8 +170,19 @@ function recalculer() {
   for (const ph of ETAT.plan.phases) for (const e of ph.etapes) { const x = c[`${ph.id}/${e.id}`]; e.fait = !!(x && x.fait !== false); e.par = x?.de; e.date = x?.date; }
   majActivite(); majBadges?.();
 }
-const phaseActive = () => ETAT.plan.phases.find((p) => p.etapes.some((e) => !e.fait)) ?? ETAT.plan.phases.at(-1);
-const aToi = () => ouvertes().length + phaseActive().etapes.filter((e) => e.qui === "lucas" && !e.fait && !e.question).length;
+/** une phase « en parallèle » (champ etat du plan, ex. la phase QG) avance à côté des phases métier : elle n'est jamais « la phase active » */
+const parallele = (p) => /parall/i.test(p?.etat ?? "");
+const phaseActive = () => { const M = ETAT.plan.phases.filter((p) => !parallele(p)); return M.find((p) => p.etapes.some((e) => !e.fait)) ?? M.at(-1) ?? ETAT.plan.phases.at(-1); };
+/** la phase d'une question : l'étape qui la cite, sinon le champ phase, sinon la phase du pôle de l'agent (Technique → phase « qg »), sinon la phase active */
+function phaseDeQ(q) {
+  const PH = ETAT.plan.phases, k = `${q.de}/${q.id}`, parEtape = PH.find((p) => p.etapes.some((e) => e.question === k)); if (parEtape) return parEtape;
+  const parId = q.phase && PH.find((p) => p.id === q.phase); if (parId) return parId;
+  const pole = agentDe(q.de)?.pole, M = PH.filter((p) => (p.pole && p.pole === pole) || (pole === "technique" && p.id === "qg"));
+  return M.find((p) => p.etapes.some((e) => !e.fait)) ?? M[0] ?? phaseActive();
+}
+/** ce que Lucas doit faire dans une phase : ses questions ouvertes + ses étapes à cocher (phase en cours ou phase en parallèle) */
+const aToiDe = (p, Q = ouvertes()) => { const act = phaseActive(), q = Q.filter((x) => phaseDeQ(x) === p), m = p === act || parallele(p) ? p.etapes.filter((e) => e.qui === "lucas" && !e.fait && !e.question) : []; return { q, m, n: q.length + m.length }; };
+const aToi = () => { const Q = ouvertes(); return ETAT.plan.phases.reduce((s, p) => s + aToiDe(p, Q).n, 0); };
 const nonLus = (a) => fil(a).filter((x) => pourLucas(x) && (!lu[a.id] || quand(x) > new Date(lu[a.id]))).length;
 
 function partir(a, L, s, etatRoute, etatArrivee) {
@@ -258,7 +269,7 @@ const lien = (f) => (f ? `<a class="fichier" href="https://github.com/LuckyOrNot
 let discret = false; // mise à jour silencieuse : pas d'animation d'ouverture
 function ouvrir(html, conv, vaste) {
   const sc = new Map([...P.querySelectorAll("[data-sc]")].map((x) => [x.dataset.sc, x.scrollTop])); // défilements internes gardés quand le même bloc revient
-  P.classList.toggle("conv", !!conv); P.classList.toggle("msgs", !!conv && vue === "messages"); P.classList.toggle("vaste", !!vaste); P.innerHTML = html; P.hidden = false;
+  P.classList.toggle("conv", !!conv); P.classList.toggle("msgs", !!conv && vue === "messages"); P.classList.toggle("vaste", vaste === true); P.classList.toggle("fin", vaste === "fin"); P.innerHTML = html; P.hidden = false;
   for (const x of P.querySelectorAll("[data-sc]")) if (sc.has(x.dataset.sc)) x.scrollTop = sc.get(x.dataset.sc); if (discret) return; P.style.animation = "none"; void P.offsetWidth; P.style.animation = ""; }
 function fermer() { P.hidden = true; P.classList.remove("conv"); ouvert = null; retourA = null; if (vue !== "bureau") onglet("bureau", true); }
 // Barre du milieu (message à Max) : un seul point central, qui voit tous les chemins d'ouverture et de fermeture du panneau
@@ -404,33 +415,34 @@ const quiHtml = (q) => { const a = agentDe(q); return q === "lucas" ? `<em class
 // étape « à toi » qui se règle en répondant à une question : pas de case, on renvoie vers la question
 function etapeQuestion(ph, e) {
   const [de, id] = e.question.split("/"), q = dernier("question").find((x) => x.de === de && x.id === id), r = q && repondu(q);
-  const etat = e.fait ? "Fait" : r ? "Répondu · l'équipe s'en occupe" : q && q.etat === "ouverte" ? "Réponds à la question de " + nomDe(de) + " (en haut, « À toi maintenant »)" : "En attente";
+  const etat = e.fait ? "Fait" : r ? "Répondu · l'équipe s'en occupe" : q && q.etat === "ouverte" ? "Réponds à la question de " + nomDe(de) + ", en haut de ce bloc" : "En attente";
   return `<div class="etape ${e.fait ? "faite" : ""}"><span class="rond">${e.fait || r ? "✓" : "?"}</span><span><b>${esc(e.texte)}</b>${e.detail ? `<small>${esc(e.detail)}</small>` : ""}<small class="par">${esc(etat)}</small></span>${quiHtml(e.qui)}</div>`;
 }
 function etapeHtml(ph, e) {
   if (e.question) return etapeQuestion(ph, e);
   return `<label class="etape ${e.fait ? "faite" : ""} ${e.qui === "lucas" && !e.fait ? "a-toi" : ""}"><input type="checkbox" data-coche="${esc(ph.id)}/${esc(e.id)}" ${e.fait ? "checked" : ""}><span><b>${esc(e.texte)}</b>${e.detail ? `<small>${esc(e.detail)}</small>` : ""}${e.fait && e.par ? `<small class="par">Coché par ${esc(nomDe(e.par))} · ${jourHeure(e.date)}</small>` : ""}</span>${quiHtml(e.qui)}</label>`;
 }
-let phaseSel = null, filtreEt = "afaire", zoneRep = null;
+let phaseSel = null, filtreEt = "afaire";
 const grand = () => matchMedia("(min-width: 761px)").matches;
-P.addEventListener("toggle", (e) => { if (e.target.classList?.contains("zone-rep") && !grand()) zoneRep = e.target.open; }, true);
+// Plan : à gauche la liste des phases (générique : toutes celles de plan.phases), à droite UN bloc pour la phase choisie
+// qui réunit ce que Lucas doit faire (questions + ses étapes, en haut) et toutes les étapes à cocher.
 function panneauPlan() {
   const Q = ouvertes(), act = phaseActive(), PH = ETAT.plan.phases, ph = PH.find((p) => p.id === phaseSel) ?? act;
-  const miennes = act.etapes.filter((e) => e.qui === "lucas" && !e.fait && !e.question), nA = Q.length + miennes.length;
-  const tot = PH.reduce((s, p) => s + p.etapes.length, 0), fait = PH.reduce((s, p) => s + p.etapes.filter((e) => e.fait).length, 0);
+  const tot = PH.reduce((s, p) => s + p.etapes.length, 0), fait = PH.reduce((s, p) => s + p.etapes.filter((e) => e.fait).length, 0), nTout = aToi();
   const coul = (p) => POLES.find((x) => x.id === p.pole)?.couleur ?? "#6B6B71", pc = (n, t) => (t ? Math.round((n / t) * 100) : 0);
-  const nav = PH.map((p, i) => { const n = p.etapes.filter((e) => e.fait).length, t = p.etapes.length, aT = p.etapes.filter((e) => e.qui === "lucas" && !e.fait).length;
-    return `<button type="button" class="ph ${p === ph ? "sel" : ""}" data-act="phase" data-id="${esc(p.id)}" style="--c:${coul(p)}" aria-pressed="${p === ph}"><span class="ph-n">${i + 1}</span><span class="ph-t"><b>${esc(p.nom)}</b><small>${n}/${t}${p === act ? " · en cours" : n === t && t ? " · fini" : " · à venir"}</small><span class="barre-p"><i style="width:${pc(n, t)}%"></i></span></span>${aT ? `<em class="pastille" title="${aT} à faire par toi">${aT}</em>` : ""}</button>`; }).join("");
-  const nF = ph.etapes.filter((e) => e.fait).length, nT = ph.etapes.length - nF;
-  const L = ph.etapes.filter((e) => filtreEt === "tout" || (filtreEt === "fait" ? e.fait : !e.fait));
+  const nav = PH.map((p, i) => { const n = p.etapes.filter((e) => e.fait).length, t = p.etapes.length, aT = aToiDe(p, Q).n;
+    return `<button type="button" class="ph ${p === ph ? "sel" : ""}" data-act="phase" data-id="${esc(p.id)}" style="--c:${coul(p)}" aria-pressed="${p === ph}"><span class="ph-n">${i + 1}</span><span class="ph-t"><b>${esc(p.nom)}</b><small>${n}/${t}${n === t && t ? " · fini" : parallele(p) ? " · en parallèle" : p === act ? " · en cours" : " · à venir"}</small><span class="barre-p"><i style="width:${pc(n, t)}%"></i></span></span>${aT ? `<em class="pastille" title="${aT} à faire par toi">${aT}</em>` : ""}</button>`; }).join("");
+  const A = aToiDe(ph, Q), dejaHaut = new Set(A.m), nF = ph.etapes.filter((e) => e.fait).length, nT = ph.etapes.length - nF;
+  const L = ph.etapes.filter((e) => !dejaHaut.has(e) && (filtreEt === "tout" || (filtreEt === "fait" ? e.fait : !e.fait)));
   const chips = [["afaire", `À faire · ${nT}`], ["fait", `Fait · ${nF}`], ["tout", "Tout"]].map(([id, n]) => `<button type="button" class="${id === filtreEt ? "on" : ""}" data-act="filtre-etape" data-f="${id}">${n}</button>`).join("");
-  const ouv = grand() || zoneRep === true; // ordinateur : colonne toujours ouverte ; téléphone : barre repliée qu'on ouvre d'un toucher
-  const un = (Q[0] ? `${nomDe(Q[0].de)} : ${Q[0].texte}` : miennes[0]?.texte ?? "").replace(/[*`_#]/g, "");
-  const zone = nA ? `<details class="zone-rep" ${ouv ? "open" : ""}><summary><b>À toi maintenant</b><em class="pastille">${nA}</em><small>${esc(un)}</small></summary><div class="zone-c" data-sc="plan-zone">${Q.map((q) => carteQuestion(q, true)).join("")}${miennes.length ? `<p class="eye">À faire de ton côté</p><div class="etapes">${miennes.map((e) => etapeHtml(act, e)).join("")}</div>` : ""}</div></details>` : "";
-  ouvrir(`${tete("Plan de suivi")}<div class="v-haut"><h2>Plan</h2><span class="fine">${fait}/${tot} étapes · ${pc(fait, tot)} %${nA ? "" : " · rien à faire de ton côté"}</span></div>
-    <div class="pl-cols ${nA ? "" : "sans-zone"}"><nav class="pl-nav" aria-label="Phases">${nav}</nav>
-    <section class="pl-main" style="--c:${coul(ph)}"><div class="pl-tete"><b>${esc(ph.nom)}</b><small>${esc(ph.but ?? "")}</small></div><div class="filtres" role="group" aria-label="Filtrer les étapes">${chips}</div>
-    <div class="pl-etapes" data-sc="plan-${esc(ph.id)}">${L.length ? L.map((e) => etapeHtml(ph, e)).join("") : `<div class="vide-b">${filtreEt === "fait" ? "Rien de fini dans cette phase pour l'instant." : "Tout est fait dans cette phase."}</div>`}</div></section>${zone}</div>`, false, true);
+  const haut = A.n ? `<div class="pl-atoi"><p class="atoi-t"><em class="pastille">${A.n}</em><b>À toi maintenant</b></p>${A.q.map((q) => carteQuestion(q, true)).join("")}${A.m.length ? `<div class="etapes">${A.m.map((e) => etapeHtml(ph, e)).join("")}</div>` : ""}</div>` : `<div class="zone-ok">Rien à faire de ton côté dans cette phase.</div>`;
+  const vide = filtreEt === "fait" ? "Rien de fini dans cette phase pour l'instant." : A.m.length && filtreEt === "afaire" ? "Le reste est fait ou n'attend que toi (plus haut)." : "Tout est fait dans cette phase.";
+  ouvrir(`${tete("Plan de suivi")}<div class="v-haut"><h2>Plan</h2><span class="fine">${fait}/${tot} étapes · ${pc(fait, tot)} %${nTout ? ` · ${nTout} à toi` : " · rien à faire de ton côté"}</span></div>
+    <div class="pl-cols"><nav class="pl-nav" aria-label="Phases">${nav}</nav>
+    <section class="pl-bloc" style="--c:${coul(ph)}"><div class="pl-tete"><b>${esc(ph.nom)}</b><small>${esc(ph.but ?? "")}</small><span class="pl-av"><span class="barre-p"><i style="width:${pc(nF, ph.etapes.length)}%"></i></span><small>${nF}/${ph.etapes.length}</small></span></div>
+    <div class="pl-corps" data-sc="plan-${esc(ph.id)}">${haut}<div class="pl-sep"><p class="eye">Étapes</p><div class="filtres" role="group" aria-label="Filtrer les étapes">${chips}</div></div>
+    <div class="etapes">${L.length ? L.map((e) => etapeHtml(ph, e)).join("") : `<div class="vide-b">${vide}</div>`}</div></div></section></div>`, false, true);
+  const sel = P.querySelector(".ph.sel"), nv = sel?.parentElement; if (nv && nv.scrollWidth > nv.clientWidth) nv.scrollLeft = sel.offsetLeft - nv.offsetLeft - 8; // téléphone : la phase choisie reste visible dans la bande
 }
 P.addEventListener("change", async (e) => {
   const c = e.target.closest("[data-coche]");
@@ -616,9 +628,10 @@ let filtrePole = "tous", filtreSt = null, echecsOuvert = null;
 P.addEventListener("toggle", (e) => { if (e.target.classList?.contains("echecs")) echecsOuvert = e.target.open; }, true);
 function carteTache(x) {
   const a = agentDe(x.de), c = a?.p.couleur ?? "#A2A2A8", sn = x.etat === "en cours" ? snTache(x) : null, vieille = Date.now() - quand(x) > 864e5;
-  const pill = x.etat === "bloqué" ? ["rouge", "Bloqué"] : x.etat === "annulé" ? ["", "Annulé"] : x.etat === "fait" ? ["ok", jourHeure(x.date)] : sn ? ["sn", sn] : vieille ? ["sn", `il y a ${duree(x.date)}`] : ["cours", `depuis ${duree(x.debut)}`];
-  return `<button type="button" class="tcarte" data-act="conv" data-id="${esc(x.de)}" style="--c:${c}"><b>${esc(x.texte)}</b><span class="pied"><i class="av">${esc((a?.nom ?? x.de)[0])}</i><span>${esc(a?.nom ?? x.de)} · ${esc(a?.p.nom ?? "")}${x.fichier ? " · fichier prêt" : ""}</span><em class="pill ${pill[0]}">${esc(pill[1])}</em></span></button>`;
+  const pill = x.etat === "bloqué" ? ["rouge", "Bloqué"] : x.etat === "annulé" ? ["", "Annulé"] : x.etat === "fait" ? ["ok", "Fait"] : sn ? ["sn", sn] : vieille ? ["sn", `sans nouvelle depuis ${duree(x.date)}`] : ["cours", `En cours · ${duree(x.debut)}`];
+  return `<button type="button" class="tl" data-act="conv" data-id="${esc(x.de)}" style="--c:${c}"><span class="tl-h"><i class="av">${esc((a?.nom ?? x.de)[0])}</i><b>${esc(a?.nom ?? x.de)}</b><small>${esc(a?.p.nom ?? "")}</small><time>${esc(jourHeure(x.date))}</time></span><span class="tl-t">${esc(x.texte)}</span><span class="tl-b"><em class="pill ${pill[0]}">${esc(pill[1])}</em>${x.fichier ? `<small>Fichier prêt</small>` : ""}</span></button>`;
 }
+// Tâches : une seule colonne fine, une ligne par tâche (agent + pôle, texte, statut, heure)
 function panneauTaches() {
   const T = dernier("tache").filter((x) => filtrePole === "tous" || agentDe(x.de)?.pole === filtrePole);
   const vieille = (x) => Date.now() - quand(x) > 864e5, bloq = T.filter((x) => x.etat === "bloqué"), cours = T.filter((x) => x.etat === "en cours" && !vieille(x)), anciens = T.filter((x) => x.etat === "en cours" && vieille(x)), finies = T.filter((x) => x.etat === "fait" || x.etat === "annulé").slice(0, 100);
@@ -629,13 +642,13 @@ function panneauTaches() {
   const corps = grp.filter((g) => g.l.length).map((g) => `${g.t ? `<p class="eye t-grp">${esc(g.t)} · ${g.l.length}</p>` : ""}${g.l.map(carteTache).join("")}`).join("");
   const vide = { cours: "Personne ne travaille sur une tâche pour l'instant.", bloque: "Aucune tâche bloquée.", fait: "Rien de terminé pour l'instant.", tous: "Aucune tâche." }[f];
   const st = [["cours", "En cours", cours.length + anciens.length], ["bloque", "Bloqué", bloq.length], ["fait", "Fait", finies.length], ["tous", "Tout", null]];
-  const puces = [["tous", "Tous les pôles"], ...POLES.filter((p) => !p.vide && !p.cafe).map((p) => [p.id, p.nom])];
+  const puces = [["tous", "Tous"], ...POLES.filter((p) => !p.vide && !p.cafe).map((p) => [p.id, p.nom])];
   const E = (ETAT.echecs ?? []).filter((x) => filtrePole === "tous" || x.pole === filtrePole);
   const blocEchecs = E.length ? `<details class="echecs" ${echecsOuvert ?? grand() ? "open" : ""} aria-label="Échecs"><summary><h3>Échecs <em class="pastille">${E.length}</em></h3></summary><div class="e-liste">${E.map((x) => { const a = agentDe(x.agent); return `<div class="echec"><button type="button" data-act="conv" data-id="${esc(x.agent)}"><b>${esc(x.texte)}</b><small>${esc(a?.nom ?? x.agent)} · ${esc(x.etat)} · ${esc(new Date(x.date).toLocaleDateString("fr-BE", { day: "numeric", month: "short" }))}</small></button>${relancees.has(x.id) ? `<span class="ok-r">Relance envoyée à Max</span>` : (x.relances ?? 0) >= 2 ? "" : `<button type="button" class="relancer" data-act="relancer" data-id="${esc(x.id)}">Relancer</button>`}</div>`; }).join("")}</div></details>` : "";
   ouvrir(`${tete("Journal réel")}<div class="v-haut"><h2>Tâches</h2><span class="fine">Ce que font vraiment les agents</span></div>${blocEchecs}
     <div class="filtres" role="group" aria-label="Filtrer par statut">${st.map(([id, n, c]) => `<button type="button" class="${id === f ? "on" : ""}" data-act="statut" data-s="${id}">${n}${c != null ? ` · ${c}` : ""}</button>`).join("")}</div>
     <div class="filtres defile" role="group" aria-label="Filtrer par pôle">${puces.map(([id, n]) => `<button type="button" class="${id === filtrePole ? "on" : ""}" data-act="filtre" data-p="${esc(id)}">${esc(n)}</button>`).join("")}</div>
-    <div class="t-grid" data-sc="taches">${corps || `<div class="vide-b">${vide}</div>`}</div>`, false, true);
+    <div class="t-liste" data-sc="taches">${corps || `<div class="vide-b">${vide}</div>`}</div>`, false, "fin");
 }
 // ---------- Cerveau : thèmes (tags), recherche, lecture ----------
 let cvTheme = null, cvNote = null, cvQ = "", cvLire = false;

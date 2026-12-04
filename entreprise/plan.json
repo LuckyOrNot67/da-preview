@@ -1,5 +1,5 @@
 {
- "_lisez_moi": "Plan de suivi d'adsmove. Une phase à la fois, dans l'ordre. Chaque étape est cochée par l'agent qui l'a faite (python3 outils/qg.py cocher <phase>/<étape> --par <agent>) ou par Lucas dans le QG. qui = celui qui doit agir. Une étape « lucas » avec \"question\": \"<agent>/<id>\" se règle en répondant à cette question dans le QG (pas de case) ; l'agent concerné coche l'étape quand l'info est rangée.",
+ "_lisez_moi": "Plan de suivi d'adsmove. Les phases métier (Identité, Prospection, Suivi commercial, Conducteurs) se font une à la fois, dans l'ordre. La phase QG (pôle Technique : QG, cerveau, agents, outils internes) avance en parallèle : elle est placée en dernier pour ne jamais passer devant une phase métier. Chaque étape est cochée par l'agent qui l'a faite (python3 outils/qg.py cocher <phase>/<étape> --par <agent>) ou par Lucas dans le QG. qui = celui qui doit agir. Une étape « lucas » avec \"question\": \"<agent>/<id>\" se règle en répondant à cette question dans le QG (pas de case) ; l'agent concerné coche l'étape quand l'info est rangée.",
  "phases": [
   {
    "id": "identite",
@@ -228,6 +228,58 @@
      "id": "pole",
      "texte": "Créer le pôle Conducteurs et son équipe",
      "qui": "max"
+    }
+   ]
+  },
+  {
+   "id": "qg",
+   "nom": "QG",
+   "pole": "technique",
+   "etat": "en parallèle",
+   "but": "Les outils internes d'adsmove : le QG, le cerveau, les agents et les automatisations. Avance en parallèle des phases métier.",
+   "etapes": [
+    {
+     "id": "qg-local",
+     "texte": "Ouvrir le QG sur ton Mac avec une seule commande",
+     "qui": "malo",
+     "detail": "bash lancer.sh dans Visual Studio Code."
+    },
+    {
+     "id": "sauvegarde",
+     "texte": "Sauvegarder tout sur GitHub automatiquement, sans jamais bloquer",
+     "qui": "malo"
+    },
+    {
+     "id": "fiches-agents",
+     "texte": "Donner à chaque agent sa fiche : spécialités, progrès, erreurs",
+     "qui": "axel"
+    },
+    {
+     "id": "cerveau-themes",
+     "texte": "Ranger le cerveau par thèmes, avec un sommaire refait tout seul",
+     "qui": "axel"
+    },
+    {
+     "id": "tests-mac",
+     "texte": "Autoriser les tests des agents sur ton Mac",
+     "qui": "leo",
+     "detail": "Réglages acceptés et outil de test installé."
+    },
+    {
+     "id": "affichage-qg",
+     "texte": "Refaire l'affichage du QG (onglets Plan, Tâches, Cerveau)",
+     "qui": "sam"
+    },
+    {
+     "id": "postes-bureaux",
+     "texte": "Un poste par agent dans chaque bâtiment du QG",
+     "qui": "sam"
+    },
+    {
+     "id": "envoi-emails",
+     "texte": "Brancher l'envoi des e-mails validés sur ta vraie boîte",
+     "qui": "malo",
+     "detail": "Après la création des adresses e-mail. Rien ne part sans ton clic."
     }
    ]
   }

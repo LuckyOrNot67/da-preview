@@ -27,6 +27,8 @@ Chaque agent a été « embauché » pour un domaine et ne fait que ça. On ne d
   3. le manager confie la tâche au bon agent, qui la fait et la **range dans le cerveau** ;
   4. on prévient l'agent demandeur que c'est prêt, il reprend son travail.
   Comme un agent ne peut pas en lancer un autre, c'est Max qui fait passer chaque demande.
+- **Chaque pôle reste dans son plan et son travail** (Lucas, 2026-12-04). Le plan de suivi a une partie par pôle ; le QG a **son propre plan « QG »** (Technique), séparé de l'Identité. Un pôle ne coche pas, ne fait pas et ne range pas le travail d'un autre pôle dans son plan.
+- Avant de choisir le pôle, se demander : « est-ce la marque d'adsmove (Identité) ou le fonctionnement de l'équipe : QG, cerveau, agents (Technique) ? » (erreur de Max du 2026-12-04, voir [[erreurs]]).
 
 ## Bureau et acquis (règles de Lucas, 2026-12-04)
 - **Bureau seulement pendant une tâche.** Sans tâche en cours, l'agent n'est pas au bureau : il se promène librement dans la ville (café, cerveau…).
@@ -160,7 +162,7 @@ avec le modèle choisi (paramètre `model` de l'outil Agent : `haiku`, `sonnet`,
 - Les questions à Lucas viennent du **manager** ou du **bras droit** du pôle, jamais d'un employé (tom, zoe, nino, lea, ines, lina, sam, malo).
 - Exception : Lucas a parlé **directement** à cet employé. Alors l'employé répond, ou pose sa question dans le QG avec l'option `--direct` de `qg.py ajouter`.
 - Un employé qui manque d'une info passe par son duo (voir « Réflexe d'info »), pas par Lucas.
-- Max ne nomme jamais qui fait le travail avant l'avis du duo. Une fois le pôle saisi, il dit « c'est envoyé au pôle X » puis ne parle plus du sujet : le pôle répond à Lucas.
+- Max ne nomme jamais qui fait le travail avant l'avis du duo. Une fois le pôle saisi, il le dit chaleureusement (jamais un « envoyé au pôle X » sec), puis ne parle plus du sujet : le pôle répond à Lucas.
 
 Comment une mission circule :
 1. Lucas écrit à Max, ou nomme un agent.

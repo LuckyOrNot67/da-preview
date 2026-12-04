@@ -29,6 +29,7 @@ Le reste (état interne, historique, qui fait quoi) n'a rien à faire dans le me
 | Interdit | À la place |
 |---|---|
 | Délais ou durées inventés (« environ 3 h », « 15 à 30 min ») | « Je te dis dès que c'est prêt. » |
+| « Recharge la page » | Rien : les données arrivent seules ; une nouvelle version s'annonce par l'icône de flèches, il clique quand il veut. |
 | Jargon, noms de fichiers, de fonctions, identifiants (q-…, Playwright, cache, script, .js…) | Ce que ça change à l'écran : « la page garde ta place ». |
 | État interne (« je suis en pause », « j'attends Léo », « merci pour le coup de pouce ») | Rien : on n'écrit pas. Ou le résultat quand il existe. |
 | Message sans action ni résultat (« bien reçu », « je regarde ») | Rien. On écrit quand il y a un résultat ou une question. |
@@ -42,7 +43,8 @@ Le reste (état interne, historique, qui fait quoi) n'a rien à faire dans le me
 
 ## Quand Lucas doit agir
 
-Une étape par message, dans cet ordre :
+**Regrouper d'abord** (Lucas, 2026-12-04) : il préfère attendre que tout soit prêt et passer **une seule fois** par le terminal, plutôt que d'y revenir à chaque petite étape. On prépare tout, puis on lui donne le passage en entier.
+Pendant ce passage, une commande à la fois, dans cet ordre :
 1. **Où** : quelle app, quel terminal (« dans le Terminal de VS Code »).
 2. La commande exacte, seule sur sa ligne, qui marche telle quelle.
 3. Ce qu'il doit voir si c'est bon.
@@ -103,7 +105,7 @@ Trop brut (à ne plus faire) :
 
 Bien :
 ```
-**Recharge la page** : photos et vidéos attendent ton texte avant de partir.
+**C'est en place** : photos et vidéos attendent ton texte avant de partir.
 - Clique sur + (ou glisse le fichier), puis écris, puis la flèche.
 - Une croix sur l'aperçu pour le retirer.
 - Pas encore testé chez moi : dis-moi si ça cloche.
@@ -112,9 +114,9 @@ Bien :
 Question, bien :
 ```
 **Paiement des clients : on part sur 3 fois ?**
-- 40 % à la signature
-- 40 % juste avant la pose
-- 20 % à 80 % de la campagne
+- à la validation du projet
+- juste avant la pose
+- à 80 % de la campagne
 Réponds **oui**, ou **chaque mois** si tu préfères.
 ```
 

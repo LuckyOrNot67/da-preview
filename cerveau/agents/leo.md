@@ -53,6 +53,8 @@ Modèle habituel : Sonnet (fiche `.claude/agents/leo.md`). Rend compte à : Axel
 
 - 2026-12-04 : test du lot 2 de Sam (échecs/Relancer, icône `#maj-bt`, placeholder, grille) : tout OK ordinateur + téléphone. Méthode : serveur statique du dépôt (`python3 -m http.server`), `page.route` sur `**/api/etat` (fait passer LOCAL), `**/api/boite` (capture des POST) et `**/entreprise/etat.json*` (version_qg et échecs modifiables). Pour tester `local.py` : copie du dépôt sans `.git`, `publier.sh` remplacé par `exit 0`, `PORT=4431`, faux `claude` en tête du PATH ; ne jamais le lancer dans le vrai dépôt (il pousse sur GitHub). Détail cosmétique : le journal de local.py affiche « Lucas → ? : relance «  » » pour une relance (pas de champ a ni texte).
 
+- 2026-12-04 (audit du cerveau, Opus) : les décisions données à Max dans le chat (pas dans le QG) ne laissent aucune trace dans `journal.jsonl` : elles se perdent si personne ne les range tout de suite. Méthode qui marche : extraire les messages de Lucas du journal (python, `de == lucas`), les croiser avec `decisions.md`, l'archive, `lucas.md`, `erreurs.md` et les fiches ; marquer « [remplacé : …] » dans l'archive au lieu de supprimer ; vérifier les faits dans le code ou git avant de corriger une note (ex. postes du QG).
+
 ## Mes erreurs
 - 2026-12-04 : seules les commandes `python3 outils/...` simples passent en Bash : `python3 -m py_compile`, un heredoc ou `VAR=x python3 ...` sont refusés. Pour tester, `python3 outils/qg.py construire` suffit comme contrôle de syntaxe.
 - 2026-12-04 : Bash refusé à nouveau pour Léo (même `which node`) : s'arrêter, ne rien contourner, le dire à Max.
@@ -62,6 +64,8 @@ Modèle habituel : Sonnet (fiche `.claude/agents/leo.md`). Rend compte à : Axel
 - 2026-12-04 : message à Lucas avec jargon et durées « 15 à 30 min / 1 h » inventées (équipe Technique). À ne plus faire : « je te dis dès que c'est prêt », pas de nom de fichier. Voir [[ecrire-a-lucas]].
 
 ## Mes 3 dernières tâches
+- 2026-12-04 : relecture des reprises de Malo (CLAUDE.md, consigne-max, 16 fiches) : OK, en-têtes inchangés, cohérent avec decisions.md. Astuce : `git diff -U0 | grep` sur `model:`/`tools:` pour vérifier les en-têtes d'un coup.
+- 2026-12-04 : audit du cerveau (Opus) : 6 décisions de la soirée ajoutées, 7 entrées dépassées marquées dans l'archive, contradictions corrigées (decisions.md, organisation.md, qg.md, ecrire-a-lucas.md), 7 erreurs ajoutées ; index 47 notes, 0 ATTENTION.
 - 2026-12-04 : test navigateur du lot 1 de Sam (ordinateur 1280x800 et téléphone 390x780) : places, saisie, profil, clic bulle, croix, onglets = OK ; 2 défauts d'affichage sur téléphone (voir rapport à Axel : zone de texte de la conversation qui déborde, placeholder de la barre Max coupé).
 - 2026-12-04 : relecture statique clic bulle → conversation (Sam) : logique de `retourA` / `profil-fermer` cohérente sur toutes les branches lues ; rien exécuté (Bash refusé, même `node --check`) ; aucun message à Lucas envoyé car non testé. Test navigateur à faire par quelqu'un qui a Bash.
 - 2026-12-04 : relecture statique profil + barre de Sam, champ `resume` ajouté à `qg.py` ; rien exécuté (Bash refusé).

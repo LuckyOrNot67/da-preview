@@ -55,6 +55,8 @@ Modèle habituel : Sonnet (fiche `.claude/agents/malo.md`). Rend compte à : Axe
 
 - 2026-12-04 : chaque `qg.py ajouter` appelle `construire()` à la fin, et le QG local relit `/api/etat` toutes les 2 s : une tâche « en cours » de Max est visible tout de suite, aucun correctif de code nécessaire. Bash m'a été refusé en cours de tâche : j'ai fait les 4 éditions avec Read puis Edit.
 - 2026-12-04 : `.claude/settings.json` (droits Bash de test) : Write refusé, je n'ai pas contourné par Bash. Le dépôt a déjà `outils/tester_qg.py` (Playwright) : l'autoriser plutôt qu'un dossier `outils/tests/`.
+- 2026-12-04 : avant de « déplacer » des étapes du plan, vérifier ce qui existe vraiment (plan.json et son historique git). Les coches sont des lignes `coche` du journal (clé `phase/etape`) : ajouter une phase ne touche aucune coche ; seul un changement d'id de phase ou d'étape oblige à réécrire des coches.
+- 2026-12-04 : tâche duo Technique (aval Axel + Léo) : plan par pôle, un seul endroit de travail, terminal une fois, rafraîchissement du QG ajoutés à CLAUDE.md, consigne-max et les 16 fiches `.claude/agents/` ; « Je regarde ta demande » retiré de consigne-max (erreur de cohérence, [[erreurs]]). Écriture des fiches faite avec un script qui vérifie chaque ancre avant d'écrire.
 
 ## Mes erreurs
 - 2026-12-04 : tester un script qui écrit dans le journal toujours dans une COPIE du dépôt (`cp -r` dans le scratchpad) ; j'ai lancé `qg.py boite` dans le vrai dépôt par réflexe de lecture (il reconstruit etat.json).
@@ -65,10 +67,6 @@ Modèle habituel : Sonnet (fiche `.claude/agents/malo.md`). Rend compte à : Axe
 - 2026-12-04 : risque identique à Sam (durées estimées, jargon d'outils). À ne plus faire : pas de durée, pas de nom de fichier ni de commande interne dans un message à Lucas. Voir [[ecrire-a-lucas]].
 
 ## Mes 3 dernières tâches
+- 2026-12-04 : règles « plan par pôle », « un seul endroit », « terminal une fois » et rafraîchissement du QG (CLAUDE.md, consigne-max, 16 fiches agents ; QG hors code).
+- 2026-12-04 : phase « QG » ajoutée au plan (en dernier, avance en parallèle), 5 étapes faites + 3 à faire, 9 = 9 coches métier conservées.
 - 2026-12-04 : contrôle de secrets dans `outils/publier.sh` + ligne d'écriture dans les 16 fiches agents (tâche duo Technique).
-- 2026-12-04 : `qg.py` : `version_qg`, état `raté`, `echecs`, `relancer` (2 max, aussi via la boîte), tri de 3 questions techniques ; testé dans une copie du dépôt.
-- 2026-12-04 : droits de test `.claude/settings.json` : contenu prêt, écriture refusée (bloqué, tâche t-malo-droits-tests).
-- 2026-12-04 : règle « Max cohérent avec l'endroit où il est » (consigne-max, organisation, fiche Max, CLAUDE.md) ; vérif construire : OK sans code.
-- 2026-12-04 : chantier mémoire, étape 2 : migration des 17 fiches au gabarit, règles de lecture (organisation, CLAUDE.md, consigne-max ; `.claude/agents/` refusé, 16 lignes à ajouter) ; `qg.py construire` OK (17 agents).
-- 2026-12-04 : consignes « bureau en 3 temps » (consigne-max, CLAUDE.md, organisation, option `--direct` de `qg.py` ; fiches employés refusées, voir ci-dessus).
-- 2026-12-04 : point alias (question q-alias-crees posée, consigne des 3 tests prête dans `livrables/technique/2026-12-04-tests-alias/`, `cerveau/projets/email.md` mis à jour).
