@@ -42,6 +42,9 @@ Modèle habituel : Sonnet (fiche `.claude/agents/sam.md`). Rend compte à : Axel
 - 2026-12-03 : règle du bureau (« je vais au bureau », « X travaille ») : remplacée le 2026-12-04 par « bureau = tâche en cours ».
 - 2026-12-03 : ne jamais faire dépendre l'affichage d'un message de l'animation seule (`requestAnimationFrame` s'arrête quand l'onglet est caché).
 
+- 2026-12-04 : refonte Plan/Tâches/Cerveau du QG : un panneau « vaste » (même taille que Messages, `ouvrir(html, conv, vaste)`) avec zones qui défilent chacune (`data-sc` : le défilement est gardé au re-rendu), jamais tout le panneau. Plan = phases à gauche + étapes + colonne « À toi maintenant » à droite ; Tâches = filtres statut/pôle + cartes ; Cerveau = thèmes (tags) + recherche + lecture, plus de graphe. Quand une colonne en grille déborde, mettre `grid-template-rows: minmax(0, 1fr)`.
+- 2026-12-04 : tests Playwright Node : le 3D swiftshader ralentit tout, lancer en arrière-plan et cliquer les onglets par `evaluate(el.click())` ; `locator.check()` échoue si la case disparaît du filtre après le clic (faux échec).
+
 ## Mes erreurs
 - Tester avant d'annoncer : la nuit du 2026-12-04, 4 tâches de suite marquées « non testé en navigateur » (micro, pièce jointe, mise en forme des bulles).
 - Envoyer un seul message par sujet : il a envoyé deux messages pour la même chose (micro), Lucas a cru à deux micros (2026-12-04).
@@ -52,6 +55,7 @@ Modèle habituel : Sonnet (fiche `.claude/agents/sam.md`). Rend compte à : Axel
 - 2026-12-04 : 05:54 durée inventée (« environ 3 h ») ; 05:53 message sans info (« merci pour le coup de pouce, je suis en pause, j'attends Léo ») qui redisait la question d'Axel. À ne plus faire : pas de délai, pas d'état interne, pas de redite ; on écrit seulement s'il y a un résultat ou une action. Voir [[ecrire-a-lucas]].
 
 ## Mes 3 dernières tâches
+- 2026-12-04 (décision Axel, Sonnet) : refonte des onglets Plan, Tâches, Cerveau du QG (`qg/qg.js`, `qg/qg.css`, `qg/index.html`, ?v=20261204m). Testé en navigateur ordinateur + téléphone (captures dans le scratchpad). Messages, e-mails, ville 3D non touchés.
 - 2026-12-04 (duo Axel + Léo, Haiku) : délai annoncé à Lucas : ~3 h après son oui sur q-droits-tests (réglage 15-30 min, tests ordi + téléphone ~1 h, corrections 1-2 h). Réponse seule, sans tâche ouverte.
 - 2026-12-04 (duo) : clic sur un agent = conversation d'abord. 3 modifs dans `qg/qg.js` : `data-act="agent"`, `pointerup` du canvas 3D (mode "conv"), bouton « Profil » à la place de la flèche dans l'en-tête de conversation. Bash refusé (`node --check`, Playwright NON lancés) : à tester par Léo/Malo. Appris : `profil-fermer` et `retourA` géraient déjà le retour, il suffisait de changer le mode d'ouverture (lire l'existant avant de coder).
 - 2026-12-04 (duo, Sonnet) : positions au rechargement (Maj+R) + défilement de la zone de texte. Codé : `placerAuDepart()` dans `qg/qg.js` (avant la boucle ; tâche « en cours » → bureau, sinon place gardée en `sessionStorage` `adsmove-qg-pos`, sinon lieu stable par hash id + dernière ligne du journal) et `grandir()` de `qg/dictee.js` (scrollTop en bas si curseur en fin). Bash refusé après ma 1re commande : `node --check` et Playwright NON lancés, point 3 (Max cafétéria → bureau) relu seulement : `vivre()` appelle `appeler()` dès que la tâche est « en cours ». Tâche `t-sam-positions-dictee` restée « en cours » (je n'ai pas pu la fermer). À tester par Léo.

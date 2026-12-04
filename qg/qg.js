@@ -255,9 +255,11 @@ const jourHeure = (d) => { const x = new Date(d), auj = new Date().toDateString(
 const tete = (eye) => `<div class="p-haut"><p class="eye">${eye}</p><button type="button" class="fermer" data-act="fermer" aria-label="Fermer">×</button></div>`;
 const agentDe = (id) => AGENTS.find((a) => a.id === id);
 const lien = (f) => (f ? `<a class="fichier" href="https://github.com/LuckyOrNot67/da-preview/blob/main/${encodeURI(f)}" target="_blank" rel="noopener">${esc(f.split("/").pop())}</a>` : "");
-const ligneTache = (x, em) => { const a = agentDe(x.de), sn = x.etat === "en cours" ? snTache(x) : null; return `<button type="button" data-act="conv" data-id="${x.de}" style="--c:${a?.p.couleur ?? "#A2A2A8"}"><i class="pt"></i><span><b>${esc(x.texte)}</b><small>${esc(a?.nom ?? x.de)} · ${esc(a?.p.nom ?? "")}${x.fichier ? " · fichier prêt" : ""}</small></span><em class="${x.etat === "bloqué" ? "rouge" : sn ? "sn" : ""}">${esc(sn ?? em ?? (x.etat === "fait" ? jourHeure(x.date) : x.etat))}</em></button>`; };
 let discret = false; // mise à jour silencieuse : pas d'animation d'ouverture
-function ouvrir(html, conv) { P.classList.toggle("conv", !!conv); P.classList.toggle("msgs", !!conv && vue === "messages"); P.innerHTML = html; P.hidden = false; if (discret) return; P.style.animation = "none"; void P.offsetWidth; P.style.animation = ""; }
+function ouvrir(html, conv, vaste) {
+  const sc = new Map([...P.querySelectorAll("[data-sc]")].map((x) => [x.dataset.sc, x.scrollTop])); // défilements internes gardés quand le même bloc revient
+  P.classList.toggle("conv", !!conv); P.classList.toggle("msgs", !!conv && vue === "messages"); P.classList.toggle("vaste", !!vaste); P.innerHTML = html; P.hidden = false;
+  for (const x of P.querySelectorAll("[data-sc]")) if (sc.has(x.dataset.sc)) x.scrollTop = sc.get(x.dataset.sc); if (discret) return; P.style.animation = "none"; void P.offsetWidth; P.style.animation = ""; }
 function fermer() { P.hidden = true; P.classList.remove("conv"); ouvert = null; retourA = null; if (vue !== "bureau") onglet("bureau", true); }
 // Barre du milieu (message à Max) : un seul point central, qui voit tous les chemins d'ouverture et de fermeture du panneau
 // (ouvrir, onglet, croix, clic dans le vide...) en regardant le panneau lui-même. Cachée seulement si le panneau la recouvrirait.
@@ -409,13 +411,26 @@ function etapeHtml(ph, e) {
   if (e.question) return etapeQuestion(ph, e);
   return `<label class="etape ${e.fait ? "faite" : ""} ${e.qui === "lucas" && !e.fait ? "a-toi" : ""}"><input type="checkbox" data-coche="${esc(ph.id)}/${esc(e.id)}" ${e.fait ? "checked" : ""}><span><b>${esc(e.texte)}</b>${e.detail ? `<small>${esc(e.detail)}</small>` : ""}${e.fait && e.par ? `<small class="par">Coché par ${esc(nomDe(e.par))} · ${jourHeure(e.date)}</small>` : ""}</span>${quiHtml(e.qui)}</label>`;
 }
+let phaseSel = null, filtreEt = "afaire", zoneRep = null;
+const grand = () => matchMedia("(min-width: 761px)").matches;
+P.addEventListener("toggle", (e) => { if (e.target.classList?.contains("zone-rep") && !grand()) zoneRep = e.target.open; }, true);
 function panneauPlan() {
-  const Q = ouvertes(), act = phaseActive(), miennes = act.etapes.filter((e) => e.qui === "lucas" && !e.fait && !e.question);
-  ouvrir(`${tete("Plan de suivi")}<h2>Plan</h2><p class="lead">Une phase après l'autre. Les infos à donner (e-mail, téléphone…) : tu réponds aux questions ci-dessous, l'équipe les range et les met sur le site, la signature et les devis. Les cases « Toi » sont des actions à faire toi-même : coche-les quand c'est fait. Les autres, ce sont les agents qui les cochent.</p>
-    <h3>À toi maintenant <em class="pastille" ${Q.length + miennes.length ? "" : "hidden"}>${Q.length + miennes.length}</em></h3>
-    ${Q.length || miennes.length ? `<div class="atoi">${Q.map((q) => carteQuestion(q, true)).join("")}${miennes.length ? `<div class="etapes">${miennes.map((e) => etapeHtml(act, e)).join("")}</div>` : ""}</div>` : `<div class="vide-b">Rien à faire de ton côté pour l'instant.</div>`}
-    ${ETAT.plan.phases.map((ph, i) => { const n = ph.etapes.filter((e) => e.fait).length, t = ph.etapes.length, p = POLES.find((x) => x.id === ph.pole);
-      return `<details class="phase" ${ph === act ? "open" : ""} style="--c:${p?.couleur ?? "#6B6B71"}"><summary><b>${i + 1}. ${esc(ph.nom)}</b><span class="barre-p"><i style="width:${t ? (n / t) * 100 : 0}%"></i></span><em>${ph === act ? "en cours · " : n === t && t ? "fait · " : "à venir · "}${n}/${t}</em></summary><p class="fine">${esc(ph.but ?? "")}</p><div class="etapes">${ph.etapes.map((e) => etapeHtml(ph, e)).join("")}</div></details>`; }).join("")}`);
+  const Q = ouvertes(), act = phaseActive(), PH = ETAT.plan.phases, ph = PH.find((p) => p.id === phaseSel) ?? act;
+  const miennes = act.etapes.filter((e) => e.qui === "lucas" && !e.fait && !e.question), nA = Q.length + miennes.length;
+  const tot = PH.reduce((s, p) => s + p.etapes.length, 0), fait = PH.reduce((s, p) => s + p.etapes.filter((e) => e.fait).length, 0);
+  const coul = (p) => POLES.find((x) => x.id === p.pole)?.couleur ?? "#6B6B71", pc = (n, t) => (t ? Math.round((n / t) * 100) : 0);
+  const nav = PH.map((p, i) => { const n = p.etapes.filter((e) => e.fait).length, t = p.etapes.length, aT = p.etapes.filter((e) => e.qui === "lucas" && !e.fait).length;
+    return `<button type="button" class="ph ${p === ph ? "sel" : ""}" data-act="phase" data-id="${esc(p.id)}" style="--c:${coul(p)}" aria-pressed="${p === ph}"><span class="ph-n">${i + 1}</span><span class="ph-t"><b>${esc(p.nom)}</b><small>${n}/${t}${p === act ? " · en cours" : n === t && t ? " · fini" : " · à venir"}</small><span class="barre-p"><i style="width:${pc(n, t)}%"></i></span></span>${aT ? `<em class="pastille" title="${aT} à faire par toi">${aT}</em>` : ""}</button>`; }).join("");
+  const nF = ph.etapes.filter((e) => e.fait).length, nT = ph.etapes.length - nF;
+  const L = ph.etapes.filter((e) => filtreEt === "tout" || (filtreEt === "fait" ? e.fait : !e.fait));
+  const chips = [["afaire", `À faire · ${nT}`], ["fait", `Fait · ${nF}`], ["tout", "Tout"]].map(([id, n]) => `<button type="button" class="${id === filtreEt ? "on" : ""}" data-act="filtre-etape" data-f="${id}">${n}</button>`).join("");
+  const ouv = grand() || zoneRep === true; // ordinateur : colonne toujours ouverte ; téléphone : barre repliée qu'on ouvre d'un toucher
+  const un = (Q[0] ? `${nomDe(Q[0].de)} : ${Q[0].texte}` : miennes[0]?.texte ?? "").replace(/[*`_#]/g, "");
+  const zone = nA ? `<details class="zone-rep" ${ouv ? "open" : ""}><summary><b>À toi maintenant</b><em class="pastille">${nA}</em><small>${esc(un)}</small></summary><div class="zone-c" data-sc="plan-zone">${Q.map((q) => carteQuestion(q, true)).join("")}${miennes.length ? `<p class="eye">À faire de ton côté</p><div class="etapes">${miennes.map((e) => etapeHtml(act, e)).join("")}</div>` : ""}</div></details>` : "";
+  ouvrir(`${tete("Plan de suivi")}<div class="v-haut"><h2>Plan</h2><span class="fine">${fait}/${tot} étapes · ${pc(fait, tot)} %${nA ? "" : " · rien à faire de ton côté"}</span></div>
+    <div class="pl-cols ${nA ? "" : "sans-zone"}"><nav class="pl-nav" aria-label="Phases">${nav}</nav>
+    <section class="pl-main" style="--c:${coul(ph)}"><div class="pl-tete"><b>${esc(ph.nom)}</b><small>${esc(ph.but ?? "")}</small></div><div class="filtres" role="group" aria-label="Filtrer les étapes">${chips}</div>
+    <div class="pl-etapes" data-sc="plan-${esc(ph.id)}">${L.length ? L.map((e) => etapeHtml(ph, e)).join("") : `<div class="vide-b">${filtreEt === "fait" ? "Rien de fini dans cette phase pour l'instant." : "Tout est fait dans cette phase."}</div>`}</div></section>${zone}</div>`, false, true);
 }
 P.addEventListener("change", async (e) => {
   const c = e.target.closest("[data-coche]");
@@ -597,39 +612,92 @@ function fichePole(p) {
       : `<h3>${p.cafe ? "Ici maintenant" : "Équipe"}</h3>${liste.length ? `<div class="liste">${liste.map((a) => `<button type="button" data-act="agent" data-id="${a.id}" style="--c:${a.p.couleur}"><i class="pt"></i><span><b>${esc(a.nom)}${a.manager ? " · manager" : ""}</b><small>${esc(a.titre)}</small></span><em class="${auTravail(a) && a.occupe?.suspect ? "sn" : ""}">${auTravail(a) ? (a.occupe?.suspect ? esc(snMin(a.occupe)) : "au travail") : "disponible"}</em></button>`).join("")}</div>` : `<div class="vide-b">Personne pour l'instant.</div>`}`}`);
   suivi = null; viser(p.lot.centre, 34);
 }
-let filtrePole = "tous", groupeOuvert = false;
-P.addEventListener("toggle", (e) => { if (e.target.classList?.contains("groupe")) groupeOuvert = e.target.open; }, true);
+let filtrePole = "tous", filtreSt = null, echecsOuvert = null;
+P.addEventListener("toggle", (e) => { if (e.target.classList?.contains("echecs")) echecsOuvert = e.target.open; }, true);
+function carteTache(x) {
+  const a = agentDe(x.de), c = a?.p.couleur ?? "#A2A2A8", sn = x.etat === "en cours" ? snTache(x) : null, vieille = Date.now() - quand(x) > 864e5;
+  const pill = x.etat === "bloqué" ? ["rouge", "Bloqué"] : x.etat === "annulé" ? ["", "Annulé"] : x.etat === "fait" ? ["ok", jourHeure(x.date)] : sn ? ["sn", sn] : vieille ? ["sn", `il y a ${duree(x.date)}`] : ["cours", `depuis ${duree(x.debut)}`];
+  return `<button type="button" class="tcarte" data-act="conv" data-id="${esc(x.de)}" style="--c:${c}"><b>${esc(x.texte)}</b><span class="pied"><i class="av">${esc((a?.nom ?? x.de)[0])}</i><span>${esc(a?.nom ?? x.de)} · ${esc(a?.p.nom ?? "")}${x.fichier ? " · fichier prêt" : ""}</span><em class="pill ${pill[0]}">${esc(pill[1])}</em></span></button>`;
+}
 function panneauTaches() {
-  const T = dernier("tache").filter((x) => filtrePole === "tous" || agentDe(x.de)?.pole === filtrePole), ouv = T.filter((x) => x.etat === "en cours" || x.etat === "bloqué");
-  const vieille = (x) => Date.now() - quand(x) > 864e5, actifs = ouv.filter((x) => !vieille(x)), anciens = ouv.filter(vieille), finies = T.filter((x) => x.etat === "fait" || x.etat === "annulé").slice(0, 100);
-  const jours = []; for (const x of finies) { const g = jours.at(-1); if (g && meme(g.d, x.date)) g.l.push(x); else jours.push({ d: x.date, l: [x] }); }
-  const puces = [["tous", "Tous"], ...POLES.filter((p) => !p.vide && !p.cafe).map((p) => [p.id, p.nom])];
+  const T = dernier("tache").filter((x) => filtrePole === "tous" || agentDe(x.de)?.pole === filtrePole);
+  const vieille = (x) => Date.now() - quand(x) > 864e5, bloq = T.filter((x) => x.etat === "bloqué"), cours = T.filter((x) => x.etat === "en cours" && !vieille(x)), anciens = T.filter((x) => x.etat === "en cours" && vieille(x)), finies = T.filter((x) => x.etat === "fait" || x.etat === "annulé").slice(0, 100);
+  const f = filtreSt ?? (bloq.length || cours.length ? "cours" : "fait"), grp = [];
+  if (f === "tous" || f === "bloque") grp.push({ t: f === "tous" ? "Bloquées" : "", l: bloq });
+  if (f === "tous" || f === "cours") { grp.push({ t: f === "tous" ? "En cours" : "", l: cours }); grp.push({ t: "Sans nouvelle depuis plus de 24 h", l: anciens }); }
+  if (f === "tous" || f === "fait") for (const x of finies) { const g = grp.at(-1); if (g?.d && meme(g.d, x.date)) g.l.push(x); else grp.push({ t: jourLabel(x.date), d: x.date, l: [x] }); }
+  const corps = grp.filter((g) => g.l.length).map((g) => `${g.t ? `<p class="eye t-grp">${esc(g.t)} · ${g.l.length}</p>` : ""}${g.l.map(carteTache).join("")}`).join("");
+  const vide = { cours: "Personne ne travaille sur une tâche pour l'instant.", bloque: "Aucune tâche bloquée.", fait: "Rien de terminé pour l'instant.", tous: "Aucune tâche." }[f];
+  const st = [["cours", "En cours", cours.length + anciens.length], ["bloque", "Bloqué", bloq.length], ["fait", "Fait", finies.length], ["tous", "Tout", null]];
+  const puces = [["tous", "Tous les pôles"], ...POLES.filter((p) => !p.vide && !p.cafe).map((p) => [p.id, p.nom])];
   const E = (ETAT.echecs ?? []).filter((x) => filtrePole === "tous" || x.pole === filtrePole);
-  const blocEchecs = E.length ? `<section class="echecs" aria-label="Échecs"><h3>Échecs <em class="pastille">${E.length}</em></h3>${E.map((x) => { const a = agentDe(x.agent); return `<div class="echec"><button type="button" data-act="conv" data-id="${esc(x.agent)}"><b>${esc(x.texte)}</b><small>${esc(a?.nom ?? x.agent)} · ${esc(x.etat)} · ${esc(new Date(x.date).toLocaleDateString("fr-BE", { day: "numeric", month: "short" }))}</small></button>${relancees.has(x.id) ? `<span class="ok-r">Relance envoyée à Max</span>` : (x.relances ?? 0) >= 2 ? "" : `<button type="button" class="relancer" data-act="relancer" data-id="${esc(x.id)}">Relancer</button>`}</div>`; }).join("")}</section>` : "";
-  ouvrir(`${tete("Journal réel")}<h2>Tâches</h2><p class="lead">Ce que font vraiment les agents, d'après leur journal. Clique une ligne pour ouvrir la discussion.</p>${blocEchecs}
-    <div class="filtres" role="group" aria-label="Filtrer par pôle">${puces.map(([id, n]) => `<button type="button" class="${id === filtrePole ? "on" : ""}" data-act="filtre" data-p="${esc(id)}">${esc(n)}</button>`).join("")}</div>
-    <h3>Qui travaille maintenant</h3>${actifs.length ? `<div class="liste">${actifs.map((x) => ligneTache(x, x.etat === "bloqué" ? "bloqué" : `depuis ${duree(x.debut)}`)).join("")}</div>` : `<div class="vide-b">Personne ne travaille sur une tâche pour l'instant.</div>`}
-    ${anciens.length ? `<details class="groupe" ${groupeOuvert ? "open" : ""}><summary><h3>Sans nouvelle depuis plus de 24 h <em class="pastille neutre">${anciens.length}</em></h3></summary><div class="liste">${anciens.map((x) => ligneTache(x, `il y a ${duree(x.date)}`)).join("")}</div></details>` : ""}
-    <h3>Historique</h3>${jours.length ? jours.map((g) => `<p class="eye jour-t">${esc(jourLabel(g.d))}</p><div class="liste">${g.l.map((x) => ligneTache(x, x.etat === "fait" ? heure(x.date) : x.etat)).join("")}</div>`).join("") : `<div class="vide-b">Rien de terminé pour l'instant.</div>`}`);
+  const blocEchecs = E.length ? `<details class="echecs" ${echecsOuvert ?? grand() ? "open" : ""} aria-label="Échecs"><summary><h3>Échecs <em class="pastille">${E.length}</em></h3></summary><div class="e-liste">${E.map((x) => { const a = agentDe(x.agent); return `<div class="echec"><button type="button" data-act="conv" data-id="${esc(x.agent)}"><b>${esc(x.texte)}</b><small>${esc(a?.nom ?? x.agent)} · ${esc(x.etat)} · ${esc(new Date(x.date).toLocaleDateString("fr-BE", { day: "numeric", month: "short" }))}</small></button>${relancees.has(x.id) ? `<span class="ok-r">Relance envoyée à Max</span>` : (x.relances ?? 0) >= 2 ? "" : `<button type="button" class="relancer" data-act="relancer" data-id="${esc(x.id)}">Relancer</button>`}</div>`; }).join("")}</div></details>` : "";
+  ouvrir(`${tete("Journal réel")}<div class="v-haut"><h2>Tâches</h2><span class="fine">Ce que font vraiment les agents</span></div>${blocEchecs}
+    <div class="filtres" role="group" aria-label="Filtrer par statut">${st.map(([id, n, c]) => `<button type="button" class="${id === f ? "on" : ""}" data-act="statut" data-s="${id}">${n}${c != null ? ` · ${c}` : ""}</button>`).join("")}</div>
+    <div class="filtres defile" role="group" aria-label="Filtrer par pôle">${puces.map(([id, n]) => `<button type="button" class="${id === filtrePole ? "on" : ""}" data-act="filtre" data-p="${esc(id)}">${esc(n)}</button>`).join("")}</div>
+    <div class="t-grid" data-sc="taches">${corps || `<div class="vide-b">${vide}</div>`}</div>`, false, true);
 }
-function panneauCerveau(nom) {
-  const n = nom && NOTES.find((x) => x.f === nom);
-  ouvrir(`${tete("Cerveau · fichiers Markdown")}<h2>Le cerveau</h2><p class="lead">${NOTES.length} notes, ${NOTES.reduce((s, x) => s + x.liens.length, 0)} liens. La mémoire partagée : chaque agent la lit avant d'agir, et y écrit ce qu'il apprend.</p>
-    <canvas id="graphe" width="680" height="590"></canvas>
-    <div class="legende">${Object.values(CATEGORIES).map(([l, c]) => `<span><i style="--c:${c}"></i>${l}</span>`).join("")}</div>
-    ${n ? `<h3>${esc(n.f)}</h3><pre class="note">${esc(n.t)}</pre>` : ""}
-    <h3>Notes</h3><div class="liste">${NOTES.map((x) => `<button type="button" data-act="note" data-n="${esc(x.f)}" style="--c:${CATEGORIES[x.cat][1]}"><i class="pt"></i><span><b>${esc(x.f)}</b><small>${CATEGORIES[x.cat][0]}</small></span><em>${x.liens.length} lien${x.liens.length > 1 ? "s" : ""}</em></button>`).join("")}</div>`);
-  graphe(n?.f); suivi = null; if (!nom) viser(ville.C.centre, 34);
+// ---------- Cerveau : thèmes (tags), recherche, lecture ----------
+let cvTheme = null, cvNote = null, cvQ = "", cvLire = false;
+const cvSplit = (n) => { const m = /^---\n([\s\S]*?)\n---\n?/.exec(n.t ?? ""); return { resume: /^resume:\s*(.*)$/m.exec(m?.[1] ?? "")?.[1]?.trim() ?? "", corps: m ? n.t.slice(m[0].length) : (n.t ?? "") }; };
+const cvNom = (n) => n.f.replace(/\.md$/, "");
+const cvTrouver = (x) => { const k = String(x).split("#")[0].trim().replace(/\.md$/, ""); return NOTES.find((n) => cvNom(n) === k); };
+const cvThemes = () => { const m = new Map(); for (const n of NOTES) for (const t of (n.tags?.length ? n.tags : ["sans thème"])) m.set(t, [...(m.get(t) ?? []), n]); return [...m].sort((a, b) => a[0].localeCompare(b[0], "fr")); };
+function mdInline(s) {
+  return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+    .replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, c, l) => { const n = cvTrouver(c); return n ? `<button type="button" class="md-lien" data-act="note" data-n="${esc(n.f)}">${l ?? c}</button>` : `<span class="md-lien off">${l ?? c}</span>`; })
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, `<a href="$2" target="_blank" rel="noopener">$1</a>`);
 }
-function graphe(actif) {
-  const c = $("#graphe"); if (!c) return; const g = c.getContext("2d"), cx = c.width / 2, cy = c.height / 2, pos = {}, cats = Object.keys(CATEGORIES).filter((k) => k !== "racine");
-  NOTES.forEach((n) => { if (n.cat === "racine") return (pos[n.f] = [cx, cy]); const ci = cats.indexOf(n.cat), fr = NOTES.filter((x) => x.cat === n.cat), k = fr.indexOf(n), a = (ci / cats.length) * Math.PI * 2 - 1.2 + (k - (fr.length - 1) / 2) * 0.42, r = 150 + (k % 2) * 70; pos[n.f] = [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; });
-  g.clearRect(0, 0, c.width, c.height); g.lineWidth = 1.5;
-  NOTES.forEach((n) => n.liens.forEach((l) => { if (!pos[l]) return; g.strokeStyle = n.f === actif || l === actif ? "rgba(244,244,242,.8)" : "rgba(244,244,242,.16)"; g.beginPath(); g.moveTo(...pos[n.f]); g.lineTo(...pos[l]); g.stroke(); }));
-  NOTES.forEach((n) => { const [x, y] = pos[n.f], r = n.cat === "racine" ? 22 : 9 + n.liens.length * 2.5; g.fillStyle = CATEGORIES[n.cat][1]; g.globalAlpha = actif && n.f !== actif ? 0.55 : 1; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.globalAlpha = 1;
-    if (n.f === actif) { g.strokeStyle = "#F4F4F2"; g.lineWidth = 3; g.beginPath(); g.arc(x, y, r + 5, 0, 7); g.stroke(); g.lineWidth = 1.5; }
-    g.fillStyle = "#C9C9CD"; g.font = "500 19px Inter, sans-serif"; g.textAlign = "center"; g.fillText(n.f.replace(".md", ""), x, y + r + 22); });
+function md(t) {
+  let h = "", liste = "", code = false, para = [];
+  const fin = () => { if (para.length) { h += `<p>${mdInline(para.join(" "))}</p>`; para = []; } if (liste) { h += `</${liste}>`; liste = ""; } };
+  for (const l of t.split("\n")) {
+    if (/^```/.test(l)) { fin(); h += code ? "</pre>" : `<pre class="md-code">`; code = !code; continue; }
+    if (code) { h += esc(l) + "\n"; continue; }
+    let m;
+    if (!l.trim()) fin();
+    else if ((m = /^(#{1,4})\s+(.*)/.exec(l))) { fin(); h += `<h4 class="md-h${m[1].length}">${mdInline(m[2])}</h4>`; }
+    else if ((m = /^\s*([-*]|\d+\.)\s+(.*)/.exec(l))) { const k = /\d/.test(m[1]) ? "ol" : "ul"; if (para.length) fin(); if (liste !== k) { if (liste) h += `</${liste}>`; h += `<${k}>`; liste = k; } h += `<li>${mdInline(m[2])}</li>`; }
+    else if (/^>/.test(l)) { fin(); h += `<blockquote>${mdInline(l.replace(/^>\s?/, ""))}</blockquote>`; }
+    else if (/^\|/.test(l)) { fin(); h += /^\|[\s:|-]+\|?$/.test(l) ? "" : `<div class="md-row">${l.split("|").slice(1, -1).map((c) => `<span>${mdInline(c.trim())}</span>`).join("")}</div>`; }
+    else para.push(l.trim());
+  }
+  fin(); return h + (code ? "</pre>" : "");
 }
+function cvRecherche(q) {
+  const mots = q.toLowerCase().split(/\s+/).filter(Boolean), R = [];
+  for (const n of NOTES) {
+    const { resume, corps } = cvSplit(n), nom = cvNom(n).toLowerCase(), tg = (n.tags ?? []).join(" ").toLowerCase(), rs = resume.toLowerCase(), cp = corps.toLowerCase();
+    if (!mots.every((w) => nom.includes(w) || tg.includes(w) || rs.includes(w) || cp.includes(w))) continue;
+    const sc = mots.reduce((s, w) => s + (nom.includes(w) ? 4 : 0) + (tg.includes(w) ? 2 : 0) + (rs.includes(w) ? 2 : 0) + (cp.includes(w) ? 1 : 0), 0);
+    const i = cp.indexOf(mots[0]), ext = nom.includes(mots[0]) || rs.includes(mots[0]) || i < 0 ? resume : "…" + corps.slice(Math.max(0, i - 30), i + 90).replace(/\s+/g, " ") + "…";
+    R.push({ n, sc, ext });
+  }
+  return R.sort((a, b) => b.sc - a.sc).slice(0, 60);
+}
+const cvLigne = (n, sous) => `<button type="button" class="${n.f === cvNote ? "sel" : ""}" data-act="note" data-n="${esc(n.f)}" style="--c:${CATEGORIES[n.cat]?.[1] ?? "#A2A2A8"}"><i class="pt"></i><span><b>${esc(cvNom(n))}</b><small>${esc(sous ?? cvSplit(n).resume)}</small></span></button>`;
+function cvListe() {
+  if (cvQ.trim()) { const R = cvRecherche(cvQ); return R.length ? `<p class="eye">${R.length} résultat${R.length > 1 ? "s" : ""}</p><div class="liste">${R.map((r) => cvLigne(r.n, r.ext)).join("")}</div>` : `<div class="vide-b">Rien ne correspond à « ${esc(cvQ)} ».</div>`; }
+  return cvThemes().map(([t, L]) => `<details class="theme" data-t="${esc(t)}" ${t === cvTheme ? "open" : ""}><summary><b>${esc(t)}</b><em>${L.length}</em></summary><div class="liste">${L.map((n) => cvLigne(n)).join("")}</div></details>`).join("");
+}
+function cvLecture() {
+  const n = cvNote && NOTES.find((x) => x.f === cvNote);
+  if (!n) return `<div class="vide-b cv-vide"><b>Choisis une note</b>Ouvre un thème à gauche, ou cherche un mot : le texte de la note s'affiche ici.</div>`;
+  const { resume, corps } = cvSplit(n), liens = n.liens.map(cvTrouver).filter(Boolean);
+  return `<div class="cv-tete"><button type="button" class="fermer retour" data-act="cv-retour" aria-label="Retour à la liste">←</button><span><b>${esc(cvNom(n))}</b><small>${esc(resume)}</small></span></div>
+    <div class="tags">${(n.tags ?? []).map((t) => `<button type="button" class="tag" data-act="cv-theme" data-t="${esc(t)}">${esc(t)}</button>`).join("")}<span class="tag mono">${esc(n.chemin ?? n.f)}</span></div>
+    <div class="note-md" data-sc="cv-${esc(n.f)}">${md(corps)}${liens.length ? `<h4 class="md-h3">Liens</h4><div class="tags">${liens.map((l) => `<button type="button" class="tag mono" data-act="note" data-n="${esc(l.f)}">${esc(cvNom(l))}</button>`).join("")}</div>` : ""}</div>`;
+}
+function panneauCerveau(nom, garderQ) {
+  if (!cvNote && !nom && grand()) { cvNote = NOTES.find((x) => x.f === "adsmove.md")?.f ?? NOTES[0]?.f ?? null; cvTheme = cvTheme ?? NOTES.find((x) => x.f === cvNote)?.tags?.[0] ?? null; } // ordinateur : une note déjà lue à droite
+  if (nom && NOTES.some((x) => x.f === nom)) { cvNote = nom; cvLire = true; if (!garderQ) cvQ = ""; const t = NOTES.find((x) => x.f === nom).tags?.[0]; if (t && !cvThemes().some(([k, L]) => k === cvTheme && L.some((x) => x.f === nom))) cvTheme = t; }
+  ouvrir(`${tete("Cerveau")}<div class="v-haut"><h2>Le cerveau</h2><span class="fine">${NOTES.length} notes · ${cvThemes().length} thèmes</span></div>
+    <div class="cv-rech"><input type="search" id="cv-q" class="cv-q" placeholder="Chercher une note, un mot, un thème…" aria-label="Chercher dans le cerveau" value="${esc(cvQ)}" autocomplete="off"></div>
+    <div class="m-cols cv-cols ${cvLire && cvNote ? "ouvert" : ""}"><div class="m-liste cv-liste" id="cv-liste" data-sc="cv-liste">${cvListe()}</div><div class="m-fil cv-lecture" id="cv-lecture">${cvLecture()}</div></div>`, false, true);
+  suivi = null; if (!nom) viser(ville.C.centre, 34);
+}
+P.addEventListener("input", (e) => { if (e.target.id !== "cv-q") return; cvQ = e.target.value; $("#cv-liste").innerHTML = cvListe(); });
+P.addEventListener("toggle", (e) => { const d = e.target; if (!d.classList?.contains("theme")) return; if (d.open) { cvTheme = d.dataset.t; for (const o of P.querySelectorAll("details.theme[open]")) if (o !== d) o.open = false; } else if (cvTheme === d.dataset.t) cvTheme = null; }, true);
 function onglet(v, silencieux) {
   vue = v; fermerMenus(); document.querySelectorAll(".onglets button").forEach((b) => b.classList.toggle("on", b.dataset.vue === v));
   if (silencieux) return;
@@ -658,6 +726,11 @@ document.addEventListener("click", (e) => {
   const a = el.dataset.act;
   if (a === "relancer") { el.disabled = true; boiter({ type: "relance", id: el.dataset.id }).then(() => { relancees.add(el.dataset.id); infoBulle("Relance envoyée à Max"); if (vue === "taches") panneauTaches(); }).catch(() => { el.disabled = false; }); }
   if (a === "filtre") { filtrePole = el.dataset.p; panneauTaches(); }
+  if (a === "statut") { filtreSt = el.dataset.s; panneauTaches(); }
+  if (a === "phase") { phaseSel = el.dataset.id; panneauPlan(); }
+  if (a === "filtre-etape") { filtreEt = el.dataset.f; panneauPlan(); }
+  if (a === "cv-retour") { cvLire = false; panneauCerveau(); }
+  if (a === "cv-theme") { cvTheme = el.dataset.t; cvQ = ""; cvLire = false; panneauCerveau(); }
   if (a === "msg") { const ag = agentDe(el.dataset.id); if (ag) { onglet("messages", true); ficheAgent(ag, true, "conv"); } }
   if (a === "msgs-retour") { onglet("messages"); }
   if (a === "fermer") fermer();
@@ -675,7 +748,7 @@ document.addEventListener("click", (e) => {
     const deConv = ouvert === ag && vueA === "conv" && !P.hidden, origine = deConv ? (vue === "messages" ? "messages:" : "conv:") + ag.id : "carte"; // calculé avant de changer d'onglet
     onglet("bureau", true); ficheAgent(ag, a === "profil" || ouvert === ag, a, a === "profil" ? origine : undefined);
   }
-  if (a === "note") { onglet("cerveau", true); panneauCerveau(el.dataset.n); }
+  if (a === "note") { const dedans = vue === "cerveau" && P.contains(el); onglet("cerveau", true); panneauCerveau(el.dataset.n, dedans); }
   if (a === "cite-non") { citation = null; majCite(); }
   if (a === "mail-non") { const f = el.closest(".mail")?.querySelector("form.refus"); if (f) { f.hidden = false; f.r.focus(); } }
   if (a === "mail-ok") {
