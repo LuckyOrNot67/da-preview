@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-04T08:12:57+01:00",
+ "maj": "2026-12-04T08:15:38+01:00",
  "poles": [
   {
    "id": "direction",
@@ -87,6 +87,14 @@
    ],
    "tachesRecentes": [
     {
+     "id": "max-test-qg",
+     "texte": "Test du QG confié à la Technique.",
+     "date": "2026-12-04T08:15:31+01:00",
+     "etat": "fait",
+     "suspect": false,
+     "sans_nouvelle_min": 0
+    },
+    {
      "id": "qg-clic-bulle-message",
      "texte": "Dispatch fini : Sam a fait la modif, Léo a relu (pas de test possible, Bash bloqué)",
      "date": "2026-12-04T05:50:32+01:00",
@@ -98,14 +106,6 @@
      "id": "t-max-dispatch-1204b",
      "texte": "Dispatch fait : pôle Technique (Sam, Malo)",
      "date": "2026-12-04T05:45:46+01:00",
-     "etat": "fait",
-     "suspect": false,
-     "sans_nouvelle_min": 0
-    },
-    {
-     "id": "max-qg-refonte",
-     "texte": "Confié : Sam refait l'affichage du QG, Léo décoche la case et ajoute les 30 s pour annuler.",
-     "date": "2026-12-04T04:50:22+01:00",
      "etat": "fait",
      "suspect": false,
      "sans_nouvelle_min": 0
@@ -6320,6 +6320,38 @@
    "reponse_a": "2026-12-04T08:12:46+01:00",
    "citation": "(chat cloud) Test agents sur le Mac : réglages ignorés car dossier pas encore « de confiance » ; tester_qg non lancé, rm -rf bien refusé.",
    "notes": []
+  },
+  {
+   "date": "2026-12-04T08:15:21+01:00",
+   "type": "message",
+   "de": "lucas",
+   "a": "max",
+   "texte": "(chat cloud) 2e test sur le Mac : autorisations OK (rm -rf refusé), mais tester_qg.py échoue : scénario « sans tâche en cours » OK, « exécution des scénarios » échoue (clic impossible, délai de 3 s dépassé)."
+  },
+  {
+   "date": "2026-12-04T08:15:21+01:00",
+   "type": "range",
+   "de": "max",
+   "texte": "Rien à ranger : résultat de test, confié à la Technique",
+   "reponse_a": "2026-12-04T08:15:21+01:00",
+   "citation": "(chat cloud) 2e test sur le Mac : autorisations OK (rm -rf refusé), mais tester_qg.py échoue : scénario « sans tâche en cours » OK, « exécut",
+   "notes": []
+  },
+  {
+   "date": "2026-12-04T08:15:21+01:00",
+   "type": "tache",
+   "de": "max",
+   "id": "max-test-qg",
+   "etat": "en cours",
+   "texte": "Je passe au bureau confier le test du QG qui échoue sur le Mac."
+  },
+  {
+   "date": "2026-12-04T08:15:31+01:00",
+   "type": "tache",
+   "de": "max",
+   "id": "max-test-qg",
+   "etat": "fait",
+   "texte": "Test du QG confié à la Technique."
   }
  ],
  "courriers": [],
