@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-04T09:13:09+01:00",
+ "maj": "2026-12-04T09:16:03+01:00",
  "poles": [
   {
    "id": "direction",
@@ -6493,6 +6493,22 @@
    "de": "leo",
    "a": "axel",
    "texte": "Étape 3 cerveau : lot Malo + Tout voir de Sam relus et testés, 2 bugs corrigés, 36 lignes longues découpées sans perte, construire sans alerte. Rien commité."
+  },
+  {
+   "date": "2026-12-04T09:15:42+01:00",
+   "type": "message",
+   "de": "lucas",
+   "a": "max",
+   "texte": "(chat cloud) Test sur le Mac : rm -rf refusé (OK) ; tester_qg échoue 2/2 (ordinateur et téléphone) sur « profil : s'ouvre », 6 clics expirent ; « modèles écrits en clair » passe. Avant : publier.sh affichait encore des ATTENTION (ancienne version avant téléchargement)."
+  },
+  {
+   "date": "2026-12-04T09:15:43+01:00",
+   "type": "range",
+   "de": "max",
+   "texte": "Rien à ranger : résultat de test, confié à la Technique",
+   "reponse_a": "2026-12-04T09:15:42+01:00",
+   "citation": "(chat cloud) Test sur le Mac : rm -rf refusé (OK) ; tester_qg échoue 2/2 (ordinateur et téléphone) sur « profil : s'ouvre », 6 clics expiren",
+   "notes": []
   }
  ],
  "courriers": [],
