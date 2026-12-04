@@ -4,3 +4,4 @@ src/i18n/__pycache__/
 
 # mode local (Mac de Lucas)
 entreprise/.sauvegarde
+entreprise/.conflits.log

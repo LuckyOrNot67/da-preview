@@ -34,8 +34,14 @@ reveil = threading.Event()
 
 def sauver(force=False):
     """Sauvegarde sur GitHub si la dernière date de plus d'une heure (ou si Lucas clique). Ne bloque jamais le QG."""
-    if sauvegarde["en_cours"] or (not force and sauvegarde["derniere"] and time.time() - sauvegarde["derniere"] < INTERVALLE):
+    if sauvegarde["en_cours"]:
         return
+    if not force and sauvegarde.get("erreur"):  # échec : on réessaie toutes les 5 minutes, sans attendre l'heure
+        if time.time() - sauvegarde.get("essai", 0) < 300:
+            return
+    elif not force and sauvegarde["derniere"] and time.time() - sauvegarde["derniere"] < INTERVALLE:
+        return
+    sauvegarde["essai"] = time.time()
 
     def tache():
         with verrou:
@@ -53,6 +59,14 @@ def sauver(force=False):
             sauvegarde["en_cours"] = False
     threading.Thread(target=tache, daemon=True).start()
 etat = {"occupe": False, "depuis": None, "dernier": None, "pour": []}
+
+
+def relance():
+    """Toutes les minutes : si la dernière sauvegarde a échoué, on réessaie (toutes les 5 min) jusqu'à ce que ça passe."""
+    while True:
+        time.sleep(60)
+        if sauvegarde.get("erreur"):
+            sauver()
 
 
 def destinataires():
@@ -195,6 +209,7 @@ if __name__ == "__main__":
     subprocess.run(["python3", "outils/qg.py", "construire"], cwd=RACINE, capture_output=True)
     sauver()  # au démarrage : récupère et sauvegarde si la dernière fois date de plus d'une heure
     threading.Thread(target=max_travaille, daemon=True).start()
+    threading.Thread(target=relance, daemon=True).start()
     threading.Thread(target=envoi_en_attente, daemon=True).start()
     if list(BOITE.glob("*.json")):
         reveil.set()

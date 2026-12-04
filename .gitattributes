@@ -1,2 +1,3 @@
 entreprise/journal.jsonl merge=union
 entreprise/etat.json merge=qg-etat
+cerveau/**/*.md merge=union
