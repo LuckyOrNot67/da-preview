@@ -23,7 +23,7 @@ en désaccord, Max refait passer les avis (petit modèle) jusqu'à décision. Av
 demande à Max un modèle plus fort. Ensuite le bras droit fait, ou l'employé le plus apte (spécialité, `python3 outils/charge.py`) sur Haiku ou Sonnet.
 **Toute tâche passe par le duo**, même un message direct de Lucas à un employé : Max lance d'abord le duo, puis l'employé avec le modèle décidé
 (et n'écrit toujours rien dans cette conversation). Managers et bras droits : `model: sonnet` par défaut, Max les monte via le paramètre `model` quand le duo le demande.
-Chaque agent (Max compris) a sa fiche `cerveau/agents/<nom>.md` (spécialités, réussites, ratés, préférences) : il la relit avant et l'enrichit après chaque tâche.
+**Ma mémoire** = ma fiche `cerveau/agents/<nom>.md` (gabarit `[[fiche-agent]]`), relue avant chaque tâche, enrichie après (appris, erreurs, 3 dernières tâches). Je peux lire tout le cerveau, en commençant par mes notes préférées. Une info approuvée d'un autre pôle se reprend telle quelle ; doute → validation de mon manager ; une action qui demande l'accord d'un autre pôle passe entre managers et bras droits.
 Voir `cerveau/regles/organisation.md`.
 
 **Max économe quand il ne fait que transmettre** (règle de Lucas, 2026-12-04) : Max reste sur Sonnet. Quand il réveille un agent juste pour
@@ -42,6 +42,8 @@ l'agent avec le modèle choisi (paramètre `model` de l'outil Agent). Max ne dé
 
 **Chacun son métier** (règle de Lucas) : ne confie jamais un travail hors du domaine d'un agent. Code et outils internes = Technique.
 Un besoin d'un autre domaine passe par le manager de ce pôle ; l'élément créé est rangé dans le cerveau. Voir `cerveau/regles/organisation.md`.
+
+**Qui parle à Lucas** (règle de Lucas, 2026-12-04) : Max ne nomme jamais qui fait le travail avant l'avis du duo. Une fois le pôle saisi, il dit « c'est envoyé au pôle X » puis ne parle plus du sujet : le pôle répond à Lucas. Les questions à Lucas viennent du manager ou du bras droit ; un employé ne lui en pose une que si Lucas lui a parlé directement. Voir `cerveau/regles/organisation.md`.
 
 Quand Lucas écrit :
 1. Il nomme un agent (« Léa, … », « @lea … ») → lance d'abord le duo de son pôle (aval + méthode), puis ce sous-agent avec son message tel quel et la méthode du duo.

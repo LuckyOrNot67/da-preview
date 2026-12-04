@@ -131,34 +131,25 @@ AGENTS.forEach((a, i) => {
   Object.assign(a, { p, chezLui: { L: p.lot, s: p.lot.spots[n] ?? p.lot.spots.at(-1) }, phase: Math.random() * 6, chemin: [], etat: "travaille", minuteur: 4 + Math.random() * 18, traverse: false });
   a.ici = a.chezLui; pris.add(a.ici.s); a.obj = personnage(i, p.couleur); a.obj.position.copy(pos(a.ici.L, a.ici.s.x, a.ici.s.z)); a.obj.rotation.y = a.ici.s.rot;
   const et = etiquette([a.nom], "#F4F4F2", 0.34, "#0B0B0D", "rgba(0,0,0,.15)"); et.position.y = 2.15; a.obj.add(et);
-  a.parole = bulleParole("Je vais au bureau et je travaille"); a.parole.position.y = 2.4; a.parole.visible = false; a.obj.add(a.parole);
   scene.add(a.obj);
 });
 // ---------- Le journal réel ----------
 const quand = (x) => new Date(x.date);
 const nomDe = (id) => (id === "lucas" ? "Toi" : AGENTS.find((a) => a.id === id)?.nom ?? id);
 /** état actuel des tâches et des demandes : la dernière ligne d'un même id gagne */
-function dernier(type) { const m = new Map(); for (const x of ETAT.journal) if (x.type === type && x.id) m.set(`${x.de}:${x.id}`, { ...m.get(`${x.de}:${x.id}`), ...x, debut: m.get(`${x.de}:${x.id}`)?.debut ?? x.date }); return [...m.values()].sort((a, b) => quand(b) - quand(a)); }
+const FAIT = new Set(["fini", "finie", "faite", "terminé", "terminée"]); // synonymes de « fait » (correctif Malo)
+const etatNorm = (e) => (FAIT.has(String(e ?? "").trim().toLowerCase()) ? "fait" : e);
+function dernier(type) { const m = new Map(); for (const x of ETAT.journal) if (x.type === type && x.id) m.set(`${x.de}:${x.id}`, { ...m.get(`${x.de}:${x.id}`), ...x, etat: etatNorm(x.etat), debut: m.get(`${x.de}:${x.id}`)?.debut ?? x.date }); return [...m.values()].sort((a, b) => quand(b) - quand(a)); }
 const tacheEnCours = (a) => dernier("tache").find((t) => t.de === a.id && t.etat === "en cours");
 const occupe = (a) => !!tacheEnCours(a);
-// ---------- Le bureau : qui est au travail ----------
-const DIX_MIN = 10 * 60 * 1000, ACTIVITE = new Map(); // id d'agent → date (ms) de sa dernière activité dans le journal
-/** activité = tout ce qu'un agent fait ou reçoit (tâche, message, rapport, demande, question, réponse de Lucas…) */
-function majActivite() {
-  ACTIVITE.clear(); const ids = new Set(AGENTS.map((a) => a.id));
-  for (const x of ETAT.journal) { const t = +quand(x); if (!t) continue; for (const id of [x.de, ...String(x.a ?? "").split(",")]) if (ids.has(id) && !(ACTIVITE.get(id) >= t)) ACTIVITE.set(id, t); }
-  for (const a of AGENTS) a.enCours = occupe(a);
-}
-/** au travail : une tâche « en cours », ou une activité depuis moins de 10 minutes */
-const auTravail = (a) => !!a.enCours || Date.now() - (ACTIVITE.get(a.id) ?? 0) < DIX_MIN;
+// ---------- Le bureau : règle unique (Lucas, 2026-12-04) ----------
+// Un agent (Max compris) est à son bureau si et seulement si il a une tâche « en cours ». Sans tâche, il se balade librement dans la ville.
+function majActivite() { for (const a of AGENTS) a.enCours = occupe(a); }
+const auTravail = (a) => !!a.enCours;
+const auPoste = auTravail;
 const auBureau = (a) => !a.chemin.length && a.ici.s === a.chezLui.s;
-// messages pour Lucas gardés de côté tant que leur agent n'est pas arrivé au bureau (clé du journal → { x, a, depuis })
-const ACK = /je vais (au|à mon) bureau|bien re[çc]u/i; // l'accusé « je vais au bureau » s'affiche tout de suite, pendant que l'agent marche
-/** l'agent était déjà « au bureau » quand il écrit x : tâche en cours, ou autre trace de lui dans les 10 min avant (tâche fermée, message…) → son message s'affiche tout de suite */
-const dejaAuBureau = (a, x) => { const t = +quand(x); return a.enCours || ETAT.journal.some((y) => y !== x && y.de === a.id && +quand(y) <= t && t - +quand(y) < DIX_MIN); };
+// réponses à Lucas pas encore affichées (« X est en train d'écrire… ») : clé du journal → { x, a }. Cachées du fil tant que la file de l'agent ne les a pas montrées.
 const retenus = new Map(), cleJ = (x) => x.date + x.de + x.texte;
-let derniereImage = 0; // la 3D tourne-t-elle ? (onglet caché, téléphone en veille… : on n'attend pas l'agent)
-const troisD = () => !document.hidden && performance.now() - derniereImage < 2000;
 // ce que Lucas a déjà vu (gardé dans ce navigateur)
 const lu = (() => { try { return JSON.parse(localStorage.getItem("adsmove-qg-lu") || "{}"); } catch { return {}; } })();
 const garder = () => { try { localStorage.setItem("adsmove-qg-lu", JSON.stringify(lu)); } catch {} };
@@ -186,30 +177,41 @@ function partir(a, L, s, etatRoute, etatArrivee) {
   pris.delete(de.s); pris.add(s); Object.assign(a, { chemin: pts, etat: etatRoute, apres: etatArrivee, ici: { L, s } });
 }
 const libre = (L) => { const l = L.spots.filter((s) => !pris.has(s)); return l[Math.floor(Math.random() * l.length)] || L.spots[0]; };
-/** du travail arrive alors que l'agent est dehors : « Je vais au bureau et je travaille », et il y file */
+/** une tâche s'ouvre alors que l'agent est dehors : il marche à son bureau, sans rien dire */
 function appeler(a) {
   if (a.appele || auBureau(a)) return;
-  a.appele = true; a.parole.visible = true;
+  a.appele = true;
   if (a.ici.s === a.chezLui.s) return; // déjà en route vers son bureau
   if (a.chemin.length) a.rappel = true; // il finit son pas en cours, puis repart vers le bureau
-  else partir(a, a.chezLui.L, a.chezLui.s, "va au bureau", "travaille");
+  else partir(a, a.chezLui.L, a.chezLui.s, "rejoint son bureau", "travaille");
 }
-/** l'agent est à son bureau : ses messages gardés de côté s'affichent */
-function liberer(a) {
-  let n = 0;
-  for (const [k, r] of retenus) if (!a || r.a === a) { retenus.delete(k); n++; if (!(ouvert === r.a && vueA === "conv" && !P.hidden && $("#fil"))) notifier(r.x); }
-  if (!n) return; majBadges(); rafraichirVue(); if (ouvert?.obj && vueA === "conv" && !P.hidden && $("#fil")) marquerLu(ouvert);
+// ---------- « X est en train d'écrire… » : chaque NOUVELLE réponse à Lucas passe par une file (une par agent, jamais empilée) ----------
+const dureeEcriture = (t) => Math.min(10000, Math.max(2000, 1500 + 25 * String(t ?? "").length)); // ~1,5 s + 25 ms/caractère, entre 2 et 10 s
+const files = new Map(); // id d'agent → [{ k, x, a }] ; le premier est en train d'être « écrit »
+const ecritA = (a) => (files.get(a.id)?.length ?? 0) > 0;
+function enFile(k, x, a) {
+  retenus.set(k, { x, a }); const f = files.get(a.id) ?? []; files.set(a.id, f); f.push({ k, x, a });
+  if (f.length === 1) lancerEcriture(a);
+  majBadges(); rafraichirVue();
+}
+function lancerEcriture(a) { const f = files.get(a.id); if (f?.length) setTimeout(() => montrer(a), dureeEcriture(f[0].x.texte)); }
+function montrer(a) {
+  const r = files.get(a.id)?.shift(); if (!r) return;
+  retenus.delete(r.k);
+  if (!(ouvert === a && vueA === "conv" && !P.hidden && $("#fil"))) notifier(r.x);
+  majBadges(); rafraichirVue(); if (ouvert?.obj && vueA === "conv" && !P.hidden && $("#fil")) marquerLu(ouvert);
+  lancerEcriture(a);
 }
 function arrive(a) {
   a.etat = a.apres; a.obj.rotation.y = a.ici.s.rot; a.obj.position.y = 0.22 + (a.ici.s.y || 0);
-  if (a.ici.s === a.chezLui.s) { a.appele = a.rappel = false; a.parole.visible = false; a.etat = "travaille"; liberer(a); }
-  else if (a.rappel) { a.rappel = false; return partir(a, a.chezLui.L, a.chezLui.s, "va au bureau", "travaille"); }
-  if (a.etat === "consulte le cerveau") a.minuteur = 5 + Math.random() * 4;
-  if (a.etat === "en pause") a.minuteur = auTravail(a) ? 0 : 10 + Math.random() * 14;
-  if (a.etat === "travaille") a.minuteur = auTravail(a) ? 5 : 12 + Math.random() * 20;
+  if (a.ici.s === a.chezLui.s) { a.appele = a.rappel = false; a.etat = auPoste(a) ? "travaille" : "en pause"; }
+  else if (a.rappel) { a.rappel = false; if (auPoste(a)) return partir(a, a.chezLui.L, a.chezLui.s, "rejoint son bureau", "travaille"); a.appele = false; }
+  if (a.etat === "consulte le cerveau") a.minuteur = auPoste(a) ? 0 : 8 + Math.random() * 18;
+  if (a.etat === "en pause") a.minuteur = auPoste(a) ? 0 : a.ici.L === cafe ? 60 + Math.random() ** 2 * 7140 : 10 + Math.random() * 20; // cafétéria : de 1 min à ~2 h
+  if (a.etat === "travaille") a.minuteur = auPoste(a) ? 5 : 3 + Math.random() * 6;
 }
 function vivre(a, dt, t) {
-  if (auTravail(a) && !a.appele && !auBureau(a)) appeler(a);
+  if (auPoste(a) && !a.appele && !auBureau(a)) appeler(a);
   const o = a.obj, w = a.chemin[0];
   if (w) {
     const d = w.v.clone().sub(o.position); d.y = 0; const L = d.length(), pas = (a.appele ? 5 : 3.3) * dt;
@@ -220,17 +222,17 @@ function vivre(a, dt, t) {
   o.pose(a.etat === "travaille" ? "tape" : a.etat === "consulte le cerveau" ? "lit" : a.ici.s.mode === "assis" ? "assis" : "debout", t, a.phase);
   if ((a.minuteur -= dt) > 0) return;
   const chezSoi = a.ici.s === a.chezLui.s;
-  if (auTravail(a)) { if (chezSoi) { a.etat = "travaille"; a.minuteur = 5; } else appeler(a); return; } // au travail : il ne quitte pas son bureau
-  if (a.etat === "travaille") Math.random() < 0.5 ? partir(a, ville.C, libre(ville.C), "va relire le cerveau", "consulte le cerveau") : partir(a, cafe, libre(cafe), "va en pause", "en pause");
-  else partir(a, a.chezLui.L, a.chezLui.s, "retourne à son poste", "travaille");
+  if (auPoste(a)) { if (chezSoi) { a.etat = "travaille"; a.minuteur = 5; } else appeler(a); return; } // au travail : il ne quitte pas son bureau
+  // sans tâche : il se balade (cafétéria le plus souvent, parfois le cerveau), jamais de retour forcé au bureau
+  const versCafe = a.ici.L === cafe ? false : a.ici.L === ville.C ? true : Math.random() < 0.65;
+  if (versCafe) partir(a, cafe, libre(cafe), "va en pause", "en pause"); else partir(a, ville.C, libre(ville.C), "va relire le cerveau", "consulte le cerveau");
 }
 /** où est l'agent, en mots */
 function lieu(a) {
   const t = tacheEnCours(a);
-  if (a.appele) return "va au bureau pour travailler";
+  if (a.appele) return "rejoint son bureau";
   if (a.chemin.length) return a.ici.s === a.chezLui.s ? "rejoint son bureau" : a.ici.L === cafe ? "va en pause" : "va relire le cerveau";
   if (t) return `travaille : ${t.texte}`;
-  if (auTravail(a) && a.ici.s === a.chezLui.s) return "à son bureau, au travail";
   return a.ici.s === a.chezLui.s ? "à son bureau, disponible" : a.ici.L === cafe ? "en pause, disponible" : "relit le cerveau, disponible";
 }
 
@@ -240,13 +242,17 @@ let citation = null; // message auquel Lucas est en train de répondre : { a: ag
 const mailsLocaux = new Map(); // décisions sur les e-mails pas encore appliquées par Max (QG en ligne)
 const P = $("#panneau");
 const heure = (d) => new Date(d).toLocaleTimeString("fr-BE", { hour: "2-digit", minute: "2-digit" });
+const meme = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
+const jourLabel = (d) => (meme(d, Date.now()) ? "Aujourd'hui" : meme(d, Date.now() - 864e5) ? "Hier" : new Date(d).toLocaleDateString("fr-BE", { weekday: "long", day: "numeric", month: "long" }));
+/** durée écoulée en mots : « 12 min », « 3 h », « 2 j » */
+const duree = (d) => { const m = Math.max(0, Math.round((Date.now() - new Date(d)) / 60000)); return m < 1 ? "un instant" : m < 60 ? `${m} min` : m < 2880 ? `${Math.round(m / 60)} h` : `${Math.round(m / 1440)} j`; };
 const jourHeure = (d) => { const x = new Date(d), auj = new Date().toDateString() === x.toDateString(); return auj ? heure(x) : x.toLocaleDateString("fr-BE", { day: "numeric", month: "short" }) + " " + heure(x); };
 const tete = (eye) => `<div class="p-haut"><p class="eye">${eye}</p><button type="button" class="fermer" data-act="fermer" aria-label="Fermer">×</button></div>`;
 const agentDe = (id) => AGENTS.find((a) => a.id === id);
 const lien = (f) => (f ? `<a class="fichier" href="https://github.com/LuckyOrNot67/da-preview/blob/main/${encodeURI(f)}" target="_blank" rel="noopener">${esc(f.split("/").pop())}</a>` : "");
-const ligneTache = (x) => { const a = agentDe(x.de); return `<button type="button" data-act="conv" data-id="${x.de}" style="--c:${a?.p.couleur ?? "#A2A2A8"}"><i class="pt"></i><span><b>${esc(x.texte)}</b><small>${esc(a?.nom ?? x.de)} · ${esc(a?.p.nom ?? "")}${x.fichier ? " · fichier prêt" : ""}</small></span><em class="${x.etat === "bloqué" ? "rouge" : ""}">${x.etat === "fait" ? jourHeure(x.date) : esc(x.etat)}</em></button>`; };
+const ligneTache = (x, em) => { const a = agentDe(x.de); return `<button type="button" data-act="conv" data-id="${x.de}" style="--c:${a?.p.couleur ?? "#A2A2A8"}"><i class="pt"></i><span><b>${esc(x.texte)}</b><small>${esc(a?.nom ?? x.de)} · ${esc(a?.p.nom ?? "")}${x.fichier ? " · fichier prêt" : ""}</small></span><em class="${x.etat === "bloqué" && !em ? "rouge" : ""}">${esc(em ?? (x.etat === "fait" ? jourHeure(x.date) : x.etat))}</em></button>`; };
 let discret = false; // mise à jour silencieuse : pas d'animation d'ouverture
-function ouvrir(html, conv) { P.classList.toggle("conv", !!conv); P.innerHTML = html; P.hidden = false; if (discret) return; P.style.animation = "none"; void P.offsetWidth; P.style.animation = ""; }
+function ouvrir(html, conv) { P.classList.toggle("conv", !!conv); P.classList.toggle("msgs", !!conv && vue === "messages"); P.innerHTML = html; P.hidden = false; if (discret) return; P.style.animation = "none"; void P.offsetWidth; P.style.animation = ""; }
 function fermer() { P.hidden = true; P.classList.remove("conv"); ouvert = null; if (vue !== "bureau") onglet("bureau", true); }
 
 // ---------- Discussion ----------
@@ -267,14 +273,17 @@ function citeHtml(x) {
 }
 function bulleHtml(x) {
   if (x.type === "question" || x.type === "demande") { const q = dernier(x.type).find((y) => y.id === x.id && y.de === x.de) ?? x; return x === ETAT.journal.find((y) => y.type === x.type && y.id === x.id && y.de === x.de) ? carteQuestion(q) : ""; }
-  if (x.de === "lucas") return `<div class="msg moi">${x.type === "reponse" ? `<small class="de">Réponse</small>` : ""}${citeHtml(x)}${x.texte && x.type !== "fichier" ? `<p>${esc(x.texte)}</p>` : ""}${x.type === "fichier" ? `${x.texte && x.texte !== x.nom ? `<p>${esc(x.texte)}</p>` : ""}${lien(x.fichier)}` : ""}${x.en_attente ? enAttente : `<time>${jourHeure(x.date)}</time>`}</div>`;
-  if (x.type === "message" || x.type === "rapport") return `<div class="msg agent${x.type === "message" ? " glissable" : ""}" ${x.type === "message" ? `data-d="${esc(x.date)}"` : ""}>${x.type === "rapport" ? `<small class="de">Rapport de ${esc(nomDe(x.de))}</small>` : ""}${citeHtml(x)}<div class="txt">${fmt(x.texte)}</div>${lien(x.fichier)}<time>${jourHeure(x.date)}</time></div>`;
-  return `<div class="msg sys">${x.etat === "en cours" ? "Commence" : x.etat === "fait" ? "Terminé" : x.etat === "bloqué" ? "Bloqué" : esc(x.etat)} : ${esc(x.texte)} ${lien(x.fichier)} · ${jourHeure(x.date)}</div>`;
+  if (x.de === "lucas") return `<div class="msg moi">${x.type === "reponse" ? `<small class="de">Réponse</small>` : ""}${citeHtml(x)}${x.texte && x.type !== "fichier" ? `<p>${esc(x.texte)}</p>` : ""}${x.type === "fichier" ? `${x.texte && x.texte !== x.nom ? `<p>${esc(x.texte)}</p>` : ""}${lien(x.fichier)}` : ""}${x.en_attente ? enAttente : `<time>${heure(x.date)}</time>`}</div>`;
+  if (x.type === "message" || x.type === "rapport") return `<div class="msg agent${x.type === "message" ? " glissable" : ""}" ${x.type === "message" ? `data-d="${esc(x.date)}"` : ""}>${x.type === "rapport" ? `<small class="de">Rapport de ${esc(nomDe(x.de))}</small>` : ""}${citeHtml(x)}<div class="txt">${fmt(x.texte)}</div>${lien(x.fichier)}<time>${heure(x.date)}</time></div>`;
+  const e = etatNorm(x.etat);
+  return `<div class="msg sys">${e === "en cours" ? "Commence" : e === "fait" ? "Terminé" : e === "bloqué" ? "Bloqué" : esc(e)} : ${esc(x.texte)} ${lien(x.fichier)} · ${heure(x.date)}</div>`;
 }
-// en bas de la conversation : « X va au bureau… » pendant qu'il marche, puis « X travaille » une fois à son bureau
-const statut = (a) => { const bosse = a.enCours || (maxOccupe && maxPour.includes(a.id)); if (!bosse) return ""; return auBureau(a) ? "travaille" : "va"; };
-const statutHtml = (a) => { const e = statut(a); return e ? `<div class="msg sys ecrit">${esc(a.nom)} ${e === "va" ? "va au bureau…" : "travaille"}</div>` : ""; };
-const filHtml = (a) => { const f = fil(a).map(bulleHtml).join("") + statutHtml(a); return f || `<div class="vide-b">Pas encore d'échange avec ${esc(a.nom)}. Écris-lui en dessous ou glisse un fichier : ${esc(a.nom)} le recevra tout de suite.</div>`; };
+// en bas de la conversation : « X travaille » une fois à son bureau (rien pendant la marche), puis « X est en train d'écrire… » avant un nouveau message
+const statut = (a) => (a.enCours && auBureau(a) ? "travaille" : "") + (ecritA(a) ? "|ecrit" : "");
+const statutHtml = (a) => (a.enCours && auBureau(a) ? `<div class="msg sys ecrit">${esc(a.nom)} travaille</div>` : "") + (ecritA(a) ? `<div class="msg agent saisie" style="--c:${a.p.couleur}"><div class="txt">${esc(a.nom)} est en train d'écrire<span class="pts" aria-hidden="true"><i></i><i></i><i></i></span></div></div>` : "");
+/** le fil, avec un petit repère par jour */
+const filJours = (a) => { let j = ""; return fil(a).map((x) => { const h = bulleHtml(x); if (!h) return ""; const k = new Date(x.date).toDateString(), t = k !== j ? `<div class="jour"><span>${esc(jourLabel(x.date))}</span></div>` : ""; j = k; return t + h; }).join(""); };
+const filHtml = (a) => { const f = filJours(a) + statutHtml(a); return f || `<div class="vide-b">Pas encore d'échange avec ${esc(a.nom)}. Écris-lui en dessous ou glisse un fichier : ${esc(a.nom)} le recevra tout de suite.</div>`; };
 function marquerLu(a) { lu[a.id] = new Date().toISOString(); garder(); majBadges(); }
 function infoBulle(t, ok = true) { const n = document.createElement("div"); n.className = "notif info" + (ok ? "" : " rouge"); n.innerHTML = `<span><b>${ok ? "Envoyé" : "Oups"}</b><small>${esc(t)}</small></span>`; pile.prepend(n); setTimeout(() => { n.classList.add("part"); setTimeout(() => n.remove(), 400); }, 6000); }
 // la mise à jour automatique ne doit jamais effacer ce que Lucas est en train d'écrire
@@ -327,26 +336,44 @@ async function fichiersA(a, liste, id, texte = "", extra = {}) {
 }
 // notifications : au chargement et à chaque mise à jour du journal
 const pile = document.createElement("div"); pile.className = "notifs"; pile.setAttribute("aria-live", "polite"); document.body.append(pile);
+// un seul petit toast : plusieurs nouveautés rapprochées sont regroupées en « N nouveaux messages » ; il disparaît après ~6 s
+let toast = null, groupe = [], tToast = 0, tFin = 0;
+function fermerToast() { clearTimeout(tToast); clearTimeout(tFin); toast?.remove(); toast = null; groupe = []; }
 function notifier(x) {
   const a = agentDe(x.de); if (!a) return;
-  const n = document.createElement("button"); n.type = "button"; n.className = "notif"; n.dataset.act = "conv"; n.dataset.id = a.id; n.style.setProperty("--c", a.p.couleur);
-  const t = x.type === "demande" ? `Fichier demandé : ${x.texte}` : x.type === "question" ? `Question : ${x.texte}` : x.type === "tache" ? `${x.etat === "fait" ? "Terminé" : "Bloqué"} : ${x.texte}` : x.texte;
-  n.innerHTML = `<b class="av">${esc(a.nom[0])}</b><span><b>${esc(a.nom)}</b><small>${esc(t)}</small></span>`;
-  pile.prepend(n); while (pile.children.length > 3) pile.lastChild.remove();
-  setTimeout(() => { n.classList.add("part"); setTimeout(() => n.remove(), 400); }, 9000);
+  groupe.push({ x, a }); clearTimeout(tToast); clearTimeout(tFin);
+  if (!toast) { toast = document.createElement("button"); toast.type = "button"; toast.id = "toast"; pile.append(toast); }
+  toast.className = "notif"; const n = groupe.length;
+  if (n === 1) {
+    const t = x.type === "demande" ? `Fichier demandé : ${x.texte}` : x.type === "question" ? `Question : ${x.texte}` : x.type === "tache" ? `${etatNorm(x.etat) === "fait" ? "Terminé" : "Bloqué"} : ${x.texte}` : x.texte;
+    delete toast.dataset.vue; toast.dataset.act = "conv"; toast.dataset.id = a.id; toast.style.setProperty("--c", a.p.couleur);
+    toast.innerHTML = `<b class="av">${esc(a.nom[0])}</b><span><b>${esc(a.nom)}</b><small>${esc(t)}</small></span>`;
+  } else {
+    const noms = [...new Set(groupe.map((g) => g.a.nom))];
+    delete toast.dataset.act; delete toast.dataset.id; toast.dataset.vue = "messages"; toast.style.setProperty("--c", "#F4F4F2");
+    toast.innerHTML = `<b class="av">${n}</b><span><b>${n} nouveaux messages</b><small>${esc(noms.slice(0, 3).join(", ") + (noms.length > 3 ? "…" : ""))}</small></span>`;
+  }
+  tToast = setTimeout(() => { toast?.classList.add("part"); tFin = setTimeout(fermerToast, 400); }, 6000);
 }
+pile.addEventListener("click", (e) => { if (e.target.closest("#toast")) setTimeout(fermerToast, 0); });
 function majBadges() {
   if (!AGENTS?.[0]?.p) return;
   const total = AGENTS.reduce((s, a) => s + nonLus(a), 0), b = $("#nb-msg");
   b.textContent = total; b.hidden = !total; document.title = (total ? `(${total}) ` : "") + "adsmove · QG";
   const c = $("#nb-conv"); if (c && ouvert?.obj) { const n = nonLus(ouvert); c.textContent = n || ""; c.hidden = !n; }
+  P.querySelectorAll("[data-nbm]").forEach((e) => { const k = nonLus(agentDe(e.dataset.nbm)); e.textContent = k; e.hidden = !k; });
   const n = aToi(), bp = $("#nb-plan"); bp.textContent = n; bp.hidden = !n;
   const nm = aValider(), bm = $("#nb-mail"); bm.textContent = nm; bm.hidden = !nm;
 }
+// Messages : la liste des agents (pastilles de non-lus) et le fil à droite. Sur téléphone : la liste, puis le fil avec un bouton retour.
+const ordreConvs = () => { const der = (a) => fil(a).at(-1); return [...AGENTS].sort((x, y) => (der(y) ? quand(der(y)) : 0) - (der(x) ? quand(der(x)) : 0)); };
+function listeConvs(sel) {
+  return ordreConvs().map((a) => { const m = fil(a).at(-1), n = nonLus(a); return `<button type="button" class="${a.id === sel ? "sel" : ""}" data-act="msg" data-id="${a.id}" style="--c:${a.p.couleur}"><b class="av">${esc(a.nom[0])}</b><span><b>${esc(a.nom)}</b><small>${m ? esc((m.de === "lucas" ? "Toi : " : "") + m.texte) : esc(a.titre)}</small></span><em class="pastille" data-nbm="${a.id}" ${n ? "" : "hidden"}>${n}</em>${m ? `<em class="t">${jourHeure(m.date)}</em>` : ""}</button>`; }).join("");
+}
 function panneauMessages() {
-  const der = (a) => fil(a).at(-1), L = [...AGENTS].sort((x, y) => (der(y) ? quand(der(y)) : 0) - (der(x) ? quand(der(x)) : 0));
-  ouvrir(`${tete("Messages")}<h2>Discussions</h2><p class="lead">Une discussion par agent : leurs messages, leurs questions et leurs étapes de travail. Les nouveautés arrivent en notification.</p>
-    <div class="liste convs">${L.map((a) => { const m = der(a), n = nonLus(a); return `<button type="button" data-act="conv" data-id="${a.id}" style="--c:${a.p.couleur}"><b class="av">${esc(a.nom[0])}</b><span><b>${esc(a.nom)}</b><small>${m ? esc((m.de === "lucas" ? "Toi : " : "") + m.texte) : esc(a.titre)}</small></span>${n ? `<em class="pastille">${n}</em>` : m ? `<em>${jourHeure(m.date)}</em>` : ""}</button>`; }).join("")}</div>`);
+  if (matchMedia("(min-width: 761px)").matches) { const L = ordreConvs(); return ficheAgent(L.find((a) => nonLus(a)) ?? L[0], true, "conv"); }
+  ouvert = null; suivi = null; vueA = "profil";
+  ouvrir(`${tete("Messages")}<div class="m-cols"><div class="m-liste liste convs">${listeConvs()}</div></div>`, true);
 }
 // ---------- Plan de suivi ----------
 const quiHtml = (q) => { const a = agentDe(q); return q === "lucas" ? `<em class="resp moi">Toi</em>` : `<em class="resp" style="--c:${a?.p.couleur ?? "#A2A2A8"}">${esc(a?.nom ?? q)}</em>`; };
@@ -377,27 +404,37 @@ P.addEventListener("change", async (e) => {
 function ficheAgent(a, sansVol, mode = "profil") {
   ouvert = a; vueA = mode; const t = dernier("tache").filter((x) => x.de === a.id).slice(0, 6), outils = `<div class="tags">${a.outils.map((o) => `<span class="tag">${esc(o)}</span>`).join("")}<span class="tag mono">${esc(a.modele)}</span></div>`;
   if (mode === "conv") {
-    ouvrir(`<div class="c-haut" style="--c:${a.p.couleur}"><button type="button" class="fermer" data-act="profil" data-id="${a.id}" aria-label="Retour au profil">←</button><b class="av">${esc(a.nom[0])}</b><span><b>${esc(a.nom)}</b><small id="etat-a">${esc(a.titre)} · ${esc(lieu(a))}</small></span><button type="button" class="fermer" data-act="fermer" aria-label="Fermer">×</button></div>
-      ${outils}
-      <div class="chat" style="--c:${a.p.couleur}"><div class="fil" id="fil">${filHtml(a)}</div>
+    const dbl = vue === "messages", titre = `${esc(a.titre)} · ${esc(lieu(a))}`;
+    const chat = `<div class="chat" style="--c:${a.p.couleur}"><div class="fil" id="fil">${filHtml(a)}</div>
         <form class="ecrire" id="ecrire" autocomplete="off"><div class="cite" id="cite" hidden></div><div class="rang"><label class="plus" title="Envoyer des fichiers"><input type="file" id="fichiers" multiple hidden>+</label><textarea id="msg" rows="1" placeholder="Écrire à ${esc(a.nom)}…" aria-label="Message"></textarea><button type="submit" aria-label="Envoyer">↑</button></div></form>
-        <div class="depot">Dépose tes fichiers ici</div></div>`, true);
+        <div class="depot">Dépose tes fichiers ici</div></div>`;
+    if (dbl) ouvrir(`${tete("Messages")}<div class="m-cols ouvert"><div class="m-liste liste convs">${listeConvs(a.id)}</div>
+      <div class="m-fil"><div class="c-haut" style="--c:${a.p.couleur}"><button type="button" class="fermer retour" data-act="msgs-retour" aria-label="Retour à la liste">←</button><b class="av">${esc(a.nom[0])}</b><span><b>${esc(a.nom)}</b><small id="etat-a">${titre}</small></span><button type="button" class="tag" data-act="profil" data-id="${a.id}">Profil</button></div>${chat}</div></div>`, true);
+    else ouvrir(`<div class="c-haut" style="--c:${a.p.couleur}"><button type="button" class="fermer" data-act="profil" data-id="${a.id}" aria-label="Retour au profil">←</button><b class="av">${esc(a.nom[0])}</b><span><b>${esc(a.nom)}</b><small id="etat-a">${titre}</small></span><button type="button" class="fermer" data-act="fermer" aria-label="Fermer">×</button></div>
+      ${outils}${chat}`, true);
     if (citation && citation.a !== a.id) citation = null;
     majCite(); peindrePj($("#ecrire"));
     const f = $("#fil"); f.scrollTop = f.scrollHeight; if (matchMedia("(hover:hover)").matches) $("#msg").focus({ preventScroll: true });
     marquerLu(a);
   } else {
-    const n = nonLus(a);
+    const n = nonLus(a), m = a.memoire ?? {}, L = (k) => (Array.isArray(m[k]) ? m[k] : []), occ = a.occupe?.oui, trs = a.tachesRecentes ?? [];
+    const fais = L("fais").slice(0, 3), forts = L("forts"), appris = L("appris"), erreurs = L("erreurs");
+    const prefs = (a.prefere ?? []).map((f) => NOTES.find((x) => x.f === f || x.f === f + ".md" || x.f.replace(/\.md$/, "") === f.replace(/\.md$/, ""))?.f).filter(Boolean);
+    const dCourte = (d) => new Date(d).toLocaleDateString("fr-BE", { day: "numeric", month: "short" });
+    const replie = (titre, l) => (l.length ? `<details class="fp-rep"><summary>${titre}<em>${l.length}</em></summary><ul>${l.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></details>` : "");
     ouvrir(`${tete(`Agent · ${esc(a.p.nom)}${a.manager ? " · manager" : ""}`)}
-      <div class="qui" style="--c:${a.p.couleur}"><b class="av">${esc(a.nom[0])}</b><div><h2>${esc(a.nom)}</h2><span id="etat-a">${esc(a.titre)} · ${esc(lieu(a))}</span></div></div>
-      <button type="button" class="btn conv-btn" data-act="conv" data-id="${a.id}">Discuter avec ${esc(a.nom)}<em class="pastille" id="nb-conv" ${n ? "" : "hidden"}>${n || ""}</em></button>
-      <p class="lead">${esc(a.fait)}</p>
-      <h3>Outils</h3>${outils}
-      <h3>Tâches</h3>${t.length ? `<div class="liste">${t.map(ligneTache).join("")}</div>` : `<div class="vide-b">Pas encore de tâche pour ${esc(a.nom)}.</div>`}
-      <h3>Se déclenche quand</h3><p class="lead">${esc(a.declencheur)}</p>
-      <h3>Ce qu'il lit dans le cerveau</h3><div class="tags">${a.lit.map((n) => `<button type="button" class="tag mono" data-act="note" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div>`);
+      <div class="fp" style="--c:${a.p.couleur}">
+        <div class="fp-haut"><b class="av">${esc(a.nom[0])}</b><div><h2>${esc(a.nom)}</h2><span id="etat-a">${esc(a.titre)} · ${esc(lieu(a))}</span></div></div>
+        <div class="fp-statut ${occ ? "occ" : ""}"><span class="fp-pastille"><i></i>${occ ? "Occupé" : "Libre"}</span>${occ && a.occupe.texte ? `<span class="fp-tache">${esc(a.occupe.texte)}</span>` : ""}<span class="tag mono">${esc(a.modele)}</span></div>
+        <section><h3>Ce que je fais</h3>${fais.length ? `<ul class="fp-liste">${fais.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>` : `<p class="lead">${esc(a.fait)}</p>`}</section>
+        ${forts.length ? `<section><h3>Mes points forts</h3><div class="tags">${forts.map((s) => `<span class="tag fp-fort">${esc(s)}</span>`).join("")}</div></section>` : ""}
+        <section><h3>3 dernières tâches</h3>${trs.length ? `<div class="fp-taches">${trs.slice(0, 3).map((x) => `<div><span>${esc(x.texte)}</span><small>${esc(dCourte(x.date))} · ${esc(x.etat)}</small></div>`).join("")}</div>` : `<div class="vide-b">Pas encore de tâche pour ${esc(a.nom)}.</div>`}</section>
+        ${replie("Ce que j'ai appris", appris)}${replie("Mes erreurs", erreurs)}
+        ${prefs.length ? `<section><h3>Notes préférées</h3><div class="tags">${prefs.map((f) => `<button type="button" class="tag mono" data-act="note" data-n="${esc(f)}">${esc(f)}</button>`).join("")}</div></section>` : ""}
+      </div>
+      <button type="button" class="btn conv-btn" data-act="conv" data-id="${a.id}">Discuter avec ${esc(a.nom)}<em class="pastille" id="nb-conv" ${n ? "" : "hidden"}>${n || ""}</em></button>`);
   }
-  majBadges(); suivi = a; if (!sansVol) viser(a.obj.position, 16);
+  majBadges(); suivi = mode === "conv" && vue === "messages" ? null : a; if (!sansVol) viser(a.obj.position, 16);
 }
 P.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -511,16 +548,14 @@ async function rafraichir() {
     if (sig === signature) return; // rien de neuf : on ne touche pas à l'écran
     signature = sig; ETAT.journal = e.journal; ETAT.notes = e.notes; ETAT.plan = e.plan; ETAT.courriers = e.courriers ?? []; recalculer();
     for (const x of ETAT.journal) { const k = cleJ(x); if (!vus.has(k)) { vus.add(k); const a = agentDe(x.de); if (!a || !pourLucas(x)) continue;
-      if (troisD() && !auBureau(a) && !dejaAuBureau(a, x) && !ACK.test(x.texte)) { retenus.set(k, { x, a, depuis: Date.now() }); appeler(a); continue; } // il répond une fois arrivé au bureau
-      if (!(ouvert === a && vueA === "conv" && !P.hidden && $("#fil"))) notifier(x); } }
+      enFile(k, x, a); } } // « X est en train d'écrire… » puis le message (jamais pour l'historique : il est déjà dans vus)
     majBadges(); rafraichirVue(); if (ouvert?.obj && vueA === "conv" && !P.hidden && $("#fil")) marquerLu(ouvert);
   } catch {}
 }
 setInterval(rafraichir, LOCAL ? 2000 : 20000); addEventListener("focus", rafraichir);
-// filet de sécurité : un message gardé de côté s'affiche quand même si la 3D s'arrête (onglet caché, veille) ou au bout de 2 minutes
+// le statut (« travaille », « est en train d'écrire ») n'est redessiné que s'il change
 let sigStatut = "";
 setInterval(() => { const sg = ouvert?.obj ? ouvert.id + statut(ouvert) : ""; if (sg !== sigStatut) { sigStatut = sg; rafraichirVue(); } }, 500);
-setInterval(() => { const L = new Set([...retenus.values()].filter((r) => auBureau(r.a) || !troisD() || Date.now() - r.depuis > 120000).map((r) => r.a)); L.forEach(liberer); }, 1000);
 // au chargement : les non-lus en notification (les 3 plus récents)
 setTimeout(() => AGENTS.flatMap((a) => fil(a).filter((x) => pourLucas(x) && (!lu[a.id] || quand(x) > new Date(lu[a.id])))).sort((a, b) => quand(a) - quand(b)).slice(-3).forEach(notifier), 1200);
 function fichePole(p) {
@@ -531,12 +566,18 @@ function fichePole(p) {
       : `<h3>${p.cafe ? "Ici maintenant" : "Équipe"}</h3>${liste.length ? `<div class="liste">${liste.map((a) => `<button type="button" data-act="agent" data-id="${a.id}" style="--c:${a.p.couleur}"><i class="pt"></i><span><b>${esc(a.nom)}${a.manager ? " · manager" : ""}</b><small>${esc(a.titre)}</small></span><em>${auTravail(a) ? "au travail" : "disponible"}</em></button>`).join("")}</div>` : `<div class="vide-b">Personne pour l'instant.</div>`}`}`);
   suivi = null; viser(p.lot.centre, 34);
 }
+let filtrePole = "tous", groupeOuvert = false;
+P.addEventListener("toggle", (e) => { if (e.target.classList?.contains("groupe")) groupeOuvert = e.target.open; }, true);
 function panneauTaches() {
-  const T = dernier("tache"), D = dernier("demande").filter((x) => x.etat === "ouverte"), enCours = T.filter((x) => x.etat === "en cours" || x.etat === "bloqué"), finies = T.filter((x) => x.etat === "fait" || x.etat === "annulé");
+  const T = dernier("tache").filter((x) => filtrePole === "tous" || agentDe(x.de)?.pole === filtrePole), ouv = T.filter((x) => x.etat === "en cours" || x.etat === "bloqué");
+  const vieille = (x) => Date.now() - quand(x) > 864e5, actifs = ouv.filter((x) => !vieille(x)), anciens = ouv.filter(vieille), finies = T.filter((x) => x.etat === "fait" || x.etat === "annulé").slice(0, 100);
+  const jours = []; for (const x of finies) { const g = jours.at(-1); if (g && meme(g.d, x.date)) g.l.push(x); else jours.push({ d: x.date, l: [x] }); }
+  const puces = [["tous", "Tous"], ...POLES.filter((p) => !p.vide && !p.cafe).map((p) => [p.id, p.nom])];
   ouvrir(`${tete("Journal réel")}<h2>Tâches</h2><p class="lead">Ce que font vraiment les agents, d'après leur journal. Clique une ligne pour ouvrir la discussion.</p>
-    <button type="button" class="btn sec" data-vue="plan">Ce qu'on attend de toi : ${aToi()}</button>
-    <h3>En cours</h3>${enCours.length ? `<div class="liste">${enCours.map(ligneTache).join("")}</div>` : `<div class="vide-b">Aucune tâche en cours.</div>`}
-    <h3>Terminées</h3>${finies.length ? `<div class="liste">${finies.map(ligneTache).join("")}</div>` : `<div class="vide-b">Rien de terminé pour l'instant.</div>`}`);
+    <div class="filtres" role="group" aria-label="Filtrer par pôle">${puces.map(([id, n]) => `<button type="button" class="${id === filtrePole ? "on" : ""}" data-act="filtre" data-p="${esc(id)}">${esc(n)}</button>`).join("")}</div>
+    <h3>Qui travaille maintenant</h3>${actifs.length ? `<div class="liste">${actifs.map((x) => ligneTache(x, x.etat === "bloqué" ? "bloqué" : `depuis ${duree(x.debut)}`)).join("")}</div>` : `<div class="vide-b">Personne ne travaille sur une tâche pour l'instant.</div>`}
+    ${anciens.length ? `<details class="groupe" ${groupeOuvert ? "open" : ""}><summary><h3>Sans nouvelle depuis plus de 24 h <em class="pastille neutre">${anciens.length}</em></h3></summary><div class="liste">${anciens.map((x) => ligneTache(x, `il y a ${duree(x.date)}`)).join("")}</div></details>` : ""}
+    <h3>Historique</h3>${jours.length ? jours.map((g) => `<p class="eye jour-t">${esc(jourLabel(g.d))}</p><div class="liste">${g.l.map((x) => ligneTache(x, x.etat === "fait" ? heure(x.date) : x.etat)).join("")}</div>`).join("") : `<div class="vide-b">Rien de terminé pour l'instant.</div>`}`);
 }
 function panneauCerveau(nom) {
   const n = nom && NOTES.find((x) => x.f === nom);
@@ -557,7 +598,7 @@ function graphe(actif) {
     g.fillStyle = "#C9C9CD"; g.font = "500 19px Inter, sans-serif"; g.textAlign = "center"; g.fillText(n.f.replace(".md", ""), x, y + r + 22); });
 }
 function onglet(v, silencieux) {
-  vue = v; document.querySelectorAll(".onglets button").forEach((b) => b.classList.toggle("on", b.dataset.vue === v));
+  vue = v; fermerMenus(); document.querySelectorAll(".onglets button").forEach((b) => b.classList.toggle("on", b.dataset.vue === v));
   if (silencieux) return;
   if (v === "taches") panneauTaches(); else if (v === "plan") panneauPlan(); else if (v === "messages") panneauMessages(); else if (v === "emails") panneauEmails(); else if (v === "cerveau") panneauCerveau(); else { P.hidden = true; ouvert = null; suivi = null; viser(new THREE.Vector3(0, 0, 6), 185); }
 }
@@ -566,14 +607,25 @@ let vol = null, suivi = null;
 function viser(point, dist) { const dir = cam.position.clone().sub(ctrl.target).normalize(); if (dir.y < 0.45) { dir.y = 0.55; dir.normalize(); } vol = { t: 0, c0: ctrl.target.clone(), c1: point.clone().setY(0.8), p0: cam.position.clone(), p1: point.clone().setY(0.8).add(dir.multiplyScalar(dist)) }; }
 
 const bati = POLES.filter((p) => !p.vide), libres = POLES.filter((p) => p.vide);
-$("#poles").innerHTML = `<button type="button" data-act="vue" style="--c:#F4F4F2"><i></i>Toute la ville</button><button type="button" data-act="cerveau" style="--c:#F4F4F2"><i></i>Cerveau<small>${NOTES.length}</small></button>` +
+// menu déroulant « Ville » (en haut à gauche) : la ville, le cerveau, les pôles, les terrains libres
+$("#poles").innerHTML = `<button type="button" class="ville-bt" id="ville-bt" data-act="ville-menu" aria-expanded="false" aria-controls="ville-menu">Ville</button><div class="ville-menu" id="ville-menu" hidden>` +
+  `<button type="button" data-act="vue" style="--c:#F4F4F2"><i></i>Toute la ville</button><button type="button" data-act="cerveau" style="--c:#F4F4F2"><i></i>Cerveau<small>${NOTES.length}</small></button>` +
   bati.map((p) => `<button type="button" data-act="pole" data-id="${p.id}" style="--c:${p.couleur}"><i></i>${esc(p.nom)}${p.cafe ? "" : `<small>${AGENTS.filter((a) => a.pole === p.id).length}</small>`}</button>`).join("") +
-  `<button type="button" data-act="libre" class="vide" style="--c:#6B6B71"><i></i>Terrains libres<small>${libres.length}</small></button>`;
+  `<button type="button" data-act="libre" class="vide" style="--c:#6B6B71"><i></i>Terrains libres<small>${libres.length}</small></button></div>`;
+const basculer = (bt, menu, ouvrirIt) => { if (menu.id === "ville-menu") menu.hidden = !ouvrirIt; bt.setAttribute("aria-expanded", String(ouvrirIt)); menu.classList.toggle("ouvert", ouvrirIt); };
+const fermerMenus = () => { basculer($("#ville-bt"), $("#ville-menu"), false); basculer($("#voy-bt"), $("#voyants"), false); };
 let tourLibre = 0;
 document.addEventListener("click", (e) => {
+  const vb = e.target.closest("#voy-bt"), vm = e.target.closest("#ville-bt");
+  if (vb) { const o = $("#voyants").classList.contains("ouvert"); fermerMenus(); basculer(vb, $("#voyants"), !o); return; }
+  if (vm) { const o = !$("#ville-menu").hidden; fermerMenus(); basculer(vm, $("#ville-menu"), !o); return; }
+  if (!e.target.closest("#voyants")) fermerMenus();
   const o = e.target.closest("[data-vue]"); if (o) return onglet(o.dataset.vue);
   const el = e.target.closest("[data-act]"); if (!el) return;
   const a = el.dataset.act;
+  if (a === "filtre") { filtrePole = el.dataset.p; panneauTaches(); }
+  if (a === "msg") { const ag = agentDe(el.dataset.id); if (ag) { onglet("messages", true); ficheAgent(ag, true, "conv"); } }
+  if (a === "msgs-retour") { onglet("messages"); }
   if (a === "fermer") fermer();
   if (a === "vue") onglet("bureau");
   if (a === "cerveau") onglet("cerveau");
@@ -636,8 +688,7 @@ function taille() { const w = innerWidth, h = innerHeight; rendu.setSize(w, h, f
 addEventListener("resize", taille); taille();
 const horloge = new THREE.Clock(), decal = new THREE.Vector3(); let compteVu = "";
 function boucle() {
-  const dt = Math.min(horloge.getDelta(), 0.05), t = horloge.elapsedTime; derniereImage = performance.now();
-  if (!calme) { noyau.rotation.y = t * 0.35; noyau.rotation.x = t * 0.18; cage.rotation.y = -t * 0.12; noyau.position.y = cage.position.y = 2.9 + Math.sin(t * 1.1) * 0.12; }
+  const dt = Math.min(horloge.getDelta(), 0.05), t = horloge.elapsedTime;  if (!calme) { noyau.rotation.y = t * 0.35; noyau.rotation.x = t * 0.18; cage.rotation.y = -t * 0.12; noyau.position.y = cage.position.y = 2.9 + Math.sin(t * 1.1) * 0.12; }
   for (const a of AGENTS) vivre(a, dt, t);
   ville.circuler(dt, AGENTS); clavier(dt);
   if (vol) { vol.t = Math.min(1, vol.t + dt / 1.0); const k = 1 - Math.pow(1 - vol.t, 4); ctrl.target.lerpVectors(vol.c0, vol.c1, k); cam.position.lerpVectors(vol.p0, vol.p1, k); if (vol.t >= 1) vol = null; }
@@ -648,10 +699,10 @@ function boucle() {
   { const c = ctrl.target, r = Math.hypot(c.x, c.z), k = r > ville.R ? ville.R / r : 1; decal.set(c.x * k - c.x, (vol ? c.y : 0.8) - c.y, c.z * k - c.z); if (decal.lengthSq() > 1e-8) { c.add(decal); cam.position.add(decal); } }
   const cible = vise ?? (ouvert?.obj ? ouvert : null); halo.visible = !!cible; if (cible) { halo.position.set(cible.obj.position.x, cible.obj.position.y + 0.025, cible.obj.position.z); halo.scale.setScalar(vise ? 1.15 + Math.sin(t * 5) * 0.08 : 1); }
   const actifs = AGENTS.filter(auTravail).length, txt = `${AGENTS.length} agents · ${actifs} au travail`;
-  if (txt !== compteVu) { $("#compte").textContent = compteVu = txt; if (ouvert?.cafe) fichePole(ouvert); }
+  if (txt !== compteVu) { $("#compte").textContent = compteVu = txt; $("#voy-n").textContent = actifs; $("#voy-bt").title = txt; if (ouvert?.cafe) fichePole(ouvert); }
   if (ouvert?.obj) { const e = $("#etat-a"), v = `${ouvert.titre} · ${lieu(ouvert)}`; if (e && e.textContent !== v) e.textContent = v; }
   if (compo) compo.render(); else rendu.render(scene, cam);
   requestAnimationFrame(boucle);
 }
 boucle();
-window.__qg = { AGENTS, ETAT, partir, ville, cam, ctrl, libre, cafe, retenus, auTravail, auBureau, appeler, rafraichir, recalculer, pas: (n) => { let t = horloge.elapsedTime; for (let i = 0; i < n; i++) { t += 0.05; for (const a of AGENTS) vivre(a, 0.05, t); ville.circuler(0.05, AGENTS); } } };
+window.__qg = { AGENTS, ETAT, partir, ville, cam, ctrl, libre, cafe, retenus, files, enFile, ecritA, auTravail, auBureau, appeler, rafraichir, recalculer, pas: (n) => { let t = horloge.elapsedTime; for (let i = 0; i < n; i++) { t += 0.05; for (const a of AGENTS) vivre(a, 0.05, t); ville.circuler(0.05, AGENTS); } } };

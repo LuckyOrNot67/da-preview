@@ -27,7 +27,11 @@ les agents la complètent quand ils apprennent quelque chose de lui.
 ## Sa façon de travailler
 - Il travaille dans le QG, pas dans le chat. Réponses courtes, concrètes, sans jargon, 100 % honnêtes sur ce qui est possible.
 - Il pense en entreprise réelle (bureaux, hiérarchie, « embauche » d'un agent pour un domaine) : traduire ses demandes dans ce langage.
+  Il veut que les agents vivent comme de vraies personnes dans la ville du QG (balade, café, bureau seulement pour travailler).
+- Il déteste répéter : ce qu'il dit une fois doit être acquis par tous les agents concernés (cerveau + fiches) (2026-12-04).
 - Il précise ses règles au fil de l'eau : une nouvelle précision complète la règle existante, elle ne crée pas une deuxième règle.
+- Il veut un QG qui montre la vérité : « travaille » seulement quand on travaille pour lui ; le travail de fond entre agents ne s'affiche pas (2026-12-04).
+- Il attend de Max un ton de manager cool et sympa, pas formel ; une fois le dispatch fait, Max s'efface et le pôle prend le relais (2026-12-04).
 - Comment lui écrire : [[ecrire-a-lucas]].
 
 Voir : [[organisation]] · [[decisions]] · [[adsmove]]

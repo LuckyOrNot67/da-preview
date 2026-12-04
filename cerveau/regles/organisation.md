@@ -27,6 +27,14 @@ Chaque agent a été « embauché » pour un domaine et ne fait que ça. On ne d
   4. on prévient l'agent demandeur que c'est prêt, il reprend son travail.
   Comme un agent ne peut pas en lancer un autre, c'est Max qui fait passer chaque demande.
 
+## Bureau et acquis (règles de Lucas, 2026-12-04)
+- **Bureau seulement pendant une tâche.** Sans tâche en cours, l'agent n'est pas au bureau : il se promène librement dans la ville (café, cerveau…).
+  Les échanges avant une tâche (manager ↔ bras droit, employé ↔ duo) se font là où ils sont.
+- Tâche lancée : il marche jusqu'à son bureau **en silence**, ouvre sa tâche « en cours », travaille, puis envoie **un seul** message à Lucas avec le résultat. Il ferme sa tâche à la fin.
+- **« <Nom> est en train d'écrire… »** s'affiche tout seul dans le QG avant chaque réponse : l'agent n'a rien à faire.
+- **Acquis une fois pour toutes** : ce que Lucas dit (décision, correction, explication) est rangé dans le cerveau et transmis à chaque agent concerné (sa fiche). Il ne doit jamais le répéter.
+- Détail : [[decisions]] et [[qg]]. Remplace la règle des 10 minutes du 2026-12-03.
+
 ## Max dispatche, il ne traite jamais (règle de Lucas, 2026-12-03)
 - Max est le cerveau : il reçoit et répartit les demandes et les questions entre les équipes. Il ne traite **jamais** lui-même
   un projet, un bug ou une tâche, même petite : il y a toujours un agent pour le faire.
@@ -100,10 +108,12 @@ Max sert donc de **facteur** : il porte la demande au bras droit (puis au manage
 avec le modèle choisi (paramètre `model` de l'outil Agent : `haiku`, `sonnet`, `opus`, `fable`). Max ne décide jamais du modèle.
 
 ### Chaque agent progresse (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »)
-- Chaque agent (Max compris) a sa fiche `cerveau/agents/<nom>.md` : spécialités, ce qu'il fait moins bien, savoir-faire appris,
-  erreurs à ne plus refaire, charge / dernières tâches. Inconnu = « X ». Les managers complètent les spécialités de leur équipe.
-- Avant de travailler, l'agent relit sa fiche ; après chaque tâche, il y note en 1-2 lignes ce qu'il a appris, ce qui a réussi,
-  ce qui a raté (l'erreur à ne plus refaire) et ses préférences (ce qu'il aime ou n'aime pas faire). Il cherche à devenir plus rapide et plus fiable dans sa spécialité.
+- Chaque agent (Max compris) a sa fiche `cerveau/agents/<nom>.md` (gabarit `cerveau/regles/fiche-agent.md`) : ce qu'il fait, ses outils,
+  ses points forts, son organisation, ses notes préférées, ce qu'il a appris, ses erreurs, ses 3 dernières tâches. Inconnu = « X ». Les managers complètent les points forts de leur équipe.
+- **Ma mémoire** (règle de Lucas, 2026-12-04) : ma fiche `cerveau/agents/<nom>.md` est relue avant chaque tâche et enrichie après (appris, erreurs, 3 dernières tâches).
+  Je peux lire tout le cerveau, en commençant par mes notes préférées. Une info approuvée d'un autre pôle se reprend telle quelle ; en cas de doute, validation de mon manager ;
+  une action qui demande l'accord d'un autre pôle passe entre managers et bras droits.
+- Après chaque tâche, l'agent note en 1-2 lignes ce qu'il a appris, ce qui a réussi, ce qui a raté (l'erreur à ne plus refaire) et ses préférences. Il cherche à devenir plus rapide et plus fiable dans sa spécialité.
 - Honnête : un agent n'apprend pas tout seul entre deux sessions. Il progresse parce qu'il relit et enrichit ce fichier.
 
 ### Tout le monde nourrit le cerveau (règle de Lucas, 2026-12-04)
@@ -141,6 +151,12 @@ avec le modèle choisi (paramètre `model` de l'outil Agent : `haiku`, `sonnet`,
   **jamais** le modèle : il lance l'agent avec le modèle de sa fiche (`model:`), ou celui que son manager a choisi pour cette tâche.
   Jamais Opus ou Fable « par défaut » ou « pour être sûr ».
 - Max lui-même reste sur Sonnet. Honnête : Max ne peut pas changer son propre modèle en cours de route ; transmettre ne coûte presque rien sur Sonnet.
+
+## Qui pose une question à Lucas (règle de Lucas, 2026-12-04)
+- Les questions à Lucas viennent du **manager** ou du **bras droit** du pôle, jamais d'un employé (tom, zoe, nino, lea, ines, lina, sam, malo).
+- Exception : Lucas a parlé **directement** à cet employé. Alors l'employé répond, ou pose sa question dans le QG avec l'option `--direct` de `qg.py ajouter`.
+- Un employé qui manque d'une info passe par son duo (voir « Réflexe d'info »), pas par Lucas.
+- Max ne nomme jamais qui fait le travail avant l'avis du duo. Une fois le pôle saisi, il dit « c'est envoyé au pôle X » puis ne parle plus du sujet : le pôle répond à Lucas.
 
 Comment une mission circule :
 1. Lucas écrit à Max, ou nomme un agent.

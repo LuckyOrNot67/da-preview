@@ -8,13 +8,13 @@
 <title>adsmove · QG</title>
 <link rel="icon" href="../site/img/icones/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../site/fonts/polices.css">
-<link rel="stylesheet" href="qg.css?v=20261204e">
+<link rel="stylesheet" href="qg.css?v=20261204f">
 </head>
 <body>
 <canvas id="scene" aria-label="Carte du QG en 3D"></canvas>
 
 <header class="barre">
-  <span class="lg" role="img" aria-label="adsmove"></span><b class="qg">QG</b>
+  <button type="button" class="logo" data-vue="bureau" aria-label="adsmove : retour au bureau" title="Retour au bureau"><span class="lg" aria-hidden="true"></span></button><b class="qg">QG</b>
   <nav class="onglets" aria-label="Vues">
     <button type="button" data-vue="bureau" class="on">Bureau</button>
     <button type="button" data-vue="plan">Plan<em class="pastille" id="nb-plan" hidden></em></button>
@@ -23,9 +23,12 @@
     <button type="button" data-vue="messages">Messages<em class="pastille" id="nb-msg" hidden></em></button>
     <button type="button" data-vue="emails">E-mails<em class="pastille" id="nb-mail" hidden></em></button>
   </nav>
-  <span class="synchro" id="synchro" hidden><span id="sy-local"></span><button type="button" id="sy-github"></button></span>
-  <span class="etat"><i></i><span id="compte"></span></span>
-  <button type="button" class="maquette" id="deconnexion" title="Oublier la clé GitHub sur cet appareil">Se déconnecter</button>
+  <button type="button" class="voy-bt" id="voy-bt" aria-expanded="false" aria-controls="voyants" aria-label="État du QG"><i></i><span id="voy-n"></span></button>
+  <div class="voyants" id="voyants">
+    <span class="synchro" id="synchro" hidden><span id="sy-local"></span><button type="button" id="sy-github"></button></span>
+    <span class="etat"><i></i><span id="compte"></span></span>
+    <button type="button" class="maquette" id="deconnexion" title="Oublier la clé GitHub sur cet appareil">Se déconnecter</button>
+  </div>
 </header>
 
 <nav class="poles" id="poles" aria-label="Pôles"></nav>
@@ -51,7 +54,7 @@
   <button type="button" class="btn sec" id="cle-plus-tard">Plus tard</button>
 </form></div>
 <noscript>Activez JavaScript pour voir le QG.</noscript>
-<script type="module" src="qg.js?v=20261204g"></script>
+<script type="module" src="qg.js?v=20261204h"></script>
 <script type="module" src="dictee.js?v=20261204c"></script>
 </body>
 </html>

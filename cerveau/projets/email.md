@@ -55,4 +55,14 @@ Remplacent info@, info-conducteur@, pub@. factures@ : plus tard.
 Suppression/modification d'un alias et limite du forfait Hostinger : NON vérifié (web refusé), donc X.
 Source à lire : https://support.hostinger.com/en/articles/1583295-how-to-create-an-email-alias-at-hostinger
 
+## Adresse dans l'historique du dépôt (2026-12-04)
+L'adresse retirée du QG le 3/12 était l'adresse pro nominative (pas une adresse perso ; aucune adresse Gmail ou privée dans l'historique). Publique de toute façon : on laisse l'historique, pas de nettoyage (question fermée). Prochaine étape : créer l'alias contact@ avec Malo (question alias-contact).
+
+## Point de Malo (2026-12-04) : alias, tests à venir
+- Liste retenue à confirmer par Lucas (question q-alias, 2026-12-04) : contact@, annonceurs@, conducteurs@, partenariats@, prospection@ (toutes vers la boîte principale). Lucas a coché « créer-alias » dans le QG : déclaratif, rien de validé avant les tests.
+- Ce qui reste à savoir : quels alias Lucas a réellement créés (question q-alias-crees, ouverte) ; limite du forfait Hostinger = X (non vérifiée, web refusé).
+- Tests à venir (consigne : livrables/technique/2026-12-04-tests-alias/consigne.md, envoyée après la réponse de Lucas) :
+  1. réception d'un alias dans la boîte principale ; 2. réponse depuis l'alias qui a reçu, même fil ; 3. envoi depuis l'alias.
+- Étape « alias-contact » (question) et « creer-alias » du plan : pas fermées ni cochées tant que les 3 tests ne sont pas réussis.
+
 Voir : [[crm]] · [[site]]

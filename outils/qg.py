@@ -33,6 +33,8 @@ SORTIE = RACINE / "entreprise" / "etat.json"
 BOITE = RACINE / "entreprise" / "boite"
 PLAN = RACINE / "entreprise" / "plan.json"
 TYPES = {"tache", "message", "demande", "rapport", "question", "coche"}
+# Employés (pas managers ni bras droits) : ils ne posent de question à Lucas que s'il leur a parlé directement (option --direct).
+EMPLOYES = {"tom", "zoe", "nino", "lea", "ines", "lina", "sam", "malo"}
 
 
 def lire_journal():
@@ -61,7 +63,63 @@ def entete(texte):
     return meta, m.group(2)
 
 
-def agents(ids_poles):
+# Sections de la fiche agent (gabarit : cerveau/regles/fiche-agent.md). Clé -> débuts de titres reconnus (nouveaux, puis anciens).
+SECTIONS = {
+    "fais": ("ce que je fais",),
+    "outils": ("mes outils",),
+    "forts": ("mes points forts", "spécialités", "specialites"),
+    "organisation": ("mon organisation",),
+    "preferees": ("mes notes préférées", "mes notes preferees"),
+    "appris": ("ce que j'ai appris", "savoir-faire appris"),
+    "erreurs": ("mes erreurs", "erreurs à ne plus refaire", "ce qu'il fait moins bien", "ce qu'elle fait moins bien"),
+    "taches": ("mes 3 dernières tâches", "mes 3 dernieres taches"),
+}
+MAX_POINTS, MAX_CAR = 10, 280
+
+
+def fiche(nom):
+    """Lit cerveau/agents/<nom>.md : renvoie (memoire, notes préférées). Sections absentes = listes vides."""
+    f = RACINE / "cerveau" / "agents" / f"{nom}.md"
+    brut = {k: [] for k in SECTIONS}
+    if f.exists():
+        cle = None
+        for l in entete(f.read_text(encoding="utf8"))[1].splitlines():
+            if l.startswith("## "):
+                titre = l[3:].strip().lower()
+                cle = next((k for k, ts in SECTIONS.items() if any(titre.startswith(t) for t in ts)), None)
+            elif cle and l.startswith("- ") and l[2:].strip() not in ("", "X") and not l[2:].startswith("X ("):
+                brut[cle].append(l[2:].strip())
+            elif cle and l.startswith((" ", "\t")) and l.strip() and brut[cle]:
+                brut[cle][-1] += " " + l.strip()  # suite d'un point sur la ligne suivante
+    prefere = []
+    for p in brut.pop("preferees"):
+        for m in dict.fromkeys(re.findall(r"\[\[([^\]|#]+)", p)):
+            if next((RACINE / "cerveau").rglob(m + ".md"), None):  # seulement les notes qui existent
+                prefere.append(m + ".md")
+    nettoie = lambda s: re.sub(r"\s+", " ", re.sub(r"\[\[([^\]|#]+)[^\]]*\]\]", r"\1", s.replace("**", "").replace("`", ""))).strip()
+    memoire = {}
+    for k, v in brut.items():
+        v = [nettoie(x) for x in v]
+        v = [x if len(x) <= MAX_CAR else x[:MAX_CAR - 1].rstrip() + "…" for x in v]
+        memoire[k] = v[-MAX_POINTS:] if k in ("appris", "erreurs") else v[:MAX_POINTS]
+    return memoire, list(dict.fromkeys(prefere))
+
+
+def taches_de(journal, agent):
+    """(3 dernières tâches, occupé ?) d'un agent, depuis le journal (source unique). Une tâche = son id ; état = dernière ligne."""
+    vues = {}
+    for x in journal:
+        if x.get("type") == "tache" and x.get("de") == agent:
+            vues[x.get("id") or x.get("texte", "")] = x  # la dernière ligne d'un id fait foi
+    liste = sorted(vues.values(), key=lambda x: x.get("date", ""))
+    recentes = [{"id": x.get("id", ""), "texte": x.get("texte", ""), "date": x.get("date", ""), "etat": x.get("etat", "")}
+                for x in liste[-3:][::-1]]
+    en_cours = [x for x in liste if x.get("etat") == "en cours"]
+    occupe = {"oui": bool(en_cours), "texte": en_cours[-1].get("texte", "") if en_cours else ""}
+    return recentes, occupe
+
+
+def agents(ids_poles, journal=()):
     sortie, erreurs = [], []
     for f in [RACINE / "entreprise" / "max.md", *sorted((RACINE / ".claude" / "agents").glob("*.md"))]:
         meta, corps = entete(f.read_text(encoding="utf8"))
@@ -71,7 +129,10 @@ def agents(ids_poles):
             continue
         if meta["pole"] not in ids_poles:
             erreurs.append(f"{f.name} : pôle inconnu « {meta['pole']} »")
+        memoire, prefere = fiche(meta["name"])
+        recentes, occupe = taches_de(journal, meta["name"])
         sortie.append({
+            "memoire": memoire, "prefere": prefere, "tachesRecentes": recentes, "occupe": occupe,
             "id": meta["name"], "nom": meta["nom"], "pole": meta["pole"], "titre": meta["titre"], "role": meta["role"],
             "manager": meta.get("manager") == "oui", "modele": meta.get("model", "session"),
             "outils": [x.strip() for x in meta.get("affiche_outils", "").split(",") if x.strip()],
@@ -97,8 +158,8 @@ def notes():
 
 def construire():
     poles = json.loads((RACINE / "entreprise" / "poles.json").read_text(encoding="utf8"))
-    ags, e1 = agents({p["id"] for p in poles})
     journal, e2 = lire_journal()
+    ags, e1 = agents({p["id"] for p in poles}, journal)
     e3 = index_cerveau.construire_index()
     plan = json.loads(PLAN.read_text(encoding="utf8")) if PLAN.exists() else {"phases": []}
     coches = {}
@@ -209,6 +270,7 @@ def main():
     for k in ("id", "etat", "fichier", "pourquoi"):
         a.add_argument("--" + k)
     a.add_argument("--reponse_a", help="date (horodatage) du message auquel tu réponds : le QG affiche la citation")
+    a.add_argument("--direct", action="store_true", help="question d'un employé à Lucas : seulement si Lucas lui a parlé directement")
     m = sp.add_parser("courrier", help="déposer un e-mail à faire valider par Lucas (rien ne part sans son clic)")
     for k in ("de", "a", "objet", "corps", "agent"):
         m.add_argument("--" + k, required=True)
@@ -241,6 +303,9 @@ def main():
     if x.cmd == "ajouter":
         if x.type in ("tache", "demande", "question") and not (x.id and x.etat):
             p.error("une tâche, une demande ou une question a besoin de --id et --etat")
+        if x.type == "question" and x.vers == "lucas" and x.de in EMPLOYES and not x.direct:
+            p.error(f"{x.de} ne pose pas de question à Lucas : la question passe par le manager ou le bras droit du pôle "
+                    "(option --direct seulement si Lucas lui a parlé directement)")
         ligne = {"date": maintenant(), "type": x.type, "de": x.de}
         for k, v in (("a", x.vers), ("id", x.id), ("etat", x.etat), ("texte", x.texte), ("fichier", x.fichier), ("pourquoi", x.pourquoi)):
             if v:

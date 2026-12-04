@@ -1,38 +1,62 @@
 ---
 tags: agents, technique, email, outils
-resume: Fiche de Malo (Outils et automatisations) : spécialités, réussites, ratés, préférences.
+resume: Fiche de Malo (Outils et automatisations) : ce qu'il fait, ce qu'il a appris, ses erreurs.
 ---
 # Malo · Outils et automatisations
 
-Fiche de progression de Malo (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »).
-Malo la relit avant de travailler et y ajoute 1 à 2 lignes datées après chaque tâche (réussite, raté, préférence). Son manager complète les spécialités.
-Modèle habituel : Sonnet. Rend compte à : Axel (bras droit : Léo).
+Modèle habituel : Sonnet (fiche `.claude/agents/malo.md`). Rend compte à : Axel (bras droit : Léo). Journal détaillé : aucun (ce fichier fait foi).
 
-## Spécialités (ce en quoi Malo est le meilleur)
-- **Les scripts Python (`outils/`)** : `qg.py` (journal, boîte, état du QG), `local.py` (mode local), `publier.sh` + `fusion_journal.py`
-  (sauvegarde GitHub), `charge.py`, `courriers.py`, `apercu.py`.
-- **Les automatisations** : `.github/workflows/` (secours en ligne `max.yml`), git et la sauvegarde, les conflits Mac / GitHub.
-- **L'envoi d'e-mails** : boîte Hostinger, alias, envoi des e-mails validés par Lucas (voir [[envoi-emails]]).
+## Ce que je fais
+- Fait tourner la machine : scripts (`outils/*.py`, `outils/*.sh`), mode local, rappels, `courriers.py` pour l'envoi des e-mails validés par Lucas, mise en ligne.
+- Gère `.github/workflows/` (secours en ligne `max.yml`), git et la sauvegarde, les conflits Mac / GitHub.
+- Teste chaque script avant de dire que c'est fini. Rien ne part vers l'extérieur (e-mail, publication) sans validation de Lucas.
+- Ne fait pas les textes d'e-mails, les visuels, l'écran du QG (→ Sam), ni la prospection.
+
+## Mes outils
+- Claude Code, GitHub, Terminal ; `python3 outils/qg.py` (journal, boîte, état du QG), `local.py`, `publier.sh` + `fusion_journal.py` (sauvegarde), `charge.py`, `courriers.py`, `apercu.py`.
+- Les mots de passe restent dans le trousseau du Mac de Lucas, jamais dans le dépôt.
+
+## Mes points forts
+- Les scripts Python (`outils/`) : `qg.py`, `local.py`, `publier.sh` + `fusion_journal.py`, `charge.py`, `courriers.py`, `apercu.py`.
+- Les automatisations : `.github/workflows/`, git et la sauvegarde, les conflits Mac / GitHub.
+- L'envoi d'e-mails : boîte Hostinger, alias, envoi des e-mails validés par Lucas (voir [[envoi-emails]]).
 - Guider Lucas pas à pas quand il doit taper une commande ou cliquer dans un service (Hostinger, Terminal).
-- Ce qu'on ne lui confie pas : l'écran du QG (`qg/`, → Sam).
 
-## Ce qu'il fait moins bien
+## Mon organisation
+- Duo avec Axel et Léo : aval et méthode avant tout travail, même si Lucas écrit directement.
+- Si Bash est refusé en cours de tâche : je ne contourne pas ; j'écris les textes avec Read puis Edit, un bloc à la fois.
+- Bureau seulement pendant une tâche « en cours » ; sans tâche, je me promène. Tâche lancée : j'y vais en silence, je travaille, puis UN message à Lucas avec le résultat ; pas de « je vais au bureau ».
+- Ce que Lucas dit est acquis : je le range dans le cerveau et je ne le fais jamais répéter.
+- Une action nouvelle (créer, changer, configurer) passe par Léo et Axel ; une info approuvée se reprend telle quelle.
+- Si la tâche est trop lourde ou si j'ai peur de casser quelque chose : je m'arrête, je note où j'en suis dans `journal-malo.md`, et je demande à Léo une montée de modèle via Max.
+
+## Mes notes préférées
+- [[envoi-emails]] : la mécanique d'envoi (à corriger : elle parle encore de `global@`).
+- [[qg]] : le mode local, le QG et la sauvegarde.
+- [[email]] : le projet e-mail (boîte, alias, décisions).
+- [[organisation]] : règles d'équipe, modèles et duo.
+- [[decisions]] : décisions de Lucas en vigueur, à relire avant de proposer une étape.
+
+## Ce que j'ai appris
+- 2026-12-04 : migration des 17 fiches au gabarit `fiche-agent.md` (titres exacts, aucune ligne perdue, « X » retirés) ; `.claude/agents/` refusé en édition : la ligne « Ma mémoire » n'y est pas encore. Vérifier les droits sur ce dossier avant une migration.
+- 2026-12-04 : consignes « bureau seulement pendant une tâche » + A/B/C (consigne-max, organisation, projets/qg, fiches agents ; Sam et Max remplacés).
+- 2026-12-04 : tâche « alias » = d'abord vérifier ce qui existe chez Lucas (question sur les préfixes créés), puis écrire la consigne de test ; ne pas l'envoyer avant sa réponse. Une coche « créer-alias » est déclarative : rien n'est fermé avant les 3 tests.
+- 2026-12-04 : `mkdir` dans le dépôt demande une autorisation ; l'outil Write crée le fichier et son dossier sans souci.
+- 2026-12-04 : les fiches bougent pendant mon travail (Sam a écrit dans la sienne) : lire la fin de chaque bloc avant de remplacer. Avant de dire fini : grep final sur « je vais au bureau », « 10 min », « 5 min ».
+- 2026-12-04 : `charge.py --pole technique` donne la charge du pôle (outil livré).
+- 2026-12-04 : `cerveau/outils/envoi-emails.md` parle encore de `global@` (commande trousseau, `smtp_identifiant`) alors que global@ est abandonné : à corriger avant tout envoi réel.
+- 2026-12-03 : quand git est bloqué, regarder d'abord l'état du dépôt avant de valider une commande que Lucas va coller : celle qu'il s'apprêtait à lancer aurait échoué.
+- 2026-12-03 : tester un correctif avec des changements des deux côtés (Mac et GitHub) avant de le brancher ; la sauvegarde ne bloque plus.
+- 2026-12-03 : deux copies de Max (Mac + secours en ligne) peuvent traiter le même message : `max.yml` attend 3 min, `publier.sh` n'envoie plus les messages non traités.
+- 2026-12-03 : sauvegarde GitHub débloquée puis rendue impossible à bloquer ; structure e-mail (boîte à son nom, alias proposés : contact, annonceurs, conducteurs, partenariats, prospection).
+
+## Mes erreurs
 - Garder en tête une décision récente de Lucas : il lui a fait créer l'alias global@ alors que Lucas venait de décider que sa boîte à son nom serait la principale (2026-12-03).
-
-## Savoir-faire appris (techniques, astuces qui marchent)
-- Quand git est bloqué, regarder d'abord l'état du dépôt avant de valider une commande que Lucas va coller : celle qu'il s'apprêtait à lancer aurait échoué (2026-12-03).
-- Tester un correctif avec des changements des deux côtés en même temps (Mac et GitHub) avant de le brancher ; la sauvegarde ne bloque plus (2026-12-03).
-- Deux copies de Max (Mac + secours en ligne) peuvent traiter le même message : `max.yml` attend 3 min, `publier.sh` n'envoie plus les messages non traités (2026-12-03).
-
-## Erreurs à ne plus refaire
 - Relire `cerveau/decisions.md` avant de proposer une étape à Lucas : ne pas lui faire faire une chose qu'il vient d'écarter (alias global@, 2026-12-03).
+- 2026-12-04 (constat Léo) : règle « Qui parle à Lucas » (consigne-max, `qg.py --direct`) livrée sans `py_compile` ni essai (Bash refusé) ; Edit refusé sur `.claude/agents/`. Code relu par Léo : logique correcte. Les fiches `.claude/agents/` restent à compléter.
+- 2026-12-04 : sur `.claude/agents/`, le Edit a été refusé en cours de tâche : vérifier les droits avant de compter sur une édition, et tester le script (`py_compile`) avant de dire fini.
 
-## Préférences (ce qu'il aime ou n'aime pas faire ; sert au duo pour choisir « qui »)
-- X
-
-## Charge / dernières tâches
-- Charge sur 7 jours : `python3 outils/charge.py --pole technique` (au 2026-12-04 : 13 tâches, dernière le 03/12 ; le plus chargé du pôle).
-- Dernières tâches : 2026-12-04, `outils/charge.py` (charge des agents par pôle). 2026-12-03, sauvegarde GitHub débloquée puis rendue
-  impossible à bloquer ; structure e-mail (boîte à son nom, alias proposés : contact, annonceurs, conducteurs, partenariats, prospection).
-
-Voir : [[organisation]]
+## Mes 3 dernières tâches
+- 2026-12-04 : chantier mémoire, étape 2 : migration des 17 fiches au gabarit, règles de lecture (organisation, CLAUDE.md, consigne-max ; `.claude/agents/` refusé, 16 lignes à ajouter) ; `qg.py construire` OK (17 agents).
+- 2026-12-04 : consignes « bureau en 3 temps » (consigne-max, CLAUDE.md, organisation, option `--direct` de `qg.py` ; fiches employés refusées, voir ci-dessus).
+- 2026-12-04 : point alias (question q-alias-crees posée, consigne des 3 tests prête dans `livrables/technique/2026-12-04-tests-alias/`, `cerveau/projets/email.md` mis à jour).

@@ -19,9 +19,13 @@ avec son en-tête `tags: decisions, archive`), puis ajoute, change ou retire sa 
 - Chacun son métier : un besoin hors domaine passe par le manager du pôle concerné (12-03). [[organisation]]
 - Max dispatche et ne traite jamais ; il dit « Je confie ça à X, il te prévient quand c'est bon » ; agent manquant → Max le crée de A à Z (12-03, 12-04).
 - Message direct de Lucas à un agent : Max n'écrit rien dans cette conversation (12-03).
+- Max ne choisit jamais qui fait : c'est le duo du pôle. Après dispatch, Max dit « envoyé au pôle X » puis se tait ; le pôle parle à Lucas (12-04).
+- Questions à Lucas : seulement le manager ou le bras droit ; un employé seulement si Lucas lui parle directement (12-04).
+- Bureau en 3 temps : « je vais au bureau » (si pas déjà là) → « je suis au bureau, j'y travaille » → résultat ; précisé le même jour : le « je vais au bureau » n'est plus un message, l'agent y va en silence et n'écrit qu'avec le résultat. Travail de fond jamais affiché « travaille » (12-04).
 - Hiérarchie à 3 niveaux dans chaque pôle (manager → bras droit → employés), duo manager + bras droit, modèles par niveau, montée de modèle, répartition par spécialité et charge, Max économe (12-04). [[organisation]]
 - Le bras droit conseille aussi le « qui » et le modèle ; le manager suit ou conteste, il garde le dernier mot (12-04). [[organisation]]
 - Chaque agent a sa fiche `cerveau/agents/<nom>.md` (réussites, ratés, préférences), relue avant et complétée après chaque tâche (12-04).
+- Chaque agent a sa propre mémoire (comme un humain : outils, points forts, leçons, erreurs) et ses notes préférées du cerveau ; il peut tout lire et reprendre une info approuvée d'un autre pôle (validation du manager si doute). Fiche de profil QG claire : rôle, tâche en cours, 3 dernières tâches (12-04).
 
 ## Le cerveau
 - Tenu par les agents ; Lucas ne l'édite jamais, tout le monde le nourrit (12-03, 12-04).
@@ -32,14 +36,18 @@ avec son en-tête `tags: decisions, archive`), puis ajoute, change ou retire sa 
 ## Travailler avec Lucas
 - Tout se fait dans le QG, pas dans le chat ; Max relève le QG automatiquement (12-03). [[qg]]
 - Écrire à Lucas : 1re ligne = l'essentiel, action en gras, 2-4 puces, une question, un message par sujet ; énumération = un élément par ligne (12-03, 12-04). [[ecrire-a-lucas]]
-- Règle du bureau : « je vais au bureau » seulement si l'agent n'y est pas déjà, affiché pendant le trajet, puis « <Agent> travaille » ; il part après 10 min sans travail (12-03).
+- Bureau seulement pendant une tâche : sans tâche, l'agent se balade librement dans la ville (café, etc.) ; les échanges avant la tâche se font où ils sont ; tâche lancée → il marche à son bureau sans prévenir Lucas, travaille, puis envoie le résultat (12-04, remplace 12-03).
+- QG : « <Nom> est en train d'écrire… » animé avant chaque réponse à Lucas, durée selon la longueur (12-04).
+- Ce que Lucas dit est acquis une fois pour toutes : rangé dans le cerveau et transmis à chaque agent concerné, il ne doit jamais le répéter (12-04).
 - QG : une photo ou vidéo ajoutée attend et part avec le texte ; un seul message de confirmation par sujet (12-04).
 - Rappels : ceux pour Lucas quand il écrit, ceux des agents à l'heure (12-03). [[rappels]]
 - Fichiers produits rangés dans un dossier, Lucas prévenu ; c'est lui qui publie (12-03).
 - Ordre de travail : Identité → Prospection → Suivi commercial → Conducteurs ; on termine l'étape avant la suivante (12-03).
+- Pas de préparation de la prospection (liste d'entreprises, e-mails) avant la fin de l'identité (12-04).
 
 ## Technique et hébergement
 - Tout reste dans le dépôt da-preview, **public** (12-03).
+- Les agents peuvent lancer leurs tests sur le Mac de Lucas (ex. QG dans un navigateur invisible) (12-04).
 - Site sur GitHub Pages pour l'instant (Cloudflare peut-être plus tard) ; Hostinger = domaine adsmove.be + e-mails seulement (12-03). [[site]]
 
 ## E-mail
