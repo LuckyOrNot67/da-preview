@@ -133,3 +133,5 @@ Ce que Lucas voyait : messages qui disparaissent après rechargement, agent qui 
 ## Fond des panneaux : plein (demande de Lucas, 2026-12-04, fait par Max)
 - Panneaux (Plan, Tâches, Cerveau, Messages, E-mails, profil, fiche de pôle) et menu Ville : fond plein `var(--plein)`, plus aucune transparence ; on ne voit plus la ville à travers.
 - L'en-tête, la barre du bas et les notifications gardent leur léger flou.
+- Voyant « à envoyer » (corrigé le 2026-12-04) : il s'allumait à tort juste après le lancement, parce que le fichier d'état est refabriqué à chaque fois. Il compare maintenant le vrai contenu avec GitHub, sans ce fichier.
+- Pour Lucas, deux gestes seulement : `bash lancer.sh` = récupérer GitHub ; clic sur le voyant « GitHub » = envoyer le travail du Mac.

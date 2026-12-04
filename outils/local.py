@@ -143,10 +143,15 @@ def fermer_apercus_oublies():
 
 
 def a_envoyer():
-    """Le Mac a-t-il du travail que GitHub n'a pas ? (fichiers modifiés ou enregistrements pas encore poussés)"""
+    """Le Mac a-t-il du VRAI travail que GitHub n'a pas ? On compare le contenu des fichiers avec GitHub, sans compter
+    entreprise/etat.json (refabriqué à chaque lancement : il diffère toujours, ce n'est pas du travail)."""
     try:
-        g = lambda *x: subprocess.run(["git", *x], cwd=RACINE, capture_output=True, text=True, timeout=20).stdout.strip()
-        return bool(g("status", "--porcelain", "--untracked-files=normal")) or g("rev-list", "--count", "origin/main..HEAD") not in ("", "0")
+        g = lambda *x: subprocess.run(["git", *x], cwd=RACINE, capture_output=True, text=True, timeout=20)
+        if g("rev-parse", "--verify", "-q", "origin/main").returncode != 0:
+            return False
+        differe = g("diff", "--quiet", "origin/main", "--", ".", ":(exclude)entreprise/etat.json").returncode == 1
+        nouveaux = any(l.startswith("??") and "entreprise/boite/" not in l for l in g("status", "--porcelain", "--untracked-files=normal").stdout.splitlines())
+        return differe or nouveaux
     except Exception:  # noqa: BLE001
         return False
 
