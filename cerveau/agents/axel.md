@@ -27,3 +27,4 @@ Modèle habituel : Opus. Rend compte à : Lucas (via Max).
   2026-12-03, adresse e-mail perso de Lucas retirée du QG + masquage automatique ; question à Lucas sur l'ancien historique (ouverte).
 
 Voir : [[organisation]]
+- 2026-12-04 : duo manager + bras droit mis en place (fiches, consigne de Max, organisation). Savoir-faire : modifier les 16 fiches d'agents par un petit script Python avec assert, plus sûr que 16 éditions à la main.

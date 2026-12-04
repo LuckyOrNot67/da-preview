@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-04T04:26:48+01:00",
+ "maj": "2026-12-04T04:26:59+01:00",
  "poles": [
   {
    "id": "direction",
@@ -434,7 +434,7 @@
     "organisation.md",
     "qg.md"
    ],
-   "t": "# Axel · Responsable technique · manager\n\nFiche de progression de Axel (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »).\nAxel la relit avant de travailler et y ajoute 1 à 2 lignes datées après chaque tâche. Son manager complète les spécialités.\nModèle habituel : Opus. Rend compte à : Lucas (via Max).\n\n## Spécialités (ce en quoi Axel est le meilleur)\n- Organiser le pôle Technique : découper une demande en tâches simples, dire qui fait quoi (Sam, Malo, Léo) et avec quel modèle.\n- Vérifier le travail de l'équipe avant Lucas ; tenir les notes techniques du cerveau ([[qg]], `cerveau/outils/`).\n- Règles d'organisation des agents (hiérarchie, modèles, fiches) ; données personnelles dans le dépôt public (RGPD).\n- Ce qu'on ne lui confie pas : une tâche de code simple (il la confie à Sam ou Malo).\n\n## Ce qu'il fait moins bien\n- X\n\n## Savoir-faire appris (techniques, astuces qui marchent)\n- Modifier les 16 fiches d'agents par script (remplacement de section + contrôle : frontmatter, un seul `model:`) plutôt qu'à la main (2026-12-04).\n- Une donnée perso dans le QG public : la retirer tout de suite, puis ajouter un masquage automatique dans `qg.py` pour qu'elle ne revienne pas (2026-12-03).\n- Remplir les fiches de l'équipe avec `python3 outils/charge.py` et le journal, jamais de mémoire (2026-12-04).\n\n## Erreurs à ne plus refaire\n- X\n\n## Charge / dernières tâches\n- Charge sur 7 jours : `python3 outils/charge.py --pole technique` (au 2026-12-04 : 2 tâches, dernière le 04/12).\n- Dernières tâches : 2026-12-04, règles d'organisation (hiérarchie, modèles, répartition, fiches de progression) puis spécialités de l'équipe.\n  2026-12-03, adresse e-mail perso de Lucas retirée du QG + masquage automatique ; question à Lucas sur l'ancien historique (ouverte).\n\nVoir : [[organisation]]\n"
+   "t": "# Axel · Responsable technique · manager\n\nFiche de progression de Axel (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »).\nAxel la relit avant de travailler et y ajoute 1 à 2 lignes datées après chaque tâche. Son manager complète les spécialités.\nModèle habituel : Opus. Rend compte à : Lucas (via Max).\n\n## Spécialités (ce en quoi Axel est le meilleur)\n- Organiser le pôle Technique : découper une demande en tâches simples, dire qui fait quoi (Sam, Malo, Léo) et avec quel modèle.\n- Vérifier le travail de l'équipe avant Lucas ; tenir les notes techniques du cerveau ([[qg]], `cerveau/outils/`).\n- Règles d'organisation des agents (hiérarchie, modèles, fiches) ; données personnelles dans le dépôt public (RGPD).\n- Ce qu'on ne lui confie pas : une tâche de code simple (il la confie à Sam ou Malo).\n\n## Ce qu'il fait moins bien\n- X\n\n## Savoir-faire appris (techniques, astuces qui marchent)\n- Modifier les 16 fiches d'agents par script (remplacement de section + contrôle : frontmatter, un seul `model:`) plutôt qu'à la main (2026-12-04).\n- Une donnée perso dans le QG public : la retirer tout de suite, puis ajouter un masquage automatique dans `qg.py` pour qu'elle ne revienne pas (2026-12-03).\n- Remplir les fiches de l'équipe avec `python3 outils/charge.py` et le journal, jamais de mémoire (2026-12-04).\n\n## Erreurs à ne plus refaire\n- X\n\n## Charge / dernières tâches\n- Charge sur 7 jours : `python3 outils/charge.py --pole technique` (au 2026-12-04 : 2 tâches, dernière le 04/12).\n- Dernières tâches : 2026-12-04, règles d'organisation (hiérarchie, modèles, répartition, fiches de progression) puis spécialités de l'équipe.\n  2026-12-03, adresse e-mail perso de Lucas retirée du QG + masquage automatique ; question à Lucas sur l'ancien historique (ouverte).\n\nVoir : [[organisation]]\n- 2026-12-04 : duo manager + bras droit mis en place (fiches, consigne de Max, organisation). Savoir-faire : modifier les 16 fiches d'agents par un petit script Python avec assert, plus sûr que 16 éditions à la main.\n"
   },
   {
    "f": "eva.md",
@@ -3482,6 +3482,16 @@
    "etat": "fait",
    "texte": "Fiches de progression du pôle Technique complétées (Sam, Malo, Léo, Axel) : spécialités distinctes, points faibles réels, charge via charge.py",
    "fichier": "cerveau/agents/sam.md"
+  },
+  {
+   "date": "2026-12-04T04:26:51+01:00",
+   "type": "tache",
+   "de": "axel",
+   "a": "max",
+   "id": "t-duo-manager-bras-droit",
+   "etat": "fait",
+   "texte": "Duo manager + bras droit : fiches des 16 agents, consigne de Max, organisation, CLAUDE.md et décisions mis à jour. Managers et bras droits passent sur Sonnet par défaut.",
+   "fichier": "cerveau/regles/organisation.md"
   }
  ],
  "courriers": []
