@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-04T06:08:24+01:00",
+ "maj": "2026-12-04T06:29:34+01:00",
  "poles": [
   {
    "id": "direction",
@@ -1380,8 +1380,8 @@
    "occupe": {
     "oui": true,
     "texte": "Je vais au bureau… Je refais l'affichage du QG.",
-    "suspect": false,
-    "sans_nouvelle_min": 0
+    "suspect": true,
+    "sans_nouvelle_min": 35
    },
    "id": "sam",
    "nom": "Sam",
@@ -5849,7 +5849,15 @@
   }
  ],
  "courriers": [],
- "suspectes": [],
+ "suspectes": [
+  {
+   "de": "sam",
+   "id": "sam-qg-refonte",
+   "texte": "Je vais au bureau… Je refais l'affichage du QG.",
+   "depuis": "2026-12-04T04:50:14+01:00",
+   "sans_nouvelle_min": 35
+  }
+ ],
  "echecs": [
   {
    "id": "t-sam-positions-dictee",
