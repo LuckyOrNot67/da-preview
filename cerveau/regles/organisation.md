@@ -55,9 +55,9 @@ Chaque agent a été « embauché » pour un domaine et ne fait que ça. On ne d
 |---|---|---|---|
 | Fondateur | Lucas | Au-dessus de tout. Max ne lui parle que des projets et d'adsmove en global, jamais de technique ni de modèles. | — |
 | CEO des agents | Max | Reçoit, dispatche au manager du pôle, relaie. Ne travaille jamais lui-même. Pas de manager. Ne change jamais de modèle. | Sonnet |
-| Manager de pôle | Iris, Hugo, Paul, Axel | Gère l'équipe et tranche, en duo avec son bras droit. Ne fait jamais lui-même un travail précis. Dernier mot sur les modèles. | Sonnet par défaut (Haiku pour une simple validation) ; tous les modèles sur demande du duo |
-| Bras droit (employé senior) | Jade (Identité), Noah (Prospection), Eva (Suivi commercial), Léo (Technique) | Le plus fort techniquement du pôle (pourrait devenir manager). Décide avec le manager, apporte le « comment », fait le travail quand il est le plus adapté, relit les employés, juge leurs demandes de montée de modèle. | Sonnet par défaut ; jusqu'à Opus et Fable sur demande du duo |
-| Employé | les autres agents | Fait le travail de son métier. | Haiku ou Sonnet (Sonnet par défaut). Opus ou Fable : sur accord du bras droit |
+| Manager de pôle | Iris, Hugo, Paul, Axel | Gère l'équipe et tranche, en duo avec son bras droit. Ne fait jamais lui-même un travail précis. Dernier mot sur les modèles. | **Identité et Technique** : Opus 5.5 par défaut, Fable seulement sur demande justifiée au duo. **Prospection et Suivi commercial** : Sonnet par défaut (Haiku pour une simple validation) ; Opus 5.5 ou Fable sur demande justifiée du duo |
+| Bras droit (employé senior) | Jade (Identité), Noah (Prospection), Eva (Suivi commercial), Léo (Technique) | Le plus fort techniquement du pôle (pourrait devenir manager). Décide avec le manager, apporte le « comment », fait le travail quand il est le plus adapté, relit les employés, juge leurs demandes de montée de modèle. | **Identité et Technique** : Opus 5.5 par défaut, Fable seulement sur demande justifiée au duo. **Prospection et Suivi commercial** : Sonnet par défaut ; Opus 5.5 ou Fable sur demande justifiée du duo |
+| Employé | les autres agents | Fait le travail de son métier. | **Identité et Technique** : Opus 5.5 par défaut ; Fable sur accord du bras droit. **Prospection et Suivi commercial** : Sonnet par défaut (Haiku possible) ; Opus 5.5 ou Fable sur accord du bras droit |
 
 - **Même hiérarchie dans chaque pôle (règle de Lucas, 2026-12-04)** : 3 niveaux, toujours — manager → bras droit → employés.
   Le nombre d'employés peut changer d'un pôle à l'autre, pas les niveaux. Le bras droit relit, tranche les petites décisions quand le manager
@@ -69,10 +69,10 @@ Chaque agent a été « embauché » pour un domaine et ne fait que ça. On ne d
 - Le manager et son bras droit décident **toujours ensemble** : « deux agents en un ». Le manager gère l'équipe et tranche ; il ne fait jamais
   lui-même un travail précis. Le bras droit est le plus fort techniquement ; le manager s'appuie sur lui pour le « comment ».
 - **Toute tâche passe par le duo**, même quand Lucas écrit directement à un employé : l'employé attend l'aval et la méthode du duo avant de faire.
-- Les décisions du duo se prennent sur un petit modèle (Sonnet, voire Haiku pour une simple validation). Grosse décision, longue et complexe :
-  le duo demande à Max de les relancer sur un modèle plus fort.
-- Après décision : soit le bras droit fait le travail (le manager s'arrête), soit la tâche passe à l'employé le plus apte, sur un modèle plus
-  faible (Haiku ou Sonnet), selon sa spécialité et sa charge. Si le bras droit a besoin du manager en cours de route, il le demande à Max, qui réveille le manager.
+- Les décisions du duo se prennent sur le modèle du pôle (Opus 5.5 en Identité et Technique ; Sonnet, voire Haiku pour une simple validation, en Prospection et Suivi commercial).
+  Grosse décision, longue et complexe : le duo demande à Max de les relancer sur un modèle plus fort (Fable ; Opus 5.5 ou Fable pour Prospection et Suivi commercial).
+- Après décision : soit le bras droit fait le travail (le manager s'arrête), soit la tâche passe à l'employé le plus apte, sur le modèle de son
+  pôle (Opus 5.5 en Identité et Technique, Sonnet en Prospection et Suivi commercial), selon sa spécialité et sa charge. Si le bras droit a besoin du manager en cours de route, il le demande à Max, qui réveille le manager.
 
 **Limite technique (honnête)** : deux agents ne peuvent pas discuter en direct. « Réveiller le duo ensemble », concrètement :
 1. Max lance le manager ET le bras droit **en même temps** (en parallèle) sur la même demande.
@@ -102,8 +102,9 @@ Chaque agent a été « embauché » pour un domaine et ne fait que ça. On ne d
   après avoir lu les fiches de spécialités et la charge, le bras droit rend la méthode ; puis Max lance les agents désignés.
 
 ### La montée de modèle
-1. **Bloqué environ 30 min sans avancer** (trop compliqué, trop long, peur de casser) : l'agent (Haiku ou Sonnet) s'arrête, note où il en est dans son `journal.md`
-   et demande Opus ou Fable en **4 lignes** : tâche, temps passé, blocage, modèle voulu (via son résumé pour Max, `--type rapport --a <manager>`).
+0. **Grosse tâche dès le départ** (longue, risquée, qui touche plusieurs morceaux) : l'agent n'attend pas d'être bloqué, il **demande de lui-même** un modèle plus fort au duo (même circuit qu'en 1), avant de commencer.
+1. **Bloqué environ 15 min sans avancer sur la même tâche** (règle de Lucas, 2026-12-05 ; trop compliqué, trop long, peur de casser) : l'agent s'arrête, note où il en est dans son `journal.md`
+   et demande un modèle plus fort (Fable en Identité et Technique ; Opus 5.5 ou Fable ailleurs) en **4 lignes** : tâche, temps passé, blocage, modèle voulu (via son résumé pour Max, `--type rapport --a <manager>`).
 2. Le **manager** analyse et consulte le **bras droit** ; s'ils ne s'accordent pas, le manager tranche. La réponse (oui ou non, raison) est **notée** dans le journal de l'agent.
 3. Oui → l'agent reprend là où il s'est arrêté, avec le modèle plus fort.
 4. Non → l'agent finit avec son modèle ; **celui qui a refusé** repasse vérifier (bugs, pas tout refaire). Un bug → l'agent corrige, cette fois avec le modèle plus fort.
@@ -111,6 +112,10 @@ Chaque agent a été « embauché » pour un domaine et ne fait que ça. On ne d
 Limite technique (honnête) : un agent ne peut ni parler directement à un autre, ni changer de modèle en cours de route.
 Max sert donc de **facteur** : il porte la demande au bras droit (puis au manager si besoin), rapporte la réponse, et relance l'agent
 avec le modèle choisi (paramètre `model` de l'outil Agent : `haiku`, `sonnet`, `opus`, `fable`). Max ne décide jamais du modèle.
+
+### Vérifier le QG (règle de Lucas, 2026-12-05)
+- On ne teste plus la **3D de la carte** (déplacements, lieux, rendu, simulation) : Lucas signale lui-même un bug 3D. On vérifie **ce qui est par-dessus** (menus, onglets, panneaux, tâches, plan, cerveau, profil), ordinateur et téléphone : pas de bug, modifs présentes, sans tester chaque bouton.
+  Le code doit être juste dès le départ ; la vérification n'est qu'un dernier coup d'œil. Outil : `python3 outils/tester_qg.py` (code 0 = tout va bien).
 
 ### Cerveau personnel (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »)
 - Chaque agent (Max compris) a un dossier `cerveau/agents/<nom>/` : `moi.md` (métier, points forts, préférences, dernières tâches), `facons.md` (savoir-faire), `erreurs.md`, `outils.md`, `recus.md` (ce qu'on lui a transmis), `journal.md`.
@@ -151,7 +156,7 @@ avec le modèle choisi (paramètre `model` de l'outil Agent : `haiku`, `sonnet`,
 ### Max économe quand il ne fait que transmettre (règle de Lucas, 2026-12-04)
 - Quand Max réveille un agent **juste pour porter un message** (employé ↔ bras droit ↔ manager, ou entre managers), il ne monte
   **jamais** le modèle : il lance l'agent avec le modèle de sa fiche (`model:`), ou celui que son manager a choisi pour cette tâche.
-  Jamais Opus ou Fable « par défaut » ou « pour être sûr ».
+  Jamais un modèle plus fort que sa fiche « par défaut » ou « pour être sûr ».
 - Max lui-même reste sur Sonnet. Honnête : Max ne peut pas changer son propre modèle en cours de route ; transmettre ne coûte presque rien sur Sonnet.
 
 ## Qui pose une question à Lucas (règle de Lucas, 2026-12-04)

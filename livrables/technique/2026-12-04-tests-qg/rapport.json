@@ -1,0 +1,38 @@
+{
+  "ordinateur": {
+    "erreurs_console": [],
+    "requetes_en_echec": [],
+    "scenarios": [
+      {
+        "scenario": "profil : s'ouvre",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "scenario": "modèles écrits en clair (« Opus 5.5 », pas « claude-… »)",
+        "ok": true,
+        "detail": ""
+      }
+    ],
+    "toast": 0,
+    "canvas": 1
+  },
+  "telephone": {
+    "erreurs_console": [],
+    "requetes_en_echec": [],
+    "scenarios": [
+      {
+        "scenario": "profil : s'ouvre",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "scenario": "modèles écrits en clair (« Opus 5.5 », pas « claude-… »)",
+        "ok": true,
+        "detail": ""
+      }
+    ],
+    "toast": 0,
+    "canvas": 1
+  }
+}

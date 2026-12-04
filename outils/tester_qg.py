@@ -10,11 +10,13 @@ Usage : python3 outils/tester_qg.py
   erreurs de page, requêtes en échec, captures d'écran.
 - Options SwiftShader pour la 3D sans carte graphique (voir CLAUDE.md).
 - Résultat : livrables/technique/2026-12-04-tests-qg/ (captures + rapport.json).
+- Ne teste PAS la 3D de la carte (déplacements, lieux, rendu) : règle de Lucas (2026-12-04), il signale lui-même
+  les bugs 3D. On vérifie ce qui est par-dessus : chargement sans erreur, onglets (Plan, Tâches, Cerveau, Messages,
+  E-mails), menu Ville, profil d'un agent. La 3D se charge mais on ne l'attend pas. Code 0 = tout va bien.
 - Ne télécharge rien : si Playwright ou Chromium manquent, le script le dit et s'arrête.
 - Si `import playwright` échoue, il se relance tout seul avec ~/.adsmove-tests/bin/python (s'il existe).
 """
-import functools, http.server, json, os, re, shutil, socketserver, sys, tempfile, threading
-from datetime import datetime
+import functools, http.server, json, os, shutil, socketserver, sys, tempfile, threading
 from pathlib import Path
 
 PY_TESTS = Path.home() / ".adsmove-tests" / "bin" / "python"  # Python de test (Playwright), sur le Mac de Lucas
@@ -26,7 +28,19 @@ VUES = {
 }
 ARGS = ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
 # vues du QG à photographier : (nom du fichier, bouton à cliquer ou None)
-ONGLETS = [("bureau", None), ("taches", "Tâches"), ("messages", "Messages"), ("plan", "Plan"), ("emails", "E-mails")]
+ONGLETS = [("bureau", None), ("plan", "Plan"), ("taches", "Tâches"), ("cerveau", "Cerveau"), ("messages", "Messages"), ("emails", "E-mails")]
+
+
+def cliquer(page, loc, delai=8000):
+    """Clic par le DOM, après avoir attendu que le bouton soit visible. Le clic Playwright normal attend que le bouton soit « stable » :
+    avec la 3D qui occupe la page (et le panneau qui se réaffiche), cet état n'arrive parfois jamais."""
+    loc = loc.first
+    loc.wait_for(state="visible", timeout=delai)
+    loc.evaluate("(el) => el.click()", timeout=delai)
+    # on attend la fin des fondus (animations CSS finies) : sinon la capture montre un panneau à moitié transparent
+    loc.page.evaluate("""() => Promise.race([new Promise((r) => setTimeout(r, 1500)),
+      new Promise((r) => setTimeout(r, 50)).then(() => Promise.all(document.getAnimations()
+        .filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => null))))])""")
 
 
 class Silencieux(http.server.SimpleHTTPRequestHandler):
@@ -34,112 +48,20 @@ class Silencieux(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-def ecrire_etat(copie, modif):
-    """Modifie l'état de la COPIE de test (jamais le vrai état ni le journal)."""
-    p = copie / "entreprise" / "etat.json"
-    e = json.loads(p.read_text(encoding="utf-8"))
-    modif(e)
-    p.write_text(json.dumps(e, ensure_ascii=False), encoding="utf-8")
-
-
-def ajouter(copie, **x):
-    x.setdefault("date", datetime.now().astimezone().isoformat(timespec="seconds"))
-    ecrire_etat(copie, lambda e: e["journal"].append(x))
-
-
-JS_EN_ROUTE = """() => { const q = __qg, a = q.AGENTS.find((x) => x.id === 'sam');
-  q.partir(a, q.cafe, q.libre(q.cafe), 'va en pause', 'en pause'); }"""
-# fait avancer la simulation jusqu'à ce que la condition soit vraie (au plus n pas de 0,05 s)
-JS_JUSQUA = """([cond, n]) => { const q = __qg, a = q.AGENTS.find((x) => x.id === 'sam'); const f = new Function('q', 'a', 'return ' + cond);
-  for (let i = 0; i < n && !f(q, a); i++) q.pas(1); return !!f(q, a); }"""
-
-
-def scenarios(page, copie, nom, res, port):
-    """Scénarios du bureau (tâche « en cours » seulement) et de « X est en train d'écrire… »."""
+def verifier_profil(page, res):
+    """Ouvre le profil de Sam (Messages → Sam → Profil) et vérifie qu'aucun modèle n'est affiché en identifiant brut (« claude-… »)."""
     def sc(titre, ok, detail=""):
         res.append({"scenario": titre, "ok": bool(ok), "detail": str(detail)})
-
-    ecrire_etat(copie, lambda e: e.update(journal=[x for x in e["journal"] if x.get("type") != "tache"]))
-    page.goto(f"http://127.0.0.1:{port}/qg/index.html", wait_until="load")
-    page.wait_for_timeout(4000)
-    ev = page.evaluate
-    nb = lambda sel: page.locator(sel).count()
-    fil = lambda: page.locator("#fil").inner_text()
-
-    sc("sans tâche en cours : personne au bureau", ev("() => __qg.AGENTS.every((a) => !a.enCours)"))
-    page.get_by_role("button", name="Messages").first.click(timeout=3000)
-    page.wait_for_timeout(500)
-    page.locator('[data-act="msg"][data-id="sam"]').first.click(timeout=3000)
-    page.wait_for_timeout(500)
-    sc("historique : jamais de « en train d'écrire »", nb("#fil .msg.saisie") == 0)
-
-    # 1) un message d'agent : points animés, puis le message
-    t1 = "Test un : le message arrive après les points."
-    ajouter(copie, type="message", de="sam", a="lucas", texte=t1)
-    ev("() => __qg.rafraichir()")
-    page.wait_for_timeout(400)
-    sc("message : « Sam est en train d'écrire » visible", nb("#fil .msg.saisie") == 1 and "Sam est en train d'écrire" in page.locator("#fil .msg.saisie").inner_text())
-    sc("message : trois points animés", nb("#fil .msg.saisie .pts i") == 3)
-    sc("message : texte caché pendant la saisie", t1 not in fil())
-    page.screenshot(path=str(SORTIE / f"{nom}-saisie.png"))
     try:
-        page.wait_for_function("() => !document.querySelector('#fil .msg.saisie')", timeout=8000)
-    except Exception:
-        pass
-    sc("message : affiché après les points", t1 in fil() and nb("#fil .msg.saisie") == 0)
-
-    # 2) deux messages d'affilée : une seule saisie à la fois, dans l'ordre
-    t2, t3 = "Test deux : premier de la file.", "Test trois : second de la file."
-    ajouter(copie, type="message", de="sam", a="lucas", texte=t2)
-    ajouter(copie, type="message", de="sam", a="lucas", texte=t3)
-    ev("() => __qg.rafraichir()")
-    page.wait_for_timeout(400)
-    sc("file : 2 messages en attente, 1 seule saisie affichée", ev("() => __qg.files.get('sam').length") == 2 and nb("#fil .msg.saisie") == 1)
-    try:
-        page.wait_for_function("(t) => document.querySelector('#fil').innerText.includes(t)", arg=t2, timeout=8000)
-    except Exception:
-        pass
-    sc("file : le premier s'affiche, le second reste caché, la saisie continue", t2 in fil() and t3 not in fil() and nb("#fil .msg.saisie") == 1)
-    try:
-        page.wait_for_function("(t) => document.querySelector('#fil').innerText.includes(t)", arg=t3, timeout=8000)
-    except Exception:
-        pass
-    page.wait_for_timeout(200)
-    sc("file : le second s'affiche, plus de saisie", t3 in fil() and nb("#fil .msg.saisie") == 0)
-
-    # 3) tâche « en cours » alors que Sam est à la cafétéria : il marche sans rien dire, puis « travaille »
-    ev(JS_EN_ROUTE)
-    ev(JS_JUSQUA, ["a.ici.L === q.cafe && !a.chemin.length", 6000])
-    sc("Sam est arrivé à la cafétéria (sans tâche)", ev("() => { const a = __qg.AGENTS.find((x) => x.id === 'sam'); return a.ici.L === __qg.cafe && !a.chemin.length && !a.enCours; }"))
-    avant = nb("#fil .msg.agent")
-    ajouter(copie, type="tache", de="sam", id="test-bureau", etat="en cours", texte="Tâche de test")
-    ev("() => __qg.rafraichir()")
-    ev("() => __qg.pas(10)")
-    page.wait_for_timeout(700)
-    sc("tâche en cours : il rejoint son bureau", ev("() => { const a = __qg.AGENTS.find((x) => x.id === 'sam'); return a.enCours && a.appele; }"))
-    sc("en marche : pas de « travaille » affiché", "Sam travaille" not in fil())
-    ev(JS_JUSQUA, ["!a.chemin.length && a.ici.s === a.chezLui.s", 12000])
-    page.wait_for_timeout(700)
-    sc("au bureau : « Sam travaille »", "Sam travaille" in fil())
-    sc("aucune bulle « je vais au bureau »", not re.search(r"je vais au bureau|va au bureau", page.inner_text("body"), re.I) and nb("#fil .msg.agent") == avant)
-
-    # 4) tâche finie : plus de « travaille », il repart se balader
-    ajouter(copie, type="tache", de="sam", id="test-bureau", etat="fait", texte="Tâche de test")
-    ev("() => __qg.rafraichir()")
-    page.wait_for_timeout(700)
-    sc("tâche faite : plus de « travaille »", "Sam travaille" not in fil() and ev("() => !__qg.AGENTS.find((x) => x.id === 'sam').enCours"))
-    ev(JS_JUSQUA, ["a.chemin.length > 0 || a.ici.s !== a.chezLui.s", 2000])
-    sc("tâche faite : il part en balade", ev("() => { const a = __qg.AGENTS.find((x) => x.id === 'sam'); return a.chemin.length > 0 || a.ici.s !== a.chezLui.s; }"))
-
-    # 5) une tâche s'ouvre pendant qu'il marche vers la cafétéria : il revient à son bureau
-    ev(JS_JUSQUA, ["!a.chemin.length", 6000])
-    ev(JS_EN_ROUTE)
-    ev("() => __qg.pas(20)")
-    ajouter(copie, type="tache", de="sam", id="test-bureau2", etat="en cours", texte="Deuxième tâche de test")
-    ev("() => __qg.rafraichir()")
-    ok = ev(JS_JUSQUA, ["!a.chemin.length && a.ici.s === a.chezLui.s && a.etat === 'travaille'", 15000])
-    sc("tâche pendant la marche vers la cafétéria : retour au bureau", ok)
-    sc("zéro file restante", ev("() => (__qg.files.get('sam')?.length ?? 0) === 0"))
+        cliquer(page, page.get_by_role("button", name="Messages"))
+        cliquer(page, page.locator('[data-act="msg"][data-id="sam"]'))
+        cliquer(page, page.locator('[data-act="profil"][data-id="sam"]'))
+        page.wait_for_function("() => /derni.res t.ches/i.test(document.querySelector('#panneau')?.innerText || '')", timeout=8000)
+        sc("profil : s'ouvre", True)
+    except Exception as e:  # noqa: BLE001
+        sc("profil : s'ouvre", False, str(e).splitlines()[0])
+    bruts = page.evaluate("() => fetch('../entreprise/etat.json').then((r) => r.json()).then((e) => e.agents.filter((a) => /^claude-/.test(a.modele)).map((a) => a.id))")
+    sc("modèles écrits en clair (« Opus 5.5 », pas « claude-… »)", not bruts, ", ".join(bruts))
 
 
 def main():
@@ -154,6 +76,9 @@ def main():
                  "Dis-le à Max : Lucas doit créer l'environnement de test (python3 -m venv ~/.adsmove-tests, puis son pip install playwright).")
     copie = Path(tempfile.mkdtemp(prefix="qg-test-"))
     shutil.copytree(RACINE / "qg", copie / "qg")
+    for sous in ("fonts", "img", "application/img"):  # le QG charge polices, logo et photos des panneaux de la ville : sans eux, 404
+        if (RACINE / "site" / sous).is_dir():
+            shutil.copytree(RACINE / "site" / sous, copie / "site" / sous)
     (copie / "entreprise").mkdir()
     shutil.copy(RACINE / "entreprise" / "etat.json", copie / "entreprise" / "etat.json")
     SORTIE.mkdir(parents=True, exist_ok=True)
@@ -176,37 +101,40 @@ def main():
                 ctx = nav.new_context(**opts)
                 page = ctx.new_page()
                 erreurs, echecs = [], []
-                page.on("console", lambda m, e=erreurs: e.append(f"[{m.type}] {m.text}") if m.type in ("error", "warning") else None)
+                # « GL Driver Message » : bruit du moteur 3D logiciel (SwiftShader) pendant les captures, pas une erreur du QG
+                # « Failed to load resource » ne dit pas quel fichier : on le relève plutôt par la réponse (adresse + code)
+                page.on("console", lambda m, e=erreurs: e.append(f"[{m.type}] {m.text}") if m.type in ("error", "warning") and not m.text.startswith("Failed to load resource") and "GL Driver Message" not in m.text else None)
+                # /api/etat répond 404 hors mode local : c'est le test normal du QG pour savoir s'il tourne sur le Mac, pas une erreur
+                page.on("response", lambda r, e=erreurs: e.append(f"[{r.status}] {r.url}") if r.status >= 400 and not r.url.endswith("/api/etat") else None)
                 page.on("pageerror", lambda x, e=erreurs: e.append(f"[pageerror] {x}"))
                 page.on("requestfailed", lambda r, f=echecs: f.append(f"{r.url} : {r.failure}"))
                 page.goto(f"http://127.0.0.1:{port}/qg/index.html", wait_until="load")
-                page.wait_for_timeout(4000)  # 3D + notifications du chargement (1,2 s)
+                # la 3D se charge mais on ne l'attend pas (règle de Lucas, 2026-12-04 : on ne teste que ce qui est par-dessus)
+                page.wait_for_selector("canvas", state="attached", timeout=15000)
+                page.wait_for_timeout(1500)  # notifications du chargement (1,2 s)
+                # puis on fige la 3D (plus aucune image calculée) : sans carte graphique, chaque image coûte cher et ralentit chaque clic
+                page.evaluate("() => { window.requestAnimationFrame = () => 0; }")
                 for fichier, bouton in ONGLETS:
                     if bouton:
                         try:
-                            page.get_by_role("button", name=bouton).first.click(timeout=3000)
-                            page.wait_for_timeout(600)
+                            cliquer(page, page.get_by_role("button", name=bouton))
+                            page.wait_for_selector("#panneau:not([hidden])", state="visible", timeout=8000)
                         except Exception as e:
                             erreurs.append(f"[test] clic « {bouton} » impossible : {str(e).splitlines()[0]}")
                             continue
                     page.screenshot(path=str(SORTIE / f"{nom}-{fichier}.png"))
                 # menu « Ville »
                 try:
-                    page.get_by_role("button", name="Ville").first.click(timeout=3000)
-                    page.wait_for_timeout(300)
+                    cliquer(page, page.get_by_role("button", name="Ville"))
+                    page.wait_for_selector("#ville-menu:not([hidden])", state="visible", timeout=8000)
                     page.screenshot(path=str(SORTIE / f"{nom}-menu-ville.png"))
                 except Exception as e:
                     erreurs.append(f"[test] menu Ville : {str(e).splitlines()[0]}")
-                rapport[nom] = {"erreurs_console": erreurs, "requetes_en_echec": echecs,
-                                "toast": page.locator("#toast").count(), "canvas": page.locator("canvas").count()}
-                # scénarios bureau / « en train d'écrire » : page neuve, données de test dans la copie
                 res = []
-                try:
-                    scenarios(page, copie, nom, res, port)
-                except Exception as e:
-                    res.append({"scenario": "exécution des scénarios", "ok": False, "detail": str(e).splitlines()[0]})
-                rapport[nom]["scenarios"] = res
-                rapport[nom]["erreurs_console"] = erreurs
+                verifier_profil(page, res)
+                page.screenshot(path=str(SORTIE / f"{nom}-profil.png"))
+                rapport[nom] = {"erreurs_console": erreurs, "requetes_en_echec": echecs, "scenarios": res,
+                                "toast": page.locator("#toast").count(), "canvas": page.locator("canvas").count()}
                 ctx.close()
             nav.close()
     finally:

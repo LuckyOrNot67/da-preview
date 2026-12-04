@@ -186,6 +186,22 @@ def qg(*args):
     return subprocess.run(["python3", "outils/qg.py", *args], cwd=RACINE, capture_output=True, text=True)
 
 
+def modele_agent(agent):
+    """Modèle de la fiche `.claude/agents/<agent>.md` (champ `model:` de l'en-tête) ; sonnet si absent ou illisible."""
+    try:
+        if not re.fullmatch(r"[a-z0-9_-]+", agent or ""):
+            return "sonnet"
+        texte = (RACINE / ".claude" / "agents" / f"{agent}.md").read_text(encoding="utf8")
+        if texte.startswith("---"):
+            entete = texte.split("---", 2)[1]
+            m = re.search(r"^model:\s*[\"']?([A-Za-z0-9._\[\]-]+)", entete, re.M)
+            if m:
+                return m.group(1)
+    except Exception:  # noqa: BLE001
+        pass
+    return "sonnet"
+
+
 def reprise_apres_coupure():
     """Une fois au démarrage, APRÈS la sauvegarde GitHub (contrat « À ranger + reprise », option B) : les tâches restées « en cours »
     (3 au plus, une par une, état relu avant chacune) sont reprises UNE fois ; la 2e coupure les passe en « raté ». Ne bloque jamais le QG."""
@@ -206,7 +222,7 @@ def reprise_apres_coupure():
                         ", continue là où c'est resté sans refaire ce qui est fait. Aucun envoi ni publication sans l'accord de Lucas. "
                         "Ferme la tâche (`--etat fait`) ou, si tu ne peux pas, `--etat bloqué` avec la raison.")
             try:
-                r = subprocess.run([CLAUDE, "-p", consigne, "--agent", c["agent"], "--model", "sonnet", "--output-format", "text",
+                r = subprocess.run([CLAUDE, "-p", consigne, "--agent", c["agent"], "--model", modele_agent(c["agent"]), "--output-format", "text",
                                     "--permission-mode", "acceptEdits", "--allowedTools", OUTILS, "--disallowedTools", INTERDIT],
                                    cwd=RACINE, env=env, capture_output=True, text=True, timeout=3600)
                 journal(f"Reprise de {c['id']} terminée." if r.returncode == 0 else f"Reprise de {c['id']} : problème {r.stderr.strip()[-300:]}")

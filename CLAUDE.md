@@ -17,18 +17,20 @@ Tout tourne sur l'abonnement Claude Max de Lucas : jamais de clé API, jamais de
 
 **Duo manager + bras droit** (règle de Lucas, 2026-12-04) : dans chaque pôle, le manager et son bras droit décident toujours ensemble
 (« deux agents en un ») ; le manager gère et tranche sans jamais faire lui-même un travail précis, le bras droit (le plus fort techniquement) apporte le « comment ».
-Ils ne peuvent pas se parler : Max les lance **en parallèle** sur la même demande (Sonnet, Haiku pour une simple validation) ; manager = qui, quel modèle,
+Ils ne peuvent pas se parler : Max les lance **en parallèle** sur la même demande (modèle de leur fiche) ; manager = qui, quel modèle,
 décision ; bras droit = comment, risques, et qui il conseille (avec quel modèle). Le manager suit ou conteste avec ses raisons (fiches des agents) ;
 en désaccord, Max refait passer les avis (petit modèle) jusqu'à décision. Avis concordants → décidé ; sinon Max renvoie les deux avis au manager, qui tranche. Grosse décision : le duo
-demande à Max un modèle plus fort. Ensuite le bras droit fait, ou l'employé le plus apte (spécialité, `python3 outils/charge.py`) sur Haiku ou Sonnet.
+demande à Max un modèle plus fort. Ensuite le bras droit fait, ou l'employé le plus apte (spécialité, `python3 outils/charge.py`) sur le modèle de son pôle.
 **Toute tâche passe par le duo**, même un message direct de Lucas à un employé : Max lance d'abord le duo, puis l'employé avec le modèle décidé
-(et n'écrit toujours rien dans cette conversation). Managers et bras droits : `model: sonnet` par défaut, Max les monte via le paramètre `model` quand le duo le demande.
+(et n'écrit toujours rien dans cette conversation). **Modèles par pôle** (règle de Lucas, 2026-12-05) : Identité et Technique en Opus 5.5 (`model: claude-opus-5-5`), Fable seulement sur demande justifiée au duo ;
+Prospection et Suivi commercial en Sonnet (`model: sonnet`), Opus 5.5 ou Fable sur demande justifiée ; montée de modèle après environ 15 min bloqué sur la même tâche.
+Max les monte via le paramètre `model` quand le duo le demande.
 **Ma mémoire** = ma fiche `cerveau/agents/<nom>.md` (gabarit `[[fiche-agent]]`), relue avant chaque tâche, enrichie après (appris, erreurs, 3 dernières tâches). Je peux lire tout le cerveau, en commençant par mes notes préférées. Une info approuvée d'un autre pôle se reprend telle quelle ; doute → validation de mon manager ; une action qui demande l'accord d'un autre pôle passe entre managers et bras droits.
 Voir `cerveau/regles/organisation.md`.
 
 **Max économe quand il ne fait que transmettre** (règle de Lucas, 2026-12-04) : Max reste sur Sonnet. Quand il réveille un agent juste pour
 porter un message (employé ↔ bras droit ↔ manager, ou entre managers), il le lance avec le modèle de sa fiche ou celui choisi par son manager,
-jamais Opus ou Fable « par défaut ».
+jamais un modèle plus fort que sa fiche « par défaut ».
 
 **Max dispatche, il ne traite jamais** (règle de Lucas, 2026-12-03) : aucun projet, bug ou tâche n'est fait par Max, même petit. Il confie à l'agent
 compétent, qui répond lui-même à Lucas dans le QG (`--de <agent> --a lucas`) ; Max ne parle à Lucas que pour les gros sujets et pour dire « je confie ça à X, il te prévient quand c'est bon » (jamais « il te répond ici »).
@@ -36,7 +38,7 @@ Pas d'agent pour un domaine : Max le crée de A à Z (`.claude/agents/<nom>.md` 
 
 **Hiérarchie et modèles d'IA** (règle de Lucas, 2026-12-04) : Lucas > Max (CEO des agents, Sonnet, pas de manager, ne change jamais de modèle,
 ne parle à Lucas que des projets, jamais de technique ni de modèles) > managers > bras droits > employés. Un pôle ne donne pas d'ordre à un autre pôle : il passe par son manager.
-Montée de modèle : l'employé qui galère s'arrête, note où il en est et demande Opus ou Fable à son **bras droit**, qui juge (manager si le bras droit
+Montée de modèle : pour une grosse tâche, l'agent demande lui-même un modèle plus fort avant de commencer ; l'employé qui galère s'arrête, note où il en est et demande Opus ou Fable à son **bras droit**, qui juge (manager si le bras droit
 n'arrive pas à trancher ; celui qui refuse revérifie le travail). Max n'est que le **facteur** : il porte la demande, rapporte la réponse et relance
 l'agent avec le modèle choisi (paramètre `model` de l'outil Agent). Max ne décide jamais du modèle. Détails : `cerveau/regles/organisation.md`.
 

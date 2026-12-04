@@ -7,4 +7,6 @@ resume: Sam : astuces, remarques et décisions de modèle transmises par mon man
 Mon cerveau : [[sam/moi|moi]] · [[sam/facons|façons]] · [[sam/erreurs|erreurs]] · [[sam/outils|outils]] · [[sam/recus|reçus]] · [[sam/journal|journal]]
 ## Pistes et astuces
 ## Remarques et formations
+- 2026-12-04 · de [[leo]] : En-tête des fiches agents : jamais « : » au milieu d'une valeur (YAML strict refuse) ; mets un tiret. Et un changement de règle se cherche partout (consigne-max, CLAUDE.md, organisation) avant de dire fini.
 ## Montées de modèle
+- 2026-12-05 (décision de Lucas) : Identité et Technique en Opus 5.5 par défaut ; Fable seulement sur demande justifiée à Léo et Axel, au bout d'environ 15 min bloqué sur la même tâche.

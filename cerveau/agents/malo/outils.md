@@ -16,3 +16,4 @@ Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erre
 - [[email]] : le projet e-mail (boîte, alias, décisions).
 - [[organisation]] : règles d'équipe, modèles et duo.
 - [[decisions]] : décisions de Lucas en vigueur, à relire avant de proposer une étape.
+- 2026-12-05 : `local.py` : `modele_agent(agent)` lit `model:` dans `.claude/agents/<agent>.md` pour la reprise après coupure (sonnet par défaut) ; Max reste `--model sonnet`. Le CLI `claude -p … --model claude-opus-5-5` est accepté (essai réel, réponse OK).

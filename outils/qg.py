@@ -179,6 +179,15 @@ def afficher_suspectes(journal):
     return sus
 
 
+def nom_modele(brut):
+    """Nom lisible du modèle pour le QG : « claude-opus-5-5 » → « Opus 5.5 », « sonnet » → « Sonnet »."""
+    m = re.fullmatch(r"(?:claude-)?([a-z]+)(?:-(\d+)(?:-(\d+))?)?", (brut or "").strip().lower())
+    if not m or m.group(1) == "session":
+        return brut
+    version = ".".join(x for x in m.groups()[1:] if x)
+    return f"{m.group(1).capitalize()} {version}".strip()
+
+
 def agents(ids_poles, journal=()):
     sortie, erreurs = [], []
     for f in [RACINE / "entreprise" / "max.md", *sorted((RACINE / ".claude" / "agents").glob("*.md"))]:
@@ -197,7 +206,7 @@ def agents(ids_poles, journal=()):
             "resume": resume,
             "memoire": memoire, "prefere": prefere, "tachesRecentes": recentes, "occupe": occupe,
             "id": meta["name"], "nom": meta["nom"], "pole": meta["pole"], "titre": meta["titre"], "role": meta["role"],
-            "manager": meta.get("manager") == "oui", "modele": meta.get("model", "session"),
+            "manager": meta.get("manager") == "oui", "modele": nom_modele(meta.get("model", "session")),
             "outils": [x.strip() for x in meta.get("affiche_outils", "").split(",") if x.strip()],
             "lit": [x.strip() for x in meta.get("lit", "").split(",") if x.strip()],
             "declencheur": meta.get("declencheur", ""),
