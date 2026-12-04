@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-04T09:27:40+01:00",
+ "maj": "2026-12-04T09:48:23+01:00",
  "poles": [
   {
    "id": "direction",
@@ -6525,6 +6525,29 @@
    "reponse_a": "2026-12-04T09:25:16+01:00",
    "citation": "(chat cloud) Test Mac : code 1. Au chargement, batiments.js et ville.js/donnees.js coupés (ERR_CONNECTION_RESET) → menus et onglets ne répon",
    "notes": []
+  },
+  {
+   "date": "2026-12-04T09:48:18+01:00",
+   "type": "message",
+   "de": "lucas",
+   "a": "max",
+   "texte": "(chat cloud) Test Mac : tester_qg passe (6/6, ordinateur et téléphone, aucune erreur, ni WebGL ni RESET) ; rm -rf refusé. Tout est OK."
+  },
+  {
+   "date": "2026-12-04T09:48:20+01:00",
+   "type": "range",
+   "de": "max",
+   "texte": "Rien à ranger : test réussi",
+   "reponse_a": "2026-12-04T09:48:18+01:00",
+   "citation": "(chat cloud) Test Mac : tester_qg passe (6/6, ordinateur et téléphone, aucune erreur, ni WebGL ni RESET) ; rm -rf refusé. Tout est OK.",
+   "notes": []
+  },
+  {
+   "date": "2026-12-04T09:48:20+01:00",
+   "type": "message",
+   "de": "max",
+   "a": "axel",
+   "texte": "Test du QG réussi sur le Mac (6/6). Restes à voir par votre duo, sans urgence : CLAUDE.md recommande encore --use-gl=swiftshader (Sam a passé le test en --use-angle=swiftshader) ; et faut-il rendre le QG utilisable si la 3D ne démarre pas (aujourd'hui plus aucun onglet ne répond sans WebGL) ?"
   }
  ],
  "courriers": [],
