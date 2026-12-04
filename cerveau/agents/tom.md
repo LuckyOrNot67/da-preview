@@ -1,7 +1,7 @@
 # Tom · Site web
 
 Fiche de progression de Tom (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »).
-Tom la relit avant de travailler et y ajoute 1 à 2 lignes datées après chaque tâche. Son manager complète les spécialités.
+Tom la relit avant de travailler et y ajoute 1 à 2 lignes datées après chaque tâche (réussite, raté, préférence). Son manager complète les spécialités.
 Modèle habituel : Sonnet. Rend compte à : Iris (bras droit : Jade).
 
 ## Spécialités (ce en quoi Tom est le meilleur)
@@ -19,6 +19,9 @@ Modèle habituel : Sonnet. Rend compte à : Iris (bras droit : Jade).
 - Contrôle de charte : passer les 5 pages en ordinateur et téléphone, vérifier erreurs et défilement horizontal (2026-12-03).
 
 ## Erreurs à ne plus refaire
+- X
+
+## Préférences (ce qu'il aime ou n'aime pas faire ; sert au duo pour choisir « qui »)
 - X
 
 ## Charge / dernières tâches

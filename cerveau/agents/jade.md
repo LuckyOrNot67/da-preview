@@ -1,7 +1,7 @@
 # Jade · Bras droit · Direction artistique
 
 Fiche de progression de Jade (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »).
-Jade la relit avant de travailler et y ajoute 1 à 2 lignes datées après chaque tâche. Son manager complète les spécialités.
+Jade la relit avant de travailler et y ajoute 1 à 2 lignes datées après chaque tâche (réussite, raté, préférence). Son manager complète les spécialités.
 Modèle habituel : Opus. Rend compte à : Iris.
 
 ## Spécialités (ce en quoi Jade est le meilleur)
@@ -18,6 +18,9 @@ Modèle habituel : Opus. Rend compte à : Iris.
 - X
 
 ## Erreurs à ne plus refaire
+- X
+
+## Préférences (ce qu'il aime ou n'aime pas faire ; sert au duo pour choisir « qui »)
 - X
 
 ## Charge / dernières tâches

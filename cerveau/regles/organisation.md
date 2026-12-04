@@ -58,11 +58,21 @@ Chaque agent a été « embauché » pour un domaine et ne fait que ça. On ne d
 
 **Limite technique (honnête)** : deux agents ne peuvent pas discuter en direct. « Réveiller le duo ensemble », concrètement :
 1. Max lance le manager ET le bras droit **en même temps** (en parallèle) sur la même demande.
-2. Chacun rend son avis : le manager dit qui fait, avec quel modèle, et sa décision ; le bras droit dit comment faire et les risques.
+2. Chacun rend son avis : le manager dit qui fait, avec quel modèle, et sa décision ; le bras droit dit comment faire, les risques,
+   **et à qui il confierait, avec quel modèle** (« Léa serait bien pour ce point, en Sonnet »).
 3. Les deux avis concordent → c'est décidé. Sinon Max renvoie les deux avis au manager (petit modèle), qui tranche.
 4. Max lance celui qui doit faire, avec le modèle décidé et la méthode du duo dans sa consigne. Max ne fait que porter.
 - Message direct de Lucas à un employé : Max lance d'abord le duo du pôle (aval + méthode), puis l'employé. Max n'écrit toujours rien dans
   cette conversation : l'employé fait lui-même son accusé et sa réponse à Lucas.
+
+### Le bras droit conseille aussi le « qui » (règle de Lucas, 2026-12-04)
+- Le bras droit ne dit pas seulement « comment faire et ce qui peut coincer » : il conseille le manager sur **qui** confier et **avec quel modèle**,
+  en s'appuyant sur les fiches `cerveau/agents/<nom>.md`.
+- Le manager **suit** (« il a raison, je la lance ») ou **conteste avec ses raisons** (« la dernière fois elle a raté ce type de tâche »,
+  « elle m'a dit qu'elle n'aimait pas ce point »). En désaccord, ça se discute encore : Max refait passer les avis (petit modèle, Sonnet ou Haiku)
+  jusqu'à décision. Le manager garde le **dernier mot**.
+- D'où l'importance des fiches : après chaque tâche, l'agent y note ses **réussites**, ses **ratés** et ses **préférences** (ce qu'il aime ou non faire) ;
+  le manager et le bras droit y ajoutent ce qu'ils ont vu. Sans fiche à jour, le conseil du « qui » se fait à l'aveugle.
 
 ### Répartition du travail (règle de Lucas, 2026-12-04)
 - Le bras droit ne prend **pas** que les tâches difficiles. Pour chaque tâche reçue, manager et bras droit se concertent :
@@ -88,8 +98,8 @@ avec le modèle choisi (paramètre `model` de l'outil Agent : `haiku`, `sonnet`,
 ### Chaque agent progresse (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »)
 - Chaque agent (Max compris) a sa fiche `cerveau/agents/<nom>.md` : spécialités, ce qu'il fait moins bien, savoir-faire appris,
   erreurs à ne plus refaire, charge / dernières tâches. Inconnu = « X ». Les managers complètent les spécialités de leur équipe.
-- Avant de travailler, l'agent relit sa fiche ; après chaque tâche, il y note en 1-2 lignes ce qu'il a appris, ce qui a marché,
-  l'erreur à ne plus refaire. Il cherche à devenir plus rapide et plus fiable dans sa spécialité.
+- Avant de travailler, l'agent relit sa fiche ; après chaque tâche, il y note en 1-2 lignes ce qu'il a appris, ce qui a réussi,
+  ce qui a raté (l'erreur à ne plus refaire) et ses préférences (ce qu'il aime ou n'aime pas faire). Il cherche à devenir plus rapide et plus fiable dans sa spécialité.
 - Honnête : un agent n'apprend pas tout seul entre deux sessions. Il progresse parce qu'il relit et enrichit ce fichier.
 
 ### Tout le monde nourrit le cerveau (règle de Lucas, 2026-12-04)
@@ -97,14 +107,26 @@ avec le modèle choisi (paramètre `model` de l'outil Agent : `haiku`, `sonnet`,
   ou explique est rangé par celui qui le reçoit.
 - À la fin de **chaque** tâche, même petite, l'agent se demande : « qu'est-ce que j'ai appris ou reçu qui n'est pas encore dans le cerveau ? »
   et le range au bon endroit (pas de fourre-tout) :
-  - décision de Lucas → [[decisions]], datée ;
+  - décision de Lucas → datée en haut de l'archive du mois (`cerveau/decisions/decisions-AAAA-MM.md`), et sa ligne dans [[decisions]] (en vigueur) ;
   - raisons d'une décision, ce qu'on a compris de Lucas (goûts, façon de travailler) et de l'entreprise → la note du sujet
     (ou une nouvelle note liée par `[[...]]`) ; pour Lucas lui-même : [[lucas]] ;
   - automatismes, raccourcis, façons de faire qui marchent, pièges → sa fiche `cerveau/agents/<nom>.md` (et la note de méthode du pôle si ça sert à toute l'équipe) ;
   - infos factuelles (entreprise, offres, outils, comptes ; jamais de secret ni de donnée de personne) → la note du sujet.
-- Pas de doublon : chercher d'abord (`grep -ri "<mot>" cerveau/`), mettre à jour plutôt que recopier.
+- Pas de doublon : chercher d'abord ([[index]], `grep -ri "<mot>" cerveau/`), mettre à jour plutôt que recopier. Nouvelle note → une ligne dans [[index]].
 - Le résumé rendu à Max cite les notes mises à jour. Max range lui-même les décisions générales (organisation, façon de travailler)
   qui ne relèvent d'aucun pôle, et vérifie que chaque agent a rangé le reste ; un oubli → il le lui fait faire.
+
+### Bien utiliser le cerveau (règle de Lucas, 2026-12-04)
+- **Léger** : des notes Markdown courtes (format Obsidian), une note = un sujet, avec des liens `[[...]]`, lisibles en quelques secondes.
+  Point d'entrée : [[index]] (une ligne par note). **Toute nouvelle note est ajoutée à l'index.** Une note qui grossit trop → on la découpe
+  (ex. [[decisions]] court + archive par mois dans `cerveau/decisions/`).
+- **Réflexe d'info** : une info te manque → 1. cherche dans le cerveau ([[index]], puis `grep -ri "<mot>" cerveau/`) ;
+  2. pas trouvée → demande à ton duo (bras droit, puis manager) via ton résumé pour Max ; 3. seulement si le duo ne sait pas, question à Lucas.
+- **Infos approuvées : oui.** Le cerveau sert pour ce qui est déjà validé (logo, phrase ou titre du site, valeurs, adresse e-mail, prix, offres, charte…) :
+  tu peux les reprendre telles quelles.
+- **Décisions : non.** Le cerveau ne remplace pas une décision. On ne lit pas l'historique pour en déduire quoi faire dans un cas nouveau
+  (« la dernière fois on a créé un e-mail comme ça, je refais pareil et j'en ajoute un ») : **toute action nouvelle** (créer, ajouter, changer, configurer)
+  passe d'abord par le duo du pôle.
 
 ### Max économe quand il ne fait que transmettre (règle de Lucas, 2026-12-04)
 - Quand Max réveille un agent **juste pour porter un message** (employé ↔ bras droit ↔ manager, ou entre managers), il ne monte
@@ -123,4 +145,4 @@ Comment une mission circule :
 5. Les fichiers produits vont dans livrables/<pôle>/AAAA-MM-JJ-sujet/. Lucas est prévenu avec le chemin.
 6. Ce qui est appris ou reçu va dans le cerveau, à la fin de chaque tâche (voir « Tout le monde nourrit le cerveau »). Les décisions de Lucas vont dans [[decisions]].
 
-Voir : [[regles]] · [[qg]] · [[lucas]]
+Voir : [[index]] · [[regles]] · [[qg]] · [[lucas]]

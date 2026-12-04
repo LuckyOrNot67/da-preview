@@ -1,7 +1,7 @@
 # Hugo · Responsable prospection · manager
 
 Fiche de progression de Hugo (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »).
-Hugo la relit avant de travailler et y ajoute 1 à 2 lignes datées après chaque tâche. Son manager complète les spécialités.
+Hugo la relit avant de travailler et y ajoute 1 à 2 lignes datées après chaque tâche (réussite, raté, préférence). Son manager complète les spécialités.
 Modèle habituel : Opus. Rend compte à : Lucas (via Max).
 
 Journal détaillé : [[journal-hugo]].
@@ -25,6 +25,9 @@ Journal détaillé : [[journal-hugo]].
 - Proposer une cible sans partir du modèle d'adsmove : ma cible « PME avec camionnettes » a été remplacée par Lucas. Lire `cerveau/offre/modele.md` avant de proposer (2026-12-03).
 - Demander à Lucas ce que le site et l'application disaient déjà (q-cibles-role : taxis, particuliers, flottes = porteurs payés par adsmove). Chercher dans `site/` et le cerveau avant toute question (2026-12-03).
 - Écrire « je vais au bureau » une fois déjà au travail : ça s'affiche pendant le trajet, puis « Hugo travaille » (correction de Lucas, 2026-12-03).
+
+## Préférences (ce qu'il aime ou n'aime pas faire ; sert au duo pour choisir « qui »)
+- X
 
 ## Charge / dernières tâches
 - Charge sur 7 jours : `python3 outils/charge.py` (X tant que l'outil n'est pas livré).

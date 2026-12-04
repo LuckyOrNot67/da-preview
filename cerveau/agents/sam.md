@@ -1,7 +1,7 @@
 # Sam · Développeur du QG
 
 Fiche de progression de Sam (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »).
-Sam la relit avant de travailler et y ajoute 1 à 2 lignes datées après chaque tâche. Son manager complète les spécialités.
+Sam la relit avant de travailler et y ajoute 1 à 2 lignes datées après chaque tâche (réussite, raté, préférence). Son manager complète les spécialités.
 Modèle habituel : Sonnet. Rend compte à : Axel (bras droit : Léo).
 
 Journal détaillé : [[journal-sam]].
@@ -30,6 +30,9 @@ Journal détaillé : [[journal-sam]].
   sans test. En JavaScript, une double déclaration `const` bloque tout le fichier : QG entièrement noir chez Lucas. Réparé en renommant
   l'une en `libererPj`, cette fois testé dans un navigateur. Leçon : avant d'ajouter une fonction, chercher si le nom existe déjà
   (`grep -n "nom" qg/*.js`) et ne jamais envoyer sans avoir ouvert la page.
+
+## Préférences (ce qu'il aime ou n'aime pas faire ; sert au duo pour choisir « qui »)
+- X
 
 ## Charge / dernières tâches
 - Charge sur 7 jours : `python3 outils/charge.py --pole technique` (au 2026-12-04 : 7 tâches, dernière le 04/12).

@@ -1,7 +1,7 @@
 # Léo · Bras droit technique
 
 Fiche de progression de Léo (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »).
-Léo la relit avant de travailler et y ajoute 1 à 2 lignes datées après chaque tâche. Son manager complète les spécialités.
+Léo la relit avant de travailler et y ajoute 1 à 2 lignes datées après chaque tâche (réussite, raté, préférence). Son manager complète les spécialités.
 Modèle habituel : Opus. Rend compte à : Axel.
 
 ## Spécialités (ce en quoi Léo est le meilleur)
@@ -18,6 +18,9 @@ Modèle habituel : Opus. Rend compte à : Axel.
 - X
 
 ## Erreurs à ne plus refaire
+- X
+
+## Préférences (ce qu'il aime ou n'aime pas faire ; sert au duo pour choisir « qui »)
 - X
 
 ## Charge / dernières tâches

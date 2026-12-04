@@ -1,7 +1,7 @@
 # Zoé · Application
 
 Fiche de progression de Zoé (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »).
-Zoé la relit avant de travailler et y ajoute 1 à 2 lignes datées après chaque tâche. Son manager complète les spécialités.
+Zoé la relit avant de travailler et y ajoute 1 à 2 lignes datées après chaque tâche (réussite, raté, préférence). Son manager complète les spécialités.
 Modèle habituel : Sonnet. Rend compte à : Iris (bras droit : Jade).
 
 ## Spécialités (ce en quoi Zoé est le meilleur)
@@ -18,6 +18,9 @@ Modèle habituel : Sonnet. Rend compte à : Iris (bras droit : Jade).
 - X
 
 ## Erreurs à ne plus refaire
+- X
+
+## Préférences (ce qu'il aime ou n'aime pas faire ; sert au duo pour choisir « qui »)
 - X
 
 ## Charge / dernières tâches

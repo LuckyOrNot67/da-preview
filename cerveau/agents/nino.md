@@ -1,7 +1,7 @@
 # Nino · Réseaux et contenus
 
 Fiche de progression de Nino (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »).
-Nino la relit avant de travailler et y ajoute 1 à 2 lignes datées après chaque tâche. Son manager complète les spécialités.
+Nino la relit avant de travailler et y ajoute 1 à 2 lignes datées après chaque tâche (réussite, raté, préférence). Son manager complète les spécialités.
 Modèle habituel : Sonnet. Rend compte à : Iris (bras droit : Jade).
 
 Journal détaillé : [[journal-nino]].
@@ -22,6 +22,9 @@ Journal détaillé : [[journal-nino]].
 - Instagram n'a pas de bannière ; bannière LinkedIn de page = 1128x191, la photo de profil couvre le bas gauche (2026-12-03).
 
 ## Erreurs à ne plus refaire
+- X
+
+## Préférences (ce qu'il aime ou n'aime pas faire ; sert au duo pour choisir « qui »)
 - X
 
 ## Charge / dernières tâches

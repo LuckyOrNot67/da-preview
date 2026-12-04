@@ -18,11 +18,12 @@ Tout tourne sur l'abonnement Claude Max de Lucas : jamais de clé API, jamais de
 **Duo manager + bras droit** (règle de Lucas, 2026-12-04) : dans chaque pôle, le manager et son bras droit décident toujours ensemble
 (« deux agents en un ») ; le manager gère et tranche sans jamais faire lui-même un travail précis, le bras droit (le plus fort techniquement) apporte le « comment ».
 Ils ne peuvent pas se parler : Max les lance **en parallèle** sur la même demande (Sonnet, Haiku pour une simple validation) ; manager = qui, quel modèle,
-décision ; bras droit = comment, risques. Avis concordants → décidé ; sinon Max renvoie les deux avis au manager, qui tranche. Grosse décision : le duo
+décision ; bras droit = comment, risques, et qui il conseille (avec quel modèle). Le manager suit ou conteste avec ses raisons (fiches des agents) ;
+en désaccord, Max refait passer les avis (petit modèle) jusqu'à décision. Avis concordants → décidé ; sinon Max renvoie les deux avis au manager, qui tranche. Grosse décision : le duo
 demande à Max un modèle plus fort. Ensuite le bras droit fait, ou l'employé le plus apte (spécialité, `python3 outils/charge.py`) sur Haiku ou Sonnet.
 **Toute tâche passe par le duo**, même un message direct de Lucas à un employé : Max lance d'abord le duo, puis l'employé avec le modèle décidé
 (et n'écrit toujours rien dans cette conversation). Managers et bras droits : `model: sonnet` par défaut, Max les monte via le paramètre `model` quand le duo le demande.
-Chaque agent (Max compris) a sa fiche `cerveau/agents/<nom>.md` (spécialités, savoir-faire, erreurs) : il la relit avant et l'enrichit après chaque tâche.
+Chaque agent (Max compris) a sa fiche `cerveau/agents/<nom>.md` (spécialités, réussites, ratés, préférences) : il la relit avant et l'enrichit après chaque tâche.
 Voir `cerveau/regles/organisation.md`.
 
 **Max économe quand il ne fait que transmettre** (règle de Lucas, 2026-12-04) : Max reste sur Sonnet. Quand il réveille un agent juste pour
@@ -73,10 +74,13 @@ Lucas travaille dans le QG, pas dans le chat. **Au début de chaque session** :
 
 ## Mémoire et suivi
 
-- `cerveau/` : la mémoire partagée (Markdown, liens `[[note]]`). Les agents la tiennent ; Lucas ne l'édite pas.
-  Chaque décision de Lucas va dans `cerveau/decisions.md`, datée.
+- `cerveau/` : la mémoire partagée, des notes Markdown légères (format Obsidian, un sujet par note, liens `[[note]]`). Les agents la tiennent ; Lucas ne l'édite pas.
+  Point d'entrée : `cerveau/index.md` (une ligne par note ; toute nouvelle note y est ajoutée).
+  Décisions de Lucas : datées en haut de l'archive du mois `cerveau/decisions/decisions-AAAA-MM.md`, et leur ligne dans `cerveau/decisions.md` (décisions en vigueur, court).
+- **Le cerveau donne des infos, pas des décisions** (règle de Lucas, 2026-12-04) : une info approuvée (logo, phrase du site, adresse, prix, offre, charte) se reprend telle quelle ;
+  une action nouvelle (créer, ajouter, changer, configurer) ne se déduit jamais d'une décision passée, elle passe d'abord par le duo. Info manquante : cerveau, puis duo, puis Lucas.
 - **Le cerveau est toujours nourri** (règle de Lucas, 2026-12-04) : tout le monde le nourrit (agents et Max), Lucas jamais ; ce qu'il dit est rangé
-  par celui qui le reçoit. À la fin de chaque tâche, chacun range ce qu'il a appris ou reçu au bon endroit (décisions → `decisions.md` ;
+  par celui qui le reçoit. À la fin de chaque tâche, chacun range ce qu'il a appris ou reçu au bon endroit (décisions → archive du mois + `decisions.md` ;
   goûts et façon de travailler de Lucas → `cerveau/lucas.md` ou la note du sujet ; savoir-faire → sa fiche agent ; faits → la note du sujet), sans doublon,
   et cite les notes mises à jour. Max range les décisions générales (organisation) à chaque message de Lucas et fait ranger ce qu'un agent a oublié.
 - `entreprise/journal.jsonl` : chaque étape de chaque agent (tâche, message, demande de fichier, rapport), via `python3 outils/qg.py ajouter …`.

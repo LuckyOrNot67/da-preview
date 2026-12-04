@@ -1,7 +1,7 @@
 # Eva · Bras droit · Suivi commercial
 
 Fiche de progression de Eva (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »).
-Eva la relit avant de travailler et y ajoute 1 à 2 lignes datées après chaque tâche. Son manager complète les spécialités.
+Eva la relit avant de travailler et y ajoute 1 à 2 lignes datées après chaque tâche (réussite, raté, préférence). Son manager complète les spécialités.
 Modèle habituel : Opus. Rend compte à : Paul.
 
 ## Spécialités (ce en quoi Eva est le meilleur)
@@ -20,6 +20,9 @@ Modèle habituel : Opus. Rend compte à : Paul.
 - X
 
 ## Erreurs à ne plus refaire
+- X
+
+## Préférences (ce qu'il aime ou n'aime pas faire ; sert au duo pour choisir « qui »)
 - X
 
 ## Charge / dernières tâches

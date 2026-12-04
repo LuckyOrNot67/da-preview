@@ -14,6 +14,11 @@ les agents la complètent quand ils apprennent quelque chose de lui.
 - **Lucas est au-dessus de tout.** Max ne lui parle que des projets et d'adsmove en global : jamais de technique, jamais de modèles d'IA.
   Raison : Lucas pilote l'entreprise, il ne veut pas gérer la machine.
 - **Le cerveau, c'est la mémoire de l'équipe, pas la sienne** : il ne le nourrit jamais. Ce qu'il dit est rangé par celui qui le reçoit.
+- **Le cerveau doit rester léger** (2026-12-04) : des notes courtes au format Obsidian, qu'on consulte en quelques secondes.
+  Il sert aux **infos validées**, pas à **décider à sa place** : un employé qui recopie une ancienne décision pour un cas nouveau, c'est ce qu'il ne veut pas.
+  Raison : il veut garder la main (via le duo) sur tout ce qui est nouveau.
+- **Le manager écoute son bras droit, y compris sur le « qui »**, mais peut le contredire avec des raisons concrètes (ratés passés, goûts de l'agent) :
+  comme dans une vraie équipe où on connaît ses collègues.
 
 ## Sa façon de travailler
 - Il travaille dans le QG, pas dans le chat. Réponses courtes, concrètes, sans jargon, 100 % honnêtes sur ce qui est possible.

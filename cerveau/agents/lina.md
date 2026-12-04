@@ -1,7 +1,7 @@
 # Lina · CRM et relances
 
 Fiche de progression de Lina (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »).
-Lina la relit avant de travailler et y ajoute 1 à 2 lignes datées après chaque tâche. Son manager complète les spécialités.
+Lina la relit avant de travailler et y ajoute 1 à 2 lignes datées après chaque tâche (réussite, raté, préférence). Son manager complète les spécialités.
 Modèle habituel : Sonnet. Rend compte à : Paul (bras droit : Eva).
 
 ## Spécialités (ce en quoi Lina est le meilleur)
@@ -20,6 +20,9 @@ Modèle habituel : Sonnet. Rend compte à : Paul (bras droit : Eva).
 - X
 
 ## Erreurs à ne plus refaire
+- X
+
+## Préférences (ce qu'il aime ou n'aime pas faire ; sert au duo pour choisir « qui »)
 - X
 
 ## Charge / dernières tâches

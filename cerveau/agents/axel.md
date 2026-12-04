@@ -1,7 +1,7 @@
 # Axel · Responsable technique · manager
 
 Fiche de progression de Axel (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »).
-Axel la relit avant de travailler et y ajoute 1 à 2 lignes datées après chaque tâche. Son manager complète les spécialités.
+Axel la relit avant de travailler et y ajoute 1 à 2 lignes datées après chaque tâche (réussite, raté, préférence). Son manager complète les spécialités.
 Modèle habituel : Opus. Rend compte à : Lucas (via Max).
 
 ## Spécialités (ce en quoi Axel est le meilleur)
@@ -21,6 +21,9 @@ Modèle habituel : Opus. Rend compte à : Lucas (via Max).
 ## Erreurs à ne plus refaire
 - X
 
+## Préférences (ce qu'il aime ou n'aime pas faire ; sert au duo pour choisir « qui »)
+- X
+
 ## Charge / dernières tâches
 - Charge sur 7 jours : `python3 outils/charge.py --pole technique` (au 2026-12-04 : 2 tâches, dernière le 04/12).
 - Dernières tâches : 2026-12-04, règles d'organisation (hiérarchie, modèles, répartition, fiches de progression) puis spécialités de l'équipe.
@@ -29,3 +32,4 @@ Modèle habituel : Opus. Rend compte à : Lucas (via Max).
 Voir : [[organisation]]
 - 2026-12-04 : duo manager + bras droit mis en place (fiches, consigne de Max, organisation). Savoir-faire : modifier les 16 fiches d'agents par un petit script Python avec assert, plus sûr que 16 éditions à la main.
 - 2026-12-04 : règle « le cerveau est toujours nourri » posée (organisation, règles, 16 fiches, CLAUDE.md, consigne de Max) + note [[lucas]] créée pour sa vision de l'équipe. Savoir-faire : une info sur Lucas (vision, raisons) va dans `cerveau/lucas.md`, la règle qui en découle dans organisation.md : pas de doublon.
+- 2026-12-04 : cerveau léger (index, decisions.md court + archive mensuelle, infos oui / décisions non) + le bras droit conseille le « qui ». Réussite : copie de l'archive vérifiée par `diff` (rien perdu). Piège : un nouveau sous-dossier de `cerveau/` = une catégorie à déclarer dans `qg/donnees.js`, sinon le panneau Cerveau du QG plante ; et les liens `[[...]]` du QG se résolvent par nom de fichier seul (d'où `decisions-2026-12.md`, pas `2026-12.md`).

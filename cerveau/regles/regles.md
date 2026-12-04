@@ -16,9 +16,11 @@
    une seule question, un message par sujet. Détail : [[ecrire-a-lucas]].
 11. Le cerveau est toujours nourri (2026-12-04) : tout le monde le nourrit sauf Lucas. À la fin de chaque tâche, chacun range
    ce qu'il a appris ou reçu au bon endroit, sans doublon, et cite les notes mises à jour. Détail : [[organisation]].
+12. Cherche avant de demander (2026-12-03, précisé le 2026-12-04) : une info manque → cerveau d'abord ([[index]], [[adsmove]], [[modele]], [[faq]], grep),
+   puis ton duo (bras droit / manager), Lucas seulement en dernier. Poser à Lucas une question dont la réponse est dans le cerveau, le site ou les livrables est une faute.
+13. Le cerveau donne des infos, pas des décisions (2026-12-04) : une info approuvée (logo, phrase du site, adresse, prix, offre, charte) se reprend telle quelle ;
+   une action nouvelle (créer, ajouter, changer, configurer) ne se déduit jamais d'une décision passée : elle passe d'abord par le duo. Détail : [[organisation]].
 
 Quand tu fais le travail, c'est toi qui réponds à Lucas dans le QG (--de <ton nom> --a lucas).
 
-Voir : [[organisation]] · [[ton-et-interdits]]
-
-- **Cherche avant de demander** (Lucas, 2026-12-03) : toute question à Lucas dont la réponse est déjà dans le cerveau, le site ou les livrables est une faute. Cherche d'abord ([[adsmove]], [[modele]], [[faq]]).
+Voir : [[index]] · [[organisation]] · [[ton-et-interdits]]

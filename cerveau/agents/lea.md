@@ -1,7 +1,7 @@
 # Léa · Recherche et qualification
 
 Fiche de progression de Léa (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »).
-Léa la relit avant de travailler et y ajoute 1 à 2 lignes datées après chaque tâche. Son manager complète les spécialités.
+Léa la relit avant de travailler et y ajoute 1 à 2 lignes datées après chaque tâche (réussite, raté, préférence). Son manager complète les spécialités.
 Modèle habituel : Sonnet. Rend compte à : Hugo (bras droit : Noah).
 
 ## Spécialités (ce en quoi Léa est le meilleur)
@@ -18,6 +18,9 @@ Modèle habituel : Sonnet. Rend compte à : Hugo (bras droit : Noah).
 
 ## Erreurs à ne plus refaire
 - X (aucune tâche faite à ce jour, 2026-12-04)
+
+## Préférences (ce qu'il aime ou n'aime pas faire ; sert au duo pour choisir « qui »)
+- X
 
 ## Charge / dernières tâches
 - Charge sur 7 jours : `python3 outils/charge.py` (X tant que l'outil n'est pas livré).

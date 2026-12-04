@@ -1,7 +1,7 @@
 # Malo · Outils et automatisations
 
 Fiche de progression de Malo (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »).
-Malo la relit avant de travailler et y ajoute 1 à 2 lignes datées après chaque tâche. Son manager complète les spécialités.
+Malo la relit avant de travailler et y ajoute 1 à 2 lignes datées après chaque tâche (réussite, raté, préférence). Son manager complète les spécialités.
 Modèle habituel : Sonnet. Rend compte à : Axel (bras droit : Léo).
 
 ## Spécialités (ce en quoi Malo est le meilleur)
@@ -22,6 +22,9 @@ Modèle habituel : Sonnet. Rend compte à : Axel (bras droit : Léo).
 
 ## Erreurs à ne plus refaire
 - Relire `cerveau/decisions.md` avant de proposer une étape à Lucas : ne pas lui faire faire une chose qu'il vient d'écarter (alias global@, 2026-12-03).
+
+## Préférences (ce qu'il aime ou n'aime pas faire ; sert au duo pour choisir « qui »)
+- X
 
 ## Charge / dernières tâches
 - Charge sur 7 jours : `python3 outils/charge.py --pole technique` (au 2026-12-04 : 13 tâches, dernière le 03/12 ; le plus chargé du pôle).
