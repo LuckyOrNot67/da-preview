@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-04T03:17:58+01:00",
+ "maj": "2026-12-04T03:26:33+01:00",
  "poles": [
   {
    "id": "direction",
@@ -370,9 +370,10 @@
     "modele.md",
     "organisation.md",
     "qg.md",
-    "rappels.md"
+    "rappels.md",
+    "regles.md"
    ],
-   "t": "# Décisions\n\nChaque décision de Lucas, datée. La plus récente en haut. Un agent ne revient pas sur une décision notée ici.\n\n- 2026-12-03 : prix : **pas encore de prix définitif**. Les prix du site restent indicatifs ; aucun prix ferme dans un e-mail (X) tant que Lucas ne l'a pas fixé.\n- 2026-12-03 : cibles de départ de la prospection = **chauffeurs de taxi, particuliers, et agences/entreprises qui ont des voitures en leasing (une flotte)**.\n  Remplace la proposition de Hugo (PME avec camionnettes en n°1). Voir [[cible]].\n- 2026-12-03 : règle du bureau (QG) : un agent qui travaille est toujours au bureau. À une demande, il répond d'abord « je vais au bureau et je travaille », puis n'envoie ses réponses qu'une fois arrivé. Il ne quitte le bureau qu'après 10 minutes sans travail ni réponse. Confié à Sam (Technique).\n- 2026-12-03 : e-mail : Lucas ne valide pas global@adsmove.be tant qu'on n'est pas sûr que l'envoi depuis les alias marche chez Hostinger. Vérification confiée à Malo, puis explication simple à Lucas.\n- 2026-12-03 : hébergement du site : on **reste sur GitHub Pages** pour l'instant. Cloudflare peut-être plus tard (pas encore sûr).\n- 2026-12-03 : le site n'est **pas** hébergé chez Hostinger (Hostinger = domaine adsmove.be + e-mails seulement). Où l'héberger : à confirmer par Lucas (piste proposée : GitHub Pages, gratuit, déjà en place, avec adsmove.be pointé dessus).\n- 2026-12-03 : infos légales (nom officiel, forme, adresse, n° d'entreprise, TVA, IBAN) : pas avant ~2 semaines (réponse de Lucas à Iris). Les X restent dans les modèles en attendant. Rappel au 2026-12-17.\n\n## 2026-12-03 (suite, réponses de Lucas)\n- Le dépôt GitHub est maintenant **privé**. Le site et le QG doivent être hébergés ailleurs que GitHub Pages (voir [[qg]]).\n- On travaille **dans le QG** : les questions de Max et des agents, les réponses de Lucas, les fichiers et le plan de suivi se font là-bas, pas dans le chat.\n- Ordre de travail : 1. Identité, 2. Prospection, 3. Suivi commercial, 4. Conducteurs. On ne passe à l'étape suivante qu'une fois la précédente cochée.\n  La prospection (lot d'entreprises, kit de vente) attend que l'identité soit faite.\n- Logo officiel : le « o » normal. La variante « ov » (o et v liés) est abandonnée.\n- Prix d'habillage d'un véhicule client : à travailler au cas par cas, pas forcément ceux du site. Une camionnette n'a pas le même prix qu'une voiture.\n- Lucas a déjà un imprimeur-poseur (délai : disponible tout le temps). Ses prix ne sont pas encore connus.\n- Zone : peu importe.\n- Les deux contacts chauds sont des particuliers.\n- E-mail : hébergé chez Hostinger, domaine adsmove.be. E-mail de contact = l'adresse pro adsmove de Lucas (adresse exacte : X). Téléphone de contact = celui de Lucas (numéro : X).\n- Lucas peut faire des photos d'une vraie voiture, plus tard. Il crée lui-même la page LinkedIn et le compte Instagram quand il le faut.\n\n## 2026-12-03\n- Les agents tournent uniquement sur l'abonnement Claude Max de Lucas. Jamais de clé API, jamais de crédit prépayé.\n  Plus tard, d'autres agents pourront tourner sur d'autres abonnements (ChatGPT, Gemini) : pas maintenant.\n- Premiers pôles : Identité, Prospection, Suivi commercial. Conducteurs : plus tard (aucun conducteur pour l'instant). Facturation : à la main par Lucas.\n- Chaque pôle a un manager qui répartit le travail. On peut parler directement à un agent ; il fait alors un rapport à son manager et à Max.\n- Le cerveau est tenu par les agents (Lucas ne l'édite pas). Pas d'Obsidian.\n- Tout reste dans le dépôt GitHub actuel (da-preview) pour l'instant, même public : aucune donnée client à ce jour.\n- Zone de prospection : toute la Belgique.\n- Pas de CRM existant : adsmove en crée un (voir [[crm]]).\n- Pas de limite au nombre d'e-mails par semaine. Chaque e-mail reste validé par Lucas avant envoi.\n- Les fichiers produits (posts, visuels…) sont rangés dans un dossier, et Lucas est prévenu quand ils sont prêts. C'est lui qui publie.\n- Prénoms des agents : libres.\n\n- 2026-12-03 : dépôt remis en public (le passage en privé était une erreur). Lucas ne passe plus par le chat : tout se fait dans le QG. Max relève le QG automatiquement toutes les heures, sur l'abonnement Claude Max.\n- 2026-12-03 : e-mail : une boîte principale qui reçoit tout, et des alias (info@, factures@, info-conducteur@…) qui arrivent dedans. Le nom de la boîte principale n'est pas encore choisi (adresse globale ou prénom). Téléphone pas encore fixé. Entreprise déposée dans environ 2 semaines.\n- 2026-12-03 : rappels : ceux pour Lucas sont donnés quand il écrit (le jour J ou après) ; ceux des agents (relances…) sont programmés à l'heure. Voir [[rappels]].\n- 2026-12-03 : e-mail (précision) : domaine adsmove.be acheté chez Hostinger. Idée de Lucas : boîte principale type global@adsmove.be (nom pas encore figé, jamais vu des clients) + alias (info@…). Exigence : un e-mail reçu sur un alias reçoit une réponse envoyée depuis ce même alias (piste : boîte branchée sur Gmail/Apple Mail avec les alias en « adresse d'envoi »), à tester une fois la boîte créée. Envoi direct par Max : pas maintenant, Lucas valide et envoie ; plus tard, possible dépôt de brouillons dans sa boîte (aucun mot de passe dans le dépôt).\n- 2026-12-03 : téléphone : pas de numéro pour l'instant. Le site et les modèles n'affichent pas de téléphone (ou « X ») en attendant. La réponse « alias » (q-alias) est la même que q-email, déjà traitée.\n- 2026-12-03 : poseur : il veut recevoir un **BAT** (bon à tirer) = le projet en photo (véhicule avec le covering) + des infos en plus si besoin. Cotes, fond perdu et format de fichier exacts : X (à lui demander seulement si besoin).\n- 2026-12-03 : les 2 contacts chauds = de futurs conducteurs (CRM conducteurs, pas annonceurs).\n- 2026-12-03 : Instagram : nom « adsmove » OK si disponible (sinon « adsmove.be »). Bios : on met adsmove.be même avant la mise en ligne du site.\n- 2026-12-03 : IBAN : à ajouter plus tard (X sur les devis en attendant). Validité du devis : 30 jours (cadre légal).\n- 2026-12-03 : paiement : pas encore tranché. Pistes de Lucas : (a) acompte au premier mois puis paiement mensuel ; (b) 3 tranches : validation du projet, juste avant la pose, ~80 % de la campagne (pour la dépose). X sur le devis en attendant.\n- 2026-12-03 : e-mail (organisation) : Lucas veut tout recevoir dans Gmail et pouvoir répondre depuis chaque alias. Plan proposé : boîte principale global@adsmove.be chez Hostinger (à confirmer, q-boite-principale), alias créés dans hPanel, transfert automatique vers Gmail + « Envoyer en tant que » (SMTP Hostinger) pour chaque alias. Max n'a pas accès à Gmail.\n- 2026-12-03 : envoi des e-mails : Lucas veut voir dans le QG les e-mails préparés et cliquer « OK » pour que Max les envoie à sa place. Ce clic vaut validation. Envoi uniquement en mode local, depuis son Mac (SMTP Hostinger, mot de passe dans le trousseau macOS, jamais dans le dépôt), copie dans sa boîte. Construction confiée à Zoé, avec « glisser vers la droite pour répondre » dans le QG.\n- 2026-12-03 : « chacun son métier ». Chaque agent ne fait que son domaine ; un besoin hors domaine passe par le manager du pôle concerné, qui fait créer l'élément et le range dans le cerveau. Création du pôle **Technique** (Axel manager, Sam = QG, Malo = outils et automatisations). Le QG et l'envoi des e-mails passent de Zoé au pôle Technique ; Zoé garde l'application. Voir [[organisation]].\n- 2026-12-03 : e-mail : Lucas veut être SÛR avant de valider global@adsmove.be (risque : alias refusés = bloqué). Rien n'est validé avant un test réel (e-mail d'essai vers lui depuis un alias). Voir [[email]].\n- 2026-12-03 : Max ne traite JAMAIS lui-même un projet, un bug ou une tâche : il dispatche à l'agent compétent, qui répond lui-même à Lucas. Un sujet hors domaine est renvoyé au bon pôle. Pas d'agent pour un domaine → Max le crée, le forme, puis lui confie la tâche. Voir [[organisation]].\n- 2026-12-03 : règle des bureaux (QG) : un agent qui travaille est TOUJOURS à son bureau ; il ne part qu'après 10 min sans travail ni message. À une demande, 1re réponse « je vais au bureau et je travaille », puis il répond une fois arrivé.\n- 2026-12-03 : règle du bureau, précisée par Lucas (tous les agents) : (1) « je vais au bureau » s'affiche pendant que l'agent est dehors et marche vers son bureau, pas une fois arrivé ; (2) une fois au bureau, tant que sa tâche est « en cours », le bas de la conversation affiche « <Agent> travaille » (ex. « Hugo travaille »). Fait par Sam : qg/qg.js + outils/consigne-max.md.\n- 2026-12-03 : quand Lucas parle directement à un agent (ex. Hugo), Max n'écrit RIEN dans cette conversation : l'agent fait lui-même son accusé (« je vais au bureau… ») et sa réponse. Max n'y intervient que si l'agent lui remonte un souci, sous la forme « Hugo m'a remonté X, je le confie à Y ». Voir [[organisation]].\n- 2026-12-03 : règle du bureau, précisée par Lucas (tous les agents) : l'accusé « je vais au bureau… » n'est dit que si l'agent n'est pas déjà au bureau (pas de tâche en cours et pas de message de lui depuis plus de 10 min). Tant que la conversation continue, il est encore là : il répond directement, sans accusé. (Malo)\n- 2026-12-03 : les taxis, particuliers et agences avec flotte sont des **porteurs** : adsmove les paie (argent ou activités) pour porter la pub des annonceurs. Ils ne paient pas. Voir [[modele]].\n"
+   "t": "# Décisions\n\nChaque décision de Lucas, datée. La plus récente en haut. Un agent ne revient pas sur une décision notée ici.\n\n- 2026-12-03 : présentation : quand on énumère des choses à Lucas, liste à puces, un élément par ligne (« • adresse » puis retour à la ligne). Règle 9 de [[regles]], pour tous les agents. (Malo)\n- 2026-12-03 : e-mail : Lucas change la boîte principale : ce sera son adresse nominative (prénom.nom@adsmove.be), PAS global@. Raison : si global@ et les alias ne marchent pas, l'adresse achetée reste utile. global@ et les alias viennent en plus, en alias de cette boîte, si le test réussit. Remplace la décision global@ du même jour. Voir [[email]]. (Malo)\n\n- 2026-12-03 : e-mail : format de l'adresse nominative : Lucas hésite entre nom.prénom et prénom.nom et demande l'avis de Malo ; Malo recommande prénom.nom. Choix final à confirmer (non recopié ici : dépôt public). (Malo)\n- 2026-12-03 : e-mail : Lucas veut aussi une adresse nominative (prénom.nom@adsmove.be, écrite dans le QG, non recopiée ici : dépôt public). Rôle exact (alias de global@ ou vraie boîte) à confirmer. global@ reste la boîte principale. (Malo)\n\n- 2026-12-03 : prix : **pas encore de prix définitif**. Les prix du site restent indicatifs ; aucun prix ferme dans un e-mail (X) tant que Lucas ne l'a pas fixé.\n- 2026-12-03 : cibles de départ de la prospection = **chauffeurs de taxi, particuliers, et agences/entreprises qui ont des voitures en leasing (une flotte)**.\n  Remplace la proposition de Hugo (PME avec camionnettes en n°1). Voir [[cible]].\n- 2026-12-03 : règle du bureau (QG) : un agent qui travaille est toujours au bureau. À une demande, il répond d'abord « je vais au bureau et je travaille », puis n'envoie ses réponses qu'une fois arrivé. Il ne quitte le bureau qu'après 10 minutes sans travail ni réponse. Confié à Sam (Technique).\n- 2026-12-03 : e-mail : Lucas ne valide pas global@adsmove.be tant qu'on n'est pas sûr que l'envoi depuis les alias marche chez Hostinger. Vérification confiée à Malo, puis explication simple à Lucas.\n- 2026-12-03 : hébergement du site : on **reste sur GitHub Pages** pour l'instant. Cloudflare peut-être plus tard (pas encore sûr).\n- 2026-12-03 : le site n'est **pas** hébergé chez Hostinger (Hostinger = domaine adsmove.be + e-mails seulement). Où l'héberger : à confirmer par Lucas (piste proposée : GitHub Pages, gratuit, déjà en place, avec adsmove.be pointé dessus).\n- 2026-12-03 : infos légales (nom officiel, forme, adresse, n° d'entreprise, TVA, IBAN) : pas avant ~2 semaines (réponse de Lucas à Iris). Les X restent dans les modèles en attendant. Rappel au 2026-12-17.\n\n## 2026-12-03 (suite, réponses de Lucas)\n- Le dépôt GitHub est maintenant **privé**. Le site et le QG doivent être hébergés ailleurs que GitHub Pages (voir [[qg]]).\n- On travaille **dans le QG** : les questions de Max et des agents, les réponses de Lucas, les fichiers et le plan de suivi se font là-bas, pas dans le chat.\n- Ordre de travail : 1. Identité, 2. Prospection, 3. Suivi commercial, 4. Conducteurs. On ne passe à l'étape suivante qu'une fois la précédente cochée.\n  La prospection (lot d'entreprises, kit de vente) attend que l'identité soit faite.\n- Logo officiel : le « o » normal. La variante « ov » (o et v liés) est abandonnée.\n- Prix d'habillage d'un véhicule client : à travailler au cas par cas, pas forcément ceux du site. Une camionnette n'a pas le même prix qu'une voiture.\n- Lucas a déjà un imprimeur-poseur (délai : disponible tout le temps). Ses prix ne sont pas encore connus.\n- Zone : peu importe.\n- Les deux contacts chauds sont des particuliers.\n- E-mail : hébergé chez Hostinger, domaine adsmove.be. E-mail de contact = l'adresse pro adsmove de Lucas (adresse exacte : X). Téléphone de contact = celui de Lucas (numéro : X).\n- Lucas peut faire des photos d'une vraie voiture, plus tard. Il crée lui-même la page LinkedIn et le compte Instagram quand il le faut.\n\n## 2026-12-03\n- Les agents tournent uniquement sur l'abonnement Claude Max de Lucas. Jamais de clé API, jamais de crédit prépayé.\n  Plus tard, d'autres agents pourront tourner sur d'autres abonnements (ChatGPT, Gemini) : pas maintenant.\n- Premiers pôles : Identité, Prospection, Suivi commercial. Conducteurs : plus tard (aucun conducteur pour l'instant). Facturation : à la main par Lucas.\n- Chaque pôle a un manager qui répartit le travail. On peut parler directement à un agent ; il fait alors un rapport à son manager et à Max.\n- Le cerveau est tenu par les agents (Lucas ne l'édite pas). Pas d'Obsidian.\n- Tout reste dans le dépôt GitHub actuel (da-preview) pour l'instant, même public : aucune donnée client à ce jour.\n- Zone de prospection : toute la Belgique.\n- Pas de CRM existant : adsmove en crée un (voir [[crm]]).\n- Pas de limite au nombre d'e-mails par semaine. Chaque e-mail reste validé par Lucas avant envoi.\n- Les fichiers produits (posts, visuels…) sont rangés dans un dossier, et Lucas est prévenu quand ils sont prêts. C'est lui qui publie.\n- Prénoms des agents : libres.\n\n- 2026-12-03 : dépôt remis en public (le passage en privé était une erreur). Lucas ne passe plus par le chat : tout se fait dans le QG. Max relève le QG automatiquement toutes les heures, sur l'abonnement Claude Max.\n- 2026-12-03 : e-mail : une boîte principale qui reçoit tout, et des alias (info@, factures@, info-conducteur@…) qui arrivent dedans. Le nom de la boîte principale n'est pas encore choisi (adresse globale ou prénom). Téléphone pas encore fixé. Entreprise déposée dans environ 2 semaines.\n- 2026-12-03 : rappels : ceux pour Lucas sont donnés quand il écrit (le jour J ou après) ; ceux des agents (relances…) sont programmés à l'heure. Voir [[rappels]].\n- 2026-12-03 : e-mail (précision) : domaine adsmove.be acheté chez Hostinger. Idée de Lucas : boîte principale type global@adsmove.be (nom pas encore figé, jamais vu des clients) + alias (info@…). Exigence : un e-mail reçu sur un alias reçoit une réponse envoyée depuis ce même alias (piste : boîte branchée sur Gmail/Apple Mail avec les alias en « adresse d'envoi »), à tester une fois la boîte créée. Envoi direct par Max : pas maintenant, Lucas valide et envoie ; plus tard, possible dépôt de brouillons dans sa boîte (aucun mot de passe dans le dépôt).\n- 2026-12-03 : téléphone : pas de numéro pour l'instant. Le site et les modèles n'affichent pas de téléphone (ou « X ») en attendant. La réponse « alias » (q-alias) est la même que q-email, déjà traitée.\n- 2026-12-03 : poseur : il veut recevoir un **BAT** (bon à tirer) = le projet en photo (véhicule avec le covering) + des infos en plus si besoin. Cotes, fond perdu et format de fichier exacts : X (à lui demander seulement si besoin).\n- 2026-12-03 : les 2 contacts chauds = de futurs conducteurs (CRM conducteurs, pas annonceurs).\n- 2026-12-03 : Instagram : nom « adsmove » OK si disponible (sinon « adsmove.be »). Bios : on met adsmove.be même avant la mise en ligne du site.\n- 2026-12-03 : IBAN : à ajouter plus tard (X sur les devis en attendant). Validité du devis : 30 jours (cadre légal).\n- 2026-12-03 : paiement : pas encore tranché. Pistes de Lucas : (a) acompte au premier mois puis paiement mensuel ; (b) 3 tranches : validation du projet, juste avant la pose, ~80 % de la campagne (pour la dépose). X sur le devis en attendant.\n- 2026-12-03 : e-mail (organisation) : Lucas veut tout recevoir dans Gmail et pouvoir répondre depuis chaque alias. Plan proposé : boîte principale global@adsmove.be chez Hostinger (à confirmer, q-boite-principale), alias créés dans hPanel, transfert automatique vers Gmail + « Envoyer en tant que » (SMTP Hostinger) pour chaque alias. Max n'a pas accès à Gmail.\n- 2026-12-03 : envoi des e-mails : Lucas veut voir dans le QG les e-mails préparés et cliquer « OK » pour que Max les envoie à sa place. Ce clic vaut validation. Envoi uniquement en mode local, depuis son Mac (SMTP Hostinger, mot de passe dans le trousseau macOS, jamais dans le dépôt), copie dans sa boîte. Construction confiée à Zoé, avec « glisser vers la droite pour répondre » dans le QG.\n- 2026-12-03 : « chacun son métier ». Chaque agent ne fait que son domaine ; un besoin hors domaine passe par le manager du pôle concerné, qui fait créer l'élément et le range dans le cerveau. Création du pôle **Technique** (Axel manager, Sam = QG, Malo = outils et automatisations). Le QG et l'envoi des e-mails passent de Zoé au pôle Technique ; Zoé garde l'application. Voir [[organisation]].\n- 2026-12-03 : e-mail : Lucas veut être SÛR avant de valider global@adsmove.be (risque : alias refusés = bloqué). Rien n'est validé avant un test réel (e-mail d'essai vers lui depuis un alias). Voir [[email]].\n- 2026-12-03 : Max ne traite JAMAIS lui-même un projet, un bug ou une tâche : il dispatche à l'agent compétent, qui répond lui-même à Lucas. Un sujet hors domaine est renvoyé au bon pôle. Pas d'agent pour un domaine → Max le crée, le forme, puis lui confie la tâche. Voir [[organisation]].\n- 2026-12-03 : règle des bureaux (QG) : un agent qui travaille est TOUJOURS à son bureau ; il ne part qu'après 10 min sans travail ni message. À une demande, 1re réponse « je vais au bureau et je travaille », puis il répond une fois arrivé.\n- 2026-12-03 : règle du bureau, précisée par Lucas (tous les agents) : (1) « je vais au bureau » s'affiche pendant que l'agent est dehors et marche vers son bureau, pas une fois arrivé ; (2) une fois au bureau, tant que sa tâche est « en cours », le bas de la conversation affiche « <Agent> travaille » (ex. « Hugo travaille »). Fait par Sam : qg/qg.js + outils/consigne-max.md.\n- 2026-12-03 : quand Lucas parle directement à un agent (ex. Hugo), Max n'écrit RIEN dans cette conversation : l'agent fait lui-même son accusé (« je vais au bureau… ») et sa réponse. Max n'y intervient que si l'agent lui remonte un souci, sous la forme « Hugo m'a remonté X, je le confie à Y ». Voir [[organisation]].\n- 2026-12-03 : règle du bureau, précisée par Lucas (tous les agents) : l'accusé « je vais au bureau… » n'est dit que si l'agent n'est pas déjà au bureau (pas de tâche en cours et pas de message de lui depuis plus de 10 min). Tant que la conversation continue, il est encore là : il répond directement, sans accusé. (Malo)\n- 2026-12-03 : les taxis, particuliers et agences avec flotte sont des **porteurs** : adsmove les paie (argent ou activités) pour porter la pub des annonceurs. Ils ne paient pas. Voir [[modele]].\n- 2026-12-03 : e-mail : Lucas valide global@adsmove.be comme boîte principale, à condition que Malo confirme que toute la structure (boîte + alias + réponse depuis l'alias) est viable. Boîte pas encore créée.\n- 2026-12-03 : e-mail : Lucas n'a plus besoin de global@. Pas d'alias global@ à créer : la boîte nominative suffit comme principale. Les autres alias (info@, factures@, info-conducteur@…) restent à tester. (Malo)\n- 2026-12-03 : e-mail : boîte principale = adresse nominative ; alias à créer pour le reste. Proposition de Malo (à confirmer par Lucas) : info@, info-conducteur@, pub@, factures@, prospection@. info@ en premier, test d'envoi depuis l'alias, puis les autres.\n"
   },
   {
    "f": "fichiers-de-marque.md",
@@ -510,9 +511,10 @@
    "cat": "projets",
    "liens": [
     "crm.md",
+    "envoi-emails.md",
     "site.md"
    ],
-   "t": "# E-mail\n\nLe nom de domaine est choisi et les adresses existent. Fournisseur de messagerie : Hostinger. Domaine : adsmove.be. Adresse principale : X.\nBesoin exprimé par Lucas :\n- des alias (ex. info-conducteur@…) qui arrivent tous dans la boîte principale ;\n- répondre depuis l'alias qui a reçu le message, dans le même fil, pour que la personne voie sa question puis la réponse.\nFaisable avec la plupart des messageries pro (ex. Google Workspace : alias + « Envoyer en tant que » + « répondre depuis l'adresse qui a reçu le message »).\nLe fil reste groupé tant qu'on répond au message (et pas en écrivant un nouveau). Réglage exact : dépend du fournisseur.\n\n## À vérifier avant de valider (2026-12-03)\nInconnu : Hostinger accepte-t-il d'envoyer depuis un alias en se connectant avec global@ ? Non garanti. Test : e-mail d'essai vers Lucas\ndepuis un alias. Tant que ce n'est pas testé, on ne fige pas global@.\n\nVoir : [[crm]] · [[site]]\n"
+   "t": "# E-mail\n\nLe nom de domaine est choisi et les adresses existent. Fournisseur de messagerie : Hostinger. Domaine : adsmove.be. Adresse principale : l'adresse nominative de Lucas, prénom.nom@adsmove.be (décision de Lucas, 2026-12-03, remplace global@). Boîte pas encore créée.\nBesoin exprimé par Lucas :\n- des alias (ex. info-conducteur@…) qui arrivent tous dans la boîte principale ;\n- répondre depuis l'alias qui a reçu le message, dans le même fil, pour que la personne voie sa question puis la réponse.\nFaisable avec la plupart des messageries pro (ex. Google Workspace : alias + « Envoyer en tant que » + « répondre depuis l'adresse qui a reçu le message »).\nLe fil reste groupé tant qu'on répond au message (et pas en écrivant un nouveau). Réglage exact : dépend du fournisseur.\n\n## À vérifier avant de valider (2026-12-03)\nInconnu : Hostinger accepte-t-il d'envoyer depuis un alias en se connectant avec global@ ? Non garanti. Test : e-mail d'essai vers Lucas\ndepuis un alias.\n\n## Verdict de Malo (2026-12-03)\nWeb refusé : docs Hostinger/Gmail NON relues aujourd'hui. Avis basé sur le fonctionnement courant, à confirmer par test réel.\n- Choisir global@ ne risque rien : si les alias échouent, plan B (une vraie boîte par adresse, voir [[envoi-emails]]), global@ reste la principale.\n- À tester une fois la boîte créée : les 3 tests de [[envoi-emails]] ; points faibles : expéditeur d'alias via SMTP Hostinger, nombre d'alias du forfait (X).\n- Décision du matin : global@ retenu. REMPLACÉE ensuite par la décision de Lucas ci-dessous (principale = adresse nominative).\n\n## Adresse nominative de Lucas (2026-12-03)\nLucas veut une adresse nominative (prénom.nom@adsmove.be, non recopiée : dépôt public). Rien créé.\n\n## Décision de Lucas : la principale, c'est son nom (2026-12-03)\n- La vraie boîte (créée dans hPanel) = prénom.nom@adsmove.be. Raison de Lucas : si global@ et les alias ne marchent pas, il ne veut pas avoir payé pour rien ; avec son nom, l'adresse sert dans tous les cas.\n- global@ et les alias (info@, factures@, info-conducteur@…) viennent EN PLUS, comme alias de cette boîte, si le test le permet. Sinon plan B : une boîte par adresse ([[envoi-emails]]).\n- Casse : le domaine n'est jamais sensible à la casse, et en pratique la partie avant le @ non plus. On crée et on écrit tout en minuscules.\n- Adresse exacte non recopiée ici (dépôt public).\n- À faire : Lucas crée la boîte dans hPanel, puis les 3 tests de [[envoi-emails]].\n\n## Boîte créée (2026-12-03)\n- Lucas confirme : la boîte nominative existe dans Hostinger. Étape « email-pro » cochée.\n- Prochaine étape : Lucas crée l'alias global@ (hPanel > Emails > alias/redirections), puis tests d'envoi depuis un alias (inconnu : Hostinger l'autorise-t-il ? nombre d'alias du forfait : X).\n\n## Ordre des étapes (2026-12-03)\nLucas demande : Hostinger ou Gmail d'abord ? Malo : Hostinger d'abord (l'alias se crée dans hPanel), Gmail ensuite pour lire et répondre depuis l'alias. Mots de passe jamais dans le dépôt.\n\n## global@ abandonné (2026-12-03)\nLucas : plus besoin de global@. Pas d'alias global@. Boîte principale = adresse nominative ; on teste directement un alias utile (ex. info@) : Hostinger envoie-t-il depuis un alias, et combien d'alias le forfait permet (X). Correction de Malo : son message de 19:10 demandait à tort global@.\n\n## Alias proposés (2026-12-03)\nLucas : la principale = son nom ; il faut maintenant les alias pour tout le reste. Proposés par Malo, tous vers la boîte principale : info@ (contact général), info-conducteur@ (conducteurs), pub@ (annonceurs, devis), factures@ (paiements), prospection@ (e-mails d'approche). On crée info@ d'abord et on teste l'envoi depuis l'alias, puis les autres. Liste à confirmer par Lucas. Nombre d'alias du forfait : X.\n\n## Alias revus (2026-12-03, demande de Lucas)\nPas de facturation pour l'instant. Proposés, tous vers la boîte principale :\n- contact@ : contact global (site, mentions légales)\n- annonceurs@ : entreprises qui veulent une pub (devis, page /demande)\n- conducteurs@ : conducteurs qui veulent porter une pub (page /conducteur)\n- partenariats@ : garages, imprimeurs, poseurs, presse\n- prospection@ : réponses aux e-mails d'approche\nRemplacent info@, info-conducteur@, pub@. factures@ : plus tard.\nSuppression/modification d'un alias et limite du forfait Hostinger : NON vérifié (web refusé), donc X.\nSource à lire : https://support.hostinger.com/en/articles/1583295-how-to-create-an-email-alias-at-hostinger\n\nVoir : [[crm]] · [[site]]\n"
   },
   {
    "f": "qg.md",
@@ -521,7 +523,7 @@
    "liens": [
     "organisation.md"
    ],
-   "t": "# QG\n\nPage : https://luckyornot67.github.io/da-preview/qg/ — la ville des agents en 3D.\nElle lit qg/etat.json, fabriqué par `python3 outils/qg.py construire` à partir de :\n- .claude/agents/*.md (les agents), entreprise/poles.json (les pôles),\n- cerveau/**/*.md (les notes), entreprise/journal.jsonl (tâches, messages, demandes, rapports).\nAprès un `git push` sur main, le QG se met à jour en une à deux minutes et prévient Lucas des nouveaux messages.\nLucas ne peut pas écrire aux agents depuis le QG (il faudrait un serveur) : il écrit dans Claude ; le QG copie son message pour lui.\n\n## Bureau\n\nRègle de Lucas (2026-12-03), appliquée dans la ville 3D (`qg/qg.js`) :\n- Un agent est **au travail** s'il a une tâche « en cours » pas finie, ou une activité dans le journal depuis moins de 10 minutes\n  (ce qu'il fait ou reçoit : tâche, message, rapport, question, demande, réponse ou message de Lucas).\n- Au travail : il va à son bureau et y reste. Pas de pause, pas de cerveau.\n- Du travail arrive alors qu'il est dehors : bulle « Je vais au bureau et je travaille » au-dessus de lui, il marche (plus vite) jusqu'à son bureau.\n- Ses nouveaux messages pour Lucas (bulle, notification, discussion, Messages, questions du Plan) n'apparaissent qu'à son arrivée au bureau.\n  Déjà au bureau : tout de suite.\n- Aucun message perdu : si la 3D ne tourne pas (onglet caché, téléphone en veille), affichage normal ; et au plus tard après 2 minutes d'attente.\n- Plus rien depuis 10 minutes (et aucune tâche en cours) : il peut repartir se promener (cafétéria ou cerveau).\n- Donc : un agent qui finit une mission doit noter `--etat fait` ; une tâche laissée « en cours » le garde au bureau.\n\nVoir : [[organisation]]\n"
+   "t": "# QG\n\nPage : https://luckyornot67.github.io/da-preview/qg/ — la ville des agents en 3D.\nElle lit qg/etat.json, fabriqué par `python3 outils/qg.py construire` à partir de :\n- .claude/agents/*.md (les agents), entreprise/poles.json (les pôles),\n- cerveau/**/*.md (les notes), entreprise/journal.jsonl (tâches, messages, demandes, rapports).\nAprès un `git push` sur main, le QG se met à jour en une à deux minutes et prévient Lucas des nouveaux messages.\nLucas ne peut pas écrire aux agents depuis le QG (il faudrait un serveur) : il écrit dans Claude ; le QG copie son message pour lui.\n\n## Bureau\n\nRègle de Lucas (2026-12-03), appliquée dans la ville 3D (`qg/qg.js`) :\n- Un agent est **au travail** s'il a une tâche « en cours » pas finie, ou une activité dans le journal depuis moins de 10 minutes\n  (ce qu'il fait ou reçoit : tâche, message, rapport, question, demande, réponse ou message de Lucas).\n- Au travail : il va à son bureau et y reste. Pas de pause, pas de cerveau.\n- Du travail arrive alors qu'il est dehors : bulle « Je vais au bureau et je travaille » au-dessus de lui, il marche (plus vite) jusqu'à son bureau.\n- Ses nouveaux messages pour Lucas (bulle, notification, discussion, Messages, questions du Plan) n'apparaissent qu'à son arrivée au bureau.\n  Déjà au bureau : tout de suite.\n- Aucun message perdu : si la 3D ne tourne pas (onglet caché, téléphone en veille), affichage normal ; et au plus tard après 2 minutes d'attente.\n- Plus rien depuis 10 minutes (et aucune tâche en cours) : il peut repartir se promener (cafétéria ou cerveau).\n- Donc : un agent qui finit une mission doit noter `--etat fait` ; une tâche laissée « en cours » le garde au bureau.\n\n## Données personnelles (dépôt public)\n\n- `qg.py` masque toute adresse e-mail du genre prénom.nom@… (ou prénom-nom@…) quand il écrit le journal et quand il fabrique etat.json :\n  elle devient « [adresse nominative masquée] ». Les adresses génériques (info@, contact@, global@…) et les exemples « prénom.nom@ » restent.\n- Conséquence : même Max ne voit pas l'adresse dans le journal. Une adresse perso se règle côté Gmail ou hébergeur, jamais dans le dépôt.\n- Le nom de famille seul n'est pas masqué automatiquement (on ne peut pas l'écrire dans le code public) : les agents ne le recopient jamais.\n- 2026-12-03 : l'adresse nominative de Lucas et son nom ont été retirés du journal ; ils restent dans l'ancien historique git (question posée à Lucas).\n\nVoir : [[organisation]]\n"
   },
   {
    "f": "site.md",
@@ -564,7 +566,7 @@
     "organisation.md",
     "ton-et-interdits.md"
    ],
-   "t": "# Règles non négociables\n\n1. Aucun envoi automatique : Lucas valide chaque e-mail, chaque publication, chaque message externe.\n2. Ne rien inventer : clients, chiffres, prix, partenaires, témoignages. Inconnu = « X » + question à Lucas.\n3. Pas de GPS. Aucune donnée par conducteur dans les bilans annonceurs.\n4. RGPD : consentement actif, pas de collecte à l'insu des gens, pas de scraping de données personnelles.\n   Tant que le dépôt est public : aucun nom, e-mail ou téléphone de personne dans le dépôt (entreprises seulement).\n   Règles belges d'e-mail de prospection entre entreprises : à vérifier avant le premier envoi.\n5. Aucun secret (mot de passe, clé) dans le dépôt ni dans le chat.\n6. Avant toute action irréversible (suppression, achat, publication, envoi), demander à Lucas.\n7. Aucun abonnement ou achat sans accord écrit de Lucas. Les agents tournent sur l'abonnement Claude Max, jamais par clé API.\n8. Jamais « partenaire Ayvens ». Aucune marque partenaire non signée.\n\nQuand tu fais le travail, c'est toi qui réponds à Lucas dans le QG (--de <ton nom> --a lucas).\n\nVoir : [[organisation]] · [[ton-et-interdits]]\n\n- **Cherche avant de demander** (Lucas, 2026-12-03) : toute question à Lucas dont la réponse est déjà dans le cerveau, le site ou les livrables est une faute. Cherche d'abord ([[adsmove]], [[modele]], [[faq]]).\n"
+   "t": "# Règles non négociables\n\n1. Aucun envoi automatique : Lucas valide chaque e-mail, chaque publication, chaque message externe.\n2. Ne rien inventer : clients, chiffres, prix, partenaires, témoignages. Inconnu = « X » + question à Lucas.\n3. Pas de GPS. Aucune donnée par conducteur dans les bilans annonceurs.\n4. RGPD : consentement actif, pas de collecte à l'insu des gens, pas de scraping de données personnelles.\n   Tant que le dépôt est public : aucun nom, e-mail ou téléphone de personne dans le dépôt (entreprises seulement).\n   Règles belges d'e-mail de prospection entre entreprises : à vérifier avant le premier envoi.\n5. Aucun secret (mot de passe, clé) dans le dépôt ni dans le chat.\n6. Avant toute action irréversible (suppression, achat, publication, envoi), demander à Lucas.\n7. Aucun abonnement ou achat sans accord écrit de Lucas. Les agents tournent sur l'abonnement Claude Max, jamais par clé API.\n8. Jamais « partenaire Ayvens ». Aucune marque partenaire non signée.\n9. Présentation à Lucas (2026-12-03) : quand on lui énumère des choses (adresses, étapes, options), toujours une liste à puces,\n   un élément par ligne : « • adresse » puis retour à la ligne, jamais une phrase avec des virgules.\n\nQuand tu fais le travail, c'est toi qui réponds à Lucas dans le QG (--de <ton nom> --a lucas).\n\nVoir : [[organisation]] · [[ton-et-interdits]]\n\n- **Cherche avant de demander** (Lucas, 2026-12-03) : toute question à Lucas dont la réponse est déjà dans le cerveau, le site ou les livrables est une faute. Cherche d'abord ([[adsmove]], [[modele]], [[faq]]).\n"
   }
  ],
  "plan": {
@@ -618,7 +620,9 @@
       "qui": "lucas",
       "detail": "Les gens verront surtout les alias (info@, factures@…). Tu réponds à la question de Max ; il range l'adresse dans le cerveau, puis Tom la met sur le site et Iris dans la signature et les devis.",
       "question": "max/q-boite-principale",
-      "fait": false
+      "fait": true,
+      "par": "malo",
+      "date": "2026-12-03T19:10:36+01:00"
      },
      {
       "id": "telephone",
@@ -2461,6 +2465,379 @@
    "id": "reparer-sauvegarde",
    "etat": "réglée",
    "texte": "Sauvegarde réparée."
+  },
+  {
+   "date": "2026-12-03T17:54:47.008Z",
+   "type": "reponse",
+   "id": "q-boite-principale",
+   "a": "max",
+   "texte": "si tu me confirme toute la structure et que elle est viable oui !",
+   "de": "lucas",
+   "en_attente": true
+  },
+  {
+   "date": "2026-12-03T18:55:04+01:00",
+   "type": "message",
+   "de": "max",
+   "a": "lucas",
+   "texte": "Reçu. Je confie à Malo la vérification de toute la structure e-mail (boîte principale global@, alias, réponse depuis le bon alias). Il te répond ici."
+  },
+  {
+   "date": "2026-12-03T18:55:20+01:00",
+   "type": "message",
+   "de": "malo",
+   "a": "lucas",
+   "texte": "Je vais au bureau vérifier la structure e-mail (Hostinger + Gmail) et je te réponds ici."
+  },
+  {
+   "date": "2026-12-03T18:55:20+01:00",
+   "type": "tache",
+   "de": "malo",
+   "id": "verif-structure-email",
+   "etat": "en cours",
+   "texte": "Vérifier que la structure e-mail (global@ + alias + réponse depuis l'alias) est viable"
+  },
+  {
+   "date": "2026-12-03T18:55:48+01:00",
+   "type": "question",
+   "de": "malo",
+   "a": "lucas",
+   "id": "q-boite-principale",
+   "etat": "répondue",
+   "texte": "On part sur global@adsmove.be comme boîte principale ?"
+  },
+  {
+   "date": "2026-12-03T18:55:48+01:00",
+   "type": "tache",
+   "de": "malo",
+   "id": "verif-structure-email",
+   "etat": "fait",
+   "texte": "Structure e-mail : global@ validable, tests à faire après création"
+  },
+  {
+   "date": "2026-12-03T18:56:06+01:00",
+   "type": "message",
+   "de": "malo",
+   "a": "lucas",
+   "texte": "Oui, tu peux prendre global@adsmove.be : ça ne te bloque pas. Comment ça marche : global@ est la grande boîte aux lettres. Les alias (info@, factures@, info-conducteur@…) sont comme des étiquettes sur la même boîte : tout y arrive. Dans Gmail, tu ajoutes chaque alias comme adresse d'envoi et tu coches « répondre depuis l'adresse qui a reçu le message » : tu réponds avec la bonne étiquette, le client ne voit jamais global@. Ce qui est sûr : rien ne part sans ton clic, et aucun mot de passe dans le dépôt (il reste dans le trousseau de ton Mac). Pas encore vérifié : je n'ai pas pu lire les pages d'aide officielles Hostinger et Google (accès web refusé). C'est la façon normale de faire, mais pas confirmé noir sur blanc. À tester une fois la boîte créée : 1) Hostinger accepte d'envoyer avec le nom d'un alias ; 2) ton forfait permet assez d'alias. Si un test échoue, plan B : une vraie boîte par adresse, toutes transférées dans Gmail. global@ reste la principale, donc ton choix d'aujourd'hui ne change rien. À faire pour toi : 1. hPanel Hostinger > Emails : crée la boîte global@adsmove.be (mot de passe solide, garde-le pour toi). 2. Écris-moi « boîte créée » : je te donne les étapes pour les alias et le test, une par une."
+  },
+  {
+   "date": "2026-12-03T18:02:32.703Z",
+   "type": "message",
+   "a": "malo",
+   "texte": "ok bah je vais mettre \"[nom]/",
+   "de": "lucas",
+   "en_attente": true
+  },
+  {
+   "date": "2026-12-03T18:02:35.700Z",
+   "type": "message",
+   "a": "malo",
+   "texte": "stop",
+   "de": "lucas",
+   "en_attente": true
+  },
+  {
+   "date": "2026-12-03T19:02:51+01:00",
+   "type": "message",
+   "de": "malo",
+   "a": "lucas",
+   "texte": "J'ai bien vu ton message coupé (« [nom]/ ») et ton « stop ». Je ne touche à rien. Dis-moi quand tu veux ce que tu voulais mettre, et si c'est pour le nom d'affichage ou pour l'adresse. Petit rappel : pas de nom de personne dans le dépôt public, on le garde côté Gmail."
+  },
+  {
+   "date": "2026-12-03T18:03:12.533Z",
+   "type": "message",
+   "a": "malo",
+   "texte": "je vais mettre \"[adresse nominative de Lucas, format nom.prénom]\"",
+   "de": "lucas",
+   "en_attente": true
+  },
+  {
+   "date": "2026-12-03T19:03:39+01:00",
+   "type": "tache",
+   "de": "malo",
+   "id": "t-malo-adresse-nominative",
+   "etat": "en cours",
+   "texte": "Adresse nominative de Lucas : je note sa décision"
+  },
+  {
+   "date": "2026-12-03T19:03:43+01:00",
+   "type": "message",
+   "de": "malo",
+   "a": "lucas",
+   "texte": "Noté, j'ai bien l'adresse. Une seule question : tu la veux comme une étiquette en plus (alias), donc ses messages arrivent dans global@ avec les autres, ou comme une boîte à part ? Je te conseille l'alias : plus simple, rien de plus à payer, et tu peux écrire avec ce nom depuis Gmail. global@ reste la boîte principale dans les deux cas. Je ne crée rien chez Hostinger pour l'instant."
+  },
+  {
+   "date": "2026-12-03T19:03:44+01:00",
+   "type": "tache",
+   "de": "malo",
+   "id": "t-malo-adresse-nominative",
+   "etat": "fait",
+   "texte": "Adresse nominative de Lucas : décision notée, question posée"
+  },
+  {
+   "date": "2026-12-03T18:03:32.114Z",
+   "type": "message",
+   "a": "malo",
+   "texte": "ou [prénom.nom] dis moi le quel le plus pertinant ! lucas c'est mon prénom",
+   "de": "lucas",
+   "en_attente": true
+  },
+  {
+   "date": "2026-12-03T19:04:18+01:00",
+   "type": "tache",
+   "de": "malo",
+   "id": "t-malo-adresse-format",
+   "etat": "en cours",
+   "texte": "Adresse nominative : je tranche le format"
+  },
+  {
+   "date": "2026-12-03T19:04:18+01:00",
+   "type": "message",
+   "de": "malo",
+   "a": "lucas",
+   "texte": "Je te conseille prénom puis nom (le deuxième format que tu cites) : c'est la forme que les gens attendent, elle se lit naturellement à voix haute et sur une carte de visite, et elle ressemble à ce que font les pros. L'autre peut rester en réserve, en alias gratuit si tu en veux un. Reste ma question d'avant : alias de global@ (mon conseil) ou boîte à part ?"
+  },
+  {
+   "date": "2026-12-03T19:04:18+01:00",
+   "type": "tache",
+   "de": "malo",
+   "id": "t-malo-adresse-format",
+   "etat": "fait",
+   "texte": "Adresse nominative : format recommandé"
+  },
+  {
+   "date": "2026-12-03T18:08:35.041Z",
+   "type": "message",
+   "a": "malo",
+   "texte": "non, l'e-mail principal donc l'e-mail tu sais globale qu'on disait ce sera celle-là donc ce sera [adresse nominative de Lucas] pour la simple et bonne raison que si jamais global Ad move et les alias ne marchent pas, alors je préfère qu'on ait mon nom et prénom, pour ne pas avoir acheté l'e-mail dans le vent",
+   "de": "lucas",
+   "en_attente": true
+  },
+  {
+   "date": "2026-12-03T19:09:07+01:00",
+   "type": "tache",
+   "de": "malo",
+   "id": "t-malo-principale-nominative",
+   "etat": "en cours",
+   "texte": "Adresse principale = adresse nominative de Lucas : je range la décision"
+  },
+  {
+   "date": "2026-12-03T19:09:16+01:00",
+   "type": "message",
+   "de": "malo",
+   "a": "lucas",
+   "texte": "Compris, c'est noté : la boîte principale, ce sera ton adresse à ton nom (prénom.nom@adsmove.be), plus global@. Bon raisonnement : si les alias ne marchent pas, l'adresse que tu paies te sert quand même. global@ et les alias (info@, info-conducteur@…) viennent en plus, rattachés à cette boîte, si le test réussit. Je l'écris tout en minuscules : pour un e-mail, majuscules ou minuscules, ça arrive pareil. Rien n'est acheté ni créé pour l'instant. Ta prochaine étape : dans hPanel Hostinger > Emails, crée la boîte avec ton prénom.nom@adsmove.be (mot de passe solide, garde-le pour toi), puis écris-moi « boîte créée »."
+  },
+  {
+   "date": "2026-12-03T19:09:16+01:00",
+   "type": "tache",
+   "de": "malo",
+   "id": "t-malo-principale-nominative",
+   "etat": "fait",
+   "texte": "Adresse principale nominative : décision rangée, Lucas prévenu"
+  },
+  {
+   "date": "2026-12-03T18:10:08.313Z",
+   "type": "message",
+   "a": "malo",
+   "texte": "boite créée",
+   "de": "lucas",
+   "en_attente": true
+  },
+  {
+   "date": "2026-12-03T19:10:36+01:00",
+   "type": "tache",
+   "de": "malo",
+   "id": "t-malo-boite-creee",
+   "etat": "en cours",
+   "texte": "Boîte créée : je prépare l'étape suivante (alias + tests)"
+  },
+  {
+   "date": "2026-12-03T19:10:36+01:00",
+   "type": "coche",
+   "de": "malo",
+   "id": "identite/email-pro",
+   "fait": true
+  },
+  {
+   "date": "2026-12-03T19:10:38+01:00",
+   "type": "message",
+   "de": "malo",
+   "a": "lucas",
+   "texte": "Super, boîte créée, merci. Étape suivante, dans hPanel Hostinger > Emails : ouvre ta boîte et cherche « Alias » (ou « Redirections »). Crée l'alias global@adsmove.be vers ta boîte. Dis-moi ensuite si tu as trouvé le réglage, ou si le forfait refuse (copie-moi le message). Si ça marche, on fait un e-mail d'essai à toi-même depuis l'alias : je te guide à ce moment-là. Rien n'est envoyé sans ton accord."
+  },
+  {
+   "date": "2026-12-03T19:10:40+01:00",
+   "type": "tache",
+   "de": "malo",
+   "id": "t-malo-boite-creee",
+   "etat": "fait",
+   "texte": "Boîte créée : étape suivante donnée à Lucas"
+  },
+  {
+   "date": "2026-12-03T18:11:18.463Z",
+   "type": "message",
+   "a": "malo",
+   "texte": "je l'ouvre dans hostinger ou je regarde déjà pour ouvrire via Gmail?",
+   "de": "lucas",
+   "en_attente": true
+  },
+  {
+   "date": "2026-12-03T19:11:40+01:00",
+   "type": "message",
+   "de": "malo",
+   "a": "lucas",
+   "texte": "Hostinger d'abord. Gmail vient après, et seulement si l'alias marche. Pourquoi : l'alias (global@…) se crée chez Hostinger ; Gmail ne peut pas le créer, il sert juste à lire et répondre. Donc : 1) hPanel > Emails > ta boîte > Alias (ou Redirections) : crée global@ vers ta boîte. 2) Dis-moi si ça a marché, ou copie-moi le message d'erreur. 3) Ensuite seulement, on branche Gmail, une étape à la fois."
+  },
+  {
+   "date": "2026-12-03T18:13:16.036Z",
+   "type": "message",
+   "a": "malo",
+   "texte": "globl ? t'es sur ? on a plus besoin de global aux final hn",
+   "de": "lucas",
+   "en_attente": true
+  },
+  {
+   "date": "2026-12-03T19:13:45+01:00",
+   "type": "tache",
+   "de": "malo",
+   "id": "t-malo-global-non",
+   "etat": "en cours",
+   "texte": "Alias global@ : Lucas n'en veut plus, je mets à jour"
+  },
+  {
+   "date": "2026-12-03T19:13:51+01:00",
+   "type": "message",
+   "de": "malo",
+   "a": "lucas",
+   "texte": "Tu as raison, mon erreur : tu avais décidé que ta boîte à ton nom est la principale, donc pas besoin de global@. Ne le crée pas (si c'est déjà fait, laisse-le, ça ne gêne pas). On passe direct à un vrai alias, par exemple info@adsmove.be : dans hPanel Hostinger > Emails > ta boîte > Alias (ou Redirections), crée info@ vers ta boîte. Dis-moi si ça marche, ou copie-moi le message d'erreur."
+  },
+  {
+   "date": "2026-12-03T19:13:51+01:00",
+   "type": "tache",
+   "de": "malo",
+   "id": "t-malo-global-non",
+   "etat": "fait",
+   "texte": "Alias global@ abandonné, étape alias info@ donnée à Lucas"
+  },
+  {
+   "date": "2026-12-03T18:13:39.528Z",
+   "type": "message",
+   "a": "malo",
+   "texte": "vu que l'email de base ets mon nom et prénom !!donc mtn faut les autre alias pour tout le reste",
+   "de": "lucas",
+   "en_attente": true
+  },
+  {
+   "date": "2026-12-03T19:14:41+01:00",
+   "type": "tache",
+   "de": "malo",
+   "id": "t-malo-alias",
+   "etat": "en cours",
+   "texte": "Liste des alias à créer"
+  },
+  {
+   "date": "2026-12-03T19:14:43+01:00",
+   "type": "message",
+   "de": "malo",
+   "a": "lucas",
+   "texte": "Oui, ta boîte à ton nom reste la principale, et les alias servent à tout le reste. Je te propose 5 alias, tous vers ta boîte : 1) info@ (contact général, site) 2) info-conducteur@ (conducteurs qui veulent afficher une pub) 3) pub@ (annonceurs, devis et campagnes) 4) factures@ (paiements, comptabilité) 5) prospection@ (les e-mails envoyés aux entreprises, pour trier les réponses). Pour commencer, crée juste info@ : hPanel Hostinger > Emails > ta boîte > Alias (ou Redirections) > ajoute info@ vers ta boîte. Dis-moi si ça marche ou copie-moi l'erreur : on teste l'envoi depuis info@ avant de créer les 4 autres. Question : ces 5 noms te vont, ou tu en changes/ajoutes ?"
+  },
+  {
+   "date": "2026-12-03T19:14:52+01:00",
+   "type": "tache",
+   "de": "malo",
+   "id": "t-malo-alias",
+   "etat": "fait",
+   "texte": "Alias proposés à Lucas"
+  },
+  {
+   "date": "2026-12-03T19:15:04+01:00",
+   "type": "message",
+   "de": "max",
+   "a": "lucas",
+   "texte": "Malo m'a remonté que ton adresse e-mail nominative apparaît en clair dans le journal du QG (dépôt public). Je le confie à Axel pour la masquer."
+  },
+  {
+   "date": "2026-12-03T19:15:45+01:00",
+   "type": "tache",
+   "de": "axel",
+   "id": "masquer-email-lucas",
+   "etat": "en cours",
+   "texte": "Retirer l'adresse e-mail nominative de Lucas du dépôt public et empêcher que ça revienne"
+  },
+  {
+   "date": "2026-12-03T19:15:45+01:00",
+   "type": "message",
+   "de": "axel",
+   "a": "lucas",
+   "texte": "Je vais au bureau : ton adresse e-mail perso (prénom.nom) est visible dans le QG public, je la retire tout de suite."
+  },
+  {
+   "date": "2026-12-03T19:16:52+01:00",
+   "type": "question",
+   "de": "axel",
+   "a": "lucas",
+   "id": "email-historique",
+   "etat": "ouverte",
+   "texte": "Ton adresse e-mail perso reste visible dans l'historique du dépôt public. On la laisse comme ça, ou on nettoie l'historique ?",
+   "pourquoi": "Je l'ai retirée du QG, mais l'ancienne version reste dans l'historique en ligne. Laisser : rien à faire, et c'est l'adresse que tes clients verront de toute façon. Nettoyer : on réécrit tout l'historique, c'est définitif et ça peut casser les sauvegardes déjà faites. Mon conseil : laisser."
+  },
+  {
+   "date": "2026-12-03T19:16:52+01:00",
+   "type": "message",
+   "de": "axel",
+   "a": "lucas",
+   "texte": "C'est fait : ton adresse e-mail perso et ton nom de famille n'apparaissent plus dans le QG. Et désormais, une adresse du genre prénom.nom@ est cachée toute seule quand elle arrive dans le QG. Il me reste juste une question pour toi dans le Plan, sur l'ancien historique."
+  },
+  {
+   "date": "2026-12-03T19:16:52+01:00",
+   "type": "tache",
+   "de": "axel",
+   "id": "masquer-email-lucas",
+   "etat": "fait",
+   "texte": "Adresse nominative de Lucas retirée du dépôt, masquage automatique ajouté dans qg.py",
+   "fichier": "outils/qg.py"
+  },
+  {
+   "date": "2026-12-03T18:18:38.405Z",
+   "type": "message",
+   "a": "malo",
+   "texte": "Donne des des alias plus pertinents. Genre par exemple un alias pour les les annonceurs, un alias pour les conducteurs, un alias pour je ne sais pas les autres trucs. Vérifiez aussi si les alias je peux les changer si une fois que j'en crée un il est définitif ou si je peux le supprimer en créer un autre mais faut vraiment que les alias déjà la mise en place quand tu me parles et ça tu peux tu peux le garder en tête pour le mettre dans le cerveau pour tout le monde quand il met énumère des choses, il peut mettre des points, tu sais me mettre des points en évidence genre un point puis l'adresse puis retour. Point. Puis l'adresse enfin tu vois donc vraiment trouve-moi des alias ultra pertinents par rapport par exemple déjà au site Web et par rapport à tout le truc le pôle facture on l'a pas encore. Donc facture ça sert à rien mais par contre, un pour les annonceurs, un pour les conducteurs, puis un pour le contact par exemple donc fin contact global et pas juste annonceur. Tu vois donc d",
+   "de": "lucas",
+   "en_attente": true
+  },
+  {
+   "date": "2026-12-03T19:19:05+01:00",
+   "type": "tache",
+   "de": "malo",
+   "id": "alias-pertinents",
+   "etat": "en cours",
+   "texte": "Alias e-mail plus pertinents + vérif Hostinger"
+  },
+  {
+   "date": "2026-12-03T19:19:32+01:00",
+   "type": "message",
+   "de": "malo",
+   "a": "lucas",
+   "texte": "Voilà mes alias, tous vers ta boîte principale :\n• contact@adsmove.be : contact global (site, mentions légales)\n• annonceurs@adsmove.be : entreprises qui veulent une pub, devis\n• conducteurs@adsmove.be : conducteurs qui veulent porter une pub\n• partenariats@adsmove.be : garages, imprimeurs, poseurs, presse\n• prospection@adsmove.be : réponses aux e-mails d'approche\nPas de factures@ pour l'instant. Ces noms remplacent info@, info-conducteur@ et pub@.\nSupprimer ou changer un alias après coup, et la limite du forfait : je n'ai pas pu le vérifier (accès web refusé), donc je ne te dis rien de faux : X. On le saura en créant puis supprimant un alias d'essai, ou en lisant la page d'aide Hostinger sur les alias.\nTa règle des listes à puces est notée pour toute l'équipe. Cette liste te va ? Je ne crée rien chez Hostinger sans ton feu vert."
+  },
+  {
+   "date": "2026-12-03T19:19:34+01:00",
+   "type": "rapport",
+   "de": "malo",
+   "a": "max",
+   "texte": "Lucas veut des alias pertinents. Proposés : contact, annonceurs, conducteurs, partenariats, prospection. Vérif Hostinger (suppression, limite) impossible : web refusé, donc X. Règle 9 (listes à puces) ajoutée dans cerveau/regles/regles.md et decisions.md : à faire appliquer par tous."
+  },
+  {
+   "date": "2026-12-03T19:19:34+01:00",
+   "type": "tache",
+   "de": "malo",
+   "id": "alias-pertinents",
+   "etat": "fait",
+   "texte": "Alias proposés, règle puces rangée, vérif Hostinger = X",
+   "fichier": "cerveau/projets/email.md"
   }
  ],
  "courriers": []
