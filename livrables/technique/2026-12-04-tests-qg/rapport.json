@@ -9,18 +9,23 @@
       "[test] menu Ville : Locator.wait_for: Timeout 8000ms exceeded."
     ],
     "requetes_en_echec": [
-      "http://127.0.0.1:56415/qg/perso.js : net::ERR_CONNECTION_RESET"
+      "http://127.0.0.1:57053/qg/batiments.js?v=20261204f : net::ERR_CONNECTION_RESET"
     ],
     "scenarios": [
       {
         "scenario": "profil : s'ouvre",
         "ok": false,
-        "detail": "Locator.wait_for: Timeout 8000ms exceeded."
+        "detail": "Page.wait_for_function: Timeout 8000ms exceeded."
       },
       {
         "scenario": "modèles écrits en clair (« Opus 5.5 », pas « claude-… »)",
         "ok": true,
         "detail": ""
+      },
+      {
+        "scenario": "Messages → Sam → Profil",
+        "ok": false,
+        "detail": "bloqué à l'étape « ligne « Sam » dans la liste » : Locator.wait_for: Timeout 8000ms exceeded."
       }
     ],
     "toast": 0,
@@ -36,19 +41,24 @@
       "[test] menu Ville : Locator.wait_for: Timeout 8000ms exceeded."
     ],
     "requetes_en_echec": [
-      "http://127.0.0.1:56415/qg/perso.js : net::ERR_CONNECTION_RESET",
-      "http://127.0.0.1:56415/qg/donnees.js : net::ERR_CONNECTION_RESET"
+      "http://127.0.0.1:57053/qg/ville.js?v=20261204f : net::ERR_CONNECTION_RESET",
+      "http://127.0.0.1:57053/qg/donnees.js : net::ERR_CONNECTION_RESET"
     ],
     "scenarios": [
       {
         "scenario": "profil : s'ouvre",
         "ok": false,
-        "detail": "Locator.wait_for: Timeout 8000ms exceeded."
+        "detail": "Page.wait_for_function: Timeout 8000ms exceeded."
       },
       {
         "scenario": "modèles écrits en clair (« Opus 5.5 », pas « claude-… »)",
         "ok": true,
         "detail": ""
+      },
+      {
+        "scenario": "Messages → Sam → Profil",
+        "ok": false,
+        "detail": "bloqué à l'étape « ligne « Sam » dans la liste » : Locator.wait_for: Timeout 8000ms exceeded."
       }
     ],
     "toast": 0,
