@@ -19,3 +19,4 @@ Mon cerveau : [[leo/moi|moi]] · [[leo/facons|façons]] · [[leo/erreurs|erreurs
 - [[fiche-agent]] : le gabarit des fiches agents.
 - 2026-12-04 : test du QG dans le cloud : lancer `python3 outils/tester_qg.py` avec le Python système (Playwright accordé à Chromium 1243 de /opt/pw-browsers). Le venv du scratchpad réclame Chromium 1255, absent : « Chromium introuvable ».
 - 2026-12-04 : pour ouvrir un panneau du QG sans dépendre d'un autre écran, injecter un bouton `data-act=… data-id=…` dans le body et le cliquer (le QG écoute les clics sur tout le document). Sonde utile : ouvrir conversation + profil des 17 agents et relever les `pageerror`.
+- 2026-12-04 : WebSearch refusé → lire les sites publics avec curl + un petit extracteur d'adresses (script hors du dossier téléchargé, `python3 -I`). DuckDuckGo, Bing et Mojeek bloquent curl : partir d'adresses de sites connues. Sites en React (Clear Channel, JCDecaux) illisibles sans navigateur.

@@ -88,3 +88,16 @@ Voir : [[crm]] · [[site]]
 - Risque remonté à Axel (pour Hugo), pas à Lucas : sans prospection@, les réponses aux e-mails d'approche arriveront sur l'adresse d'envoi (souvent contact@ ou la nominative) ; prospection en nombre depuis le domaine = risque de réputation.
 - Astuce : l'aide Hostinger se cherche par `https://www.hostinger.com/support/wp-json/wp/v2/search?search=<mots>` (l'ancien lien support.hostinger.com redirige vers une mauvaise page).
 - 2026-12-04, 20 h : Lucas « j'ai pas compris » → réexpliqué sans technique : 4 adresses en plus, toutes dans sa boîte habituelle, écrites en entier avec un exemple de qui écrit. Même question q-alias-liste, rien créé avant son oui.
+
+## Comparaison avec les concurrents (Léo, 2026-12-04, soir)
+Détail et sources : livrables/technique/2026-12-04-benchmark-emails/comparaison.md.
+- Petits acteurs (Rainbooh, BBDO) : une seule adresse générale pour tout, vie privée comprise. Plusieurs publics (Taxis Verts, Cambio) : une adresse par public. Personne n'a d'adresse « vie privée » à part.
+- Règles : Belgique = e-mail + téléphone obligatoires sur le site si services en ligne (SPF Économie) ; RGPD = coordonnées du responsable, pas d'adresse dédiée ; postmaster@ exigé pour tout domaine qui reçoit des e-mails (RFC 5321).
+- **5 alias proposés (définitifs, en attente du oui de Lucas)** : contact@, info.annonceur@, info.conducteur@, partenaires@, postmaster@. factures@ plus tard. Inconnu : Hostinger gère-t-il postmaster@ tout seul (X).
+- Écart : `outils/entreprise.json` garde global@ comme identifiant d'envoi (abandonné le 3/12) → Malo.
+
+## Liste définitive des 5 alias (Léo, 2026-12-04, 20 h 45, demande de Lucas)
+- contact@ (général, vie privée comprise) · info.annonceur@ · info.conducteur@ · partenaires@ · factures@ (paiements). Tous vers la boîte principale.
+- postmaster@ sort des 5 (consigne du duo) : adresse technique, gérée à part ; Hostinger la gère-t-il seul : X, à vérifier par Malo.
+- Pas d'adresse vie privée : personne n'en a chez les concurrents et le RGPD ne l'exige pas (contact@ suffit).
+- Point refusé à la création → tiret. Question q-alias-liste mise à jour (créer les 5 ?). Rien créé avant son oui ; puis les 3 tests.

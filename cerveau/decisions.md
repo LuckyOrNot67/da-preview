@@ -77,7 +77,7 @@ avec son en-tête `tags: decisions, archive`), puis ajoute, change ou retire sa 
 
 ## E-mail
 - Boîte principale = l'adresse nominative de Lucas chez Hostinger (format prénom.nom recommandé, à confirmer) ; pas de global@ (12-03). [[email]]
-- Alias (12-04, Lucas) : contact@ OK ; PAS de prospection@ ; partenariats = nom plus global à proposer ; annonceurs et conducteurs OK, forme à préciser (piste « info.annonceur@ ») ; factures@ plus tard. Liste finale non validée, aucun alias créé. Voulu : réponse depuis l'alias qui a reçu (à tester). [[email]]
+- Alias (12-04, Lucas) : contact@ OK ; PAS de prospection@ ; partenariats = nom plus global à proposer ; annonceurs et conducteurs OK, forme à préciser (piste « info.annonceur@ ») ; factures@ plus tard. Liste des 4 (contact@, info.annonceur@, info.conducteur@, partenaires@) : « pour moi c'est bon » (12-04), comparaison avec les concurrents demandée avant de créer ; aucun alias créé. Lucas attend après la comparaison la liste définitive des **5** alias (12-04). Voulu : réponse depuis l'alias qui a reçu (à tester). [[email]]
 - Envoi : Lucas clique « OK » dans le QG (= validation), envoi en mode local depuis son Mac, mot de passe dans le trousseau, jamais dans le dépôt (12-03). [[envoi-emails]]
 - Pas de limite d'e-mails par semaine ; chaque e-mail validé par Lucas (12-03).
 

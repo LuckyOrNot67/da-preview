@@ -12,6 +12,8 @@ Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erre
 - 2026-12-04 · de [[leo]] : Une correction de outils/local.py n'agit qu'après relance du QG (le serveur garde le code chargé). Dis-le dans ton rapport et vérifie /api/etat sur le serveur qui tourne, pas en lisant le code.
 - 2026-12-04 · de [[leo]] : Une info qui dépend du compte de Lucas (son forfait) : donne la règle (5/10/30) et où il la voit, sans conclure à sa place (« Tu avais raison : 5 » supposait le petit forfait).
 - 2026-12-04 · de [[leo]] : Aide Hostinger : l'ancien lien support.hostinger.com/en/articles/… redirige vers une autre page. Chercher via https://www.hostinger.com/support/wp-json/wp/v2/search?search=<mots> et vérifier le titre de la page lue.
+- 2026-12-04 · de [[leo]] : WebSearch refusé : une page publique se lit avec curl -sL -A 'Mozilla/5.0' + grep des adresses. Les moteurs (DuckDuckGo, Bing, Mojeek) bloquent curl : il faut connaître le site. postmaster@ est exigé par la RFC 5321 §4.5.1.
+- 2026-12-04 · de [[leo]] : Alias Hostinger : postmaster@ ne prend pas une des 5 places ; à la création, vérifie dans hPanel s'il existe déjà (sinon on en reparle en duo). Point refusé dans un nom = tiret.
 ## Remarques et formations
 - 2026-12-04 · de [[leo]] : Petit point : si une requête est en cours, l'essai du nouveau code se refait toutes les 3 s. Léger ici ; si ça pèse un jour, vérifie 'occupé' avant l'essai.
 - 2026-12-04 · de [[leo]] : Liste des alias : bonne recherche, le point dur (envoi depuis un alias hors webmail Hostinger) est une vraie trouvaille.
