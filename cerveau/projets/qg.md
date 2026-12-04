@@ -96,3 +96,12 @@ Ce que Lucas voyait : messages qui disparaissent après rechargement, agent qui 
 - **Aux agents** : ne plus dire « recharge la page » mais « clique sur l'icône verte en haut quand elle s'allume ». Relancer `bash lancer.sh` applique aussi la dernière version.
 - **Limite connue** : « Vu » pour un agent = il a écrit quelque chose depuis que Max a lu ; ce n'est pas une preuve qu'il a lu ce message précis s'il travaillait déjà sur autre chose.
 - **Testé dans le cloud** avec un faux Claude (envoi, rechargement, 2 Max en parallèle, clic, version cassée) ; pas encore sur le Mac.
+
+## Piles de tâches par agent (décision de Lucas, 2026-12-04)
+- **Max confie et redevient libre** : il lance le duo (court), puis met le travail dans la pile de l'agent (`qg.py confier --a <agent> --id … --texte … --consigne … [--modele …]`). Il n'attend jamais la fin d'un travail.
+- **Un agent = une tâche à la fois** : ses tâches « en attente » se font une par une, la plus ancienne d'abord (`outils/local.py`, un lancement `claude -p --agent` par tâche). Jamais d'annulation, jamais deux modifications en même temps par le même agent. Des agents différents travaillent en même temps (4 au plus).
+- **Fin de tâche** : le QG réveille Max (ligne « Fin de tâche ») pour la suite éventuelle (relecture, autre agent). C'est son seul rôle après avoir confié.
+- **Tâches** dans le QG : « En cours » puis « En attente » (avec le rang dans la pile).
+- L'icône verte de nouvelle version attend que la pile de la Technique soit vide.
+- Secours en ligne (GitHub) : pas de piles, Max lance les agents lui-même comme avant.
+- Limite connue : deux agents différents peuvent toucher le même fichier en même temps ; c'est au duo de l'éviter en confiant.

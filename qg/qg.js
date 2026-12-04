@@ -323,7 +323,7 @@ function bulleHtml(x) {
   if (x.de === "lucas") return `<div class="msg moi">${x.type === "reponse" ? `<small class="de">Réponse</small>` : ""}${citeHtml(x)}${x.texte && x.type !== "fichier" ? `<p>${esc(x.texte)}</p>` : ""}${x.type === "fichier" ? `${x.texte && x.texte !== x.nom ? `<p>${esc(x.texte)}</p>` : ""}${lien(x.fichier)}` : ""}${accuseHtml(x)}</div>`;
   if (x.type === "message" || x.type === "rapport") return `<div class="msg agent${x.type === "message" ? " glissable" : ""}" ${x.type === "message" ? `data-d="${esc(x.date)}"` : ""}>${x.type === "rapport" ? `<small class="de">Rapport de ${esc(nomDe(x.de))}</small>` : ""}${citeHtml(x)}<div class="txt">${fmt(x.texte)}</div>${lien(x.fichier)}<time>${heure(x.date)}</time></div>`;
   const e = etatNorm(x.etat);
-  return `<div class="msg sys">${e === "en cours" ? "Commence" : e === "fait" ? "Terminé" : e === "bloqué" ? "Bloqué" : esc(e)} : ${esc(x.texte)} ${lien(x.fichier)} · ${heure(x.date)}</div>`;
+  return `<div class="msg sys">${e === "en attente" ? "En attente" : e === "en cours" ? "Commence" : e === "fait" ? "Terminé" : e === "bloqué" ? "Bloqué" : esc(e)} : ${esc(x.texte)} ${lien(x.fichier)} · ${heure(x.date)}</div>`;
 }
 // en bas de la conversation : « X travaille » une fois à son bureau (rien pendant la marche), puis « X est en train d'écrire… » avant un nouveau message
 const statut = (a) => (a.enCours && auBureau(a) ? "travaille" : "") + (ecritA(a) ? "|ecrit" : "");
@@ -664,22 +664,25 @@ function fichePole(p) {
 let filtrePole = "tous", filtreSt = null, echecsOuvert = null, rangOuvert = false;
 P.addEventListener("toggle", (e) => { if (e.target.classList?.contains("aranger")) rangOuvert = e.target.open; else if (e.target.classList?.contains("echecs")) echecsOuvert = e.target.open; }, true);
 const repris = (x) => !!x.id && ETAT.journal.some((y) => y.type === "relance" && y.reprise === true && y.id === x.id);
+/** tâches en attente d'un agent, la plus ancienne d'abord (sa pile : il les fait une par une) */
+const pileDe = (id) => dernier("tache").filter((t) => t.de === id && t.etat === "en attente").sort((a, b) => new Date(a.debut) - new Date(b.debut));
+const rangPile = (x) => { const p = pileDe(x.de), n = p.findIndex((t) => t.id === x.id) + 1; return p.length > 1 ? `En attente · ${n}ᵉ de la pile` : "En attente"; };
 function carteTache(x) {
   const a = agentDe(x.de), c = a?.p.couleur ?? "#A2A2A8", sn = x.etat === "en cours" ? snTache(x) : null, vieille = Date.now() - quand(x) > 864e5;
-  const pill = x.etat === "bloqué" ? ["rouge", "Bloqué"] : x.etat === "annulé" ? ["", "Annulé"] : x.etat === "fait" ? ["ok", "Fait"] : sn ? ["sn", sn] : vieille ? ["sn", `sans nouvelle depuis ${duree(x.date)}`] : ["cours", `En cours · ${duree(x.debut)}`];
+  const pill = x.etat === "en attente" ? ["att", rangPile(x)] : x.etat === "bloqué" ? ["rouge", "Bloqué"] : x.etat === "annulé" ? ["", "Annulé"] : x.etat === "fait" ? ["ok", "Fait"] : sn ? ["sn", sn] : vieille ? ["sn", `sans nouvelle depuis ${duree(x.date)}`] : ["cours", `En cours · ${duree(x.debut)}`];
   return `<button type="button" class="tl" data-act="conv" data-id="${esc(x.de)}" style="--c:${c}"><span class="tl-h"><i class="av">${esc((a?.nom ?? x.de)[0])}</i><b>${esc(a?.nom ?? x.de)}</b><small>${esc(a?.p.nom ?? "")}</small><time>${esc(jourHeure(x.date))}</time></span><span class="tl-t">${esc(x.texte)}</span><span class="tl-b"><em class="pill ${pill[0]}">${esc(pill[1])}</em>${repris(x) ? `<em class="pill">repris</em>` : ""}${x.fichier ? `<small>Fichier prêt</small>` : ""}</span></button>`;
 }
 // Tâches : une seule colonne fine, une ligne par tâche (agent + pôle, texte, statut, heure)
 function panneauTaches() {
   const T = dernier("tache").filter((x) => filtrePole === "tous" || agentDe(x.de)?.pole === filtrePole);
-  const vieille = (x) => Date.now() - quand(x) > 864e5, bloq = T.filter((x) => x.etat === "bloqué"), cours = T.filter((x) => x.etat === "en cours" && !vieille(x)), anciens = T.filter((x) => x.etat === "en cours" && vieille(x)), finies = T.filter((x) => x.etat === "fait" || x.etat === "annulé").slice(0, 100);
-  const f = filtreSt ?? (bloq.length || cours.length ? "cours" : "fait"), grp = [];
+  const vieille = (x) => Date.now() - quand(x) > 864e5, bloq = T.filter((x) => x.etat === "bloqué"), cours = T.filter((x) => x.etat === "en cours" && !vieille(x)), anciens = T.filter((x) => x.etat === "en cours" && vieille(x)), attente = T.filter((x) => x.etat === "en attente").sort((a, b) => new Date(a.debut) - new Date(b.debut)), finies = T.filter((x) => x.etat === "fait" || x.etat === "annulé").slice(0, 100);
+  const f = filtreSt ?? (bloq.length || cours.length || attente.length ? "cours" : "fait"), grp = [];
   if (f === "tous" || f === "bloque") grp.push({ t: f === "tous" ? "Bloquées" : "", l: bloq });
-  if (f === "tous" || f === "cours") { grp.push({ t: f === "tous" ? "En cours" : "", l: cours }); grp.push({ t: "Sans nouvelle depuis plus de 24 h", l: anciens }); }
+  if (f === "tous" || f === "cours") { grp.push({ t: f === "tous" || attente.length ? "En cours" : "", l: cours }); grp.push({ t: "En attente (lancées dès que l'agent a fini la précédente)", l: attente }); grp.push({ t: "Sans nouvelle depuis plus de 24 h", l: anciens }); }
   if (f === "tous" || f === "fait") for (const x of finies) { const g = grp.at(-1); if (g?.d && meme(g.d, x.date)) g.l.push(x); else grp.push({ t: jourLabel(x.date), d: x.date, l: [x] }); }
   const corps = grp.filter((g) => g.l.length).map((g) => `${g.t ? `<p class="eye t-grp">${esc(g.t)} · ${g.l.length}</p>` : ""}${g.l.map(carteTache).join("")}`).join("");
   const vide = { cours: "Personne ne travaille sur une tâche pour l'instant.", bloque: "Aucune tâche bloquée.", fait: "Rien de terminé pour l'instant.", tous: "Aucune tâche." }[f];
-  const st = [["cours", "En cours", cours.length + anciens.length], ["bloque", "Bloqué", bloq.length], ["fait", "Fait", finies.length], ["tous", "Tout", null]];
+  const st = [["cours", "En cours", cours.length + anciens.length + attente.length], ["bloque", "Bloqué", bloq.length], ["fait", "Fait", finies.length], ["tous", "Tout", null]];
   const puces = [["tous", "Tous"], ...POLES.filter((p) => !p.vide && !p.cafe).map((p) => [p.id, p.nom])];
   const E = (ETAT.echecs ?? []).filter((x) => filtrePole === "tous" || x.pole === filtrePole);
   const blocEchecs = E.length ? `<details class="echecs" ${echecsOuvert ?? grand() ? "open" : ""} aria-label="Échecs"><summary><h3>Échecs <em class="pastille">${E.length}</em></h3></summary><div class="e-liste">${E.map((x) => { const a = agentDe(x.agent); return `<div class="echec"><button type="button" data-act="conv" data-id="${esc(x.agent)}"><b>${esc(x.texte)}</b><small>${esc(a?.nom ?? x.agent)} · ${esc(x.etat)} · ${esc(new Date(x.date).toLocaleDateString("fr-BE", { day: "numeric", month: "short" }))}</small></button>${relancees.has(x.id) ? `<span class="ok-r">Relance envoyée à Max</span>` : (x.relances ?? 0) >= 2 ? "" : `<button type="button" class="relancer" data-act="relancer" data-id="${esc(x.id)}">Relancer</button>`}</div>`; }).join("")}</div></details>` : "";

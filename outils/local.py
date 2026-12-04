@@ -7,8 +7,10 @@ Puis ouvrir http://localhost:4400/qg/
 - Sert le site et le QG (comme GitHub Pages, mais sans cache).
 - Le QG y dépose les messages de Lucas directement dans entreprise/boite/ (pas besoin de clé GitHub).
 - Dès qu'un message arrive, il est versé dans le journal (il ne peut plus disparaître) et Claude Code est lancé
-  (`claude -p`, abonnement Claude Max de Lucas) avec outils/consigne-max.md. Jusqu'à 3 Max en même temps : Lucas a une réponse
-  même si un gros travail tourne. Chaque Max ne voit que les messages qui lui sont réservés (variable QG_PRISE).
+  (`claude -p`, abonnement Claude Max de Lucas) avec outils/consigne-max.md. Max ne fait que décider et confier (`qg.py confier`) :
+  il est libre tout de suite pour le message suivant de Lucas (jusqu'à 3 Max courts en même temps, chacun ses messages : QG_PRISE).
+- Le travail lui-même : chaque agent a sa pile de tâches « en attente » et les fait UNE PAR UNE (`claude -p --agent <nom>`) ;
+  des agents différents travaillent en même temps. À chaque fin de tâche, Max est réveillé pour la suite éventuelle.
 - Le code du QG (qg/) est servi depuis une copie : ce qu'un agent modifie n'arrive chez Lucas que lorsqu'il clique sur l'icône
   « nouvelle version » (tout d'un coup, une fois le travail fini). Si la nouvelle version ne démarre pas, retour à l'ancienne.
 - Max sauvegarde ensuite sur GitHub (outils/publier.sh).
@@ -210,6 +212,93 @@ def un_max(prise):
     distribuer()  # ce qui est arrivé pendant que toutes les places étaient prises
 
 
+# ---------- Piles de tâches : chaque agent fait SES tâches une par une ; des agents différents travaillent en même temps ----------
+AGENTS_EN_MEME_TEMPS = 4
+travailleurs = {}  # agent → id de la tâche qu'il fait en ce moment
+repos = {}  # agent → heure avant laquelle on ne le relance pas (après un échec de lancement : pas de boucle)
+reprise_finie = threading.Event()
+
+
+def servir_piles():
+    """Lance un travailleur pour chaque agent qui a une tâche « en attente » et qui ne travaille pas déjà."""
+    if not reprise_finie.is_set():
+        return
+    with verrou_maxs:
+        for agent in journal_qg.file_attente():
+            if agent in travailleurs or len(travailleurs) >= AGENTS_EN_MEME_TEMPS or time.time() < repos.get(agent, 0):
+                continue
+            if not re.fullmatch(r"[a-z0-9_-]+", agent or "") or not (RACINE / ".claude" / "agents" / f"{agent}.md").exists():
+                continue
+            travailleurs[agent] = ""
+            threading.Thread(target=un_agent, args=(agent,), daemon=True).start()
+
+
+def un_agent(agent):
+    """L'agent vide sa pile : une tâche, il la ferme, puis la suivante. À chaque fin, Max est réveillé pour la suite éventuelle."""
+    try:
+        while True:
+            pile = journal_qg.file_attente().get(agent, [])
+            if not pile:
+                return
+            t = pile[0]
+            ident, titre = t["id"], t.get("texte", "")
+            travailleurs[agent] = ident
+            journal_qg.ecrire({"date": journal_qg.maintenant(), "type": "tache", "de": agent, "id": ident, "etat": "en cours", "texte": titre})
+            construire()
+            journal(f"{agent} commence « {ident} » ({len(pile) - 1} autre(s) en attente).")
+            env = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY", "QG_PRISE")}
+            env["GIT_TERMINAL_PROMPT"] = "0"
+            consigne = (f"Tu es lancé par le QG pour la tâche « {ident} » ({titre}). Elle est déjà ouverte « en cours » à ton nom : ne la rouvre pas.\n"
+                        f"Consigne de Max :\n{t.get('consigne') or titre}\n\n"
+                        "Relis ton cerveau avant, enrichis-le après. À la fin : UN seul message à Lucas avec le résultat "
+                        f"(`python3 outils/qg.py ajouter --type message --de {agent} --a lucas --texte …`), puis ferme la tâche "
+                        f"(`python3 outils/qg.py ajouter --type tache --de {agent} --id {ident} --etat fait --texte …`), ou `--etat bloqué --pourquoi …` si tu ne peux pas. "
+                        "Besoin d'un autre agent, d'une relecture ou d'un modèle plus fort : écris-le à Max (`--a max`) et ferme ta tâche, Max fera suivre. "
+                        "Ne lance pas outils/publier.sh. Aucun envoi ni publication sans l'accord de Lucas.")
+            code = None
+            try:
+                r = subprocess.run([CLAUDE, "-p", consigne, "--agent", agent, "--model", t.get("modele") or modele_agent(agent), "--output-format", "text",
+                                    "--permission-mode", "acceptEdits", "--allowedTools", OUTILS, "--disallowedTools", INTERDIT],
+                                   cwd=RACINE, env=env, capture_output=True, text=True, timeout=3600)
+                code = r.returncode
+                journal(f"{agent} a fini « {ident} »." if code == 0 else f"{agent} · « {ident} » : problème {r.stderr.strip()[-300:]}")
+            except Exception as e:  # noqa: BLE001
+                journal(f"{agent} · « {ident} » impossible à lancer : {e}")
+            fin = journal_qg.etat_tache(agent, ident)
+            if fin == "en cours":  # l'agent n'a pas fermé sa tâche lui-même
+                fin = "fait" if code == 0 else "bloqué"
+                ligne = {"date": journal_qg.maintenant(), "type": "tache", "de": agent, "id": ident, "etat": fin, "texte": titre}
+                if fin == "bloqué":
+                    ligne["pourquoi"] = "la session de l'agent s'est arrêtée avant la fin"
+                journal_qg.ecrire(ligne)
+            journal_qg.ecrire({"date": journal_qg.maintenant(), "type": "message", "de": "qg", "a": "max", "a_traiter": True,
+                               "texte": f"Fin de tâche : {agent} · « {ident} » · état : {fin}. Regarde s'il faut une suite (relecture, autre agent, "
+                                        "montée de modèle demandée, blocage à remonter au duo). Sinon ne fais rien et n'écris pas à Lucas."})
+            construire()
+            panne["oui"] = False
+            distribuer()
+            sauver()
+            if code != 0:  # sans doute une limite d'usage ou une coupure : on laisse 10 min avant de prendre la suivante
+                repos[agent] = time.time() + 600
+                return
+    except Exception as e:  # noqa: BLE001
+        journal(f"Pile de {agent} : {type(e).__name__} {e}")
+        repos[agent] = time.time() + 600
+    finally:
+        with verrou_maxs:
+            travailleurs.pop(agent, None)
+
+
+def veille_piles():
+    """Toutes les 3 s : y a-t-il une tâche en attente pour un agent libre ? (Max vient peut-être d'en confier une.)"""
+    while True:
+        time.sleep(3)
+        try:
+            servir_piles()
+        except Exception as e:  # noqa: BLE001
+            journal(f"Piles : {type(e).__name__} {e}")
+
+
 # ---------- Le code du QG servi à Lucas : une copie, remplacée seulement quand il clique (tout d'un coup, travail fini) ----------
 QG_VRAI, QG_SERVI, QG_AVANT = RACINE / "qg", RACINE / "entreprise" / ".qg-servi", RACINE / "entreprise" / ".qg-avant"
 CALME = 30  # secondes sans modification de qg/ avant de proposer la nouvelle version
@@ -234,7 +323,7 @@ def technique_au_travail():
     for x in journal_qg.lire_journal()[0]:
         if x.get("type") == "tache" and x.get("de") in TECHNIQUE:
             dernier[(x["de"], x.get("id"))] = x.get("etat")
-    return any(e == "en cours" for e in dernier.values())
+    return any(e in ("en cours", "en attente") for e in dernier.values())
 
 
 def etat_qg():
@@ -244,7 +333,7 @@ def etat_qg():
     if vraie != servie and vraie != qg_refusee["version"]:
         fichiers = [f for m in ("*.js", "*.css", "*.html") for f in QG_VRAI.glob(m)]
         calme = time.time() - max((f.stat().st_mtime for f in fichiers), default=0) > CALME
-        prete = calme and (not maxs or not technique_au_travail())
+        prete = calme and (not technique_au_travail() or not (maxs or travailleurs))
     return {"servie": servie, "prete": prete}
 
 
@@ -297,6 +386,8 @@ def reprise_apres_coupure():
         qg("construire")
     except Exception as e:  # noqa: BLE001
         journal(f"Reprise après coupure : {type(e).__name__}")
+    finally:
+        reprise_finie.set()  # les piles ne démarrent qu'après : jamais deux fois le même agent en même temps
 
 
 def envoi_en_attente():
@@ -428,6 +519,7 @@ if __name__ == "__main__":
     # la sauvegarde de démarrage rattrape GitHub : une fois finie, on sert tout de suite le code du QG rattrapé (Lucas vient de lancer)
     threading.Thread(target=lambda: (sauvegarde_finie.wait(timeout=600), copier_qg()), daemon=True).start()
     threading.Thread(target=reprise_apres_coupure, daemon=True).start()
+    threading.Thread(target=veille_piles, daemon=True).start()
     threading.Thread(target=envoi_en_attente, daemon=True).start()
     distribuer()
     print(f"\n  QG adsmove en local : http://localhost:{PORT}/qg/\n  Max répond ici en quelques secondes. Laisse cette fenêtre ouverte (Ctrl+C pour arrêter).\n", flush=True)

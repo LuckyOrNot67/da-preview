@@ -440,6 +440,7 @@ body.barre-cachee .mission { opacity: 0; visibility: hidden; pointer-events: non
 .pill { font-style: normal; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(244, 244, 242, 0.08); color: var(--mut); white-space: nowrap; flex: none; }
 .pill.cours { background: rgba(61, 169, 252, 0.16); color: #7CC4FF; }
 .pill.ok { background: rgba(61, 220, 151, 0.14); color: #8EE6AD; }
+.pill.att { background: rgba(139, 108, 255, 0.18); color: #B7A4FF; }
 .pill.sn { background: rgba(255, 194, 75, 0.16); color: #FFC24B; }
 .pill.rouge { background: rgba(255, 92, 122, 0.18); color: #FF8AA0; }
 .echecs summary { display: flex; align-items: center; padding: 10px 14px; cursor: pointer; list-style: none; }

@@ -591,6 +591,40 @@ def verser():
     return n
 
 
+def file_attente(journal=None):
+    """Pile de chaque agent : ses tâches dont le dernier état est « en attente », la plus ancienne d'abord. {agent: [ligne « en attente »]}"""
+    journal = lire_journal()[0] if journal is None else journal
+    vues = {}
+    for x in journal:
+        if x.get("type") == "tache" and x.get("id"):
+            k = (x.get("de"), x["id"])
+            vues[k] = {**x, "debut": vues.get(k, {}).get("debut", x.get("date", ""))}
+    piles = {}
+    for (de, _), x in sorted(vues.items(), key=lambda kv: kv[1]["debut"]):
+        if x.get("etat") == "en attente":
+            piles.setdefault(de, []).append(x)
+    return piles
+
+
+def confier(agent, tache_id, texte, consigne, modele=None, par="max"):
+    """Max confie une tâche à un agent : elle se met dans SA pile (« en attente »). Le mode local la lance dès que l'agent a fini
+    la précédente (une tâche à la fois par agent). Max, lui, est libre tout de suite."""
+    ligne = {"date": maintenant(), "type": "tache", "de": agent, "id": tache_id, "etat": "en attente", "texte": texte,
+             "consigne": consigne, "confie_par": par}
+    if modele:
+        ligne["modele"] = modele
+    ecrire(ligne)
+    return ligne
+
+
+def etat_tache(agent, tache_id):
+    e = None
+    for x in lire_journal()[0]:
+        if x.get("type") == "tache" and x.get("de") == agent and x.get("id") == tache_id:
+            e = x.get("etat")
+    return e
+
+
 def prendre(prise):
     """Mode local : réserve pour UN Max (identifiant `prise`) tout ce qui attend et qu'aucun autre Max n'a pris. Rend les lignes réservées."""
     with verrou_journal():
@@ -701,6 +735,13 @@ def main():
     ch.add_argument("--agent", help="seulement le cerveau de cet agent (+ son archive)")
     ch.add_argument("--max", type=int, default=30, help="nombre de résultats affichés (texte)")
     ch.add_argument("--json", action="store_true")
+    cf = sp.add_parser("confier", help="mettre une tâche dans la pile d'un agent (mode local : lancée dès qu'il est libre)")
+    cf.add_argument("--a", dest="vers", required=True, help="l'agent qui fera la tâche")
+    cf.add_argument("--id", required=True)
+    cf.add_argument("--texte", required=True, help="titre court, visible par Lucas dans Tâches")
+    cf.add_argument("--consigne", required=True, help="tout ce que l'agent doit savoir : demande de Lucas telle quelle, méthode du duo, fichiers")
+    cf.add_argument("--modele", help="modèle décidé par le duo (sonnet, opus, fable…) ; sinon celui de sa fiche")
+    cf.add_argument("--de", default="max")
     sp.add_parser("echecs", help="tâches bloquées ou ratées")
     rl = sp.add_parser("relancer", help="relancer une tâche en échec (2 fois au maximum)")
     rl.add_argument("id")
@@ -731,6 +772,15 @@ def main():
         ecrire({"date": maintenant(), "type": "message", "de": x.agent, "a": "lucas",
                 "texte": f"Un e-mail attend ta validation (onglet E-mails) : {c['objet']}"})
         print(f"E-mail déposé : {c['id']} (à valider par Lucas)")
+        sys.exit(0 if construire() else 1)
+    if x.cmd == "confier":
+        if not (RACINE / ".claude" / "agents" / f"{x.vers}.md").exists():
+            p.error(f"agent inconnu : {x.vers}")
+        if etat_tache(x.vers, x.id) in ("en attente", "en cours"):
+            p.error(f"{x.vers} a déjà une tâche « {x.id} » en attente ou en cours : choisis un autre --id")
+        pile = len(file_attente().get(x.vers, []))
+        confier(x.vers, x.id, x.texte, x.consigne, x.modele, x.de)
+        print(f"Tâche « {x.id} » dans la pile de {x.vers} ({pile} avant elle). Elle démarre toute seule dès qu'il est libre ; tu n'attends pas.")
         sys.exit(0 if construire() else 1)
     if x.cmd == "chercher":
         R = cerveaux.chercher(x.mots, x.agent)

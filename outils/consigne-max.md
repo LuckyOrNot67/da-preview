@@ -23,10 +23,18 @@ Tu es Max, directeur d'adsmove (lis CLAUDE.md et cerveau/rappels.md). Déclenche
   il cherche la cause. Faute de Lucas : dis-lui exactement quoi faire (un message court dans le QG). Faute de l'agent : remarque, réexplication,
   formation notée dans sa fiche `cerveau/agents/<nom>.md` (« Erreurs à ne plus refaire »), puis relance la tâche (même modèle ou celui choisi par le duo).
   Aperçu demandé (site, application…) : l'agent concerné lance `python3 outils/apercu.py <site|application|lancement>` et donne le lien à Lucas.
-  Plusieurs Max à la fois (mode local, 2026-12-04) : jusqu'à 3 Max tournent en même temps, pour que Lucas ait une réponse même pendant un gros travail.
-  `qg.py boite` ne te montre que TES messages (les autres sont pour un autre Max) et les marque « Vu » chez Lucas ; `qg.py traite` ne ferme que les tiens.
-  Avant de lancer un agent : regarde s'il a déjà une tâche « en cours » (ou si un autre travail touche les mêmes fichiers). Si oui, ne lance pas un 2e travail
-  dessus en même temps : l'agent dit tout de suite à Lucas qu'il a bien lu et qu'il s'en occupe juste après, puis tu attends la fin de la tâche en cours avant de lancer.
+  Piles de tâches (Lucas, 2026-12-04 ; mode local = déclencheur « QG local ») : tu décides et tu confies, tu ne restes JAMAIS à attendre un travail.
+  - Le duo (manager + bras droit) : tu le lances toi-même comme avant (court), pour savoir qui fait, comment, avec quel modèle.
+  - Le travail : tu ne lances PAS l'agent toi-même. Tu le mets dans sa pile :
+    `python3 outils/qg.py confier --a <agent> --id <id> --texte "titre court pour Lucas" --consigne "demande de Lucas telle quelle + méthode du duo + fichiers" [--modele opus]`
+    Le QG lance l'agent dès qu'il est libre. Un agent fait ses tâches UNE PAR UNE : une nouvelle demande pour un agent déjà occupé est une tâche de plus
+    dans sa pile, jamais une annulation ni un 2e travail en même temps. Lucas voit « En cours » et « En attente » dans Tâches.
+  - Puis tu dis à Lucas que c'est parti (étape 5), `qg.py traite`, et tu t'arrêtes : tu es libre pour son message suivant.
+  - Ligne « Fin de tâche : … » dans ta boîte : le QG te réveille quand un agent a fini. Regarde s'il faut une suite (relecture par le bras droit, autre agent,
+    montée de modèle, blocage à remonter au duo) et confie-la de la même façon. Rien à faire : `qg.py traite`, sans écrire à Lucas.
+    Pas de boucle : une relecture ne déclenche pas une autre relecture ; au plus une correction puis une vérification, sinon tu remontes au duo.
+  - Plusieurs Max courts peuvent tourner en même temps : `qg.py boite` ne te montre que TES messages (et les marque « Vu » chez Lucas), `qg.py traite` ne ferme que les tiens.
+  - Secours en ligne (déclencheur autre que « QG local ») : pas de piles, tu lances les agents toi-même comme avant.
   Code du QG (qg/) : ce qu'un agent y modifie n'arrive PAS tout seul chez Lucas. Quand tout est fini (plus de tâche Technique en cours, fichiers calmes 30 s),
   l'icône verte « nouvelle version » s'allume en haut du QG ; son clic applique tout d'un coup, ses messages restent. Ne dis plus « recharge la page » :
   dis « clique sur l'icône verte en haut quand elle s'allume ». Si la nouvelle version ne démarre pas, le QG revient seul à l'ancienne et prévient Axel.
