@@ -35,6 +35,7 @@ Chaque agent a été « embauché » pour un domaine et ne fait que ça. On ne d
   Les échanges avant une tâche (manager ↔ bras droit, employé ↔ duo) se font là où ils sont.
 - Tâche lancée : il marche jusqu'à son bureau **en silence**, ouvre sa tâche « en cours », travaille, puis envoie **un seul** message à Lucas avec le résultat. Il ferme sa tâche à la fin.
 - **Max cohérent avec l'endroit où il est** (Lucas, 2026-12-04). Il peut répondre de là où il est (« je pose mon café, je file au bureau »), ton chaleureux, presque entre potes, jamais un « envoyé au pôle X » sec. Pour **dispatcher**, il ouvre une tâche « en cours » (`--de max --id … --etat "en cours"`), va à son bureau, puis la ferme (`--etat fait`) une fois le dispatch fini. Le simple portage de message entre agents reste sans tâche. Chaque `qg.py ajouter` reconstruit l'état et le QG local le relit toutes les 2 s : « en cours » est visible tout de suite.
+- **Un id neuf par tâche** (2026-12-05, « En cours · 3 h » vu par Lucas sur un id réutilisé) : une tâche fermée (`fait`, `annulé`) ne se rouvre pas pour un autre travail ; nouvelle tâche = nouvel id (date ou lettre : `…-1205b`). Le QG repart de zéro sur un id rouvert et `qg.py ajouter` le signale. La durée « En cours » compte depuis la 1re ligne « en cours » (pas depuis l'attente) ; « sans nouvelle » compte aussi les fichiers modifiés.
 - **« <Nom> est en train d'écrire… »** s'affiche tout seul dans le QG avant chaque réponse : l'agent n'a rien à faire.
 - **Acquis une fois pour toutes** : ce que Lucas dit (décision, correction, explication) est rangé dans le cerveau et transmis à chaque agent concerné (sa fiche). Il ne doit jamais le répéter.
 - Détail : [[decisions]] et [[qg]]. Remplace la règle des 10 minutes du 2026-12-03.
@@ -109,7 +110,9 @@ Chaque agent a été « embauché » pour un domaine et ne fait que ça. On ne d
      `python3 outils/qg.py ajouter --type rapport --de <moi> --a max --texte "étape X finie, reste Y"`. Sans ces lignes, personne ne voit où l'agent en est.
    - **Filet automatique** (mode local) : tant qu'une tâche tourne, le serveur du QG écrit un point toutes les 10 min (lignes « qg », marquées automatiques, qui ne comptent jamais comme des nouvelles de l'agent :
      l'alarme « sans nouvelle » reste juste). À **15 min sans ligne de l'agent ni fichier modifié**, il écrit « point à 15 min » au **bras droit** du pôle (manager en copie) et réveille Max, qui porte :
-     le bras droit regarde où en est l'agent et juge d'un modèle plus fort (étape 2). Rien n'est jamais coupé. Et `bash lancer.sh` refuse de relancer tant qu'une tâche tourne dans un QG déjà ouvert (il prévient).
+     le bras droit regarde où en est l'agent et juge d'un modèle plus fort (étape 2). Rien n'est jamais coupé.
+     Le temps où le Mac dort ne compte pas (duo Technique, 2026-12-05 : veille 12:52-13:32 → fausse alerte) : un trou de plus de 2 min entre deux passages
+     est noté « Mac en veille de X à Y » au journal et retiré des 15 min. Et `bash lancer.sh` refuse de relancer tant qu'une tâche tourne dans un QG déjà ouvert (il prévient).
 2. Le **manager** analyse et consulte le **bras droit** ; s'ils ne s'accordent pas, le manager tranche. La réponse (oui ou non, raison) est **notée** dans le journal de l'agent.
 3. Oui → l'agent reprend là où il s'est arrêté, avec le modèle plus fort.
 4. Non → l'agent finit avec son modèle ; **celui qui a refusé** repasse vérifier (bugs, pas tout refaire). Un bug → l'agent corrige, cette fois avec le modèle plus fort.

@@ -244,6 +244,68 @@ def verifier_messages_sur_place(page, res, pe, nom, copie):
                 "detail": " | ".join(faux + pe[avant:])})
 
 
+# Durées des tâches (Lucas, 2026-12-05 : « En cours · 3 h » sur une tâche lancée à l'instant, puis 25 min au lieu de 3).
+# Lignes de test relatives à maintenant, ajoutées à la COPIE ; les vraies lignes des agents de test sont retirées le temps du test.
+AGENTS_DUREES = ("tom", "zoe", "nino", "malo", "jade", "lina")
+
+
+def lignes_durees():
+    import datetime
+    now = datetime.datetime.now().astimezone()
+    d = lambda m: (now - datetime.timedelta(minutes=m)).isoformat(timespec="seconds")  # noqa: E731
+    t = lambda de, i, etat, m: {"date": d(m), "type": "tache", "de": de, "id": i, "etat": etat, "texte": i}  # noqa: E731
+    return [
+        t("tom", "TEST-DUREE-rouvert", "en cours", 180), t("tom", "TEST-DUREE-rouvert", "fait", 170), t("tom", "TEST-DUREE-rouvert", "en cours", 5),
+        t("zoe", "TEST-DUREE-attente", "en attente", 25), t("zoe", "TEST-DUREE-attente", "en cours", 3),
+        t("nino", "TEST-DUREE-bloque", "en cours", 40), t("nino", "TEST-DUREE-bloque", "bloqué", 30), t("nino", "TEST-DUREE-bloque", "en cours", 2),
+        t("malo", "TEST-DUREE-pileC", "en attente", 100), t("malo", "TEST-DUREE-pileC", "fait", 90),
+        t("malo", "TEST-DUREE-pileA", "en attente", 10), t("malo", "TEST-DUREE-pileB", "en attente", 8), t("malo", "TEST-DUREE-pileC", "en attente", 1),
+        t("jade", "TEST-DUREE-silence", "en cours", 30),
+        t("lina", "TEST-DUREE-fichiers", "en cours", 30),
+        {"date": d(1), "type": "rapport", "de": "qg", "a": "max", "auto": True, "pour": "lina", "tache": "TEST-DUREE-fichiers",
+         "derniere_activite": d(4), "texte": "Point auto (test)"},
+    ]
+
+
+ATTENDU_DUREES = {"TEST-DUREE-rouvert": "En cours · 5 min", "TEST-DUREE-attente": "En cours · 3 min", "TEST-DUREE-bloque": "En cours · 40 min",
+                  "TEST-DUREE-pileA": "En attente · 1ᵉ de la pile", "TEST-DUREE-pileB": "En attente · 2ᵉ de la pile",
+                  "TEST-DUREE-pileC": "En attente · 3ᵉ de la pile", "TEST-DUREE-silence": "sans nouvelle depuis 30 min · dernière activité ",
+                  "TEST-DUREE-fichiers": "En cours · 30 min"}
+
+
+def verifier_durees(page, res, pe, nom, copie):
+    avant, faux = len(pe), []
+    f_etat = copie / "entreprise" / "etat.json"
+    origine = f_etat.read_text(encoding="utf-8")
+    try:
+        e = json.loads(origine)
+        e["journal"] = [x for x in e["journal"] if x.get("de") not in AGENTS_DUREES and x.get("pour") not in AGENTS_DUREES] + lignes_durees()
+        f_etat.write_text(json.dumps(e, ensure_ascii=False), encoding="utf-8")
+        page.evaluate("() => window.__qg.rafraichir()")
+        page.evaluate("() => document.querySelector('[data-act=\"fermer\"]')?.click()")
+        cliquer(page, page.get_by_role("button", name="Tâches"))
+        page.wait_for_function("() => (document.querySelector('#panneau')?.textContent || '').includes('TEST-DUREE-rouvert')", timeout=20000)
+        lus = page.evaluate("""() => Object.fromEntries([...document.querySelectorAll('#panneau .tl')].map((b) => [b.querySelector('.tl-t')?.textContent,
+          b.querySelector('.pill')?.textContent || '']).filter(([t]) => t && t.startsWith('TEST-DUREE')))""")
+        for k, v in ATTENDU_DUREES.items():
+            if not (lus.get(k) or "").startswith(v):
+                faux.append(f"{k} : attendu « {v}… », lu « {lus.get(k)} »")
+        el = page.locator("#panneau .tl", has_text="TEST-DUREE-pileA").first
+        el.scroll_into_view_if_needed()
+        page.screenshot(path=str(SORTIE / f"{nom}-durees.png"))
+        page.locator("#panneau .tl", has_text="TEST-DUREE-silence").first.scroll_into_view_if_needed()
+        page.screenshot(path=str(SORTIE / f"{nom}-durees-sans-nouvelle.png"))
+    except Exception as ex:  # noqa: BLE001
+        faux.append(f"bloqué : {str(ex).splitlines()[0]}")
+    f_etat.write_text(origine, encoding="utf-8")
+    try:
+        page.evaluate("() => window.__qg.rafraichir()")
+    except Exception:  # noqa: BLE001
+        pass
+    res.append({"scenario": "Tâches : durées (id rouvert, attente puis en cours, bloqué, pile) et sans nouvelle", "ok": not faux and not pe[avant:],
+                "detail": " | ".join(faux + pe[avant:])})
+
+
 def verifier_version_servie():
     """Le QG local du Mac (s'il tourne) : quelle version sert-il vraiment à Lucas (copie entreprise/.qg-servi), et l'icône de nouvelle
     version est-elle proposée (`prete`) ? Le test du navigateur, lui, porte sur qg/ : sans ce contrôle, un code juste peut rester
@@ -358,6 +420,7 @@ def main():
                 page.screenshot(path=str(SORTIE / f"{nom}-conv-sam-profil.png"))
                 verifier_coches(page, res, pe, nom)
                 verifier_messages_sur_place(page, res, pe, nom, copie)
+                verifier_durees(page, res, pe, nom, copie)
                 rapport[nom] = {"erreurs_console": erreurs, "requetes_en_echec": echecs, "scenarios": res,
                                 "toast": page.locator("#toast").count(), "canvas": page.locator("canvas").count()}
                 ctx.close()

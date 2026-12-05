@@ -654,3 +654,12 @@ body.barre-cachee .mission { opacity: 0; visibility: hidden; pointer-events: non
   .em-champ input, .em-champ select, .em-form textarea { font-size: 16px; }
   .em-info { text-align: left; }
 }
+
+/* bandeau « Plus de crédits » (demande de Lucas, 2026-12-05) : sous la barre du haut, le panneau et le menu Ville descendent d'autant */
+.bandeau-credits { position: fixed; z-index: 7; top: 74px; left: 50%; transform: translateX(-50%); max-width: calc(100vw - 28px); padding: 7px 16px; border-radius: 999px; background: var(--surf); box-shadow: inset 0 0 0 1px rgba(255, 92, 122, 0.45), 0 12px 30px -14px rgba(0, 0, 0, 0.8); color: #FF5C7A; font-size: 13px; font-weight: 600; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -webkit-backdrop-filter: var(--flou); backdrop-filter: var(--flou); }
+.bandeau-credits[hidden] { display: none; }
+body.sans-credits .panneau, body.sans-credits .poles { top: 120px; }
+@media (max-width: 760px) {
+  .bandeau-credits { top: 70px; font-size: 12.5px; padding: 6px 12px; }
+  body.sans-credits .panneau, body.sans-credits .panneau.large, body.sans-credits .panneau.fin { top: 110px; }
+}

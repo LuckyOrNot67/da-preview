@@ -23,3 +23,6 @@ entreprise/prive/
 # (les captures déjà suivies avant 2026-12-05 restent dans le dépôt)
 entreprise/recus/*
 !entreprise/recus/.gitkeep
+
+# limite de l'abonnement Claude vue par le mode local (heure de retour)
+entreprise/.limite.json

@@ -33,3 +33,8 @@ Mon cerveau : [[axel/moi|moi]] · [[axel/facons|façons]] · [[axel/erreurs|erre
 - 2026-12-04 : cerveau léger (index, decisions.md court + archive mensuelle, infos oui / décisions non). Copie de l'archive vérifiée par `diff` (rien perdu).
 - 2026-12-05 : q-envoi-fichiers-hors-mac répondue par Lucas (« pas grave ») : on ne bloque pas l'envoi hors Mac, rien à coder. [[qg]]
 - 2026-12-05 : ce qui ne peut être vu qu'après la relance du QG (quand aucun agent ne tourne) se vérifie par le serveur lui-même au démarrage, écrit au journal ; jamais une étape de relecture d'agent.
+- 2026-12-05 : un bouton « Relancer » qui dépend d'un autre agent (Max) ne relance rien quand ce dernier est en panne pour la même raison. Vérifier le chemin complet du clic jusqu'au lancement réel, pas seulement la ligne écrite.
+- 2026-12-05 : alerte « sans nouvelle » sur 2 agents à la fois = d'abord regarder la mise en veille du Mac (`pmset -g log`) : trous identiques dans les deux sessions = veille sur batterie, pas un blocage. On laisse tourner, on ne relance pas.
+
+- 2026-12-05 : alerte 15 min sur une tâche → d'abord `pmset -g log | grep -E 'Sleep|DarkWake'` : si la veille commence à l'heure du dernier fichier, c'est le Mac qui dort, pas l'agent qui bloque ; on laisse tourner sans monter de modèle (2 fausses alertes le même jour sur leo-relit-place-1205).
+- 2026-12-05 : une règle sur la façon d'ouvrir une tâche doit aller là où la tâche s'ouvre vraiment : chez Max (`confier --zone`, sa consigne), pas seulement dans les fiches des agents.

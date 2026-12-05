@@ -1,0 +1,182 @@
+[
+ {
+  "vue": "ordinateur",
+  "scenario": "Nouvel onglet : Tâches + filtre « Tout » retrouvés",
+  "ok": true,
+  "detail": "['taches', True, 'tous']"
+ },
+ {
+  "vue": "ordinateur",
+  "scenario": "Nouvel onglet : conversation + brouillon retrouvés",
+  "ok": true,
+  "detail": "['messages', True, 'Brouillon du banc pour Sam, pas envoye']"
+ },
+ {
+  "vue": "ordinateur",
+  "scenario": "Envoi : le texte quitte la copie durable",
+  "ok": true,
+  "detail": "[True, False]"
+ },
+ {
+  "vue": "ordinateur",
+  "scenario": "Envoi : rien ne revient dans le nouvel onglet",
+  "ok": true,
+  "detail": "['', '']"
+ },
+ {
+  "vue": "ordinateur",
+  "scenario": "Envoi : texte envoyé jamais remis, même s'il traîne dans la copie",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "vue": "ordinateur",
+  "scenario": "Copie de plus d'1 h ignorée",
+  "ok": true,
+  "detail": "['bureau', False]"
+ },
+ {
+  "vue": "ordinateur",
+  "scenario": "Copie abîmée n°1 ignorée sans erreur",
+  "ok": true,
+  "detail": "['bureau', False, []]"
+ },
+ {
+  "vue": "ordinateur",
+  "scenario": "Copie abîmée n°2 ignorée sans erreur",
+  "ok": true,
+  "detail": "['bureau', False, []]"
+ },
+ {
+  "vue": "ordinateur",
+  "scenario": "Copie abîmée n°3 ignorée sans erreur",
+  "ok": true,
+  "detail": "['bureau', False, []]"
+ },
+ {
+  "vue": "ordinateur",
+  "scenario": "Copie abîmée n°4 ignorée sans erreur",
+  "ok": true,
+  "detail": "['bureau', False, []]"
+ },
+ {
+  "vue": "ordinateur",
+  "scenario": "Copie abîmée n°5 ignorée sans erreur",
+  "ok": true,
+  "detail": "['bureau', False, []]"
+ },
+ {
+  "vue": "ordinateur",
+  "scenario": "Rechargement : la copie de l'onglet passe en premier",
+  "ok": true,
+  "detail": "plan"
+ },
+ {
+  "vue": "ordinateur",
+  "scenario": "Onglet caché : n'écrase pas la copie durable",
+  "ok": true,
+  "detail": "['plan', 'plan']"
+ },
+ {
+  "vue": "ordinateur",
+  "scenario": "Copie durable : ni clé ni adresse e-mail",
+  "ok": true,
+  "detail": "{\"v\":1,\"vue\":\"taches\",\"pan\":null,\"retourA\":null,\"fpOnglet\":\"profil\",\"fpNote\":null,\"fpTout\":null,\"cvTheme\":null,\"cvNote\":null,\"cvQ\":\"\",\"cvLire\":false,\"phaseSel\":null,\"filtreEt\":\"afaire\",\"filtrePole\":\"t"
+ },
+ {
+  "vue": "ordinateur",
+  "scenario": "Aucune erreur de page",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "vue": "telephone",
+  "scenario": "Nouvel onglet : Tâches + filtre « Tout » retrouvés",
+  "ok": true,
+  "detail": "['taches', True, 'tous']"
+ },
+ {
+  "vue": "telephone",
+  "scenario": "Nouvel onglet : conversation + brouillon retrouvés",
+  "ok": true,
+  "detail": "['messages', True, 'Brouillon du banc pour Sam, pas envoye']"
+ },
+ {
+  "vue": "telephone",
+  "scenario": "Envoi : le texte quitte la copie durable",
+  "ok": true,
+  "detail": "[True, False]"
+ },
+ {
+  "vue": "telephone",
+  "scenario": "Envoi : rien ne revient dans le nouvel onglet",
+  "ok": true,
+  "detail": "['', '']"
+ },
+ {
+  "vue": "telephone",
+  "scenario": "Envoi : texte envoyé jamais remis, même s'il traîne dans la copie",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "vue": "telephone",
+  "scenario": "Copie de plus d'1 h ignorée",
+  "ok": true,
+  "detail": "['bureau', False]"
+ },
+ {
+  "vue": "telephone",
+  "scenario": "Copie abîmée n°1 ignorée sans erreur",
+  "ok": true,
+  "detail": "['bureau', False, []]"
+ },
+ {
+  "vue": "telephone",
+  "scenario": "Copie abîmée n°2 ignorée sans erreur",
+  "ok": true,
+  "detail": "['bureau', False, []]"
+ },
+ {
+  "vue": "telephone",
+  "scenario": "Copie abîmée n°3 ignorée sans erreur",
+  "ok": true,
+  "detail": "['bureau', False, []]"
+ },
+ {
+  "vue": "telephone",
+  "scenario": "Copie abîmée n°4 ignorée sans erreur",
+  "ok": true,
+  "detail": "['bureau', False, []]"
+ },
+ {
+  "vue": "telephone",
+  "scenario": "Copie abîmée n°5 ignorée sans erreur",
+  "ok": true,
+  "detail": "['bureau', False, []]"
+ },
+ {
+  "vue": "telephone",
+  "scenario": "Rechargement : la copie de l'onglet passe en premier",
+  "ok": true,
+  "detail": "plan"
+ },
+ {
+  "vue": "telephone",
+  "scenario": "Onglet caché : n'écrase pas la copie durable",
+  "ok": true,
+  "detail": "['plan', 'plan']"
+ },
+ {
+  "vue": "telephone",
+  "scenario": "Copie durable : ni clé ni adresse e-mail",
+  "ok": true,
+  "detail": "{\"v\":1,\"vue\":\"taches\",\"pan\":null,\"retourA\":null,\"fpOnglet\":\"profil\",\"fpNote\":null,\"fpTout\":null,\"cvTheme\":null,\"cvNote\":null,\"cvQ\":\"\",\"cvLire\":false,\"phaseSel\":null,\"filtreEt\":\"afaire\",\"filtrePole\":\"t"
+ },
+ {
+  "vue": "telephone",
+  "scenario": "Aucune erreur de page",
+  "ok": true,
+  "detail": "[]"
+ }
+]

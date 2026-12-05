@@ -198,8 +198,188 @@ def trouver_claude():
 CLAUDE = trouver_claude()
 
 
+# ---------- Mac éveillé pendant le travail (oui de Lucas à q-mac-eveille, 2026-12-05) ----------
+# Un seul garde partagé : de 0 à 1 travail (Max, agent, reprise) on lance `caffeinate -i -w <PID du QG>`, retour à 0 on l'arrête.
+# -i = pas de veille par inactivité ; JAMAIS -d (écran) ni -s (secteur) : l'écran s'éteint et la batterie reste gérée comme d'habitude.
+# -w : si le QG s'arrête (Ctrl+C, VS Code fermé, plantage), caffeinate s'arrête tout seul. Capot fermé : le Mac dort quand même.
+# Rien sans caffeinate (cloud, Linux) ni avec QG_ESSAI.
+CAFFEINATE = shutil.which("caffeinate") or ("/usr/bin/caffeinate" if Path("/usr/bin/caffeinate").exists() else None)
+eveil = {"n": 0, "proc": None}
+verrou_eveil = threading.Lock()
+
+
+def _arreter_caffeinate():  # à appeler sous verrou_eveil
+    p, eveil["proc"] = eveil["proc"], None
+    if p and p.poll() is None:
+        p.terminate()
+        try:
+            p.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            p.kill()
+
+
+class Eveille:
+    """`with Eveille():` autour de chaque lancement de claude -p. Sortie garantie (with = try/finally), même si la tâche plante."""
+
+    def __enter__(self):
+        with verrou_eveil:
+            eveil["n"] += 1
+            if CAFFEINATE and not os.environ.get("QG_ESSAI") and (eveil["proc"] is None or eveil["proc"].poll() is not None):
+                try:  # 0 → 1, ou caffeinate tué de l'extérieur pendant le travail : on le (re)lance
+                    eveil["proc"] = subprocess.Popen([CAFFEINATE, "-i", "-w", str(os.getpid())], stdin=subprocess.DEVNULL,
+                                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                except OSError as e:
+                    eveil["proc"] = None
+                    print(f"Mac éveillé : caffeinate impossible ({e}), on continue sans.", flush=True)
+
+    def __exit__(self, *a):
+        with verrou_eveil:
+            eveil["n"] = max(0, eveil["n"] - 1)
+            if eveil["n"] == 0:
+                _arreter_caffeinate()
+
+
 def journal(t):
     print(f"[{datetime.datetime.now():%H:%M:%S}] {t}", flush=True)
+
+
+# ---------- Limite de l'abonnement Claude (Lucas, 2026-12-05 : « quand plus de token, avertissement de quand ça revient ») ----------
+# Textes réels relevés sur le Mac (sessions de ~/.claude/projects, champ error = rate_limit), jamais devinés :
+#   « You've hit your 5-hour limit · resets 11:40am (Europe/Brussels) · out of usage credits »
+#   « You've hit your session limit · resets 9:30pm (Europe/Brussels) »   « … · resets 11am (Europe/Brussels) »
+#   « You've hit your weekly limit · resets Nov 10 at 10am (Europe/Brussels) »
+# Autre format reconnu comme limite mais sans heure lisible → heure inconnue : on réessaie toutes les 30 min (SANS_HEURE).
+# Pas une limite de l'abonnement (seul le modèle demandé est touché, les autres marchent) : « Fable 5 requires usage credits… »,
+# « You're out of usage credits. Switch to another model… » → la tâche est bloquée avec la raison, rien n'est mis en pause.
+# Prévenir AVANT la limite : non. Aucun moyen documenté de lire l'usage restant depuis `claude -p` (seulement /usage, à l'écran) ;
+# pas de clé API ni de point d'accès non documenté (règle de Lucas) → on ne le fait pas.
+LIMITE = RACINE / "entreprise" / ".limite.json"  # gardée sur le Mac (non versionnée) : survit à une relance du QG
+SANS_HEURE = 30 * 60
+MARGE = 60  # on repart une minute après l'heure annoncée
+DEJA_PASSEE = 3600  # heure sans date déjà passée depuis moins de ça : pas « demain », juste un peu de retard
+REESSAI = 5 * 60  # … alors on réessaie quelques minutes plus tard
+RE_LIMITE = re.compile(r"You['’]ve hit your [\w -]{0,20}?limit")
+RE_MODELE = re.compile(r"requires usage credits|You['’]re out of usage credits\. Switch to another model")
+RE_RETOUR = re.compile(r"resets (?:(?P<mois>[A-Z][a-z]{2}) (?P<jour>\d{1,2}) at )?(?P<h>\d{1,2})(?::(?P<m>\d{2}))?\s?(?P<ap>am|pm)"
+                       r"(?: \((?P<tz>[A-Za-z_]+(?:/[A-Za-z_+-]+)+)\))?", re.I)
+MOIS = {m: i for i, m in enumerate(("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"), 1)}
+limite = {"jusqua": None, "vu": None, "annonce": None, "fin": None}  # heures (secondes) ; vu = None : pas de limite en ce moment
+verrou_limite = threading.Lock()
+
+
+def heure_retour(texte, vu):
+    """Heure de retour (secondes) lue dans le message de limite, ou None si absente ou illisible (jamais devinée)."""
+    m = RE_RETOUR.search(texte or "")
+    if not m:
+        return None
+    try:
+        from zoneinfo import ZoneInfo
+        tz = ZoneInfo(m["tz"]) if m["tz"] else datetime.datetime.now().astimezone().tzinfo
+        ici = datetime.datetime.fromtimestamp(vu, tz)
+        h, mi = int(m["h"]) % 12 + (12 if m["ap"].lower() == "pm" else 0), int(m["m"] or 0)
+        if m["mois"]:
+            mois = MOIS[m["mois"].lower()]
+            d = datetime.datetime(ici.year, mois, int(m["jour"]), h, mi, tzinfo=tz)
+            if d < ici - datetime.timedelta(days=1):  # « Jan 2 » vu fin décembre : l'année suivante
+                d = d.replace(year=ici.year + 1)
+            elif ici - d >= datetime.timedelta(seconds=DEJA_PASSEE):  # date passée depuis plus d'1 h : illisible, on ne devine pas
+                return None
+        else:
+            d = ici.replace(hour=h, minute=mi, second=0, microsecond=0)
+            if d - ici > datetime.timedelta(seconds=86400 - DEJA_PASSEE):  # « resets 11:50pm » lu à 00:10 : c'était hier soir, passée de peu
+                d -= datetime.timedelta(days=1)
+            elif ici - d >= datetime.timedelta(seconds=DEJA_PASSEE):  # passée depuis 1 h ou plus : c'est demain
+                d += datetime.timedelta(days=1)
+            # passée depuis moins d'1 h (« resets 12:40pm » lu à 12:40:20, heure arrondie à la minute) : on la rend telle quelle,
+            # noter_limite en fait un nouvel essai dans REESSAI, sans réannoncer (Léo, relecture 12-05 ; Axel a tranché)
+        return d.timestamp()
+    except Exception:  # noqa: BLE001 (fuseau inconnu, date impossible…)
+        return None
+
+
+def lire_sortie(*textes):
+    """Ce que dit la FIN de la sortie normale et de la sortie d'erreur d'un lancement qui a échoué :
+    ("limite", heure ou None) | ("modele", texte) | (None, None). Seule la fin compte : un agent peut citer ces phrases dans son travail."""
+    for x in textes:
+        fin = (x or "")[-600:]
+        m = RE_LIMITE.search(fin)
+        if m:
+            return "limite", fin[m.start():].strip().splitlines()[0][:200]
+    for x in textes:
+        fin = (x or "")[-600:]
+        if RE_MODELE.search(fin):
+            return "modele", fin.strip().splitlines()[-1][:200]
+    return None, None
+
+
+def charger_limite():
+    try:
+        x = json.loads(LIMITE.read_text(encoding="utf8"))
+        limite.update(jusqua=x.get("jusqua"), vu=x.get("vu"), annonce=x.get("annonce"))
+    except (OSError, ValueError, AttributeError):
+        pass
+
+
+def limite_active(t=None):
+    t = t or time.time()
+    return bool(limite["vu"]) and t < (limite["jusqua"] or limite["vu"] + SANS_HEURE) + MARGE
+
+
+def noter_limite(message, qui):
+    """Un lancement (Max, agent, reprise) a buté sur la limite : on ne lance plus rien jusqu'au retour, et Lucas le voit UNE fois
+    par limite (pas à chaque essai, ni à chaque nouvel essai de 30 min quand l'heure est inconnue)."""
+    vu = time.time()
+    jusqua = heure_retour(message, vu)
+    reessai = bool(jusqua) and jusqua <= vu  # heure annoncée déjà passée de peu : nouvel essai bientôt, rien de neuf à dire à Lucas
+    with verrou_limite:
+        if limite_active(vu) and (jusqua is None or reessai or (limite["jusqua"] and jusqua <= limite["jusqua"])):
+            return False  # déjà notée (un 2e agent bute sur la même)
+        if reessai:
+            passee, jusqua = jusqua, vu + REESSAI
+        nouvelle = not reessai and not (limite["annonce"] and (limite["jusqua"] or 0) == (jusqua or 0) and limite["fin"] and vu - limite["fin"] < 15 * 60)
+        limite.update(jusqua=jusqua, vu=vu, fin=None)
+        if nouvelle:
+            limite["annonce"] = vu
+        tmp = LIMITE.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"jusqua": jusqua, "vu": vu, "annonce": limite["annonce"]}), encoding="utf8")
+        tmp.replace(LIMITE)
+    if reessai:
+        retour = f"heure annoncée ({_hm(passee)}) déjà passée, nouvel essai vers {_hm(jusqua)}"
+    else:
+        retour = f"retour vers {_hm(jusqua)}" + (f" le {datetime.datetime.fromtimestamp(jusqua):%d/%m}" if jusqua - vu > 20 * 3600 else "") \
+            if jusqua else "heure de retour inconnue, nouvel essai toutes les 30 min"
+    journal(f"LIMITE : plus de crédits Claude ({qui}) · {retour}. Rien ne sera lancé avant ; tout reprend tout seul.")
+    if nouvelle:
+        texte = ("Plus de crédits Claude pour le moment : " + (f"ça revient vers {_hm(jusqua)}" + (f" le {datetime.datetime.fromtimestamp(jusqua):%d/%m}" if jusqua - vu > 20 * 3600 else "")
+                 if jusqua else "l'heure de retour n'est pas connue, le QG réessaie toutes les 30 min")
+                 + ". Rien n'est perdu : les tâches et tes messages attendent et repartent tout seuls à ce moment-là.")
+        journal_qg.ecrire({"date": journal_qg.maintenant(), "type": "message", "de": "qg", "a": "lucas", "auto": True,
+                           "pourquoi": f"plus de crédits, {retour}", "limite": {"jusqua": _iso(jusqua) if jusqua else None, "vu": _iso(vu)},
+                           "texte": texte})
+        construire()
+    return True
+
+
+def fin_limite_si_passee():
+    """Toutes les 3 s (veille_piles) : l'heure de retour est passée → on efface la limite et on relance tout (Max puis piles)."""
+    with verrou_limite:
+        if not limite["vu"] or limite_active():
+            return False
+        limite.update(vu=None, jusqua=None, fin=time.time())
+        LIMITE.unlink(missing_ok=True)
+    journal("Fin de la limite Claude : Max et les tâches en attente repartent.")
+    reprise_fin["heure"] = time.time()  # l'attente des tâches (alerte « piles gelées ») se compte à partir d'ici
+    panne["oui"] = False
+    construire()  # l'écran du QG voit tout de suite que la limite est finie (heure inconnue : rien d'autre ne le lui dirait)
+    distribuer()
+    return True
+
+
+def limite_pour_etat():
+    """Contrat Malo/Sam (tranché par Axel, 12-05) : limite = {jusqua: ISO ou null, vu: ISO} pendant une limite, sinon None."""
+    if not limite_active():
+        return None
+    return {"jusqua": _iso(limite["jusqua"]) if limite["jusqua"] else None, "vu": _iso(limite["vu"])}
 
 
 MAX_EN_MEME_TEMPS = 1  # un seul Max (Lucas, 2026-12-04) : court, il confie ; ce qui arrive pendant qu'il parle au duo, il le lit en revenant
@@ -221,7 +401,7 @@ def maj_etat():
 def distribuer():
     """S'il y a du nouveau de Lucas que personne n'a pris et une place libre : un Max de plus s'en occupe."""
     with verrou_maxs:
-        if len(maxs) >= MAX_EN_MEME_TEMPS or panne["oui"]:
+        if len(maxs) >= MAX_EN_MEME_TEMPS or panne["oui"] or limite_active():  # limite : tout attend le retour (fin_limite_si_passee)
             return
         prise = f"{time.time_ns():x}"
         pris = journal_qg.prendre(prise)
@@ -236,17 +416,20 @@ def un_max(prise):
     """Un Max (Claude) s'occupe des messages réservés sous `prise`, puis laisse la place."""
     journal("Message reçu : Max se met au travail…")
     STATUT_MAX.unlink(missing_ok=True)
-    ok = False
+    ok = limite_vue = False
     env = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY",)}  # jamais de clé API : l'abonnement seulement
     env["GIT_TERMINAL_PROMPT"] = "0"  # git ne doit jamais bloquer en demandant un mot de passe
     env["QG_PRISE"] = prise  # `qg.py boite` et `qg.py traite` ne touchent que les messages de ce Max
     try:
-        r = subprocess.run([CLAUDE, "-p", CONSIGNE.read_text(encoding="utf8").replace("{declencheur}", "QG local"),
-                            "--model", "sonnet", "--output-format", "text", "--permission-mode", "acceptEdits",
-                            "--allowedTools", OUTILS, "--disallowedTools", INTERDIT],
-                           cwd=RACINE, env=env, capture_output=True, text=True, timeout=3600)
+        with Eveille():  # le Mac ne s'endort pas pendant que Max travaille
+            r = subprocess.run([CLAUDE, "-p", CONSIGNE.read_text(encoding="utf8").replace("{declencheur}", "QG local"),
+                                "--model", "sonnet", "--output-format", "text", "--permission-mode", "acceptEdits",
+                                "--allowedTools", OUTILS, "--disallowedTools", INTERDIT],
+                               cwd=RACINE, env=env, capture_output=True, text=True, timeout=3600)
         ok = r.returncode == 0
-        journal("Max a fini." if ok else f"Max a eu un problème : {r.stderr.strip()[-400:]}")
+        if not ok and lire_sortie(r.stdout, r.stderr)[0] == "limite":
+            limite_vue = noter_limite(lire_sortie(r.stdout, r.stderr)[1], "Max") or True
+        journal("Max a fini." if ok else f"Max a eu un problème : {(r.stderr.strip() or r.stdout.strip())[-400:]}")
         if r.stdout.strip():
             print(r.stdout.strip()[-1500:], flush=True)
     except Exception as e:  # noqa: BLE001
@@ -256,7 +439,7 @@ def un_max(prise):
             journal_qg.traite(prise, reconstruire=False)  # au cas où Max aurait oublié `qg.py traite`
         else:
             journal_qg.liberer(prise)  # les messages restent « Envoyé » : repris au prochain message de Lucas ou au prochain lancement
-            panne["oui"] = True
+            panne["oui"] = not limite_vue  # limite : pas une panne, Max repart tout seul au retour des crédits
         construire()
     except Exception as e:  # noqa: BLE001
         journal(f"Journal : {type(e).__name__} {e}")
@@ -303,7 +486,7 @@ def parcourir_piles(maintenant=None):
 def servir_piles():
     """Lance les tâches « en attente » qui peuvent partir : l'agent est libre ET personne ne travaille sur le même chantier (zone).
     Les plus anciennes d'abord ; une tâche qui attend garde son chantier réservé : l'un passe, puis l'autre."""
-    if not reprise_finie.is_set() or nouveau_code["depuis"]:  # nouveau code : on relance d'abord (voir relancer_si_besoin)
+    if not reprise_finie.is_set() or nouveau_code["depuis"] or limite_active():  # nouveau code : on relance d'abord ; limite : on attend
         return
     with verrou_maxs:
         for t, agent, zones, libre, valide in parcourir_piles():
@@ -324,30 +507,46 @@ def un_agent(agent, t):
             env["GIT_TERMINAL_PROMPT"] = "0"
             consigne = (f"Tu es lancé par le QG pour la tâche « {ident} » ({titre}). Elle est déjà ouverte « en cours » à ton nom : ne la rouvre pas.\n"
                         f"Consigne de Max :\n{t.get('consigne') or titre}\n\n"
+                        + ("Cette tâche a déjà été commencée puis coupée (limite de l'abonnement ou relance de Lucas) : relis d'abord `git status`, "
+                           "`git diff` et ton journal, et continue là où c'est resté sans refaire ce qui est fait.\n\n" if t.get("reprendre") else "") +
                         "Relis ton cerveau avant, enrichis-le après. À la fin : UN seul message à Lucas avec le résultat "
                         f"(`python3 outils/qg.py ajouter --type message --de {agent} --a lucas --texte …`), puis ferme la tâche "
                         f"(`python3 outils/qg.py ajouter --type tache --de {agent} --id {ident} --etat fait --texte …`), ou `--etat bloqué --pourquoi …` si tu ne peux pas. "
                         "Besoin d'un autre agent, d'une relecture ou d'un modèle plus fort : écris-le à Max (`--a max`) et ferme ta tâche, Max fera suivre. "
                         "Ne lance pas outils/publier.sh. Aucun envoi ni publication sans l'accord de Lucas.")
-            code = None
+            code, sortie = None, ("", "")
             fini = threading.Event()  # le point automatique (toutes les 10 min, alerte à 15 min) s'arrête avec la tâche
             threading.Thread(target=suivre_tache, args=(agent, ident, time.time(), fini), daemon=True).start()
             try:
-                r = subprocess.run([CLAUDE, "-p", consigne, "--agent", agent, "--model", t.get("modele") or modele_agent(agent), "--output-format", "text",
-                                    "--permission-mode", "acceptEdits", "--allowedTools", OUTILS, "--disallowedTools", INTERDIT],
-                                   cwd=RACINE, env=env, capture_output=True, text=True, timeout=3600)
-                code = r.returncode
-                journal(f"{agent} a fini « {ident} »." if code == 0 else f"{agent} · « {ident} » : problème {r.stderr.strip()[-300:]}")
+                with Eveille():  # le Mac ne s'endort pas pendant que l'agent travaille
+                    r = subprocess.run([CLAUDE, "-p", consigne, "--agent", agent, "--model", t.get("modele") or modele_agent(agent), "--output-format", "text",
+                                        "--permission-mode", "acceptEdits", "--allowedTools", OUTILS, "--disallowedTools", INTERDIT],
+                                       cwd=RACINE, env=env, capture_output=True, text=True, timeout=3600)
+                code, sortie = r.returncode, (r.stdout, r.stderr)
+                journal(f"{agent} a fini « {ident} »." if code == 0 else f"{agent} · « {ident} » : problème {(r.stderr.strip() or r.stdout.strip())[-300:]}")
             except Exception as e:  # noqa: BLE001
                 journal(f"{agent} · « {ident} » impossible à lancer : {e}")
             finally:
                 fini.set()
             fin = journal_qg.etat_tache(agent, ident)
+            genre, message = lire_sortie(*sortie) if code not in (0, None) else (None, None)
+            if genre == "limite" and fin == "en cours" and nb_limites(agent, ident) < MAX_LIMITES:
+                # Limite de l'abonnement : la tâche n'a pas échoué, elle attend le retour des crédits (même consigne, même modèle).
+                noter_limite(message, agent)
+                remettre_en_attente(agent, t, "coupée par la limite de l'abonnement : repart toute seule au retour des crédits")
+                if t.get("rid"):
+                    journal_qg.relance_perdue(t["rid"])  # une relance de Lucas mangée par la limite ne compte pas dans les 2
+                construire()
+                return
+            if genre == "limite":
+                noter_limite(message, agent)
             if fin == "en cours":  # l'agent n'a pas fermé sa tâche lui-même
                 fin = "fait" if code == 0 else "bloqué"
                 ligne = {"date": journal_qg.maintenant(), "type": "tache", "de": agent, "id": ident, "etat": fin, "texte": titre}
                 if fin == "bloqué":
-                    ligne["pourquoi"] = "la session de l'agent s'est arrêtée avant la fin"
+                    ligne["pourquoi"] = (f"limite de l'abonnement {MAX_LIMITES} fois de suite sur cette tâche" if genre == "limite"
+                                         else f"le modèle demandé n'est pas disponible : {message}" if genre == "modele"
+                                         else "la session de l'agent s'est arrêtée avant la fin")
                 journal_qg.ecrire(ligne)
             journal_qg.ecrire({"date": journal_qg.maintenant(), "type": "message", "de": "qg", "a": "max", "a_traiter": True,
                                "texte": f"Fin de tâche : {agent} · « {ident} » · état : {fin}. Regarde s'il faut une suite (relecture, autre agent, "
@@ -355,7 +554,7 @@ def un_agent(agent, t):
             construire()
             panne["oui"] = False
             distribuer()
-            if code != 0:  # sans doute une limite d'usage ou une coupure : on laisse 10 min avant de prendre la suivante
+            if code != 0 and genre != "limite":  # coupure : on laisse 10 min avant de prendre la suivante (limite : elle gère l'attente)
                 repos[agent] = time.time() + 600
     except Exception as e:  # noqa: BLE001
         journal(f"Pile de {agent} : {type(e).__name__} {e}")
@@ -363,6 +562,32 @@ def un_agent(agent, t):
     finally:
         with verrou_maxs:
             travailleurs.pop(agent, None)
+
+
+MAX_LIMITES = 5  # garde-fou : une tâche remise en attente 5 fois de suite par la limite passe « bloqué » (jamais de boucle sans fin)
+
+
+def nb_limites(agent, ident):
+    """Remises en attente pour cause de limite depuis le dernier vrai état (fait, bloqué, raté…) de la tâche."""
+    n = 0
+    for x in sorted(journal_qg.lire_journal()[0], key=lambda x: x.get("date", "")):
+        if x.get("type") == "tache" and x.get("de") == agent and x.get("id") == ident:
+            if x.get("etat") == "en attente" and x.get("limite"):
+                n += 1
+            elif x.get("etat") not in ("en attente", "en cours"):
+                n = 0
+    return n
+
+
+def remettre_en_attente(agent, t, pourquoi, consigne=None):
+    """La tâche retourne en tête de la pile de l'agent (elle garde sa place : même cycle), même consigne, même modèle, même chantier."""
+    ligne = {"date": journal_qg.maintenant(), "type": "tache", "de": agent, "id": t["id"], "etat": "en attente", "texte": t.get("texte", ""),
+             "consigne": consigne or t.get("consigne") or t.get("texte", ""), "limite": True, "reprendre": True, "pourquoi": pourquoi}
+    for k in ("modele", "zone", "confie_par", "rid"):
+        if t.get(k):
+            ligne[k] = t[k]
+    journal_qg.ecrire(ligne)
+    journal(f"{agent} · « {t['id']} » remise en attente ({pourquoi}).")
 
 
 # ---------- Point d'avancement automatique d'une tâche qui tourne (Lucas, 2026-12-05 : « après 15 minutes on regarde où on en est ») ----------
@@ -373,6 +598,11 @@ def un_agent(agent, t):
 POINT_AUTO = 10 * 60
 SANS_AVANCER = 15 * 60
 VERIF_AUTO = 60  # on regarde toutes les minutes
+# Veille du Mac (Axel + Léo, 2026-12-05 : veille 12:52-13:32 → fausse alerte au réveil) : si l'horloge saute de plus de 2 min entre
+# deux passages, le Mac dormait ; ce temps n'est pas compté dans les 15 min et une ligne « Mac en veille de X à Y » va au journal.
+TROU_VEILLE = 2 * 60
+veilles_annoncees = []  # (de, à) déjà écrites au journal : plusieurs tâches suivies voient la même veille, une seule ligne
+verrou_veille = threading.Lock()
 NOMS = {"leo": "Léo", "lea": "Léa", "zoe": "Zoé", "ines": "Inès"}
 DUOS = {"identite": ("iris", "jade"), "prospection": ("hugo", "noah"), "suivi": ("paul", "eva"), "technique": ("axel", "leo")}
 # Fichiers que le serveur lui-même réécrit sans cesse (journal, état, index du cerveau) : ils ne prouvent pas que l'agent avance.
@@ -381,9 +611,9 @@ GENERES = {RACINE / "cerveau" / "index.md", RACINE / "cerveau" / "savoir-des-age
 suivies = {}  # agent → {"id", "debut", "derniere_ligne", "dernier_fichier", "fichier", "derniere_activite"} (pour /api/etat et le QG)
 
 
-def dernier_fichier_modifie(depuis, racine=None):
+def dernier_fichier_modifie(depuis, racine=None, filtre=None):
     """(heure, chemin relatif) du fichier du dépôt modifié le plus récemment après `depuis` (hors fichiers du serveur), ou (0, None).
-    Limite connue : si deux agents travaillent en même temps, on ne sait pas lequel a modifié le fichier."""
+    `filtre(chemin relatif)` : ne garder que les fichiers de l'agent (plusieurs agents en même temps, voir filtre_fichiers)."""
     racine = racine or RACINE
     meilleur = (0.0, None)
     for dossier, sous, fichiers in os.walk(racine):
@@ -395,8 +625,40 @@ def dernier_fichier_modifie(depuis, racine=None):
             except OSError:
                 continue
             if m > depuis and m > meilleur[0] and Path(p) not in GENERES:
-                meilleur = (m, os.path.relpath(p, racine))
+                rel = os.path.relpath(p, racine)
+                if filtre is None or filtre(rel):
+                    meilleur = (m, rel)
     return meilleur
+
+
+# Chantier (zone) → dossiers où ses fichiers vivent. Sert seulement quand plusieurs agents travaillent en même temps (relecture
+# de Léo, 12-05 : le fichier de l'un cachait le silence de l'autre). Zone sans dossier connu : seul le cerveau perso de l'agent compte.
+DOSSIERS_ZONE = {"qg": ("qg/",), "outils": ("outils/", ".github/", "lancer.sh"), "site": ("site/",), "application": ("site/application/",),
+                 "cerveau": ("cerveau/",), "crm": ("crm/",), "lancement": ("lancement/",),
+                 "technique": ("outils/", "qg/", ".github/", "lancer.sh", "livrables/technique/"),
+                 "identite": ("site/", "lancement/", "livrables/identite/"), "prospection": ("crm/", "livrables/prospection/"),
+                 "suivi": ("crm/", "livrables/suivi/")}
+
+
+def _a_lui(agent, rel):
+    return rel.startswith(f"cerveau/agents/{agent}/") or rel in (f"cerveau/agents/{agent}.md", f"cerveau/agents/journal-{agent}.md")
+
+
+def filtre_fichiers(agent):
+    """None (tout fichier compte) si l'agent travaille seul ; sinon seulement ses chantiers et son cerveau, jamais celui d'un autre."""
+    with verrou_maxs:
+        autres = {a: set(w.get("zones") or ()) for a, w in travailleurs.items() if a != agent}
+        zones = set((travailleurs.get(agent) or {}).get("zones") or ()) or {journal_qg.pole_de(agent) or "tout"}
+    if not autres:
+        return None
+    a_moi = tuple(d for z in zones for d in DOSSIERS_ZONE.get(z, ()))
+
+    def filtre(rel):
+        rel = rel.replace(os.sep, "/")
+        if any(_a_lui(a, rel) for a in autres):
+            return False
+        return _a_lui(agent, rel) or rel.startswith(a_moi) if a_moi else _a_lui(agent, rel)
+    return filtre
 
 
 def derniere_ligne_de(agent, depuis):
@@ -413,18 +675,49 @@ def _hm(t):
     return datetime.datetime.fromtimestamp(t).strftime("%H:%M") if t else "—"
 
 
+def noter_veille(de, a):
+    """Une seule ligne au journal par veille, même si plusieurs tâches suivies la voient. Rend True si la ligne a été écrite."""
+    with verrou_veille:
+        # même veille vue par une autre tâche suivie : ses passages sont à moins d'une minute des nôtres. Deux veilles de suite
+        # (réveils brefs du Mac, ex. 13:07 et 13:23 le 12-05) ont des fins différentes : chacune a sa ligne.
+        if any(abs(de - deb) <= TROU_VEILLE and abs(a - fin) <= TROU_VEILLE for deb, fin in veilles_annoncees):
+            return False
+        veilles_annoncees.append((de, a))
+        del veilles_annoncees[:-20]
+    texte = f"Mac en veille de {_hm(de)} à {_hm(a)} : ce temps n'est pas compté dans l'alerte des 15 min."
+    journal(texte)
+    journal_qg.ecrire({"date": journal_qg.maintenant(), "type": "rapport", "de": "qg", "a": "max", "auto": True,
+                       "veille": {"de": _iso(de), "a": _iso(a)}, "texte": texte})
+    return True
+
+
+def calme_hors_veille(activite, t, veilles):
+    """Secondes sans avancer entre `activite` et `t`, sans les trous de veille du Mac."""
+    return max(0.0, (t - activite) - sum(max(0.0, min(b, t) - max(a, activite)) for a, b in veilles))
+
+
 def point_tache(agent, ident, debut, s, maintenant=None):
     """Un passage de la surveillance (testable seul) : met à jour `s` (état de suivi) et écrit au journal si c'est l'heure.
-    Rend la liste des types de lignes écrites ("point", "alerte")."""
+    Rend la liste des types de lignes écrites ("point", "alerte", "veille")."""
     t = maintenant or time.time()
+    ecrit = []
+    precedent = s.get("passage", debut)
+    s["passage"] = t
+    if t - precedent > TROU_VEILLE:
+        # Le Mac dormait : on ne compte pas le trou (moins la minute normale entre deux passages, pour ne jamais retarder une vraie alerte).
+        s.setdefault("veilles", []).append((precedent + VERIF_AUTO, t))
+        del s["veilles"][:-20]
+        if noter_veille(precedent, t):
+            ecrit.append("veille")
     ligne = derniere_ligne_de(agent, debut)
-    quand_f, chemin = dernier_fichier_modifie(max(debut, s.get("dernier_fichier", 0)))
+    quand_f, chemin = dernier_fichier_modifie(max(debut, s.get("dernier_fichier", 0)), filtre=filtre_fichiers(agent))
     if quand_f:
         s.update(dernier_fichier=quand_f, fichier=chemin)
     activite = max(ligne, s.get("dernier_fichier", 0), debut)
     s.update(id=ident, debut=debut, derniere_ligne=ligne, derniere_activite=activite)
-    ecrit = []
-    duree, calme = int((t - debut) // 60), int((t - activite) // 60)
+    sans_avancer = calme_hors_veille(activite, t, s.get("veilles", ()))
+    dormi = (t - activite) - sans_avancer >= 60
+    duree, calme = int((t - debut) // 60), int(sans_avancer // 60)
     base = {"de": "qg", "auto": True, "pour": agent, "tache": ident, "derniere_activite": _iso(activite)}
     if t - s.get("point", debut) >= POINT_AUTO:
         s["point"] = t
@@ -432,15 +725,17 @@ def point_tache(agent, ident, debut, s, maintenant=None):
                  f"dernier fichier modifié à {_hm(s.get('dernier_fichier'))}" + (f" ({s['fichier']})" if s.get("fichier") else "") + ".")
         journal_qg.ecrire({"date": journal_qg.maintenant(), "type": "rapport", "a": "max", **base, "texte": texte})
         ecrit.append("point")
-    if t - activite >= SANS_AVANCER:
+    if sans_avancer >= SANS_AVANCER:
         if not s.get("alerte"):
             s["alerte"] = activite
             manager, bras = DUOS.get(journal_qg.pole_de(agent), ("axel", "leo"))
-            texte = (f"Point à 15 min : {agent} · « {ident} » n'a rien écrit au journal ni modifié de fichier depuis {calme} min "
-                     f"(tâche lancée il y a {duree} min). Rien n'a été coupé. {NOMS.get(bras, bras.capitalize())} : regarde où il en est et juge s'il "
-                     f"faut un modèle plus fort (règle des 15 min) ; {NOMS.get(manager, manager.capitalize())} en copie.")
-            journal(f"ATTENTION : {agent} · « {ident} » sans avancer depuis {calme} min : duo {manager} + {bras} prévenu.")
-            journal_qg.ecrire({"date": journal_qg.maintenant(), "type": "message", "a": bras, "cc": [manager], "a_traiter": True,
+            # relecture de Léo (12-05) : un bras droit bloqué ne s'alerte pas lui-même → son manager ; le manager bloqué → son bras droit
+            dest, cc = (manager, []) if agent == bras else (bras, [] if agent == manager else [manager])
+            texte = (f"Point à 15 min : {agent} · « {ident} » n'a rien écrit au journal ni modifié de fichier depuis {calme} min"
+                     + (" hors veille du Mac" if dormi else "") + f" (tâche lancée il y a {duree} min). Rien n'a été coupé. {NOMS.get(dest, dest.capitalize())} : regarde où il en est et juge s'il "
+                     f"faut un modèle plus fort (règle des 15 min)" + (f" ; {NOMS.get(cc[0], cc[0].capitalize())} en copie." if cc else "."))
+            journal(f"ATTENTION : {agent} · « {ident} » sans avancer depuis {calme} min : {dest} prévenu.")
+            journal_qg.ecrire({"date": journal_qg.maintenant(), "type": "message", "a": dest, "cc": cc, "a_traiter": True,
                                "alerte": "15min", **base, "texte": texte})
             ecrit.append("alerte")
     elif s.get("alerte"):
@@ -555,6 +850,8 @@ def _relancer_si_besoin():
                    "QG_REFUSEE": qg_refusee["version"] or ""}
             sys.stdout.flush()
             sys.stderr.flush()
+            with verrou_eveil:  # personne ne travaille, donc déjà arrêté ; par sécurité : le nouveau code repart de 0 (même PID)
+                _arreter_caffeinate()
             os.execve(sys.executable, [sys.executable, str(FICHIER)], env)
     finally:
         verrou.release()
@@ -618,7 +915,7 @@ def alerte_pile_gelee(maintenant=None):
     → une ligne dans le terminal + un message à Axel (une seule fois par tâche). Muette pendant la reprise du démarrage
     (attente normale) ; l'attente se compte depuis le départ des piles. Rend la liste des tâches signalées."""
     t = maintenant or time.time()
-    if (reprise_en_cours.is_set() and not reprise_finie.is_set()) or nouveau_code["depuis"]:  # attente normale (relance à venir)
+    if (reprise_en_cours.is_set() and not reprise_finie.is_set()) or nouveau_code["depuis"] or limite_active(t):  # attente normale
         return []
     with verrou_maxs:
         a_voir = [(x, agent, valide) for x, agent, _z, libre, valide in parcourir_piles(t) if libre]
@@ -650,6 +947,10 @@ def veille_piles():
     """Toutes les 3 s : le code a-t-il changé (relance si tout le monde est libre) ? Y a-t-il une tâche en attente pour un agent libre ?"""
     while True:
         time.sleep(3)
+        try:
+            fin_limite_si_passee()
+        except Exception as e:  # noqa: BLE001
+            journal(f"Limite : {type(e).__name__} {e}")
         try:
             relancer_si_besoin()
         except Exception as e:  # noqa: BLE001
@@ -699,32 +1000,65 @@ def _quand(x):
         return None
 
 
-def technique_occupee(maintenant=None):
-    """Pourquoi la Technique n'a peut-être pas fini (texte), ou None si elle a vraiment fini.
-    Règle de Lucas (2026-12-05, « les flèches seulement quand tout est bon ») : occupée = un agent Technique tourne, OU un Max prépare
-    du travail pour elle, OU une de ses tâches est « en cours » / « en attente » (oubliée = rien depuis 30 min : ne compte plus),
-    OU elle a écrit au journal il y a moins de 3 min (le trou entre la fin d'une tâche et la relecture confiée)."""
-    t = maintenant or time.time()
-    if TECHNIQUE & set(travailleurs):
-        return "un agent de la Technique travaille"
-    if any(TECHNIQUE & set(m["pour"]) for m in list(maxs.values())):
-        return "Max prépare du travail pour la Technique"
-    dernier, vu, recent = {}, {}, 0
+def taches_technique():
+    """Lit le journal pour les flèches. Rend (taches, vu, recent_qg) :
+    taches[(agent, id)] = {etat, quand, zone} du cycle en cours (la dernière zone donnée gagne ; un id rouvert repart sans zone),
+    vu[agent] = sa dernière ligne, recent_qg = dernière ligne de la Technique liée à une tâche qui touche le QG (lignes hors tâche :
+    on regarde la dernière tâche de l'agent ; sans tâche connue = QG)."""
+    taches, vu, recent_qg, derniere = {}, {}, 0, {}
     for x in journal_qg.lire_journal()[0]:
         qui, quand = x.get("de"), _quand(x)
         if qui not in TECHNIQUE:
             continue
+        if x.get("type") == "tache":
+            cle, avant = (qui, x.get("id")), taches.get((qui, x.get("id")))
+            zone = avant["zone"] if avant and not journal_qg.etat_clos(avant["etat"]) else None
+            taches[cle] = {"etat": x.get("etat"), "quand": quand or 0, "zone": x.get("zone") or zone}
+            derniere[qui] = cle
         if quand is not None:
             vu[qui] = max(vu.get(qui, 0), quand)
-            recent = max(recent, quand)
-        if x.get("type") == "tache":
-            dernier[(qui, x.get("id"))] = (x.get("etat"), quand or 0)
-    for (qui, tid), (e, quand) in dernier.items():
-        if e in ("en cours", "en attente") and t - max(quand, vu.get(qui, 0)) < ACTIF:
+            cle = derniere.get(qui)
+            if cle is None or journal_qg.touche_qg(taches[cle]["zone"]):
+                recent_qg = max(recent_qg, quand)
+    return taches, vu, recent_qg
+
+
+def technique_occupee(maintenant=None):
+    """Pourquoi la Technique n'a peut-être pas fini (texte), ou None si elle a vraiment fini.
+    Règle de Lucas (2026-12-05, « les flèches seulement quand tout est bon ») : occupée = un agent Technique tourne, OU un Max prépare
+    du travail pour elle, OU une de ses tâches est « en cours » / « en attente » (oubliée = rien depuis 30 min : ne compte plus),
+    OU elle a écrit au journal il y a moins de 3 min (le trou entre la fin d'une tâche et la relecture confiée).
+    Décision du duo Axel + Léo (2026-12-05) : seules comptent les tâches qui touchent le QG servi à Lucas (zone « qg » ou pas de zone) ;
+    une tâche marquée « hors-qg » ne bloque pas les flèches (agent qui tourne, tâche ouverte, fenêtre de 3 min). Max : inchangé."""
+    t = maintenant or time.time()
+    if any(TECHNIQUE & set(m["pour"]) for m in list(maxs.values())):
+        return "Max prépare du travail pour la Technique"
+    taches, vu, recent = taches_technique()
+    for qui, w in list(travailleurs.items()):
+        if qui in TECHNIQUE and journal_qg.touche_qg((taches.get((qui, w.get("id"))) or {}).get("zone")):
+            return f"un agent de la Technique travaille sur le QG ({qui})"
+    for (qui, tid), x in taches.items():
+        e = x["etat"]
+        if e in ("en cours", "en attente") and journal_qg.touche_qg(x["zone"]) and t - max(x["quand"], vu.get(qui, 0)) < ACTIF:
             return f"tâche « {tid} » de {qui} {e}"
     if t - recent < RECENT:
         return "la Technique vient d'écrire (moins de 3 min)"
     return None
+
+
+def qg_change_sans_tache(modif, maintenant=None):
+    """qg/ a changé (dernière modification : `modif`) alors qu'aucune tâche QG de la Technique n'était ouverte à ce moment, ni ouverte
+    depuis : personne n'en répond (ex. un agent « hors-qg » a touché qg/). Pas de flèches (décision du duo, 2026-12-05). Rend le
+    motif, ou None. Une tâche QG ouverte à ce moment-là, ou ouverte après (qui reprend la version), lève le blocage."""
+    t = maintenant or time.time()
+    taches, vu, _ = taches_technique()
+    for (qui, _tid), x in taches.items():
+        if not journal_qg.touche_qg(x["zone"]):
+            continue
+        ouverte = x["etat"] in ("en cours", "en attente") and t - max(x["quand"], vu.get(qui, 0)) < ACTIF
+        if ouverte or x["quand"] + 2 >= modif:  # 2 s : les dates du journal sont à la seconde près
+            return None
+    return "qg/ a changé sans tâche QG de la Technique ouverte (une tâche « hors-qg » y a touché ?) : il faut une tâche QG qui reprend la version"
 
 
 def derniere_activite_technique():
@@ -750,34 +1084,45 @@ def etat_qg(maintenant=None):
     if vraie == qg_refusee["version"]:
         return {"servie": servie, "prete": False, "pourquoi": "cette version n'a pas démarré chez Lucas (refusée)"}
     fichiers = [f for m in ("*.js", "*.css", "*.html") for f in QG_VRAI.glob(m)]
-    pourquoi = None
-    if t - max((f.stat().st_mtime for f in fichiers), default=0) <= CALME:
+    pourquoi, modif = None, max((f.stat().st_mtime for f in fichiers), default=0)
+    if t - modif <= CALME:
         pourquoi = "qg/ modifié il y a moins de 30 s"
     elif {f: hacher(f) for f in EMPREINTE} != EMPREINTE:
         pourquoi = "le serveur local n'est pas encore reparti sur son nouveau code"
     elif version_validee() != vraie:
         pourquoi = "version pas encore validée par tester_qg.py"
     else:
-        pourquoi = technique_occupee(t)
+        pourquoi = technique_occupee(t) or qg_change_sans_tache(modif, t)
     return {"servie": servie, "prete": pourquoi is None, "pourquoi": pourquoi}
 
 
 def alerte_version_non_validee(maintenant=None):
     """Une nouvelle version du QG attend, pas validée par tester_qg.py, et la Technique n'a rien écrit depuis 30 min : quelqu'un a oublié
-    la validation. Rapport à Max et Axel (jamais à Lucas), une seule fois par version. Rend True si un rapport est parti."""
+    la validation. Rapport à Max et Axel (jamais à Lucas), une seule fois par version. Rend True si un rapport est parti.
+    Relecture de Léo (2026-12-05) : même rapport si la version EST validée mais reste bloquée par qg_change_sans_tache (qg/ changé par
+    une tâche « hors-qg », personne ne la reprend) ; et Max est réveillé tout de suite (distribuer), sinon la ligne dormait."""
     t = maintenant or time.time()
     servie, vraie = journal_qg.version_qg(QG_SERVI), journal_qg.version_qg(QG_VRAI)
-    if vraie in (servie, qg_refusee["version"], version_validee(), version_non_validee["signalee"]):
+    if vraie in (servie, qg_refusee["version"], version_non_validee["signalee"]):
         return False
     if t - derniere_activite_technique() < ACTIF:
         return False
+    if version_validee() != vraie:
+        texte = (f"Le QG a une nouvelle version ({vraie}) non validée depuis 30 min sans activité de la Technique : Lucas ne voit pas "
+                 "les flèches. À faire : python3 outils/tester_qg.py (sans erreur, il valide la version), ou corriger ce qui casse.")
+    else:
+        modif = max((f.stat().st_mtime for m in ("*.js", "*.css", "*.html") for f in QG_VRAI.glob(m)), default=0)
+        if not qg_change_sans_tache(modif, t):
+            return False
+        texte = (f"Le QG a une nouvelle version ({vraie}) validée mais bloquée depuis 30 min : qg/ a changé sans tâche QG de la "
+                 "Technique (une tâche « hors-qg » y a touché ?). Lucas ne voit pas les flèches. À faire : une tâche QG (zone qg) "
+                 "qui relit ce changement, puis python3 outils/tester_qg.py.")
     version_non_validee["signalee"] = vraie
-    texte = (f"Le QG a une nouvelle version ({vraie}) non validée depuis 30 min sans activité de la Technique : Lucas ne voit pas "
-             "les flèches. À faire : python3 outils/tester_qg.py (sans erreur, il valide la version), ou corriger ce qui casse.")
-    journal(f"ATTENTION : nouvelle version du QG {vraie} non validée (tester_qg.py) : rapport à Max et Axel.")
+    journal(f"ATTENTION : nouvelle version du QG {vraie} bloquée sans personne pour la reprendre : rapport à Max et Axel.")
     for qui in ("max", "axel"):
         journal_qg.ecrire({"date": journal_qg.maintenant(), "type": "rapport", "de": "qg", "a": qui, "a_traiter": True, "texte": texte})
     construire()
+    distribuer()  # sinon la ligne « à traiter » attendrait le prochain message de Lucas
     return True
 
 
@@ -801,6 +1146,13 @@ def modele_agent(agent):
     return "sonnet"
 
 
+def remettre_reprise(c, pourquoi):
+    """Tâche de la reprise du démarrage que la limite empêche : retour dans la pile, consigne d'origine (ou celle de reprise)."""
+    base = journal_qg.cycle_de(c["agent"], c["id"])
+    remettre_en_attente(c["agent"], {**base, "id": c["id"], "texte": base.get("texte") or c.get("texte", "")}, pourquoi,
+                        base.get("consigne") or journal_qg.consigne_reprise(c["id"]))
+
+
 def reprise_apres_coupure():
     """Une fois au démarrage, APRÈS la sauvegarde GitHub (contrat « À ranger + reprise », option B) : les tâches restées « en cours »
     (3 au plus, une par une, état relu avant chacune) sont reprises UNE fois ; la 2e coupure les passe en « raté ». Ne bloque jamais le QG."""
@@ -808,6 +1160,10 @@ def reprise_apres_coupure():
         sauvegarde_finie.wait(timeout=600)
         liste = json.loads(qg("reprise-liste").stdout or "[]")
         for c in liste:
+            if limite_active():  # plus de crédits : la tâche retourne dans la pile, elle repartira toute seule au retour
+                if journal_qg.etat_tache(c["agent"], c["id"]) == "en cours":
+                    remettre_reprise(c, "reprise après coupure, en attente du retour des crédits")
+                continue
             etat_t = (qg("reprise-prendre", c["agent"], c["id"]).stdout.strip().splitlines() or [""])[-1]  # relit le journal juste avant
             if etat_t == "raté":
                 journal(f"Tâche {c['id']} ({c['agent']}) coupée deux fois : marquée ratée.")
@@ -821,10 +1177,16 @@ def reprise_apres_coupure():
                         ", continue là où c'est resté sans refaire ce qui est fait. Aucun envoi ni publication sans l'accord de Lucas. "
                         "Ferme la tâche (`--etat fait`) ou, si tu ne peux pas, `--etat bloqué` avec la raison.")
             try:
-                r = subprocess.run([CLAUDE, "-p", consigne, "--agent", c["agent"], "--model", modele_agent(c["agent"]), "--output-format", "text",
-                                    "--permission-mode", "acceptEdits", "--allowedTools", OUTILS, "--disallowedTools", INTERDIT],
-                                   cwd=RACINE, env=env, capture_output=True, text=True, timeout=3600)
-                journal(f"Reprise de {c['id']} terminée." if r.returncode == 0 else f"Reprise de {c['id']} : problème {r.stderr.strip()[-300:]}")
+                with Eveille():  # le Mac ne s'endort pas pendant la reprise
+                    r = subprocess.run([CLAUDE, "-p", consigne, "--agent", c["agent"], "--model", modele_agent(c["agent"]), "--output-format", "text",
+                                        "--permission-mode", "acceptEdits", "--allowedTools", OUTILS, "--disallowedTools", INTERDIT],
+                                       cwd=RACINE, env=env, capture_output=True, text=True, timeout=3600)
+                journal(f"Reprise de {c['id']} terminée." if r.returncode == 0 else f"Reprise de {c['id']} : problème {(r.stderr.strip() or r.stdout.strip())[-300:]}")
+                genre, message = lire_sortie(r.stdout, r.stderr) if r.returncode else (None, None)
+                if genre == "limite":
+                    noter_limite(message, c["agent"])
+                    if journal_qg.etat_tache(c["agent"], c["id"]) == "en cours":
+                        remettre_reprise(c, "reprise coupée par la limite de l'abonnement")
             except Exception as e:  # noqa: BLE001
                 journal(f"Reprise de {c['id']} impossible : {e}")
         qg("construire")
@@ -1122,6 +1484,7 @@ class QG(SimpleHTTPRequestHandler):
             try:
                 e = json.loads((RACINE / "entreprise" / "etat.json").read_text(encoding="utf8"))
                 e["courriers"] = courriers.tous()
+                e["limite"] = limite_pour_etat()  # seulement en local (le fichier publié ne la connaît pas)
             except (OSError, json.JSONDecodeError):
                 return super().do_GET()
             b = json.dumps(e, ensure_ascii=False).encode()
@@ -1138,7 +1501,7 @@ class QG(SimpleHTTPRequestHandler):
                                        "code": etat_code(), "statut": (STATUT_MAX.read_text(encoding="utf8").strip() if maxs and STATUT_MAX.exists() else None),
                                        "maj_locale": maj.stat().st_mtime if maj.exists() else None, "sauvegarde": sauvegarde,
                                        "apercus": {n: f"http://localhost:{a['port']}/" for n, a in apercus.items()},
-                                       "taches": taches_suivies()})
+                                       "taches": taches_suivies(), "limite": limite_pour_etat()})
         return super().do_GET()
 
     def do_POST(self):
@@ -1223,6 +1586,7 @@ if __name__ == "__main__":
     if os.environ.get("QG_ESSAI"):  # relancer_si_besoin() vérifie que le nouveau code se charge, sans rien lancer
         sys.exit(0)
     os.chdir(RACINE)
+    charger_limite()  # une limite vue avant une relance ou une coupure reste valable
     relancee = bool(os.environ.pop("QG_RELANCE", None))  # relance après un changement de code : Lucas a déjà le QG ouvert
     deja_a_jour = bool(os.environ.pop("QG_DEJA_A_JOUR", None))  # lancer.sh vient de faire la mise à jour avec GitHub
     if relancee:

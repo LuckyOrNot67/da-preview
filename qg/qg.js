@@ -139,16 +139,23 @@ const nomDe = (id) => (id === "lucas" ? "Toi" : AGENTS.find((a) => a.id === id)?
 /** état actuel des tâches et des demandes : la dernière ligne d'un même id gagne */
 const FAIT = new Set(["fini", "finie", "faite", "terminé", "terminée"]); // synonymes de « fait » (correctif Malo)
 const etatNorm = (e) => (FAIT.has(String(e ?? "").trim().toLowerCase()) ? "fait" : e);
-function dernier(type) { const m = new Map(); for (const x of ETAT.journal) if (x.type === type && x.id) m.set(`${x.de}:${x.id}`, { ...m.get(`${x.de}:${x.id}`), ...x, etat: etatNorm(x.etat), debut: m.get(`${x.de}:${x.id}`)?.debut ?? x.date }); return [...m.values()].sort((a, b) => quand(b) - quand(a)); }
+// Un cycle va de la 1re ligne d'un id jusqu'à « fait »/« annulé » ; un id rouvert repart de zéro (bug « En cours · 3 h », 2026-12-05).
+// entree = 1re ligne du cycle (rang de pile) ; debut = 1re ligne « en cours » du cycle (durée affichée ; « bloqué » puis « en cours » la garde).
+// Même règle que cycle_tache() de outils/qg.py.
+const clos = (e) => e === "fait" || e === "annulé";
+function dernier(type) { const m = new Map(); for (const x of ETAT.journal) if (x.type === type && x.id) { const k = `${x.de}:${x.id}`, av = m.get(k), cy = av && !clos(av.etat) ? av : undefined, etat = etatNorm(x.etat); m.set(k, { ...cy, ...x, etat, entree: cy?.entree ?? x.date, debut: cy?.debut ?? (etat === "en cours" ? x.date : undefined) }); } return [...m.values()].sort((a, b) => quand(b) - quand(a)); }
 const tacheEnCours = (a) => dernier("tache").find((t) => t.de === a.id && t.etat === "en cours");
 const occupe = (a) => !!tacheEnCours(a);
 /** « sans nouvelle depuis X » : tâche « en cours » mais l'agent n'a rien écrit depuis 20 min. Calculé ICI, à l'heure qu'il est
  * (même règle que taches_suspectes() de qg.py) : sinon le chiffre reste figé tant que le journal ne bouge pas (bug vu par Lucas, 2026-12-04). */
 const SEUIL_SN = 20 * 60000;
-const derniereDe = (id) => { for (let i = ETAT.journal.length - 1; i >= 0; i--) { const x = ETAT.journal[i]; if (x.de === id && x.date) return x.date; } return null; };
+// dernière activité : ses propres lignes (jamais les lignes auto du QG), les fichiers modifiés vus par le QG local
+// (derniere_activite des lignes auto, et /api/etat.taches en direct). Même règle que taches_suspectes() de qg.py.
+let ACTIVITE = {};
+const derniereDe = (id) => { let d = ACTIVITE[id] ?? 0; for (const x of ETAT.journal) { const q = x.auto ? x.pour === id && x.derniere_activite : x.de === id && x.date; if (q) d = Math.max(d, +new Date(q) || 0); } return d ? new Date(d).toISOString() : null; };
 const silence = (id) => { const d = id && id !== "max" && id !== "lucas" ? derniereDe(id) : null; return d && Date.now() - new Date(d) >= SEUIL_SN ? d : null; };
 /** le texte « sans nouvelle depuis … », avec une durée qui avance toute seule (data-depuis, voir le minuteur plus bas) */
-const snTexte = (d, html) => (html ? `sans nouvelle depuis <span data-depuis="${esc(d)}">${duree(d)}</span>` : `sans nouvelle depuis ${duree(d)}`);
+const snTexte = (d, html) => (html ? `sans nouvelle depuis <span data-depuis="${esc(d)}">${duree(d)}</span> · dernière activité ${heure(d)}` : `sans nouvelle depuis ${duree(d)} · dernière activité ${heure(d)}`);
 /** pour une tâche du journal : son texte si elle est « en cours » et son agent silencieux, sinon null */
 const snTache = (x, html) => { if (etatNorm(x.etat) !== "en cours") return null; const d = silence(x.de); return d ? snTexte(d, html) : null; };
 /** pour un agent : « sans nouvelle depuis … » s'il a une tâche en cours et ne donne plus signe de vie, sinon null */
@@ -348,6 +355,15 @@ const filJours = (a) => { let j = ""; return fil(a).map((x) => { const h = bulle
 const filHtml = (a) => { const f = filJours(a) + statutHtml(a) + maxHtml(a); return f || `<div class="vide-b">Pas encore d'échange avec ${esc(a.nom)}. Écris-lui en dessous ou glisse un fichier : ${esc(a.nom)} le recevra tout de suite.</div>`; };
 function marquerLu(a) { lu[a.id] = new Date().toISOString(); garder(); majBadges(); }
 function infoBulle(t, ok = true) { const n = document.createElement("div"); n.className = "notif info" + (ok ? "" : " rouge"); n.innerHTML = `<span><b>${ok ? "Envoyé" : "Oups"}</b><small>${esc(t)}</small></span>`; pile.prepend(n); setTimeout(() => { n.classList.add("part"); setTimeout(() => n.remove(), 400); }, 6000); }
+// ---------- Plus de crédits (demande de Lucas, 2026-12-05) ----------
+// Contrat Malo/Sam (tranché par Axel) : etat.json > limite = { jusqua: date ISO ou null, vu: date ISO }. Absent ou heure passée = rien.
+const limiteActive = () => { const l = ETAT.limite; if (!l || typeof l !== "object") return null; const j = l.jusqua ? new Date(l.jusqua) : null, ok = j && !isNaN(j); if (ok && j <= Date.now()) return null; return { jusqua: ok ? j : null }; };
+const retourTxt = (j) => (meme(j, Date.now()) ? `vers ${heure(j)}` : meme(j, Date.now() + 864e5) ? `demain vers ${heure(j)}` : `le ${j.toLocaleDateString("fr-BE", { weekday: "long", day: "numeric", month: "short" })} vers ${heure(j)}`);
+const bandeauL = document.createElement("div"); bandeauL.id = "limite"; bandeauL.className = "bandeau-credits"; bandeauL.setAttribute("role", "status"); bandeauL.hidden = true; document.body.append(bandeauL);
+function majLimite() {
+  const l = limiteActive(), t = !l ? "" : l.jusqua ? `Plus de crédits : ça revient ${retourTxt(l.jusqua)}` : "Plus de crédits : l'heure du retour n'est pas connue";
+  if (bandeauL.textContent !== t) bandeauL.textContent = t; if (bandeauL.hidden === !!l) bandeauL.hidden = !l; document.body.classList.toggle("sans-credits", !!l);
+}
 // la mise à jour automatique ne doit jamais effacer ce que Lucas est en train d'écrire
 function rafraichirVue() {
   const cle = (i) => i.closest("form")?.dataset.q || i.id, actif = document.activeElement;
@@ -1065,8 +1081,8 @@ $("#maj-bt")?.addEventListener("click", async (ev) => {
 if (brouillonMax) { const t = $("#m-texte"); if (t) { t.value = brouillonMax; t.dispatchEvent(new Event("input", { bubbles: true })); } }
 async function rafraichir() {
   try {
-    if (LOCAL) { const s = await (await fetch("/api/etat", { cache: "no-store" })).json(); majSynchro(s); const o = !!s.occupe, p = Array.isArray(s.pour) ? s.pour : [], st = s.statut || ""; if (o !== maxOccupe || p.join() !== maxPour.join() || st !== maxStatut) { maxOccupe = o; maxPour = p; maxStatut = st; signature = ""; } }
-    const e = await charger(); ETAT.echecs = e.echecs ?? [];
+    let limApi; if (LOCAL) { const s = await (await fetch("/api/etat", { cache: "no-store" })).json(); majSynchro(s); limApi = s.limite; ACTIVITE = Object.fromEntries((Array.isArray(s.taches) ? s.taches : []).filter((t) => t.agent && t.derniere_activite).map((t) => [t.agent, t.derniere_activite * 1000])); const o = !!s.occupe, p = Array.isArray(s.pour) ? s.pour : [], st = s.statut || ""; if (o !== maxOccupe || p.join() !== maxPour.join() || st !== maxStatut) { maxOccupe = o; maxPour = p; maxStatut = st; signature = ""; } }
+    const e = await charger(); ETAT.echecs = e.echecs ?? []; ETAT.limite = e.limite ?? limApi ?? null; majLimite();
     // état des agents calculé par « construire » (occupé, dernières tâches) : suivi lui aussi, sans recharger
     for (const x of e.agents ?? []) { const a = agentDe(x.id); if (a) { a.occupe = x.occupe; a.tachesRecentes = x.tachesRecentes; } }
     const sig = `${(e.echecs ?? []).map((f) => f.id + f.relances).join(",")}|${e.journal.length}|${e.journal.at(-1)?.date}|${e.journal.filter((x) => x.a_traiter).length}/${e.journal.filter((x) => x.vu).length}|${e.notes.length}|${maxOccupe}|${(e.courriers ?? []).map((c) => c.id + c.etat + (c.erreur ?? "")).join(",")}|${e.aRanger ?? 0}|${(Array.isArray(e.aRangerListe) ? e.aRangerListe : []).map((x) => x.id + x.oubliee).join(",")}|${Object.values(e.cerveaux ?? {}).map((c) => c.empreinte).join("")}|${e.savoir?.total ?? ""}`;
@@ -1085,7 +1101,8 @@ setInterval(rafraichir, LOCAL ? 2000 : 20000); addEventListener("focus", rafraic
 let minuteVue = Math.floor(Date.now() / 60000);
 setInterval(() => {
   for (const el of document.querySelectorAll("[data-depuis]")) { const t = duree(el.dataset.depuis); if (el.textContent !== t) el.textContent = t; }
-  const m = Math.floor(Date.now() / 60000); if (m === minuteVue) return; minuteVue = m;
+  majLimite();
+  const m =Math.floor(Date.now() / 60000); if (m === minuteVue) return; minuteVue = m;
   if (!P.hidden && vue === "taches") rafraichirVue();
 }, 5000);
 // le statut (« travaille », « est en train d'écrire ») n'est redessiné que s'il change
@@ -1106,18 +1123,18 @@ let filtrePole = "tous", filtreSt = null, echecsOuvert = null, rangOuvert = fals
 P.addEventListener("toggle", (e) => { if (e.target.classList?.contains("aranger")) rangOuvert = e.target.open; else if (e.target.classList?.contains("echecs")) echecsOuvert = e.target.open; }, true);
 const repris = (x) => !!x.id && ETAT.journal.some((y) => y.type === "relance" && y.reprise === true && y.id === x.id);
 /** tâches en attente d'un agent, la plus ancienne d'abord (sa pile : il les fait une par une) */
-const pileDe = (id) => dernier("tache").filter((t) => t.de === id && t.etat === "en attente").sort((a, b) => new Date(a.debut) - new Date(b.debut));
+const pileDe = (id) => dernier("tache").filter((t) => t.de === id && t.etat === "en attente").sort((a, b) => new Date(a.entree) - new Date(b.entree));
 const rangPile = (x) => { const p = pileDe(x.de), n = p.findIndex((t) => t.id === x.id) + 1; return p.length > 1 ? `En attente · ${n}ᵉ de la pile` : "En attente"; };
 function carteTache(x) {
   const a = agentDe(x.de), c = a?.p.couleur ?? "#A2A2A8", sn = snTache(x, true), vieille = Date.now() - quand(x) > 864e5;
   // les durées sont dans un <span data-depuis> : le minuteur les fait avancer sans attendre une nouvelle ligne du journal
-  const pill = x.etat === "en attente" ? ["att", esc(rangPile(x))] : x.etat === "bloqué" ? ["rouge", "Bloqué"] : x.etat === "annulé" ? ["", "Annulé"] : x.etat === "fait" ? ["ok", "Fait"] : sn ? ["sn", sn] : vieille ? ["sn", snTexte(x.date, true)] : ["cours", `En cours · <span data-depuis="${esc(x.debut)}">${duree(x.debut)}</span>`];
+  const pill = x.etat === "en attente" ? ["att", esc(rangPile(x))] : x.etat === "bloqué" ? ["rouge", "Bloqué"] : x.etat === "annulé" ? ["", "Annulé"] : x.etat === "fait" ? ["ok", "Fait"] : sn ? ["sn", sn] : vieille ? ["sn", snTexte(x.date, true)] : ["cours", `En cours · <span data-depuis="${esc(x.debut ?? x.date)}">${duree(x.debut ?? x.date)}</span>`];
   return `<button type="button" class="tl" data-act="conv" data-id="${esc(x.de)}" style="--c:${c}"><span class="tl-h"><i class="av">${esc((a?.nom ?? x.de)[0])}</i><b>${esc(a?.nom ?? x.de)}</b><small>${esc(a?.p.nom ?? "")}</small><time>${esc(jourHeure(x.date))}</time></span><span class="tl-t">${esc(x.texte)}</span><span class="tl-b"><em class="pill ${pill[0]}">${pill[1]}</em>${repris(x) ? `<em class="pill">repris</em>` : ""}${x.fichier ? `<small>Fichier prêt</small>` : ""}</span></button>`;
 }
 // Tâches : une seule colonne fine, une ligne par tâche (agent + pôle, texte, statut, heure)
 function panneauTaches() {
   const T = dernier("tache").filter((x) => filtrePole === "tous" || agentDe(x.de)?.pole === filtrePole);
-  const vieille = (x) => Date.now() - quand(x) > 864e5, bloq = T.filter((x) => x.etat === "bloqué"), cours = T.filter((x) => x.etat === "en cours" && !vieille(x)), anciens = T.filter((x) => x.etat === "en cours" && vieille(x)), attente = T.filter((x) => x.etat === "en attente").sort((a, b) => new Date(a.debut) - new Date(b.debut)), finies = T.filter((x) => x.etat === "fait" || x.etat === "annulé").slice(0, 100);
+  const vieille = (x) => Date.now() - quand(x) > 864e5, bloq = T.filter((x) => x.etat === "bloqué"), cours = T.filter((x) => x.etat === "en cours" && !vieille(x)), anciens = T.filter((x) => x.etat === "en cours" && vieille(x)), attente = T.filter((x) => x.etat === "en attente").sort((a, b) => new Date(a.entree) - new Date(b.entree)), finies = T.filter((x) => x.etat === "fait" || x.etat === "annulé").slice(0, 100);
   const f = filtreSt ?? (bloq.length || cours.length || attente.length ? "cours" : "fait"), grp = [];
   if (f === "tous" || f === "bloque") grp.push({ t: f === "tous" ? "Bloquées" : "", l: bloq });
   if (f === "tous" || f === "cours") { grp.push({ t: f === "tous" || attente.length ? "En cours" : "", l: cours }); grp.push({ t: "En attente (lancées dès que l'agent a fini la précédente)", l: attente }); grp.push({ t: "Sans nouvelle depuis plus de 24 h", l: anciens }); }
@@ -1127,7 +1144,7 @@ function panneauTaches() {
   const st = [["cours", "En cours", cours.length + anciens.length + attente.length], ["bloque", "Bloqué", bloq.length], ["fait", "Fait", finies.length], ["tous", "Tout", null]];
   const puces = [["tous", "Tous"], ...POLES.filter((p) => !p.vide && !p.cafe).map((p) => [p.id, p.nom])];
   const E = (ETAT.echecs ?? []).filter((x) => filtrePole === "tous" || x.pole === filtrePole);
-  const blocEchecs = E.length ? `<details class="echecs" ${echecsOuvert ?? grand() ? "open" : ""} aria-label="Échecs"><summary><h3>Échecs <em class="pastille">${E.length}</em></h3></summary><div class="e-liste">${E.map((x) => { const a = agentDe(x.agent); return `<div class="echec"><button type="button" data-act="conv" data-id="${esc(x.agent)}"><b>${esc(x.texte)}</b><small>${esc(a?.nom ?? x.agent)} · ${esc(x.etat)} · ${esc(new Date(x.date).toLocaleDateString("fr-BE", { day: "numeric", month: "short" }))}</small></button>${relancees.has(x.id) ? `<span class="ok-r">Relance envoyée à Max</span>` : (x.relances ?? 0) >= 2 ? "" : `<button type="button" class="relancer" data-act="relancer" data-id="${esc(x.id)}">Relancer</button>`}</div>`; }).join("")}</div></details>` : "";
+  const blocEchecs = E.length ? `<details class="echecs" ${echecsOuvert ?? grand() ? "open" : ""} aria-label="Échecs"><summary><h3>Échecs <em class="pastille">${E.length}</em></h3></summary><div class="e-liste">${E.map((x) => { const a = agentDe(x.agent); return `<div class="echec"><button type="button" data-act="conv" data-id="${esc(x.agent)}"><b>${esc(x.texte)}</b><small>${esc(a?.nom ?? x.agent)} · ${esc(x.etat)} · ${esc(new Date(x.date).toLocaleDateString("fr-BE", { day: "numeric", month: "short" }))}</small></button>${relancees.has(x.id) ? `<span class="ok-r">${limiteActive() ? "Attend le retour des crédits" : "Remise en file"}</span>` : (x.relances ?? 0) >= 2 ? "" : `<button type="button" class="relancer" data-act="relancer" data-id="${esc(x.id)}">Relancer</button>`}</div>`; }).join("")}</div></details>` : "";
   const R = aRanger().filter((x) => filtrePole === "tous" || agentDe(x.agent)?.pole === filtrePole);
   const blocRang = R.length ? `<details class="echecs aranger" ${rangOuvert ? "open" : ""} aria-label="À ranger"><summary><h3>À ranger <em class="pastille">${R.length}</em></h3></summary><div class="e-liste">${R.map((x) => `<div class="echec"><button type="button" data-act="profil" data-id="${esc(x.agent)}"><b>${esc(rangTexte(x))}</b><small>${esc(agentDe(x.agent)?.nom ?? x.agent)}${x.oubliee ? " · oubliée" : ""}</small></button>${x.oubliee ? (rangees.has(x.id) ? `<span class="ok-r">Demande envoyée</span>` : `<button type="button" class="relancer ranger" data-act="ranger" data-id="${esc(x.id)}">Ranger maintenant</button>`) : ""}</div>`).join("")}</div></details>` : "";
   ouvrir(`${tete("Tâches", "Ce que font vraiment les agents")}${blocEchecs}${blocRang}
@@ -1323,7 +1340,8 @@ document.addEventListener("click", (e) => {
   const o = e.target.closest("[data-vue]"); if (o) return onglet(o.dataset.vue);
   const el = e.target.closest("[data-act]"); if (!el) return;
   const a = el.dataset.act;
-  if (a === "relancer") { el.disabled = true; boiter({ type: "relance", id: el.dataset.id }).then(() => { relancees.add(el.dataset.id); infoBulle("Relance envoyée à Max"); if (vue === "taches") panneauTaches(); }).catch(() => { el.disabled = false; }); }
+  // Relancer : Lucas voit tout de suite si la tâche repart (remise en file) ou si elle attend le retour des crédits
+  if (a === "relancer") { el.disabled = true; boiter({ type: "relance", id: el.dataset.id }).then(() => { relancees.add(el.dataset.id); const l = limiteActive(); infoBulle(l ? `Relance notée : elle attend le retour des crédits${l.jusqua ? ` (${retourTxt(l.jusqua)})` : ""}.` : "Remise en file : elle repart toute seule."); if (vue === "taches") panneauTaches(); }).catch(() => { el.disabled = false; }); }
   if (a === "ranger") { el.disabled = true; boiter({ type: "ranger", id: el.dataset.id }).then(() => { rangees.add(el.dataset.id); infoBulle("Demande envoyée à Max"); if (vue === "taches") panneauTaches(); }).catch(() => { el.disabled = false; }); }
   if (a === "filtre") { filtrePole = el.dataset.p; panneauTaches(); }
   if (a === "statut") { filtreSt = el.dataset.s; panneauTaches(); }
@@ -1450,6 +1468,112 @@ function boucle() {
 }
 boucle();
 window.__qg = { AGENTS, ETAT, partir, ville, cam, ctrl, libre, cafe, retenus, files, enFile, ecritA, auTravail, auBureau, appeler, rafraichir, recalculer, pas: (n) => { let t = horloge.elapsedTime; for (let i = 0; i < n; i++) { t += 0.05; for (const a of AGENTS) vivre(a, 0.05, t); ville.circuler(0.05, AGENTS); } } };
+// ---------- Garder sa place quand on rafraîchit (demande de Lucas, 2026-12-05) ----------
+// Gardé dans cet onglet (sessionStorage) : onglet, panneau ouvert (profil, conversation, pôle), sous-onglets, filtres, défilements,
+// et tout ce qu'il a commencé à écrire. Remis UNE fois au chargement ; un élément qui n'existe plus = retour au bureau.
+// Rien ne prend le focus sur téléphone (le clavier ne s'ouvre pas seul) ; la caméra 3D n'est pas touchée.
+const CLE_PLACE = "adsmove-qg-place";
+let placePrete = false;
+const cleRep = (t) => { const f = t.closest("form"); return f ? (f.classList.contains("refus") ? "refus:" : "q:") + (f.dataset.a ?? "") + "/" + (f.dataset.q ?? "") : null; };
+function photoPlace() {
+  const sc = {}; for (const x of P.querySelectorAll("[data-sc]")) if (x.scrollTop > 0) sc[x.dataset.sc] = Math.round(x.scrollTop);
+  const f = $("#fil"), rep = {}; for (const t of P.querySelectorAll("form textarea[name=r]")) { const k = cleRep(t); if (k && t.value && !t.disabled) rep[k] = t.value; } // grisée = déjà envoyée
+  const pan = P.hidden || !ouvert ? null : ouvert.obj ? { k: "agent", id: ouvert.id, mode: vueA } : ouvert.lot ? { k: "pole", id: ouvert.id } : null;
+  return { v: 1, vue, pan, retourA, fpOnglet, fpNote, fpTout, cvTheme, cvNote, cvQ, cvLire, phaseSel, filtreEt, filtrePole, filtreSt, echecsOuvert, rangOuvert,
+    mx: { onglet: MX.onglet, filtre: MX.filtre, lire: MX.lire, sel: MX.sel, envSel: MX.envSel, compo: MX.compo?.id ?? null },
+    haut: Math.round(P.scrollTop), sc, fil: f && f.scrollHeight - f.scrollTop - f.clientHeight > 40 ? Math.round(f.scrollTop) : null,
+    max: $("#m-texte")?.value ?? "", br: Object.fromEntries([...brouillons].filter(([, v]) => v)), rep };
+}
+// Copie durable (localStorage, demande de Lucas, 2026-12-05) : le lancement du QG ouvre un NOUVEL onglet, qui n'a rien gardé.
+// Même photo, datée ; reprise seulement si l'onglet n'a rien et qu'elle a moins d'1 h. Seul l'onglet visible l'écrit
+// (un vieil onglet caché ne l'écrase pas). Que des repères de navigation + ce que Lucas tapait, jamais un texte déjà envoyé.
+const CLE_PLACE_D = "adsmove-qg-place-d", CLE_ENVOYES = "adsmove-qg-envoyes", PLACE_MAX = 3600000;
+// empreinte d'un texte envoyé (pas le texte lui-même) : sert seulement à ne jamais le remettre
+const empreinte = (s) => { let h = 5381; const t = String(s ?? "").trim(); for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return t ? h.toString(36) + ":" + t.length : ""; };
+const envoyesRecents = () => { try { const L = JSON.parse(localStorage.getItem(CLE_ENVOYES) || "[]"); return Array.isArray(L) ? L.filter((x) => x && typeof x.h === "string" && Date.now() - x.t < PLACE_MAX) : []; } catch { return []; } };
+function retirerEnvoyes(o, L = envoyesRecents()) {
+  const deja = new Set(L.map((x) => x.h)), pris = (v) => typeof v === "string" && v && deja.has(empreinte(v));
+  if (pris(o.max)) o.max = ""; for (const k of Object.keys(o.br ?? {})) if (pris(o.br[k])) delete o.br[k]; for (const k of Object.keys(o.rep ?? {})) if (pris(o.rep[k])) delete o.rep[k];
+  return o;
+}
+function noterEnvoi(t) {
+  const h = empreinte(t); if (!h) return;
+  try { const L = envoyesRecents(); L.push({ h, t: Date.now() }); localStorage.setItem(CLE_ENVOYES, JSON.stringify(L.slice(-50))); const d = JSON.parse(localStorage.getItem(CLE_PLACE_D) || "null"); if (d && typeof d === "object") localStorage.setItem(CLE_PLACE_D, JSON.stringify(retirerEnvoyes(d, L))); } catch {}
+}
+// tout envoi (agent, Max, réponse, petit mot de refus) : son texte ne reviendra jamais par la copie durable
+addEventListener("submit", (e) => { const f = e.target, t = f.querySelector?.("#msg, #m-texte, textarea[name=r]")?.value; if (t && t.trim()) noterEnvoi(t); setTimeout(sauverPlace, 0); }, true);
+// quitter :  l'onglet qui passe de visible à caché écrit une dernière fois la copie durable (force) ; un onglet déjà caché, jamais
+function sauverPlace(force) {
+  if (!placePrete) return; let p; try { p = photoPlace(); sessionStorage.setItem(CLE_PLACE, JSON.stringify(p)); } catch {}
+  if (p && (force === true || !document.hidden)) try { localStorage.setItem(CLE_PLACE_D, JSON.stringify({ ...retirerEnvoyes(p), t: Date.now() })); } catch {}
+}
+// copie de l'onglet d'abord ; sinon la copie durable si elle a moins d'1 h ; abîmée = ignorée
+function lirePlace() {
+  try { const o = JSON.parse(sessionStorage.getItem(CLE_PLACE) || "null"); if (o && typeof o === "object" && o.v === 1) return retirerEnvoyes(o); } catch {}
+  try { const d = JSON.parse(localStorage.getItem(CLE_PLACE_D) || "null"); if (d && typeof d === "object" && !Array.isArray(d) && d.v === 1 && typeof d.t === "number" && Date.now() - d.t >= 0 && Date.now() - d.t < PLACE_MAX) return retirerEnvoyes(d); } catch {}
+  return null;
+}
+addEventListener("pagehide", sauverPlace); addEventListener("beforeunload", sauverPlace);
+document.addEventListener("visibilitychange", () => { if (document.hidden) sauverPlace(true); });
+document.addEventListener("click", () => setTimeout(sauverPlace, 0)); document.addEventListener("input", sauverPlace);
+document.addEventListener("scroll", () => { clearTimeout(sauverPlace.t); sauverPlace.t = setTimeout(sauverPlace, 250); }, true);
+setInterval(sauverPlace, 1000);
+function remettrePlace() {
+  const o = lirePlace();
+  if (!o) { placePrete = true; return; }
+  try {
+    // 1. ce qu'il avait écrit (avant tout : ne jamais le perdre, même si le reste échoue)
+    for (const [k, v] of Object.entries(o.br ?? {})) if (typeof v === "string" && v && !brouillons.get(k)) brouillons.set(k, v);
+    const mt = $("#m-texte"); if (mt && !mt.value && typeof o.max === "string" && o.max) { mt.value = o.max; mt.dispatchEvent(new Event("input", { bubbles: true })); }
+    // 2. sous-onglets et filtres (seulement des valeurs qui existent encore)
+    const PH = ETAT.plan?.phases ?? [];
+    if (PH.some((p) => p.id === o.phaseSel)) phaseSel = o.phaseSel;
+    if (["afaire", "fait", "tout"].includes(o.filtreEt)) filtreEt = o.filtreEt;
+    if (o.filtrePole === "tous" || POLES.some((p) => p.id === o.filtrePole)) filtrePole = o.filtrePole;
+    if (["cours", "bloque", "fait", "tous"].includes(o.filtreSt)) filtreSt = o.filtreSt;
+    if (typeof o.echecsOuvert === "boolean") echecsOuvert = o.echecsOuvert; if (typeof o.rangOuvert === "boolean") rangOuvert = o.rangOuvert;
+    if (typeof o.cvTheme === "string") cvTheme = o.cvTheme; if (NOTES.some((n) => n.f === o.cvNote)) { cvNote = o.cvNote; cvLire = !!o.cvLire; }
+    if (typeof o.cvQ === "string") cvQ = o.cvQ;
+    if (["recus", "envoyes", "brouillons", "valider"].includes(o.mx?.onglet) && (LOCAL || o.mx.onglet === "valider")) MX.onglet = o.mx.onglet;
+    if (typeof o.mx?.filtre === "string") MX.filtre = o.mx.filtre;
+    // 3. le panneau ouvert
+    const VUES = ["plan", "taches", "cerveau", "messages", "emails"], v = VUES.includes(o.vue) ? o.vue : "bureau", pan = o.pan;
+    const ag = pan?.k === "agent" ? agentDe(pan.id) : null, po = pan?.k === "pole" ? POLES.find((p) => p.id === pan.id) : null;
+    if (ag && pan.mode === "profil") {
+      const r = /^(messages|conv):/.test(o.retourA ?? "") && agentDe(o.retourA.split(":")[1]) ? o.retourA : "carte";
+      onglet(v === "messages" ? "messages" : "bureau", true); ficheAgent(ag, true, "profil", r);
+      const cv = o.fpOnglet === "cerveau" && CERV()[ag.id], k = typeof o.fpNote === "string" ? o.fpNote : null;
+      const noteOk = !k || (k.startsWith("p:") ? (CERV()[ag.id]?.notes ?? []).some((n) => n.f === k.slice(2)) : NOTES.some((n) => "g:" + n.f === k));
+      if (cv) { fpOnglet = "cerveau"; fpNote = noteOk ? k : null; fpTout = fpNote && o.fpTout === fpNote ? fpNote : null; ficheAgent(ag, true, "profil"); }
+    } else if (ag) { onglet(v === "messages" ? "messages" : "bureau", true); ficheAgent(ag, true, "conv"); }
+    else if (po) { onglet("bureau", true); fichePole(po); }
+    else if (!pan && v !== "bureau") onglet(v);
+    else if (pan) onglet("bureau", true);
+    vol = null; suivi = null; // la caméra reste où elle est
+  } catch (err) { console.warn("QG : place non remise", err); placePrete = true; return; }
+  // 4. défilements et réponses en cours : remis dès que leur bloc est là (les listes d'e-mails arrivent un peu après)
+  const sc = { ...(o.sc ?? {}) }, rep = { ...(o.rep ?? {}) }, mx = o.mx ?? {}; let haut = o.haut ?? 0, fil = o.fil, mxFait = !(LOCAL && v0Emails()), n = 0;
+  function v0Emails() { return o.vue === "emails" && mx.lire && (mx.sel != null || mx.envSel || mx.compo); }
+  const fin = () => { clearInterval(tm); removeEventListener("pointerdown", fin, true); removeEventListener("keydown", fin, true); placePrete = true; sauverPlace(); };
+  const pas = () => {
+    n++;
+    if (!mxFait && vue === "emails" && !P.hidden) {
+      if (MX.onglet === "recus" && mx.sel != null && MX.liste) { mxFait = true; if (MX.liste.messages.some((m) => m.uid === mx.sel)) mxOuvrir(mx.sel); }
+      else if (MX.onglet === "envoyes" && mx.envSel && MX.env) { mxFait = true; if (MX.env.some((m) => envCle(m) === mx.envSel)) envOuvrir(mx.envSel); }
+      else if (MX.onglet === "brouillons" && mx.compo && MX.brs) { mxFait = true; const b = MX.brs.find((x) => x.id === mx.compo); if (b) { MX.compo = b; MX.lire = true; emPeindre(); } }
+      else if (!["recus", "envoyes", "brouillons"].includes(MX.onglet)) mxFait = true;
+    }
+    for (const [k, y] of Object.entries(sc)) { const x = [...P.querySelectorAll("[data-sc]")].find((e) => e.dataset.sc === k); if (x && x.scrollHeight - x.clientHeight >= y - 2) { x.scrollTop = y; delete sc[k]; } }
+    for (const [k, t] of Object.entries(rep)) { const z = [...P.querySelectorAll("form textarea[name=r]")].find((e) => cleRep(e) === k); if (z) { if (!z.value) { const fr = z.closest("form.refus"); if (fr) fr.hidden = false; z.value = t; z.dispatchEvent(new Event("input", { bubbles: true })); } delete rep[k]; } }
+    if (fil != null) { const f = $("#fil"); if (f && f.scrollHeight - f.clientHeight >= fil - 2) { f.scrollTop = fil; fil = null; } }
+    if (haut > 0 && P.scrollHeight - P.clientHeight >= haut - 2) { P.scrollTop = haut; haut = 0; }
+    if ((mxFait && !Object.keys(sc).length && !Object.keys(rep).length && fil == null && !haut) || n >= 40) fin();
+  };
+  // un geste de Lucas pendant la remise en place : on arrête tout de suite (on ne lui reprend jamais la main)
+  addEventListener("pointerdown", fin, true); addEventListener("keydown", fin, true);
+  const tm = setInterval(pas, 200); pas();
+}
+remettrePlace(); majLimite();
 // le QG a démarré : le garde-fou de index.html (retour à l'ancienne version si écran noir après une mise à jour) peut se taire
 window.__qgPret = true;
 try { sessionStorage.removeItem("qg-applique"); if (sessionStorage.getItem("qg-revenu")) { sessionStorage.removeItem("qg-revenu"); infoBulle("La nouvelle version ne démarrait pas : je suis revenu à l'ancienne. La Technique est prévenue.", false); } } catch {}

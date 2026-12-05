@@ -14,3 +14,4 @@ Mon cerveau : [[axel/moi|moi]] · [[axel/facons|façons]] · [[axel/erreurs|erre
 ## Erreurs qui reviennent
 - 2026-12-05 : le duo a validé pour Lucas « envoyer avec tes adresses n'est pas garanti… mais ton essai a marché » : prudence mal dite, Lucas l'a lue comme un doute sur notre travail. À ne plus faire : dire séparément ce qui est prouvé (et par quel essai) et ce qui reste à essayer ; jamais un « pas garanti » sans dire ce qu'on fait pour le vérifier.
 - 2026-12-05 : consigne de Sam (durée fausse) validée avec « une tâche en attente puis en cours garde son debut » : faux, l'attente s'affichait comme du travail (25 min au lieu de 3). À ne plus faire : avant de valider une règle sur une date, la tester sur un vrai cas du journal (attente, reprise, id réutilisé).
+- 2026-12-05 : une tâche qui change le comportement du Mac de Lucas (veille, énergie) a été mise en pile avant son accord. À ne plus faire : accord de Lucas d'abord, la tâche ensuite.

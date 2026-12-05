@@ -1,0 +1,6 @@
+#!/bin/bash
+# Faux « claude » du banc Mac éveillé : agent = dort 12 s (lina : plante après 4 s, code 1) ; Max = dort 4 s.
+B="$BANC_DIR"
+if [[ " $* " == *" --agent lina "* ]]; then echo "$(date +%T) lina debut (va planter)" >> "$B/log-claude"; sleep 4; echo "$(date +%T) lina PLANTE" >> "$B/log-claude"; echo "erreur de test" >&2; exit 1; fi
+if [[ " $* " == *" --agent "* ]]; then a=$(echo "$*" | sed -E 's/.*--agent ([a-z]+).*/\1/'); echo "$(date +%T) $a debut" >> "$B/log-claude"; sleep 12; echo "$(date +%T) $a fin" >> "$B/log-claude"; exit 0; fi
+echo "$(date +%T) max debut" >> "$B/log-claude"; sleep 4; echo "$(date +%T) max fin" >> "$B/log-claude"; exit 0

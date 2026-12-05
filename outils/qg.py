@@ -21,6 +21,7 @@
   Ranger une info oubliée (bouton du QG) : {"type": "ranger", "id": "<id de l'élément de aRangerListe>"} dans /api/boite ; `boite` la transmet à l'agent
   Reprise après coupure (local.py, au démarrage) : `reprise-liste` / `reprise-prendre <agent> <id>`
   Relancer une tâche en échec (2 relances au maximum) :       python3 outils/qg.py relancer <id-de-la-tâche>
+    (remise tout de suite dans la pile de l'agent, même consigne et même modèle ; une relance mangée par la limite ne compte pas)
     (le bouton du QG envoie à /api/boite : {"type": "relance", "id": "<id de la tâche>"} ; `boite` le verse dans le journal)
 
 Types : tache (etat : en cours | fait | bloqué | raté | annulé), relance (posée par `relancer` ou par le bouton du QG), message, demande (etat : ouverte | reçue | annulée | plus tard),
@@ -28,7 +29,7 @@ question (etat : ouverte | répondue | annulée), rapport, coche (posé par `coc
 Pour une tâche, une demande ou une question, la dernière ligne avec le même id donne l'état actuel.
 Le QG écrit chaque action de Lucas dans entreprise/boite/ (un fichier par action) ; `boite` les verse dans le journal.
 """
-import argparse, contextlib, datetime, hashlib, json, os, re, sys
+import argparse, contextlib, datetime, hashlib, json, os, re, sys, time
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -152,14 +153,20 @@ def _minutes_depuis(date_iso, ici):
 
 
 def taches_suspectes(journal, seuil=SEUIL_SUSPECTE_MIN):
-    """Tâches « en cours » dont l'agent n'a plus donné signe de vie (aucune ligne de journal de sa part) depuis `seuil` min.
+    """Tâches « en cours » dont l'agent n'a plus donné signe de vie (ni ligne de journal de sa part, ni fichier modifié vu par
+    les lignes auto du QG local) depuis `seuil` min. Même règle que silence() de qg/qg.js.
     Un agent repousse l'alerte en renvoyant une ligne tache « en cours » (ou n'importe quelle ligne de journal de sa part)."""
     ici = datetime.datetime.now(ZoneInfo("Europe/Brussels"))
     derniere, vues = {}, {}
+    plus_tard = lambda a, b: b if a is None or (_minutes_depuis(b, ici) or 0) < (_minutes_depuis(a, ici) or 0) else a  # noqa: E731
     for x in journal:
         de = x.get("de")
+        if x.get("auto"):  # ligne automatique du QG local : jamais une nouvelle de l'agent, mais elle dit quand il a touché un fichier
+            if x.get("pour") and x.get("derniere_activite"):
+                derniere[x["pour"]] = plus_tard(derniere.get(x["pour"]), x["derniere_activite"])
+            continue
         if de and de not in INACTIFS and x.get("date"):
-            derniere[de] = x["date"]
+            derniere[de] = plus_tard(derniere.get(de), x["date"])
         if x.get("type") == "tache" and de:
             vues[(de, x.get("id") or x.get("texte", ""))] = x
     res = []
@@ -168,14 +175,15 @@ def taches_suspectes(journal, seuil=SEUIL_SUSPECTE_MIN):
             continue
         m = _minutes_depuis(derniere.get(de), ici)
         if m is not None and m >= seuil:
-            res.append({"de": de, "id": tid, "texte": x.get("texte", ""), "depuis": x.get("date", ""), "sans_nouvelle_min": m})
+            res.append({"de": de, "id": tid, "texte": x.get("texte", ""), "depuis": x.get("date", ""), "sans_nouvelle_min": m,
+                        "derniere_activite": derniere.get(de)})
     return sorted(res, key=lambda s: -s["sans_nouvelle_min"])
 
 
 def afficher_suspectes(journal):
     sus = taches_suspectes(journal)
     for s in sus:
-        print(f"! SANS NOUVELLE depuis {s['sans_nouvelle_min']} min · {s['de']} · {s['id']} : {s['texte']} → Max prévient le duo du pôle")
+        print(f"! SANS NOUVELLE depuis {s['sans_nouvelle_min']} min (dernière activité {str(s.get('derniere_activite') or '')[11:16]}) · {s['de']} · {s['id']} : {s['texte']} → Max prévient le duo du pôle")
     return sus
 
 
@@ -240,7 +248,32 @@ def version_qg(dossier=None):
 
 
 def nb_relances(journal, tache_id):
-    return sum(1 for x in journal if x.get("type") == "relance" and x.get("id") == tache_id and not x.get("reprise"))
+    """Relances de Lucas comptées dans les 2 : ni les reprises automatiques, ni celles mangées par la limite de l'abonnement (perdue)."""
+    return sum(1 for x in journal if x.get("type") == "relance" and x.get("id") == tache_id and not x.get("reprise") and not x.get("perdue"))
+
+
+def relance_perdue(rid):
+    """La tâche relancée par Lucas a buté sur la limite de l'abonnement : cette relance ne compte pas (elle repart au retour des crédits)."""
+    with verrou_journal():
+        journal, _ = lire_journal()
+        n = 0
+        for x in journal:
+            if x.get("type") == "relance" and x.get("rid") == rid and not x.get("perdue"):
+                x["perdue"] = "limite"
+                n += 1
+        if n:
+            _recrire(journal)
+    return n
+
+
+def cycle_de(agent, tache_id, journal=None):
+    """La tâche (agent, id) telle que la voient les piles : ses lignes fusionnées (consigne, modèle, chantier gardés), ou {}."""
+    journal = lire_journal()[0] if journal is None else journal
+    c = {}
+    for x in sorted(journal, key=lambda x: x.get("date", "")):
+        if x.get("type") == "tache" and x.get("de") == agent and x.get("id") == tache_id:
+            c = cycle_tache(c, x)
+    return c
 
 
 def echecs(journal, ags=()):
@@ -262,7 +295,10 @@ def _ags(journal):
 
 
 def relancer(tache_id, texte=""):
-    """Lucas relance une tâche en échec : ligne « relance » au journal (max 2 par tâche). Renvoie (ok, message)."""
+    """Lucas relance une tâche en échec (max 2 par tâche). Renvoie (ok, message).
+    2026-12-05 (Lucas : « la tâche bloquée ne se relance jamais ») : si la tâche a une consigne (confiée par `confier`), elle retourne
+    TOUT DE SUITE dans la pile de l'agent, même consigne, même modèle, même chantier, sans passer par Max. Sinon (tâche ouverte à la main,
+    sans consigne), Max est réveillé comme avant pour la reconfier."""
     journal, _ = lire_journal()
     t = next((e for e in echecs(journal, _ags(journal)) if e["id"] == tache_id), None)
     if not t:
@@ -270,10 +306,24 @@ def relancer(tache_id, texte=""):
     if t["relances"] >= MAX_RELANCES:
         return False, (f"« {tache_id} » a déjà été relancée {MAX_RELANCES} fois : on ne relance pas une 3e fois. "
                        "Max et le duo du pôle doivent en parler avec Lucas.")
-    ecrire({"date": maintenant(), "type": "relance", "de": "lucas", "a": "max", "id": tache_id, "agent": t["agent"],
-            "pole": t["pole"], "relances": t["relances"] + 1, "a_traiter": True,
-            "texte": texte or f"Relance {t['relances'] + 1}/{MAX_RELANCES} de la tâche « {t['texte']} » ({t['agent']}, {t['etat']})"})
-    return True, f"Relance {t['relances'] + 1}/{MAX_RELANCES} enregistrée pour {tache_id} ({t['agent']})."
+    n = t["relances"] + 1
+    c = cycle_de(t["agent"], tache_id, journal)
+    rid = f"{time.time_ns():x}"
+    ligne = {"date": maintenant(), "type": "relance", "de": "lucas", "a": "max", "id": tache_id, "agent": t["agent"],
+             "pole": t["pole"], "relances": n, "rid": rid,
+             "texte": texte or f"Relance {n}/{MAX_RELANCES} de la tâche « {t['texte']} » ({t['agent']}, {t['etat']})"}
+    if not c.get("consigne"):
+        ecrire({**ligne, "a_traiter": True})
+        return True, f"Relance {n}/{MAX_RELANCES} enregistrée pour {tache_id} ({t['agent']}) : Max la reconfie (pas de consigne gardée)."
+    ecrire({**ligne, "a_traiter": True, "directe": True})  # Max est prévenu (cause à chercher avec le duo) mais ne relance rien lui-même
+    attente = {"date": maintenant(), "type": "tache", "de": t["agent"], "id": tache_id, "etat": "en attente", "texte": c.get("texte") or t["texte"],
+               "consigne": c["consigne"], "confie_par": "lucas", "rid": rid, "reprendre": True, "limite": False,
+               "pourquoi": f"relancée par Lucas ({n}/{MAX_RELANCES})"}
+    for k in ("modele", "zone"):
+        if c.get(k):
+            attente[k] = c[k]
+    ecrire(attente)
+    return True, f"Relance {n}/{MAX_RELANCES} : « {tache_id} » est remise dans la pile de {t['agent']} (même consigne, même modèle)."
 
 
 def _dt(date_iso):
@@ -343,7 +393,7 @@ def erreurs_sans_trace(journal, ags, ici=None):
     for e in echecs(journal, ags):
         vus[(e["id"], e["agent"])] = e["date"]
     for x in journal:
-        if x.get("type") == "relance" and x.get("id") and x.get("agent"):
+        if x.get("type") == "relance" and x.get("id") and x.get("agent") and not x.get("perdue"):
             k = (x["id"], x["agent"])
             if k not in vus or (x.get("date", "") > vus[k]):
                 vus[k] = x.get("date", "")
@@ -592,6 +642,34 @@ def verser():
     return n
 
 
+CLOS = {"fait", "annulé", "fini", "finie", "faite", "terminé", "terminée"}  # mêmes équivalents que etatNorm (qg/qg.js)
+
+
+def etat_clos(etat):
+    return str(etat or "").strip().lower() in CLOS
+
+
+def cycle_tache(avant, x):
+    """Même règle que dernier() de qg/qg.js (2026-12-05, durées fausses vues par Lucas). Un cycle = de la 1re ligne jusqu'à
+    « fait »/« annulé » ; un id rouvert après ça repart de zéro. entree = 1re ligne du cycle (rang de pile, départ des piles,
+    alerte gelée) ; debut_cours = 1re ligne « en cours » du cycle (durée affichée ; « bloqué » puis « en cours » la garde).
+    « debut » = entree, gardé tel quel pour outils/local.py (piles et alerte gelée)."""
+    cycle = avant if avant and not etat_clos(avant.get("etat")) else {}
+    d = x.get("date", "")
+    entree = cycle.get("entree", d)
+    cours = cycle.get("debut_cours") or (d if str(x.get("etat") or "").strip().lower() == "en cours" else None)
+    return {**cycle, **x, "entree": entree, "debut": entree, "debut_cours": cours}
+
+
+def id_ferme(journal, de, ident):
+    """True si la dernière ligne de la tâche (de, ident) est close : la rouvrir mélange deux tâches (utiliser un id neuf)."""
+    der = None
+    for y in journal:
+        if y.get("type") == "tache" and y.get("de") == de and y.get("id") == ident:
+            der = y
+    return bool(der and etat_clos(der.get("etat")))
+
+
 def file_attente(journal=None):
     """Pile de chaque agent : ses tâches dont le dernier état est « en attente », la plus ancienne d'abord. {agent: [ligne « en attente »]}"""
     journal = lire_journal()[0] if journal is None else journal
@@ -599,9 +677,9 @@ def file_attente(journal=None):
     for x in sorted(journal, key=lambda x: x.get("date", "")):  # par date : après une fusion GitHub, l'ordre du fichier n'est pas sûr
         if x.get("type") == "tache" and x.get("id"):
             k = (x.get("de"), x["id"])
-            vues[k] = {**x, "debut": vues.get(k, {}).get("debut", x.get("date", ""))}
+            vues[k] = cycle_tache(vues.get(k), x)
     piles = {}
-    for (de, _), x in sorted(vues.items(), key=lambda kv: kv[1]["debut"]):
+    for (de, _), x in sorted(vues.items(), key=lambda kv: kv[1]["entree"]):
         if x.get("etat") == "en attente":
             piles.setdefault(de, []).append(x)
     return piles
@@ -619,10 +697,26 @@ def pole_de(agent):
         return ""
 
 
+HORS_QG = "hors-qg"  # marque de zone : la tâche ne touche PAS ce qui est servi à Lucas (qg/, outils/local.py, outils/qg.py = « journal_qg »)
+
+
+def zone_brute(zone):
+    """Valeurs du champ zone (« qg », « outils,hors-qg »…), en minuscules."""
+    return {v.strip().lower() for v in str(zone or "").split(",") if v.strip()}
+
+
+def touche_qg(zone):
+    """Une tâche touche-t-elle ce qui est servi à Lucas ? (décision du duo Axel + Léo, 2026-12-05 : les flèches ne sont bloquées
+    que par une tâche qui touche le QG). Hors QG SEULEMENT si la zone dit « hors-qg » sans « qg » ; sans zone ou zone inconnue = QG."""
+    z = zone_brute(zone)
+    return not (HORS_QG in z and "qg" not in z)
+
+
 def zones_de(tache):
     """Chantiers touchés par une tâche (champ zone, ex. « qg », « site,application ») ; par défaut le pôle de l'agent.
-    Deux tâches qui partagent un chantier ne tournent JAMAIS en même temps (règle de Lucas : pas deux agents sur les mêmes fichiers)."""
-    z = {v.strip().lower() for v in str(tache.get("zone") or "").split(",") if v.strip()}
+    Deux tâches qui partagent un chantier ne tournent JAMAIS en même temps (règle de Lucas : pas deux agents sur les mêmes fichiers).
+    « hors-qg » n'est pas un chantier (seulement la marque pour les flèches) : il ne compte pas ici."""
+    z = zone_brute(tache.get("zone")) - {HORS_QG}
     return z or {pole_de(tache.get("de", "")) or "tout"}
 
 
@@ -765,7 +859,8 @@ def main():
     cf.add_argument("--modele", help="modèle décidé par le duo (sonnet, opus, fable…) ; sinon celui de sa fiche")
     cf.add_argument("--de", default="max")
     cf.add_argument("--zone", help="chantier(s) touché(s), séparés par des virgules (qg, site, application, outils, cerveau, crm…). "
-                                   "Deux tâches du même chantier ne tournent jamais en même temps. Par défaut : le pôle de l'agent.")
+                                   "Deux tâches du même chantier ne tournent jamais en même temps. Par défaut : le pôle de l'agent. "
+                                   "Ajoute « hors-qg » si la tâche ne touche pas le QG servi à Lucas (ex. « outils,hors-qg »).")
     stt = sp.add_parser("statut", help="Max dit ce qu'il fait (affiché en petit dans le chat de Lucas pendant qu'il est occupé)")
     stt.add_argument("texte", help='ex. "parle avec le pôle Technique"')
     sp.add_parser("echecs", help="tâches bloquées ou ratées")
@@ -785,6 +880,8 @@ def main():
     a.add_argument("--notes", help="type range : notes où tu as rangé (chemins séparés par des virgules), ou « rien » si rien à ranger")
     a.add_argument("--reponse_a", help="date (horodatage) du message auquel tu réponds : le QG affiche la citation")
     a.add_argument("--direct", action="store_true", help="question d'un employé à Lucas : seulement si Lucas lui a parlé directement")
+    a.add_argument("--zone", choices=("qg", HORS_QG), help="type tache : « hors-qg » si la tâche ne touche ni qg/, ni outils/local.py, "
+                   "ni outils/qg.py (les flèches du QG restent alors possibles) ; sans --zone = qg (bloque les flèches)")
     m = sp.add_parser("courrier", help="déposer un e-mail à faire valider par Lucas (rien ne part sans son clic)")
     for k in ("de", "a", "objet", "corps", "agent"):
         m.add_argument("--" + k, required=True)
@@ -876,10 +973,16 @@ def main():
             if auteur != x.de:
                 p.error(f"{x.de} ne peut fermer que ses propres questions à Lucas : « {x.id} » "
                         + (f"a été posée par {auteur}." if auteur else "n'existe pas dans le journal."))
+        if x.zone and x.type != "tache":
+            p.error("--zone ne sert qu'avec --type tache")
         if x.type == "range" and not (x.reponse_a and x.notes):
             p.error("range : --reponse_a <date du message de Lucas> et --notes <chemins séparés par des virgules | rien> sont obligatoires")
+        if x.type == "tache" and not etat_clos(x.etat) and id_ferme(lire_journal()[0], x.de, x.id):
+            print(f"ATTENTION : la tâche « {x.id} » de {x.de} était déjà fermée ; elle repart de zéro. "
+                  "Une tâche nouvelle = un id neuf (ex. avec la date ou une lettre).", file=sys.stderr)
         ligne = {"date": maintenant(), "type": x.type, "de": x.de}
-        for k, v in (("a", x.vers), ("id", x.id), ("etat", x.etat), ("texte", x.texte), ("fichier", x.fichier), ("pourquoi", x.pourquoi)):
+        for k, v in (("a", x.vers), ("id", x.id), ("etat", x.etat), ("texte", x.texte), ("fichier", x.fichier), ("pourquoi", x.pourquoi),
+                     ("zone", x.zone)):
             if v:
                 ligne[k] = v
         if x.reponse_a:

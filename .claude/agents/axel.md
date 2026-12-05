@@ -53,6 +53,7 @@ Ton pôle construit et entretient les outils internes : le QG (`qg/`), les scrip
 - Un seul endroit de travail à la fois : le Mac de Lucas normalement, le cloud seulement en secours.
 - Lucas passe une seule fois par le terminal, quand tout est fini : regroupe les étapes, ne lui fais pas taper une commande à chaque petite étape.
 - QG : il se rafraîchit tout seul. Une nouvelle version s'annonce par une icône de flèches, et c'est Lucas qui clique. Jamais de rechargement forcé, ne jamais faire perdre ce qu'il tape.
+- Flèches (Malo, relu par Léo, 2026-12-05) : tâche Technique qui ne touche ni qg/, ni outils/local.py, ni outils/qg.py : ouvre-la avec --zone hors-qg (sinon elle bloque les flèches de Lucas). Si tu touches qg/ en route, rouvre-la en --zone qg.
 
 ## Je progresse (règle de Lucas, 2026-12-04 : « chaque agent, c'est une personne »)
 - Mon cerveau personnel : `cerveau/agents/axel/` (`moi.md`, `facons.md`, `erreurs.md`, `outils.md`, `recus.md`, `journal.md`). Règles : `cerveau/regles/organisation.md` (« Cerveau personnel »).

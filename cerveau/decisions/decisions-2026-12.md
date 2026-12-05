@@ -8,6 +8,10 @@ Toutes les décisions de Lucas de décembre 2026, datées, telles qu'elles ont �
 Certaines ont été remplacées depuis : ce qui est **en vigueur** est dans [[decisions]]. Une nouvelle décision du mois s'ajoute en haut de cette note.
 Les lignes marquées **[remplacé : …]** ne s'appliquent plus : on les garde pour l'historique.
 
+## 2026-12-05 · Mac éveillé pendant le travail des agents
+- Lucas (QG, à Axel, q-mac-eveille) : « oui ». Empêcher la mise en veille du Mac seulement le temps qu'un agent travaille, puis tout redevient normal. Il sait : sur batterie elle se vide un peu plus vite ; capot fermé, le Mac s'endort quand même. [[qg]]
+
+- 2026-12-05 · Lucas (QG, à Max) : (1) quand il n'y a plus de tokens, un avertissement doit dire quand ça revient à zéro ; (2) après un rafraîchissement du QG, on reste sur le même onglet et au même endroit dans l'onglet ; (3) une tâche bloquée doit vraiment repartir quand il la relance. [[qg]]
 - 2026-12-05 · Lucas : après 15 min, on doit vérifier tout seul où en est une tâche et s'il faut un modèle plus fort (la règle ne reposait que sur l'agent). Une ligne d'avancement à chaque étape ; alerte automatique à construire (malo-alerte-15min).
 ## 2026-12-05 · E-mails : pas de limite par jour
 - Lucas (QG, à Malo) : « pq 20 par jours ? je veux pas de limite moi ». Pas de plafond de 20 envois par jour dans la messagerie. Chaque envoi reste à son clic. [[email]]

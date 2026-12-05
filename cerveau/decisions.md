@@ -59,6 +59,7 @@ avec son en-tête `tags: decisions, archive`), puis ajoute, change ou retire sa 
 - **Cases du plan** (2026-12-04) : une case cochée n'est validée qu'après 1 minute ; pendant ce chrono, Lucas peut annuler en recliquant. Voir [[qg]].
 - Tout se fait dans le QG, pas dans le chat ; Max relève le QG automatiquement (12-03). [[qg]]
 - QG : les flèches de nouvelle version ne s'offrent au clic que quand tout est prêt (travail fini et vérifié) (12-05). [[qg]]
+- QG : après un rafraîchissement, même onglet et même endroit ; plus de tokens = avertissement avec l'heure de retour ; « Relancer » doit vraiment relancer la tâche (12-05). [[qg]]
 - QG : les données se mettent à jour toutes seules ; nouvelle version du code = icône de flèches, Lucas clique quand il veut ; jamais de rechargement forcé, jamais perdre ce qu'il tape ou dicte (12-04). [[qg]]
 - QG : micro dans toutes les zones d'écriture, aucune limite de longueur de texte (12-04). [[qg]]
 - Étapes dans le terminal : tout préparer d'abord, Lucas y passe une seule fois (12-04). [[ecrire-a-lucas]]
@@ -111,3 +112,4 @@ avec son en-tête `tags: decisions, archive`), puis ajoute, change ou retire sa 
 - Instagram « adsmove » (sinon « adsmove.be ») ; bios avec adsmove.be ; Lucas crée lui-même LinkedIn et Instagram ; photos d'une vraie voiture plus tard (12-03).
 
 Voir : [[index]] · [[organisation]] · [[regles]]
+- Mac gardé éveillé seulement pendant qu'un agent travaille (12-05). [[qg]]

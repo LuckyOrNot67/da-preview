@@ -1,0 +1,182 @@
+[
+ {
+  "vue": "ordinateur",
+  "scenario": "Tâches : onglet, filtre « Tout » et défilement gardés",
+  "ok": true,
+  "detail": "avant ['liste', 300] après [300, 'tous']"
+ },
+ {
+  "vue": "ordinateur",
+  "scenario": "Plan : la phase choisie reste choisie",
+  "ok": true,
+  "detail": "prospection → prospection"
+ },
+ {
+  "vue": "ordinateur",
+  "scenario": "Cerveau : la note ouverte reste ouverte",
+  "ok": true,
+  "detail": "axel.md → ['axel', True]"
+ },
+ {
+  "vue": "ordinateur",
+  "scenario": "Profil de Sam, sous-onglet Cerveau gardé",
+  "ok": true,
+  "detail": "['Profil', 'Sam', 'cerveau', 'cerveau']"
+ },
+ {
+  "vue": "ordinateur",
+  "scenario": "Messages : conversation avec Sam et textes tapés gardés",
+  "ok": true,
+  "detail": "['brouillon du banc, pas fini', 'pour Max, pas fini', 'msg', 'messages', 'Sam']"
+ },
+ {
+  "vue": "ordinateur",
+  "scenario": "Agent disparu : retour au bureau, sans erreur",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "vue": "ordinateur",
+  "scenario": "Bandeau : « ça revient vers HH:MM »",
+  "ok": true,
+  "detail": "Plus de crédits : ça revient vers 19:58"
+ },
+ {
+  "vue": "ordinateur",
+  "scenario": "Bandeau : sous la barre, le panneau ne le cache pas",
+  "ok": true,
+  "detail": "[106.84375, 120, 66, 74]"
+ },
+ {
+  "vue": "ordinateur",
+  "scenario": "Bandeau : la page garde toute sa largeur (panneau normal)",
+  "ok": true,
+  "detail": "[1440, 1440, 440]"
+ },
+ {
+  "vue": "ordinateur",
+  "scenario": "Bandeau : heure inconnue dite telle quelle",
+  "ok": true,
+  "detail": "Plus de crédits : l'heure du retour n'est pas connue"
+ },
+ {
+  "vue": "ordinateur",
+  "scenario": "Bandeau : caché quand l'heure est passée",
+  "ok": true,
+  "detail": "[True, False]"
+ },
+ {
+  "vue": "ordinateur",
+  "scenario": "Bandeau : caché sans limite",
+  "ok": true,
+  "detail": "True"
+ },
+ {
+  "vue": "ordinateur",
+  "scenario": "Relancer : « Remise en file »",
+  "ok": true,
+  "detail": "['Remise en file : elle repart toute seule.', 'Remise en file']"
+ },
+ {
+  "vue": "ordinateur",
+  "scenario": "Relancer : « Attend le retour des crédits »",
+  "ok": true,
+  "detail": "['Relance notée : elle attend le retour des crédits (vers 18:58).', 'Attend le retour des crédits']"
+ },
+ {
+  "vue": "ordinateur",
+  "scenario": "Aucune erreur de page",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "vue": "telephone",
+  "scenario": "Tâches : onglet, filtre « Tout » et défilement gardés",
+  "ok": true,
+  "detail": "avant ['liste', 300] après [300, 'tous']"
+ },
+ {
+  "vue": "telephone",
+  "scenario": "Plan : la phase choisie reste choisie",
+  "ok": true,
+  "detail": "prospection → prospection"
+ },
+ {
+  "vue": "telephone",
+  "scenario": "Cerveau : la note ouverte reste ouverte",
+  "ok": true,
+  "detail": "axel.md → ['axel', True]"
+ },
+ {
+  "vue": "telephone",
+  "scenario": "Profil de Sam, sous-onglet Cerveau gardé",
+  "ok": true,
+  "detail": "['Profil', 'Sam', 'cerveau', 'cerveau']"
+ },
+ {
+  "vue": "telephone",
+  "scenario": "Messages : conversation avec Sam et textes tapés gardés (clavier fermé)",
+  "ok": true,
+  "detail": "['brouillon du banc, pas fini', 'pour Max, pas fini', '', 'messages', 'Sam']"
+ },
+ {
+  "vue": "telephone",
+  "scenario": "Agent disparu : retour au bureau, sans erreur",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "vue": "telephone",
+  "scenario": "Bandeau : « ça revient vers HH:MM »",
+  "ok": true,
+  "detail": "Plus de crédits : ça revient vers 19:58"
+ },
+ {
+  "vue": "telephone",
+  "scenario": "Bandeau : sous la barre, le panneau ne le cache pas",
+  "ok": true,
+  "detail": "[100.125, 110, 66, 70]"
+ },
+ {
+  "vue": "telephone",
+  "scenario": "Bandeau : la page garde toute sa largeur (panneau normal)",
+  "ok": true,
+  "detail": "[390, 390, 374]"
+ },
+ {
+  "vue": "telephone",
+  "scenario": "Bandeau : heure inconnue dite telle quelle",
+  "ok": true,
+  "detail": "Plus de crédits : l'heure du retour n'est pas connue"
+ },
+ {
+  "vue": "telephone",
+  "scenario": "Bandeau : caché quand l'heure est passée",
+  "ok": true,
+  "detail": "[True, False]"
+ },
+ {
+  "vue": "telephone",
+  "scenario": "Bandeau : caché sans limite",
+  "ok": true,
+  "detail": "True"
+ },
+ {
+  "vue": "telephone",
+  "scenario": "Relancer : « Remise en file »",
+  "ok": true,
+  "detail": "['Remise en file : elle repart toute seule.', 'Remise en file']"
+ },
+ {
+  "vue": "telephone",
+  "scenario": "Relancer : « Attend le retour des crédits »",
+  "ok": true,
+  "detail": "['Relance notée : elle attend le retour des crédits (vers 18:58).', 'Attend le retour des crédits']"
+ },
+ {
+  "vue": "telephone",
+  "scenario": "Aucune erreur de page",
+  "ok": true,
+  "detail": "[]"
+ }
+]
