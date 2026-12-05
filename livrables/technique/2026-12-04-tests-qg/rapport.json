@@ -67,10 +67,10 @@
   },
   "version_servie": {
     "local": true,
-    "servie": "bc8877e659",
-    "copie_servie": "bc8877e659",
-    "qg": "54ee8bd00c",
+    "servie": "3d506ff081",
+    "copie_servie": "3d506ff081",
+    "qg": "25f08432b1",
     "prete": false,
-    "message": "Pas encore de flèches chez Lucas (un agent de la Technique travaille). Normal pendant une tâche : elles viennent seules 3 min après la fin du travail de la Technique, si la version est validée."
+    "message": "Pas encore de flèches chez Lucas (le serveur local n'est pas encore reparti sur son nouveau code). Normal pendant une tâche : elles viennent seules 3 min après la fin du travail de la Technique, si la version est validée."
   }
 }

@@ -24,7 +24,7 @@ from urllib.parse import parse_qs, urlparse
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import courriers  # e-mails à valider ; l'envoi n'a lieu qu'ici, sur le Mac de Lucas
 import releve  # messagerie : relève de la Réception en lecture seule, copie sur le Mac seulement (plan messagerie §7)
-import envoi  # messagerie étape 4 : brouillons, envoi au clic de Lucas, copie dans Envoyés, plafond du jour
+import envoi  # messagerie étape 4 : brouillons, envoi au clic de Lucas, copie dans Envoyés (aucune limite par jour)
 import qg as journal_qg  # le journal (verser, réserver, traiter) : mêmes fonctions que `python3 outils/qg.py`
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -330,6 +330,8 @@ def un_agent(agent, t):
                         "Besoin d'un autre agent, d'une relecture ou d'un modèle plus fort : écris-le à Max (`--a max`) et ferme ta tâche, Max fera suivre. "
                         "Ne lance pas outils/publier.sh. Aucun envoi ni publication sans l'accord de Lucas.")
             code = None
+            fini = threading.Event()  # le point automatique (toutes les 10 min, alerte à 15 min) s'arrête avec la tâche
+            threading.Thread(target=suivre_tache, args=(agent, ident, time.time(), fini), daemon=True).start()
             try:
                 r = subprocess.run([CLAUDE, "-p", consigne, "--agent", agent, "--model", t.get("modele") or modele_agent(agent), "--output-format", "text",
                                     "--permission-mode", "acceptEdits", "--allowedTools", OUTILS, "--disallowedTools", INTERDIT],
@@ -338,6 +340,8 @@ def un_agent(agent, t):
                 journal(f"{agent} a fini « {ident} »." if code == 0 else f"{agent} · « {ident} » : problème {r.stderr.strip()[-300:]}")
             except Exception as e:  # noqa: BLE001
                 journal(f"{agent} · « {ident} » impossible à lancer : {e}")
+            finally:
+                fini.set()
             fin = journal_qg.etat_tache(agent, ident)
             if fin == "en cours":  # l'agent n'a pas fermé sa tâche lui-même
                 fin = "fait" if code == 0 else "bloqué"
@@ -359,6 +363,118 @@ def un_agent(agent, t):
     finally:
         with verrou_maxs:
             travailleurs.pop(agent, None)
+
+
+# ---------- Point d'avancement automatique d'une tâche qui tourne (Lucas, 2026-12-05 : « après 15 minutes on regarde où on en est ») ----------
+# Rien n'est jamais coupé ici : le serveur regarde seulement. Toutes les 10 min, un point « auto » (de: "qg", jamais au nom de l'agent :
+# il ne doit pas faire croire que l'agent a donné des nouvelles, ni masquer « sans nouvelle » de qg.py / du QG). À 15 min sans ligne
+# de l'agent NI fichier modifié : « point à 15 min » au duo du pôle (bras droit, copie manager) ; Max est réveillé et porte, Léo juge
+# d'un modèle plus fort. Une seule alerte par silence : elle se réarme si l'agent redonne signe de vie.
+POINT_AUTO = 10 * 60
+SANS_AVANCER = 15 * 60
+VERIF_AUTO = 60  # on regarde toutes les minutes
+NOMS = {"leo": "Léo", "lea": "Léa", "zoe": "Zoé", "ines": "Inès"}
+DUOS = {"identite": ("iris", "jade"), "prospection": ("hugo", "noah"), "suivi": ("paul", "eva"), "technique": ("axel", "leo")}
+# Fichiers que le serveur lui-même réécrit sans cesse (journal, état, index du cerveau) : ils ne prouvent pas que l'agent avance.
+PAS_UN_SIGNE = {"entreprise", ".git", "__pycache__", "node_modules", ".venv"}
+GENERES = {RACINE / "cerveau" / "index.md", RACINE / "cerveau" / "savoir-des-agents.md"}
+suivies = {}  # agent → {"id", "debut", "derniere_ligne", "dernier_fichier", "fichier", "derniere_activite"} (pour /api/etat et le QG)
+
+
+def dernier_fichier_modifie(depuis, racine=None):
+    """(heure, chemin relatif) du fichier du dépôt modifié le plus récemment après `depuis` (hors fichiers du serveur), ou (0, None).
+    Limite connue : si deux agents travaillent en même temps, on ne sait pas lequel a modifié le fichier."""
+    racine = racine or RACINE
+    meilleur = (0.0, None)
+    for dossier, sous, fichiers in os.walk(racine):
+        sous[:] = [s for s in sous if s not in PAS_UN_SIGNE]
+        for f in fichiers:
+            p = os.path.join(dossier, f)
+            try:
+                m = os.stat(p).st_mtime
+            except OSError:
+                continue
+            if m > depuis and m > meilleur[0] and Path(p) not in GENERES:
+                meilleur = (m, os.path.relpath(p, racine))
+    return meilleur
+
+
+def derniere_ligne_de(agent, depuis):
+    """Heure de la dernière ligne du journal écrite PAR l'agent (de == agent ; les lignes du serveur sont « de: qg »)."""
+    return max((q for x in journal_qg.lire_journal()[0] if x.get("de") == agent and not x.get("auto")
+                for q in [_quand(x)] if q), default=0) or depuis
+
+
+def _iso(t):
+    return datetime.datetime.fromtimestamp(t).astimezone().isoformat(timespec="seconds")
+
+
+def _hm(t):
+    return datetime.datetime.fromtimestamp(t).strftime("%H:%M") if t else "—"
+
+
+def point_tache(agent, ident, debut, s, maintenant=None):
+    """Un passage de la surveillance (testable seul) : met à jour `s` (état de suivi) et écrit au journal si c'est l'heure.
+    Rend la liste des types de lignes écrites ("point", "alerte")."""
+    t = maintenant or time.time()
+    ligne = derniere_ligne_de(agent, debut)
+    quand_f, chemin = dernier_fichier_modifie(max(debut, s.get("dernier_fichier", 0)))
+    if quand_f:
+        s.update(dernier_fichier=quand_f, fichier=chemin)
+    activite = max(ligne, s.get("dernier_fichier", 0), debut)
+    s.update(id=ident, debut=debut, derniere_ligne=ligne, derniere_activite=activite)
+    ecrit = []
+    duree, calme = int((t - debut) // 60), int((t - activite) // 60)
+    base = {"de": "qg", "auto": True, "pour": agent, "tache": ident, "derniere_activite": _iso(activite)}
+    if t - s.get("point", debut) >= POINT_AUTO:
+        s["point"] = t
+        texte = (f"Point auto : {agent} · « {ident} » tourne depuis {duree} min. Dernière ligne de l'agent à {_hm(ligne)}, "
+                 f"dernier fichier modifié à {_hm(s.get('dernier_fichier'))}" + (f" ({s['fichier']})" if s.get("fichier") else "") + ".")
+        journal_qg.ecrire({"date": journal_qg.maintenant(), "type": "rapport", "a": "max", **base, "texte": texte})
+        ecrit.append("point")
+    if t - activite >= SANS_AVANCER:
+        if not s.get("alerte"):
+            s["alerte"] = activite
+            manager, bras = DUOS.get(journal_qg.pole_de(agent), ("axel", "leo"))
+            texte = (f"Point à 15 min : {agent} · « {ident} » n'a rien écrit au journal ni modifié de fichier depuis {calme} min "
+                     f"(tâche lancée il y a {duree} min). Rien n'a été coupé. {NOMS.get(bras, bras.capitalize())} : regarde où il en est et juge s'il "
+                     f"faut un modèle plus fort (règle des 15 min) ; {NOMS.get(manager, manager.capitalize())} en copie.")
+            journal(f"ATTENTION : {agent} · « {ident} » sans avancer depuis {calme} min : duo {manager} + {bras} prévenu.")
+            journal_qg.ecrire({"date": journal_qg.maintenant(), "type": "message", "a": bras, "cc": [manager], "a_traiter": True,
+                               "alerte": "15min", **base, "texte": texte})
+            ecrit.append("alerte")
+    elif s.get("alerte"):
+        s.pop("alerte")  # l'agent a redonné signe de vie : une nouvelle alerte est possible s'il se tait encore 15 min
+    if ecrit:
+        construire()
+    if "alerte" in ecrit:
+        distribuer()  # sinon l'alerte attendrait le prochain message de Lucas
+    return ecrit
+
+
+def suivre_tache(agent, ident, debut, fini):
+    """Fil à part, une par tâche lancée : regarde toutes les minutes jusqu'à la fin de la tâche. Ne coupe jamais rien."""
+    s = {}
+    with verrou_maxs:
+        suivies[agent] = s
+    try:
+        while not fini.wait(VERIF_AUTO):
+            try:
+                point_tache(agent, ident, debut, s)
+            except Exception as e:  # noqa: BLE001
+                journal(f"Point auto ({agent}) : {type(e).__name__} {e}")
+    finally:
+        with verrou_maxs:
+            if suivies.get(agent) is s:
+                suivies.pop(agent, None)
+
+
+def taches_suivies():
+    """Pour /api/etat (écran du QG, lancer.sh) : les tâches qui tournent et leur dernière activité (ligne de l'agent ou fichier)."""
+    return [{"agent": a, "id": s.get("id") or travailleurs.get(a, {}).get("id"), "debut": s.get("debut"),
+             "derniere_ligne": s.get("derniere_ligne"), "dernier_fichier": s.get("dernier_fichier"),
+             "derniere_activite": s.get("derniere_activite"), "sans_avancer": bool(s.get("alerte"))}
+            for a, s in list(suivies.items())] + [{"agent": a, "id": w["id"]} for a, w in list(travailleurs.items()) if a not in suivies]
 
 
 requetes = {"n": 0}  # requêtes POST et envois d'e-mails en cours : jamais de relance au milieu
@@ -810,7 +926,7 @@ def liste_messagerie():
     msgs.sort(key=lambda m: (str(m["date"] or ""), m["uid"]), reverse=True)
     return {"active": releve_active(), "derniere_releve": str(releve.lire_etat().get("derniere_releve") or ""), "nb": len(msgs),
             "erreur": etat_releve["erreur"], "en_cours": etat_releve["en_cours"], "messages": msgs,
-            "envoi_actif": envoi.envoi_actif(), "plafond_jour": envoi.plafond(), "envoyes_aujourdhui": envoi.envoyes_aujourdhui()}
+            "envoi_actif": envoi.envoi_actif(), "envoyes_aujourdhui": envoi.envoyes_aujourdhui()}
 
 
 def fiche_messagerie(uid):
@@ -913,7 +1029,7 @@ class QG(SimpleHTTPRequestHandler):
         try:  # étape 4 : adresses « De », brouillons, envoyés
             if chemin == "/api/messagerie/adresses":
                 return self.repondre(200, {"de": envoi.adresses_de(), "envoi_actif": envoi.envoi_actif(),
-                                           "plafond_jour": envoi.plafond(), "envoyes_aujourdhui": envoi.envoyes_aujourdhui()})
+                                           "envoyes_aujourdhui": envoi.envoyes_aujourdhui()})
             if chemin == "/api/messagerie/brouillons":
                 return self.repondre(200, {"brouillons": [b for b in envoi.tous() if b["etat"] != "envoye"]})
             if chemin.startswith("/api/messagerie/brouillons/"):
@@ -957,7 +1073,7 @@ class QG(SimpleHTTPRequestHandler):
             if x.get("releve"):
                 reveil_releve.set()
             return self.repondre(200, {"releve": r.get("releve", True) is not False, "envoi": r.get("envoi", True) is not False})
-        try:  # étape 4 : brouillons et envoi (garde-fous 1, 6, 11)
+        try:  # étape 4 : brouillons et envoi (garde-fous 1, 6, 11 sans plafond : décision de Lucas 2026-12-05)
             if chemin == "/api/messagerie/brouillon":  # créer ({"reponse_a": uid} pour répondre dans le fil) ou enregistrer ({"id": …})
                 return self.repondre(200, envoi.modifier(x["id"], x) if x.get("id") else envoi.creer(x))
             if chemin == "/api/messagerie/brouillon/supprimer":
@@ -966,7 +1082,7 @@ class QG(SimpleHTTPRequestHandler):
             if chemin == "/api/messagerie/envoyer":  # le clic de Lucas sur « Envoyer » : seul chemin d'envoi de la messagerie
                 b, alerte = envoi.envoyer(x.get("id"), x)
                 ok = b["etat"] == "envoye"
-                journal(f"Messagerie : un e-mail {'envoyé' if ok else 'pas envoyé'} ({envoi.envoyes_aujourdhui()}/{envoi.plafond()} aujourd'hui)"
+                journal(f"Messagerie : un e-mail {'envoyé' if ok else 'pas envoyé'} ({envoi.envoyes_aujourdhui()} aujourd'hui)"
                         + (f", {b['erreur']}." if b.get("erreur") else "."))  # jamais d'adresse, d'objet ni de texte
                 if alerte:  # garde-fou 6 : alerte à Malo (sans contenu) ; refus du serveur = à traiter tout de suite
                     journal_qg.ecrire({"date": journal_qg.maintenant(), "type": "message", "de": "qg", "a": "malo", "a_traiter": not ok,
@@ -1021,7 +1137,8 @@ class QG(SimpleHTTPRequestHandler):
             return self.repondre(200, {"local": True, **etat, "en_attente": len(list(BOITE.glob("*.json"))), "qg": etat_qg(),
                                        "code": etat_code(), "statut": (STATUT_MAX.read_text(encoding="utf8").strip() if maxs and STATUT_MAX.exists() else None),
                                        "maj_locale": maj.stat().st_mtime if maj.exists() else None, "sauvegarde": sauvegarde,
-                                       "apercus": {n: f"http://localhost:{a['port']}/" for n, a in apercus.items()}})
+                                       "apercus": {n: f"http://localhost:{a['port']}/" for n, a in apercus.items()},
+                                       "taches": taches_suivies()})
         return super().do_GET()
 
     def do_POST(self):

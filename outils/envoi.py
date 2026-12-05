@@ -14,7 +14,8 @@ Envoi :
 - « De » = une de nos adresses (4 alias + la boîte nominative du trousseau). Connexion d'envoi = la boîte nominative (comme courriers.py,
   prouvé le 2026-12-05 avec contact@) ; l'en-tête From = l'adresse choisie.
 - Un seul envoi par brouillon : l'état passe à « envoi » avant de parler au serveur ; un 2e clic reçoit « déjà en cours / déjà envoyé ».
-- Plafond par jour (garde-fou 11) : 20 par défaut, réglable (reglages.json "plafond_jour", 1 à 200), compté avec les e-mails de courriers.py.
+- Aucune limite par jour (décision de Lucas, 2026-12-05 : l'ancien plafond de 20 est retiré). Chaque e-mail part seulement au clic de Lucas.
+  « envoyes_aujourdhui » = simple compte affiché (brouillons envoyés + e-mails de courriers.py partis aujourd'hui), jamais un frein.
 - Interrupteur (garde-fou 8) : reglages.json "envoi": false = plus aucun envoi.
 - Après l'envoi : copie dans « Envoyés » du serveur (IMAP APPEND, marquée lue) ; la porte d'envoi ne la fait pas elle-même.
 - Échec : le brouillon reste (rien n'est perdu), avec « erreur » à afficher en rouge. Jamais de contenu dans le journal ni le terminal.
@@ -30,14 +31,12 @@ import courriers  # noqa: E402  (trousseau, adresse valide)
 import releve  # noqa: E402  (dossier privé, écriture 600, connexion IMAP)
 
 BROUILLONS = releve.DOSSIER / "brouillons"
-COMPTEUR = releve.DOSSIER / "envois-du-jour.json"
 REGLAGES = releve.DOSSIER / "reglages.json"
-PLAFOND_JOUR = 20
 MAX_DESTINATAIRES = 10
 MAX_TEXTE = 100_000
 MAX_OBJET = 300
 _ID = re.compile(r"^b-[0-9a-f]{16}$")
-_fichiers = threading.RLock()  # lecture/écriture des brouillons et du compteur
+_fichiers = threading.RLock()  # lecture/écriture des brouillons
 _envoi = threading.Lock()      # un seul envoi à la fois
 _en_cours = set()              # brouillons en train de partir (en mémoire : après un arrêt du QG, « envoi » = interrompu)
 
@@ -69,11 +68,6 @@ def envoi_actif():
     return reglages().get("envoi", True) is not False
 
 
-def plafond():
-    p = reglages().get("plafond_jour")
-    return p if type(p) is int and 1 <= p <= 200 else PLAFOND_JOUR
-
-
 # ---------- mode test ----------
 
 def _test_smtp():
@@ -103,33 +97,17 @@ def adresses_de():
     return r
 
 
-# ---------- compteur du jour (garde-fou 11) ----------
+# ---------- compte du jour (affichage seulement, aucune limite) ----------
 
 def _aujourdhui():
     return datetime.datetime.now(releve.BXL).date().isoformat()
 
 
 def envoyes_aujourdhui():
-    c = _lire_json(COMPTEUR)
-    return int(c.get("n", 0)) if c.get("jour") == _aujourdhui() else 0
-
-
-def reserver():
-    """Prend une place dans le plafond du jour. False si le plafond est atteint."""
-    with _fichiers:
-        n = envoyes_aujourdhui()
-        if n >= plafond():
-            return False
-        releve._json(COMPTEUR, {"jour": _aujourdhui(), "n": n + 1})
-        return True
-
-
-def liberer():
-    """Rend la place : l'e-mail n'est sûrement pas parti (serveur injoignable, refus net)."""
-    with _fichiers:
-        n = envoyes_aujourdhui()
-        if n:
-            releve._json(COMPTEUR, {"jour": _aujourdhui(), "n": n - 1})
+    """Nombre d'e-mails partis aujourd'hui depuis le QG (messagerie + e-mails validés de courriers.py). Pour l'affichage seulement."""
+    jour = _aujourdhui()
+    n = sum(1 for b in tous() if b["etat"] == "envoye" and str(b.get("date_envoi") or "")[:10] == jour)
+    return n + sum(1 for c in courriers.tous() if c.get("etat") == "envoye" and str(c.get("date_envoi") or "")[:10] == jour)
 
 
 # ---------- brouillons ----------
@@ -146,7 +124,7 @@ def lire(id):
         if b.get("id") != id:
             raise Refus(404, "brouillon inconnu")
         if b.get("etat") == "envoi" and id not in _en_cours:  # le QG s'est arrêté pendant l'envoi : on ne renvoie jamais tout seul
-            b.update(etat="brouillon", erreur="envoi interrompu : regarde dans Envoyés avant de renvoyer")
+            b.update(etat="brouillon", erreur="envoi interrompu, peut-être parti : vérifie dans Envoyés avant de renvoyer")
             _ecrire(b)
         return b
 
@@ -174,6 +152,12 @@ def _champs(x):
     return r
 
 
+def _une_ligne(v):
+    """En-tête repris d'un e-mail reçu (objet, Message-ID, References) : retours à la ligne et tabulations → un espace.
+    Un e-mail piégé peut en cacher un (codé) ; Python refuserait alors l'en-tête et l'envoi finirait en erreur 500."""
+    return re.sub(r"[\r\n\t\x00\x0b\x0c\x1c-\x1e\x85  ]+", " ", str(v or "")).strip()
+
+
 def creer(x, auteur="lucas"):
     """Nouveau brouillon. Avec "reponse_a": uid d'un e-mail reçu → réponse dans le même fil, champs pré-remplis."""
     b = {"id": f"b-{secrets.token_hex(8)}", "etat": "brouillon", "de": f"contact@{releve.DOMAINE}", "a": "", "cc": "", "objet": "",
@@ -188,11 +172,11 @@ def creer(x, auteur="lucas"):
         n = (nominative() or "").lower()
         de = next((a for a in (f.get("adresses_recues") or []) if a in {d["adresse"] for d in adresses_de()}), None)
         rep = (f.get("repondre_a") or [None])[0] or f.get("de") or {}
-        objet = str(f.get("objet") or "")
-        mid = str(f.get("message_id") or "").strip()
+        objet = _une_ligne(f.get("objet"))
+        mid = _une_ligne(f.get("message_id"))
         b.update(reponse_a=uid, de=de or (n if f.get("boite") == "nominative" and n else b["de"]), a=str(rep.get("adresse") or ""),
                  objet=objet if re.match(r"(?i)^\s*(re|réf)\s*:", objet) else f"Re: {objet}".strip(),
-                 en_reponse_a=mid, references=" ".join(x for x in (str(f.get("references") or "").strip(), mid) if x)[-4000:])
+                 en_reponse_a=mid, references=" ".join(x for x in (_une_ligne(f.get("references")), mid) if x)[-4000:])
     b.update(_champs(x))
     b["modifie_le"] = maintenant()
     with _fichiers:
@@ -213,7 +197,7 @@ def modifier(id, x):
 def supprimer(id):
     with _fichiers:
         b = lire(id)
-        if b["etat"] != "brouillon":  # un envoyé reste : il compte dans le plafond et reconnaît nos copies
+        if b["etat"] != "brouillon":  # un envoyé reste : il reconnaît nos copies (Message-ID)
             raise Refus(409, "déjà envoyé" if b["etat"] == "envoye" else "envoi en cours")
         _chemin(id).unlink(missing_ok=True)
 
@@ -267,15 +251,16 @@ def construire_message(b):
         m["Cc"] = ", ".join(cc)
     m["Subject"], m["Date"] = objet, email.utils.formatdate(localtime=True)
     m["Message-ID"] = email.utils.make_msgid(domain=releve.DOMAINE)
-    if b.get("en_reponse_a"):
-        m["In-Reply-To"] = b["en_reponse_a"]
-        m["References"] = b.get("references") or b["en_reponse_a"]
+    irt = _une_ligne(b.get("en_reponse_a"))  # aussi les brouillons gardés avant ce nettoyage
+    if irt:
+        m["In-Reply-To"] = irt
+        m["References"] = _une_ligne(b.get("references")) or irt
     m.set_content(b["texte"])
     return m, de, a + cc
 
 
 def _smtp(m, destinataires):
-    """Rend (ok, erreur, sur_pas_parti, alerte). sur_pas_parti = l'e-mail n'est sûrement pas parti (on rend sa place au plafond)."""
+    """Rend (ok, erreur, sur_pas_parti, alerte). sur_pas_parti = l'e-mail n'est sûrement pas parti (on peut le renvoyer sans doublon)."""
     test = _test_smtp()
     identifiant, mdp = identifiants()
     if not identifiant or (not test and not mdp):
@@ -303,7 +288,7 @@ def _smtp(m, destinataires):
         except smtplib.SMTPDataError as e:
             return False, f"le serveur refuse cet e-mail (code {e.smtp_code})", True, True
         except (OSError, smtplib.SMTPException):  # coupure pendant l'envoi : on ne sait pas s'il est parti
-            return False, "envoi pas confirmé par le serveur : regarde dans Envoyés avant de renvoyer", False, True
+            return False, "peut-être parti (pas confirmé par le serveur) : vérifie dans Envoyés avant de renvoyer", False, True
         return True, None, False, False
     finally:
         try:
@@ -338,7 +323,7 @@ def copier_dans_envoyes(brut):
 
 def envoyer(id, x):
     """Clic de Lucas sur « Envoyer » : enregistre ce qu'il voit, puis envoie UNE fois. Rend (brouillon, alerte).
-    Lève Refus (409 déjà en cours/envoyé, 422 champ, 423 envoi coupé, 429 plafond) ; un échec du serveur rend le brouillon avec « erreur »."""
+    Lève Refus (409 déjà en cours/envoyé, 422 champ, 423 envoi coupé) ; un échec du serveur rend le brouillon avec « erreur »."""
     if os.environ.get("ADSMOVE_MESSAGERIE") and not os.environ.get("ADSMOVE_SMTP_TEST"):
         raise Refus(423, "dossier de test : envoi réel refusé")
     with _fichiers:
@@ -358,19 +343,20 @@ def envoyer(id, x):
             m, de, dest = construire_message(b)
         except Refus as r:
             refuser(r)
-        if not reserver():
-            refuser(Refus(429, f"plafond du jour atteint ({plafond()} e-mails) : réessaie demain"))
         b.update(etat="envoi", message_id=m["Message-ID"], de=de)
         _ecrire(b)
         _en_cours.add(id)
+    copie = False
     try:
         with _envoi:
             ok, erreur, pas_parti, alerte = _smtp(m, dest)
-            if pas_parti:
-                liberer()
-            copie = copier_dans_envoyes(m.as_bytes()) if ok else False
+            if ok:
+                try:  # l'e-mail est parti : une erreur ici ne touche que le rangement, jamais l'état « envoyé »
+                    copie = copier_dans_envoyes(m.as_bytes())
+                except Exception:  # noqa: BLE001
+                    copie = False
     except Exception:  # noqa: BLE001  (jamais un brouillon bloqué en « envoi »)
-        ok, erreur, copie, alerte, pas_parti = False, "envoi pas confirmé : regarde dans Envoyés avant de renvoyer", False, True, False
+        ok, erreur, copie, alerte, pas_parti = False, "peut-être parti (pas confirmé) : vérifie dans Envoyés avant de renvoyer", False, True, False
     with _fichiers:
         _en_cours.discard(id)
         if ok:

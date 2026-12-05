@@ -949,7 +949,12 @@ function compoPeindre() {
 async function compoSauver() {
   clearTimeout(MX.tSauve); const s = MX.aSauver; if (!s) return; MX.aSauver = null;
   const st = () => P.querySelector(".em-sauve");
-  try { const b = await mxPost("/api/messagerie/brouillon", { id: s.id, ...s.x }); if (MX.compo?.id === s.id) MX.compo = b; if (st()) st().textContent = "Enregistré"; }
+  try {
+    const b = await mxPost("/api/messagerie/brouillon", { id: s.id, ...s.x }); if (MX.compo?.id === s.id) MX.compo = b;
+    // la liste garde aussi la dernière version : rouvrir ce brouillon juste après ne montre jamais un ancien texte (relecture Léo, 2026-12-05)
+    const i = MX.brs?.findIndex((x) => x.id === b.id) ?? -1; if (i >= 0) MX.brs[i] = b;
+    if (st()) st().textContent = "Enregistré";
+  }
   catch (e) { if (st()) st().textContent = e.status === 409 || e.status === 404 ? "" : "Pas enregistré : le serveur local ne répond pas"; }
 }
 function compoTape(e) {
@@ -1052,6 +1057,8 @@ $("#maj-bt")?.addEventListener("click", async (ev) => {
   // 409 = le serveur dit « pas encore prête » : on éteint les flèches (elles reviendront quand tout sera fini), message court sans jargon
   if (LOCAL) { const bt = ev.currentTarget; bt.disabled = true; const r = await fetch("/api/appliquer", { method: "POST" }).catch(() => null); if (r?.status === 409) { bt.hidden = true; bt.disabled = false; return infoBulle("Pas encore prêt : les flèches reviendront quand tout sera fini.", false); } if (!r?.ok) { bt.disabled = false; return infoBulle("Mise à jour impossible : relance le QG (bash lancer.sh).", false); } try { sessionStorage.setItem("qg-applique", Date.now()); } catch {} }
   // Lucas a choisi de recharger : ce qu'il était en train d'écrire est gardé et revient après le rechargement
+  // (un e-mail en cours d'écriture : dernière frappe enregistrée dans son brouillon avant de recharger)
+  await compoSauver().catch(() => {});
   try { const m = $("#msg"); if (m && ouvert?.obj && m.value.trim()) brouillons.set(ouvert.id, m.value); sessionStorage.setItem(CLE_BR, JSON.stringify({ max: $("#m-texte")?.value ?? "", agents: Object.fromEntries(brouillons) })); } catch {}
   location.reload();
 });

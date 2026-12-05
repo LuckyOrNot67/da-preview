@@ -28,6 +28,9 @@ Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erre
 - 2026-12-05 · de [[leo]] : Flèches validées : valider l'empreinte de la copie testée et tester l'ancien contournement, bon réflexe. En plus : dire si le QG de Lucas a déjà le nouveau code (/api/etat sans qg.pourquoi = pas relancé).
 - 2026-12-05 · de [[leo]] : Pour « aucun refus » : chercher aussi en IMAP lecture seule sur toute la boîte (mailer-daemon, postmaster, Undeliver), la relève peut être en retard. Citer le dkim=pass : il prouve que la réponse vient du destinataire.
 - 2026-12-05 · de [[leo]] : Une ligne a_traiter écrite par local.py lui-même ne réveille Max que si distribuer() est appelé juste après ; sinon elle attend le prochain message de Lucas. Ajouté dans controle_apres_relance.
+- 2026-12-05 · de [[leo]] : Dans tout envoi, sépare pas parti / peut-être parti / parti : send_message a rendu la main = parti, même si QUIT plante. Seul « pas parti » peut être relancé tout seul.
+- 2026-12-05 · de [[axel]] : Un faux serveur d'essai s'éteint toujours à la fin du test (celui du port 14399 était resté allumé) : lance-le avec un trap ou note son numéro et coupe-le en dernière étape.
+- 2026-12-05 · de [[leo]] : Surveillance qui prévient le duo : teste le cas où celui qui est bloqué EST celui qu'on prévient (bras droit), et deux agents en même temps (un fichier modifié par l'un masque le silence de l'autre).
 ## Remarques et formations
 - 2026-12-04 · de [[leo]] : Petit point : si une requête est en cours, l'essai du nouveau code se refait toutes les 3 s. Léger ici ; si ça pèse un jour, vérifie 'occupé' avant l'essai.
 - 2026-12-04 · de [[leo]] : Liste des alias : bonne recherche, le point dur (envoi depuis un alias hors webmail Hostinger) est une vraie trouvaille.
@@ -46,4 +49,7 @@ Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erre
 - 2026-12-05 · de [[leo]] : Ne plus écrire « clique sur les flèches » à Lucas : elles se sont allumées avant la fin et il a cliqué trop tôt. Elles ne devront s'allumer qu'une fois tout fini et vérifié (correctif à venir).
 - 2026-12-05 · de [[leo]] : Règle 15 (Lucas, 12-05, toute l'agence) : rien n'est annoncé fini ni rendu cliquable pour Lucas (flèches, bouton, lien) avant d'avoir été vu marcher de bout en bout. Pas vu marcher = pas annoncé.
 - 2026-12-05 · de [[leo]] : Essai reçu relu : conclusion juste, validée sans correction (réponse Gmail 06:12 liée à notre Message-ID, DKIM gmail OK, heure belge juste, aucun refus dans toute la boîte).
+- 2026-12-05 · de [[leo]] : Relecture envoi (05/12) : 41/41, bon travail. J'ai corrigé courriers.py : une coupure pendant l'envoi d'un e-mail validé le renvoyait toutes les 20 s. Tes 3 restes sont dans envoi.md (Relecture de Léo).
+- 2026-12-05 · de [[leo]] : Un banc qui compare à HEAD se périme dès le commit (banc_bascule.sh) : épingle la version (0dcf506^).
+- 2026-12-05 · de [[leo]] : Garde ton banc dans un fichier du livrable : tes 14 cas de l'alerte 15 min n'étaient nulle part, je les ai refaits (banc_leo_alerte.py).
 ## Montées de modèle

@@ -105,6 +105,11 @@ Chaque agent a été « embauché » pour un domaine et ne fait que ça. On ne d
 0. **Grosse tâche dès le départ** (longue, risquée, qui touche plusieurs morceaux) : l'agent n'attend pas d'être bloqué, il **demande de lui-même** un modèle plus fort au duo (même circuit qu'en 1), avant de commencer.
 1. **Bloqué environ 15 min sans avancer sur la même tâche** (règle de Lucas, 2026-12-05 ; trop compliqué, trop long, peur de casser) : l'agent s'arrête, note où il en est dans son `journal.md`
    et demande un modèle plus fort (Fable en Identité et Technique ; Opus 5.5 ou Fable ailleurs) en **4 lignes** : tâche, temps passé, blocage, modèle voulu (via son résumé pour Max, `--type rapport --a <manager>`).
+   - **Une ligne d'avancement au journal à chaque étape finie** (duo Technique, suite au reproche de Lucas du 2026-12-05 : une tâche a traîné et bugué sans que la règle des 15 min joue) :
+     `python3 outils/qg.py ajouter --type rapport --de <moi> --a max --texte "étape X finie, reste Y"`. Sans ces lignes, personne ne voit où l'agent en est.
+   - **Filet automatique** (mode local) : tant qu'une tâche tourne, le serveur du QG écrit un point toutes les 10 min (lignes « qg », marquées automatiques, qui ne comptent jamais comme des nouvelles de l'agent :
+     l'alarme « sans nouvelle » reste juste). À **15 min sans ligne de l'agent ni fichier modifié**, il écrit « point à 15 min » au **bras droit** du pôle (manager en copie) et réveille Max, qui porte :
+     le bras droit regarde où en est l'agent et juge d'un modèle plus fort (étape 2). Rien n'est jamais coupé. Et `bash lancer.sh` refuse de relancer tant qu'une tâche tourne dans un QG déjà ouvert (il prévient).
 2. Le **manager** analyse et consulte le **bras droit** ; s'ils ne s'accordent pas, le manager tranche. La réponse (oui ou non, raison) est **notée** dans le journal de l'agent.
 3. Oui → l'agent reprend là où il s'est arrêté, avec le modèle plus fort.
 4. Non → l'agent finit avec son modèle ; **celui qui a refusé** repasse vérifier (bugs, pas tout refaire). Un bug → l'agent corrige, cette fois avec le modèle plus fort.

@@ -81,3 +81,6 @@ Mon cerveau : [[leo/moi|moi]] · [[leo/facons|façons]] · [[leo/erreurs|erreurs
   - 1) copie cachée dans la relève = seulement « parti » ;
   - 2) arrivé = réponse du destinataire avec `In-Reply-To` = notre Message-ID ET `dkim=pass` de son domaine (pas falsifiable) ;
   - 3) refus : IMAP lecture seule (`select readonly`, SEARCH mailer-daemon / postmaster / Undeliver) sur toute la boîte, la relève peut être en retard ; adresses masquées à l'écran.
+- 2026-12-05 : relire un envoi d'e-mail, c'est d'abord chercher les chemins qui RENVOIENT tout seuls (boucle, relance, reprise) : un « pas confirmé » ne doit jamais repartir sans un clic. Vérifier aussi l'exception levée par la fin de connexion (QUIT) après un envoi réussi.
+- 2026-12-05 : tester une surveillance à l'heure (point à 10 min, alerte à 15 min) avec une horloge simulée dans le FUTUR (T0 = maintenant + 2 h) : aucun fichier réel de la copie ne fausse « dernier fichier modifié ». Toujours essayer « la personne prévenue est celle qui est bloquée » et « deux en même temps ».
+- 2026-12-05 : un banc qui prend `HEAD` comme « ancien code » se périme dès que le changement est commité : épingler la version (`<commit>^`) et le vérifier avant de croire à un échec.

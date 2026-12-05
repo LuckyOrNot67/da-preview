@@ -8,6 +8,7 @@ Toutes les décisions de Lucas de décembre 2026, datées, telles qu'elles ont �
 Certaines ont été remplacées depuis : ce qui est **en vigueur** est dans [[decisions]]. Une nouvelle décision du mois s'ajoute en haut de cette note.
 Les lignes marquées **[remplacé : …]** ne s'appliquent plus : on les garde pour l'historique.
 
+- 2026-12-05 · Lucas : après 15 min, on doit vérifier tout seul où en est une tâche et s'il faut un modèle plus fort (la règle ne reposait que sur l'agent). Une ligne d'avancement à chaque étape ; alerte automatique à construire (malo-alerte-15min).
 ## 2026-12-05 · E-mails : pas de limite par jour
 - Lucas (QG, à Malo) : « pq 20 par jours ? je veux pas de limite moi ». Pas de plafond de 20 envois par jour dans la messagerie. Chaque envoi reste à son clic. [[email]]
 

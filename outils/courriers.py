@@ -13,6 +13,9 @@ Règles (voir cerveau/regles/regles.md) :
 - Le mot de passe SMTP n'est JAMAIS dans le dépôt : il est lu dans le trousseau macOS (service « adsmove-smtp »).
   L'identifiant d'envoi (la boîte nominative de Lucas) est le champ « compte » du même élément du trousseau, pas dans le dépôt.
   Les deux sont rangés par : python3 outils/essai_mail.py
+- Aucune limite d'envoi par jour (décision de Lucas, 2026-12-05). Relance automatique (toutes les 20 s, local.py) SEULEMENT si l'e-mail
+  n'est sûrement pas parti (serveur injoignable, coupure avant d'avoir confié l'e-mail). Dès qu'il a été confié au serveur sans
+  confirmation : « peut-être parti », plus jamais relancé tout seul ; Lucas regarde dans Envoyés et décide au clic.
 - Aucune adresse dans les messages d'erreur ni dans les identifiants d'e-mail (ils passent dans le terminal et le journal).
 """
 import datetime, hashlib, json, os, re, smtplib, subprocess, threading
@@ -89,10 +92,10 @@ def decider(id, decision, mot=""):
         c = lire(id)
         if decision == "valide" and c["etat"] == "a_valider":
             c.update(etat="valide", valide_par="lucas", empreinte=empreinte(c), date_decision=maintenant())
-            c.pop("erreur", None), c.pop("mot", None)
+            c.pop("erreur", None), c.pop("mot", None), c.pop("peut_etre_parti", None)  # Lucas a regardé et décidé
         elif decision == "refuse" and c["etat"] in ("a_valider", "valide"):
             c.update(etat="refuse", mot=(mot or "").strip()[:500], date_decision=maintenant())
-            for k in ("valide_par", "empreinte", "erreur"):
+            for k in ("valide_par", "empreinte", "erreur", "peut_etre_parti"):
                 c.pop(k, None)
         else:
             return c  # décision sans effet (déjà envoyé, déjà refusé…) : on ne touche à rien
@@ -159,20 +162,18 @@ def envoyer(id):
             mdp = mot_de_passe()
             if not mdp:
                 return _marquer_erreur(c, MOT_DE_PASSE_MANQUANT)
-        import envoi  # plafond du jour partagé avec la messagerie (garde-fou 11) ; ici pour éviter une boucle d'import
-        if not envoi.reserver():
-            return _marquer_erreur(c, f"plafond du jour atteint ({envoi.plafond()} e-mails) : part demain tout seul")
         m = EmailMessage()
         m["From"], m["To"], m["Subject"] = c["de"], c["a"], c["objet"]
         m["Date"], m["Message-ID"] = formatdate(localtime=True), make_msgid(domain="adsmove.be")
         m.set_content(c["corps"])
         copie = identifiant or os.environ.get("ADSMOVE_COPIE_TEST", "")
         destinataires = [c["a"]] + ([copie] if copie and copie.lower() != c["a"].lower() else [])  # Bcc : pas d'en-tête
-        etape = {"donnees": False}  # True dès que l'e-mail est confié au serveur : un échec après ne rend pas la place au plafond
+        etape = {"donnees": False, "parti": False}  # donnees : confié au serveur (un échec après = peut-être parti) ; parti : accepté
 
         def confier(s, de_env):
             etape["donnees"] = True
             s.send_message(m, from_addr=de_env, to_addrs=destinataires)
+            etape["parti"] = True
         try:
             if test:
                 hote, _, port = test.partition(":")
@@ -183,17 +184,22 @@ def envoyer(id):
                     s.login(identifiant, mdp)
                     confier(s, identifiant)
         except smtplib.SMTPAuthenticationError:
-            envoi.liberer()
             return _marquer_erreur(c, "le serveur refuse l'identifiant ou le mot de passe")
         except (smtplib.SMTPSenderRefused, smtplib.SMTPRecipientsRefused) as e:
-            envoi.liberer()
             return _marquer_erreur(c, f"envoi impossible ({type(e).__name__})")
         except Exception as e:  # noqa: BLE001
-            if not etape["donnees"]:  # serveur injoignable, coupure avant l'envoi : sûrement pas parti (sinon la relance toutes les 20 s mangerait le plafond)
-                envoi.liberer()
-            return _marquer_erreur(c, f"envoi impossible ({type(e).__name__})")
+            if not etape["donnees"]:  # serveur injoignable, coupure avant l'envoi : sûrement pas parti, relancé tout seul au tour suivant
+                return _marquer_erreur(c, f"envoi impossible ({type(e).__name__})")
+            if not etape["parti"]:  # confié au serveur, pas confirmé : peut-être parti. Jamais relancé tout seul (sinon renvoi toutes les 20 s) :
+                c.update(etat="a_valider", message_id=m["Message-ID"], peut_etre_parti=True,  # Lucas regarde dans Envoyés, puis décide au clic
+                         erreur="peut-être parti : vérifie dans Envoyés avant de le revalider")
+                for k in ("valide_par", "empreinte"):
+                    c.pop(k, None)
+                ecrire(c)
+                return True
+            # accepté par le serveur, seule la fin de connexion (QUIT) a raté : il est parti
         c.update(etat="envoye", date_envoi=maintenant(), message_id=m["Message-ID"])  # Message-ID : reconnaître notre copie à la relève
-        c.pop("erreur", None)
+        c.pop("erreur", None), c.pop("peut_etre_parti", None)
         ecrire(c)
         return True
 

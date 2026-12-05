@@ -4,7 +4,7 @@ resume: Plan sûr pour la messagerie du QG (lecture, brouillons, envoi depuis le
 ---
 # Messagerie du QG : plan sûr (Malo, 2026-12-05)
 
-Statut : **validé par le duo et par Lucas (2026-12-05). Étape 1 (relève) faite le 2026-12-05 et relue par Léo (OK) : voir [[releve]] ; format pour l'onglet : §7. Étape 2 côté Malo (routes protégées, relève toutes les 5 min, interrupteur) faite le 2026-12-05 : voir [[routes]] ; onglet (Sam) fait le 2026-12-05, testé sur faux e-mails : voir [[onglet]] ; relu par Léo le 2026-12-05 (OK, 1 correction dans les routes : majuscules, voir [[routes]]).** Étape 4 côté Malo (envoyés, écrire, répondre dans le fil, choix « De », envoi au clic, copie dans Envoyés, plafond, échec en rouge) faite le 2026-12-05, testée sur faux serveurs (41/41) : voir [[envoi]] ; à relire par Léo, puis bouton de Sam, puis l'essai réel unique. Contrôle sur le vrai QG de Lucas (Léo, 2026-12-05 09:20, ordinateur + téléphone) : onglet visible, 11 e-mails reçus, lecture OK ; envoyés, écrire, répondre absents de l'écran (annoncé « fini » à tort, dit à Lucas). Étapes 3, 5 (sauf ce qui est déjà fait), 6 : à faire.
+Statut : **validé par le duo et par Lucas (2026-12-05). Étape 1 (relève) faite le 2026-12-05 et relue par Léo (OK) : voir [[releve]] ; format pour l'onglet : §7. Étape 2 côté Malo (routes protégées, relève toutes les 5 min, interrupteur) faite le 2026-12-05 : voir [[routes]] ; onglet (Sam) fait le 2026-12-05, testé sur faux e-mails : voir [[onglet]] ; relu par Léo le 2026-12-05 (OK, 1 correction dans les routes : majuscules, voir [[routes]]).** Étape 4 côté Malo (envoyés, écrire, répondre dans le fil, choix « De », envoi au clic, copie dans Envoyés, échec en rouge ; plafond retiré le 12-05, banc 47/47) faite le 2026-12-05, testée sur faux serveurs (41/41) : voir [[envoi]] ; à relire par Léo, puis bouton de Sam, puis l'essai réel unique. Contrôle sur le vrai QG de Lucas (Léo, 2026-12-05 09:20, ordinateur + téléphone) : onglet visible, 11 e-mails reçus, lecture OK ; envoyés, écrire, répondre absents de l'écran (annoncé « fini » à tort, dit à Lucas). Étapes 3, 5 (sauf ce qui est déjà fait), 6 : à faire.
 
 ## Message à Lucas (relu par Léo)
 
@@ -22,7 +22,7 @@ Statut : **validé par le duo et par Lucas (2026-12-05). Étape 1 (relève) fait
 | API Mail : envoyer depuis un alias | **Non.** La demande d'envoi n'a pas de champ « De » : l'expéditeur est toujours l'adresse de la boîte ; on ne règle que le nom affiché (`displayName`). Aucun mot « alias » dans toute la spécification (v1.4.0). | [spec OpenAPI](https://api.mail.hostinger.com/openapi/openapi.json), [doc Mail API](https://docs.hostinger.com/emails/mail-api.md) |
 | Alias hors webmail en général | Hostinger : envoi depuis un alias documenté **dans le webmail seulement**. Pour choisir une autre adresse d'envoi dans une appli : « créer cette adresse comme sa propre boîte ». | [aide alias](https://www.hostinger.com/support/how-to-send-emails-from-an-email-alias-using-hostinger-mail-web-app/) |
 | API incluse ou payante | « Agentic Mail est disponible sur tous les forfaits Hostinger Email. » Aucun prix à part trouvé. | [aide Agentic Mail](https://www.hostinger.com/support/how-to-use-agentic-mail-in-hostinger/) |
-| Limites | « Trop de requêtes » → refus 429, adresse IP bloquée un temps si répété. Chiffre : **X** (non publié). Limite d'envoi par jour : **X**. | doc Mail API |
+| Limites | « Trop de requêtes » → refus 429, adresse IP bloquée un temps si répété. Chiffre : **X** (non publié). Limite d'envoi par jour (Hostinger Mail, par boîte, 24 h glissantes) : 1 000 Starter / 3 000 Standard et Premium / 100 en essai ; forfait de Lucas : **X**. | doc Mail API + aide « Parameters and limits of Hostinger Mail » |
 | Clé (jeton) : droits | Droits fixes : « toutes les actions SMTP/IMAP » + webhooks. **Pas de clé lecture seule.** Portée : toutes les boîtes ou boîtes choisies. Liée à une seule commande. Affichée une seule fois. | aide Agentic Mail, doc Mail API |
 | Clé : révocation | « Créer et révoquer des clés » (hPanel > Emails > Agentic mail > API). | aide Agentic Mail, image 2 de Lucas |
 | Envoi par l'API : copie dans Envoyés | Oui, automatique (« a copy is saved to INBOX.Sent »). Réponse dans le fil : oui (`inReplyTo`). Échec de livraison après acceptation : **non signalé**. | spec OpenAPI |
@@ -70,7 +70,7 @@ Statut : **validé par le duo et par Lucas (2026-12-05). Étape 1 (relève) fait
 8. **Retrait** : un interrupteur coupe la relève et l'envoi ; pour tout retirer, supprimer le mot de passe du trousseau (commande donnée à Lucas le jour où il le veut).
 9. **(Léo) Rien du contenu des e-mails dans le journal ni les messages du QG** : `journal.jsonl` part sur le dépôt public. Les agents qui trient écrivent leurs brouillons dans le dossier privé du Mac ; dans le journal, seulement « 3 brouillons prêts », sans nom, adresse, objet ni extrait.
 10. **(Léo) Le bouton « Envoyer » n'accepte que le QG lui-même** : le serveur écoute déjà seulement le Mac (127.0.0.1), mais n'importe quelle page web ouverte dans le navigateur de Lucas peut lui écrire. Les routes de la messagerie (lire, envoyer) vérifient l'origine (`Origin` = localhost:4400) et un jeton de session donné à la page du QG au chargement ; sinon refus. Test : une demande venue d'une autre origine est refusée.
-11. **(Léo) Plafond d'envois par jour dans le code** (ex. 20, réglable) et un seul envoi par clic (pas de double envoi si Lucas clique deux fois) : évite qu'une erreur fasse partir des dizaines d'e-mails et que Hostinger bloque la boîte.
+11. ~~**(Léo) Plafond d'envois par jour dans le code** (ex. 20, réglable)~~ **retiré par décision de Lucas (2026-12-05, « je veux pas de limite »)** ; reste : un seul envoi par clic (pas de double envoi si Lucas clique deux fois) : évite qu'une erreur fasse partir des dizaines d'e-mails et que Hostinger bloque la boîte.
 
 ## 5. Étapes (chacune testée avant la suivante)
 
@@ -87,7 +87,7 @@ Secours prêt, pas lancé : si l'envoi depuis un alias est refusé un jour → l
 
 ## 6. Points ouverts (X)
 
-- Chiffre des limites (requêtes API, envois par jour) : X.
+- Chiffre des limites : requêtes API X ; envois par jour : trouvés (voir tableau), forfait de Lucas X.
 - Forfait e-mail de Lucas, places de boîte libres, prix d'une boîte en plus : X (hPanel > Emails > Boîtes).
 - Passer contact@ d'alias à vraie boîte sans perdre d'e-mail : marche exacte X (à lire seulement si le secours sert).
 

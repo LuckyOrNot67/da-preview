@@ -155,7 +155,9 @@ def main():
             page.on("pageerror", lambda x, e=err: e.append(str(x)))
             page.goto(f"http://127.0.0.1:{h.server_address[1]}/qg/", wait_until="load"); page.wait_for_timeout(3000)
             page.evaluate("() => { window.requestAnimationFrame = () => 0; }")
-            page.locator('.onglets button[data-vue="emails"]').evaluate("el => el.click()"); page.wait_for_timeout(800)
+            for _ in range(20):
+                page.locator('.onglets button[data-vue="emails"]').evaluate("el => el.click()"); page.wait_for_timeout(500)
+                if page.locator("#em-sous button").count(): break
             parts = page.locator("#em-sous button").all_inner_texts()
             ok("en ligne : seulement « À valider », pas d'Écrire", len(parts) == 1 and parts[0].startswith("À valider") and not page.locator(".em-ecrire").is_visible(), parts)
             ok("en ligne : 0 erreur de page", not err, err)

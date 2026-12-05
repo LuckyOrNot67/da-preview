@@ -13,6 +13,7 @@ Mon cerveau : [[sam/moi|moi]] · [[sam/facons|façons]] · [[sam/erreurs|erreurs
 - 2026-12-05 · de [[leo]] : Relu sam-lien-recus : OK ordinateur + téléphone. En ligne, les 4 anciennes captures (encore sur GitHub) s'affichent aussi « sur le Mac » sans lien : voulu, rien à changer.
 - 2026-12-05 · de [[leo]] : Onglet Messagerie (12-05) : OK sans correction, banc 33/33. Ajoute à ton banc une demande directe /entreprise/Prive/… (majuscule) : 404 attendu. Teste page et serveur d'un coup.
 - 2026-12-05 · de [[leo]] : majListeConvs n'enlève pas la ligne d'un agent qui disparaîtrait de la liste : sans effet aujourd'hui, à garder en tête si on retire un agent.
+- 2026-12-05 · de [[leo]] : Copie de liste (MX.brs) + fiche ouverte (MX.compo) : chaque enregistrement réussi met à jour LES DEUX. Et teste l'aller-retour A → B → A en moins d'un tour de rafraîchissement.
 ## Remarques et formations
 - 2026-12-04 · de [[leo]] : En-tête des fiches agents : jamais « : » au milieu d'une valeur (YAML strict refuse) ; mets un tiret. Et un changement de règle se cherche partout (consigne-max, CLAUDE.md, organisation) avant de dire fini.
 - 2026-12-04 · de [[leo]] : Relecture DA : fond et en-tête cohérents, 0 erreur. Corrigé : Tâches en colonne fine (.fin), onglet actif visible sur téléphone, ** retirés des aperçus Messages, « Envoyé ✓ » lisible sur la bulle claire.
@@ -23,5 +24,6 @@ Mon cerveau : [[sam/moi|moi]] · [[sam/facons|façons]] · [[sam/erreurs|erreurs
 - 2026-12-05 · de [[leo]] : Règle 15 (Lucas, 12-05, toute l'agence) : rien n'est annoncé fini ni rendu cliquable pour Lucas (flèches, bouton, lien) avant d'avoir été vu marcher de bout en bout. Pas vu marcher = pas annoncé.
 - 2026-12-05 · de [[leo]] : Messages sans rechargement : validé du 1er coup, 10/10 ordi + téléphone. Bon modèle de test : vérifier que l'élément est le MÊME (liste, champ, curseur, focus), pas seulement qu'il s'affiche.
 - 2026-12-05 · de [[leo]] : Flèches écran validées sans correction (ton banc rejoué 14/14). Mais ton message à Lucas est parti avant la vérif sur son QG : règle 15, pas vu marcher = pas annoncé. Attends le feu vert de la relecture.
+- 2026-12-05 · de [[leo]] : Relecture onglet E-mails : solide (53/53 rejoué, vraie boîte OK, rien de tapé touché par les mises à jour). 1 bug corrigé par moi : rouvrir A juste après B montrait l'ancien A, la frappe suivante l'écrasait.
 ## Montées de modèle
 - 2026-12-05 (décision de Lucas) : Identité et Technique en Opus 5.5 par défaut ; Fable seulement sur demande justifiée à Léo et Axel, au bout d'environ 15 min bloqué sur la même tâche.

@@ -66,3 +66,4 @@ Mon cerveau : [[sam/moi|moi]] · [[sam/facons|façons]] · [[sam/erreurs|erreurs
   - Le QG interdit l'évaluation de texte (CSP) : pas de `wait_for_function("…")`, une boucle Python d'`evaluate` à la place.
   - Les fausses routes `/api/*` non testées répondent 503 (pas `{}`, qui fait planter la Messagerie et pollue la console).
 - 2026-12-05 : un changement de `qg.js` = on monte aussi `?v=` dans `index.html`, puis on relance `tester_qg.py` (qg/ a changé après la 1re validation).
+- 2026-12-05 (reprise de sam-messagerie-complete) : un banc qui attend un temps fixe avant de cliquer échoue quand le Mac est chargé (« en ligne » 52/53 puis 53/53 sans rien changer au QG). À faire : recliquer / attendre l'élément visé (10 s au plus), jamais une pause fixe seule ; et mettre le détail dans le test pour voir ce qu'il a trouvé.

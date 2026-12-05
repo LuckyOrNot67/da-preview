@@ -138,8 +138,10 @@ def main():
             threading.Thread(target=h.serve_forever, daemon=True).start()
             ctx = nav.new_context(**VUES["ordinateur"]); page = ctx.new_page()
             page.goto(f"http://127.0.0.1:{h.server_address[1]}/qg/", wait_until="load"); page.wait_for_timeout(3000)
-            page.locator('.onglets button[data-vue="emails"]').evaluate("el => el.click()"); page.wait_for_timeout(600)
-            ok("en ligne (sans local.py) : seulement « À valider »", page.locator("#em-sous button").count() == 1 and page.locator("#mx-liste").count() == 0)
+            for _ in range(20):
+                page.locator('.onglets button[data-vue="emails"]').evaluate("el => el.click()"); page.wait_for_timeout(500)
+                if page.locator("#em-sous button").count(): break
+            ok("en ligne (sans local.py) : seulement « À valider »", page.locator("#em-sous button").count() == 1 and page.locator("#mx-liste").count() == 0, (page.locator("#em-sous button").all_inner_texts(), page.locator("#mx-liste").count()))
             ctx.close(); h.shutdown(); nav.close()
     finally:
         srv.terminate(); srv.wait(10)

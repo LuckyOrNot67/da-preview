@@ -26,3 +26,10 @@ Routes côté serveur : [[envoi]] (Malo). Lecture : [[routes]], [[releve]]. Plan
 ## Pièges notés
 - `dictee.js` : Entrée envoie le formulaire de TOUTE zone de texte et un micro s'ajoute à chaque champ texte. Écran d'écriture : `data-lignes` sur le formulaire, `data-micro="1"` posé sur les champs avant l'ajout.
 - Un champ qui disparaît (après envoi / suppression) peut encore lancer « change » : la sauvegarde ne vise que le brouillon ouvert (`MX.compo`), sinon 409/404.
+
+## Relecture Léo (2026-12-05)
+- Bancs rejoués : `tester_emails.py` 53/53, `tester_onglet.py` OK, `outils/tester_qg.py` OK (ordinateur + téléphone).
+- **Bug trouvé et corrigé** (`qg/qg.js`, `compoSauver`, ?v=20261205q) : ouvrir un brouillon A, taper, ouvrir B puis rouvrir A avant le tour de 10 s montrait l'ancien A (champ vide) ; la frappe suivante aurait écrasé le texte. La liste `MX.brs` garde maintenant la version enregistrée. Banc : `banc/tester_brouillons_leo.py` (échoue sur l'ancien code, 4/4 après).
+- Petit plus : un clic sur les flèches enregistre d'abord la dernière frappe d'un e-mail en cours (`await compoSauver()` avant le rechargement).
+- Vrai QG (port 4400), lecture seule (`banc/regarder_vrai_qg_leo.py` : tout POST bloqué, aucun e-mail ouvert, aucune capture) : 4 parties, 12 reçus, 5 envoyés, Écrire visible, 0 erreur, ordinateur + téléphone.
+- Restes connus : plafond de 20 envois par jour encore actif côté serveur (Lucas n'en veut pas, Malo) ; le titre d'un brouillon dans la liste se met à jour au tour suivant (10 s), sans perte.

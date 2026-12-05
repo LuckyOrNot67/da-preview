@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Banc de l'envoi de la messagerie (étape 4, côté serveur). Malo, 2026-12-05. FAUX serveurs seulement : rien ne part vers l'extérieur.
 
+Depuis le 2026-12-05 (décision de Lucas) : plus aucune limite par jour ; on vérifie qu'aucun plafond ne freine et qu'un e-mail
+« peut-être parti » n'est jamais relancé tout seul.
+
 Usage : python3 livrables/technique/2026-12-05-messagerie/banc/tester_envoi.py      (code 0 = tout va bien)
 
 Copie du dépôt sans .git ni prive, faux `claude`, trousseau inexistant, faux IMAP + faux SMTP (faux_serveurs.py),
@@ -76,7 +79,7 @@ def main():
 
         s, a = appel("/api/messagerie/adresses", jeton=J)
         ok("adresses « De » : 4 alias + nominative", s == 200 and [x["boite"] for x in a["de"]] == ["contact", "info.annonceur", "info.conducteur", "partenaires", "nominative"]
-           and a["plafond_jour"] == 20 and a["envoyes_aujourdhui"] == 0, a)
+           and "plafond_jour" not in a and a["envoyes_aujourdhui"] == 0, a)
 
         # protections
         for nom, kw in (("sans jeton", {}), ("mauvais jeton", {"jeton": "x"}), ("hôte piégé", {"jeton": J, "hote": f"piege.example:{PORT}"}),
@@ -151,7 +154,7 @@ def main():
         mode("refuse_de")
         s, r = appel("/api/messagerie/envoyer", {"id": d["id"]}, jeton=J)
         s2, a = appel("/api/messagerie/adresses", jeton=J)
-        ok("Hostinger refuse l'alias : 502, brouillon gardé, place rendue", s == 502 and r["etat"] == "brouillon" and "refuse d'envoyer depuis" in r["erreur"]
+        ok("Hostinger refuse l'alias : 502, brouillon gardé, pas compté", s == 502 and r["etat"] == "brouillon" and "refuse d'envoyer depuis" in r["erreur"]
            and a["envoyes_aujourdhui"] == 2, (s, r, a))
         jl = [json.loads(x) for x in (copie / "entreprise" / "journal.jsonl").read_text().splitlines() if x.strip()]
         al = [x for x in jl if x.get("de") == "qg" and x.get("a") == "malo"]
@@ -162,22 +165,22 @@ def main():
         mode("coupure")
         s, r = appel("/api/messagerie/envoyer", {"id": d["id"]}, jeton=J)
         s2, a = appel("/api/messagerie/adresses", jeton=J)
-        ok("coupure après l'envoi : « pas confirmé », place comptée", s == 502 and "pas confirmé" in r["erreur"] and a["envoyes_aujourdhui"] == 3, (r, a))
+        avant = len(smtp())
+        ok("coupure après l'envoi : « peut-être parti », brouillon gardé", s == 502 and "peut-être parti" in r["erreur"] and r["etat"] == "brouillon"
+           and a["envoyes_aujourdhui"] == 2, (r, a))
         mode("ok")
 
-        # interrupteur et plafond
+        time.sleep(3)
+        ok("messagerie : rien renvoyé tout seul après la coupure", len(smtp()) == avant, len(smtp()))
+        # interrupteur (le seul frein qui reste, décidé par Lucas)
         s, _ = appel("/api/messagerie/reglages", {"envoi": False}, jeton=J)
         s2, r = appel("/api/messagerie/envoyer", {"id": d["id"]}, jeton=J)
         ok("interrupteur « envoi » coupé : 423", s == 200 and s2 == 423, (s, s2, r))
         appel("/api/messagerie/reglages", {"envoi": True}, jeton=J)
-        rg = json.loads((mails / "reglages.json").read_text()); rg["plafond_jour"] = 4
-        (mails / "reglages.json").write_text(json.dumps(rg))
         avant = len(smtp())
-        s, r = appel("/api/messagerie/envoyer", {"id": d["id"]}, jeton=J)
+        s, r = appel("/api/messagerie/envoyer", {"id": d["id"]}, jeton=J)  # Lucas a regardé dans Envoyés et reclique : il part
+        ok("après « peut-être parti », le clic de Lucas renvoie une fois", s == 200 and r["etat"] == "envoye" and len(smtp()) == avant + 1, (s, r))
         s2, d2 = appel("/api/messagerie/brouillon", {"a": "y@exemple.test", "objet": "o", "texte": "t"}, jeton=J)
-        s2, r2 = appel("/api/messagerie/envoyer", {"id": d2["id"]}, jeton=J)
-        ok("plafond (4) : le 4e part, le 5e refusé (429) sans contacter le serveur", s == 200 and s2 == 429 and "plafond" in r2["erreur"]
-           and len(smtp()) == avant + 1, (s, s2, r2))
 
         # relève suivante : les copies du QG apparaissent dans Envoyés, sans doublon
         appel("/api/messagerie/reglages", {"releve": True}, jeton=J)
@@ -210,22 +213,84 @@ def main():
         s, g = appel(f"/api/messagerie/brouillons/{d2['id']}", jeton=J)
         ok("envoi interrompu → brouillon + « regarde dans Envoyés »", g["etat"] == "brouillon" and "interrompu" in g["erreur"], g)
 
-        # courriers.py partage le plafond et garde le Message-ID
-        r = subprocess.run([sys.executable, "-c", "import sys, json; sys.path.insert(0,'outils'); import courriers\n"
-                            "c = courriers.deposer('contact@adsmove.be', 'z@exemple.test', 'o', 't', 'ines'); courriers.decider(c['id'], 'valide')\n"
-                            "courriers.envoyer(c['id']); print(json.dumps(courriers.lire(c['id'])))"],
+        # plus de plafond : 25 e-mails de suite partent tous (faux serveur), aucun refus 429
+        avant, codes = len(smtp()), []
+        for i in range(25):
+            s, d3 = appel("/api/messagerie/brouillon", {"a": f"lot{i}@exemple.test", "objet": "o", "texte": "t"}, jeton=J)
+            codes.append(appel("/api/messagerie/envoyer", {"id": d3["id"]}, jeton=J)[0])
+        s, a = appel("/api/messagerie/adresses", jeton=J)
+        ok("aucune limite : 25 envois de suite, tous partis, compte affiché juste", codes == [200] * 25 and len(smtp()) == avant + 25
+           and a["envoyes_aujourdhui"] == 28, (codes, len(smtp()) - avant, a))
+
+        # courriers.py : sans plafond ; confié au serveur puis coupure → « peut-être parti », JAMAIS relancé par la boucle de 20 s de local.py
+        cour = lambda code: json.loads(subprocess.run([sys.executable, "-c", "import sys, json; sys.path.insert(0,'outils'); import courriers\n" + code],
+                                                      cwd=copie, env=env, capture_output=True, text=True).stdout or "{}")
+        c = cour("c = courriers.deposer('contact@adsmove.be', 'z@exemple.test', 'o', 't', 'ines'); courriers.decider(c['id'], 'valide')\n"
+                 "courriers.envoyer(c['id']); print(json.dumps(courriers.lire(c['id'])))")
+        ok("courriers.py : part sans plafond (Message-ID gardé)", c.get("etat") == "envoye" and c.get("message_id") and "erreur" not in c, c)
+        mode("coupure")
+        avant = len(smtp())
+        c = cour("c = courriers.deposer('contact@adsmove.be', 'w@exemple.test', 'o', 't', 'ines'); courriers.decider(c['id'], 'valide')\n"
+                 "print(json.dumps(c))")  # validé : c'est la boucle de local.py (toutes les 20 s) qui l'envoie
+        for _ in range(60):
+            if len(smtp()) > avant:
+                break
+            time.sleep(1)
+        time.sleep(45)  # au moins 2 tours de la boucle après la coupure
+        c = cour(f"print(json.dumps(courriers.lire({c['id']!r})))")
+        ok("courriers.py : confié puis coupure → « peut-être parti », 1 seul envoi en 45 s, rien relancé", len(smtp()) == avant + 1
+           and c.get("etat") == "a_valider" and c.get("peut_etre_parti") is True and "peut-être parti" in c.get("erreur", "") and c.get("message_id"),
+           (len(smtp()) - avant, c))
+        c = cour(f"courriers.decider({c['id']!r}, 'valide'); print(json.dumps(courriers.lire({c['id']!r})))")
+        ok("courriers.py : Lucas revalide → drapeau et erreur effacés", c.get("etat") == "valide" and "peut_etre_parti" not in c and "erreur" not in c, c)
+        mode("ok")
+        for _ in range(40):
+            c = cour(f"print(json.dumps(courriers.lire({c['id']!r})))")
+            if c.get("etat") == "envoye":
+                break
+            time.sleep(1)
+        ok("courriers.py : après revalidation, part une fois", c.get("etat") == "envoye" and len(smtp()) == avant + 2, (len(smtp()) - avant, c))
+
+        # reste 2 de Léo : répondre à un e-mail piégé (retours à la ligne cachés dans Message-ID / References / objet) → part, sans en-tête ajouté
+        piege = {"uid": 99, "boite": "contact", "adresses_recues": ["contact@adsmove.be"], "de": {"nom": "", "adresse": "piege@exemple.test"},
+                 "repondre_a": [], "objet": "Piege\r\nBcc: espion@exemple.test", "message_id": "<p1@exemple.test>\r\nBcc: espion@exemple.test",
+                 "references": "<a1@exemple.test>\n<a2@exemple.test>\r\nX-Injecte: oui"}
+        (mails / "messages" / "99.json").write_text(json.dumps(piege))
+        avant = len(smtp())
+        s, d4 = appel("/api/messagerie/brouillon", {"reponse_a": 99, "texte": "t"}, jeton=J)
+        s2, r = appel("/api/messagerie/envoyer", {"id": d4["id"]}, jeton=J) if s == 200 else (s, d4)
+        e4 = smtp()[-1] if len(smtp()) > avant else {}
+        tete = (e4.get("brut") or "").split("\r\n\r\n", 1)[0]
+        noms = [l.split(":", 1)[0].lower() for l in tete.split("\r\n") if l and not l[0].isspace()]  # vrais en-têtes (pas les suites pliées)
+        ok("réponse à un e-mail piégé : part (200), aucun en-tête ajouté, destinataire seul", s2 == 200 and r["etat"] == "envoye"
+           and e4.get("a") == ["piege@exemple.test"] and "bcc" not in noms and "x-injecte" not in noms and len(noms) == len(set(noms))
+           and "In-Reply-To: <p1@exemple.test> Bcc: espion@exemple.test" in tete, (s, s2, r, tete[:600]))
+        (mails / "messages" / "99.json").unlink(missing_ok=True)
+
+        # reste 1 de Léo : erreur inattendue pendant la copie dans « Envoyés » APRÈS l'envoi → reste « envoyé », jamais « pas confirmé »
+        avant = len(smtp())
+        r = subprocess.run([sys.executable, "-c", "import sys, json; sys.path.insert(0,'outils'); import envoi\n"
+                            "def plante(_): raise RuntimeError('imprévu')\n"
+                            "envoi.copier_dans_envoyes = plante\n"
+                            "b = envoi.creer({'a': 'copie@exemple.test', 'objet': 'o', 'texte': 't'})\n"
+                            "b, alerte = envoi.envoyer(b['id'], {}); print(json.dumps({'b': b, 'alerte': alerte}))"],
                            cwd=copie, env=env, capture_output=True, text=True)
-        c = json.loads(r.stdout or "{}")
-        ok("courriers.py : plafond partagé (atteint → attend demain)", c.get("etat") == "valide" and "plafond" in c.get("erreur", ""), r.stdout + r.stderr)
+        x = json.loads(r.stdout or "{}")
+        g = x.get("b") or {}
+        ok("copie dans Envoyés qui plante après l'envoi : reste « envoyé », 1 envoi, alerte", g.get("etat") == "envoye" and g.get("copie_envoyes") is False
+           and g.get("message_id") and "pas copié" in g.get("erreur", "") and x.get("alerte") is True and len(smtp()) == avant + 1,
+           (r.stdout[-400:], r.stderr[-400:], len(smtp()) - avant))
 
         # serveur d'envoi éteint (en dernier : le faux serveur garde tout en mémoire)
-        rg = json.loads((mails / "reglages.json").read_text()); rg["plafond_jour"] = 50
-        (mails / "reglages.json").write_text(json.dumps(rg))
         fs.terminate(); fs.wait()
         s, r = appel("/api/messagerie/envoyer", {"id": d2["id"]}, jeton=J)
         s2, a = appel("/api/messagerie/adresses", jeton=J)
-        ok("serveur d'envoi éteint : « injoignable », brouillon gardé, place rendue", s == 502 and "injoignable" in r["erreur"] and r["etat"] == "brouillon"
-           and a["envoyes_aujourdhui"] == 4, (r, a))
+        ok("serveur d'envoi éteint : « injoignable », brouillon gardé, pas compté", s == 502 and "injoignable" in r["erreur"] and r["etat"] == "brouillon"
+           and a["envoyes_aujourdhui"] == 32, (r, a))
+        c = cour("c = courriers.deposer('contact@adsmove.be', 'v@exemple.test', 'o', 't', 'ines'); courriers.decider(c['id'], 'valide')\n"
+                 "courriers.envoyer(c['id']); print(json.dumps(courriers.lire(c['id'])))")
+        ok("courriers.py : serveur éteint = sûrement pas parti → reste validé (relancé tout seul plus tard)", c.get("etat") == "valide"
+           and "envoi impossible" in c.get("erreur", "") and not c.get("peut_etre_parti"), c)
         err = b""
     finally:
         srv.terminate(); fs.terminate()
