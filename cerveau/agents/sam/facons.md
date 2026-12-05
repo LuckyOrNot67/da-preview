@@ -16,6 +16,10 @@ Mon cerveau : [[sam/moi|moi]] · [[sam/facons|façons]] · [[sam/erreurs|erreurs
 ## Comment je réagis
 ## Comment j'exécute
 ## Ce que j'ai appris
+- 2026-12-05 : `dictee.js` agit sur TOUTES les zones du QG : Entrée envoie le formulaire (et le recharge s'il n'a pas de gestionnaire) et un micro s'ajoute à chaque champ texte. Nouveau formulaire : `data-lignes` (Entrée = ligne), `data-micro="1"` posé AVANT l'ajout au document, et `submit` bloqué.
+- 2026-12-05 : vérifier un nouvel écran sur le vrai serveur sans rien changer : Playwright `page.route("…/qg/**")` sert mes fichiers, les routes de données restent les vraies ; aucun clic qui écrit (ouvrir = lu, Écrire = brouillon), captures hors dépôt puis effacées.
+- 2026-12-05 : contenu étranger (e-mail reçu) dans le QG : squelette du panneau par `ouvrir()` (sans contenu), puis tout le reste en `createElement` + `textContent` ; un test avec `<img onerror>` et `<script>` dans l'objet et le texte prouve que rien ne s'exécute. Un onglet réservé au Mac : `hidden` dans index.html + `.onglets button[hidden] { display: none }` (le style du bouton l'emporte sinon).
+- 2026-12-05 : pour tester un onglet branché sur `local.py` : copie du dépôt, faux `claude` en tête du PATH, `ADSMOVE_TROUSSEAU` inexistant (aucun envoi possible), autre `PORT` (le QG de Lucas sur 4400 reste intact), données factices via variable d'environnement.
 - 2026-12-04 : un nouvel état de tâche (ex. « en attente ») se traite partout où l'état est affiché : liste, carte (`carteTache`), conversation. Chercher `grep -n '"en cours"' qg/qg.js` et vérifier que chaque endroit connaît le nouvel état. Une fonction écrite mais jamais appelée (`rangPile`) = signe d'un oubli.
 - 2026-12-04 : tester dans le navigateur avant de dire « c'est prêt ». C'est ce qui a permis de réparer l'écran noir pour de bon. Regarder la console et faire une capture ordinateur + téléphone.
 - 2026-12-04 : avant d'ajouter une fonction, chercher si le nom existe déjà (`grep -n "nom" qg/*.js`), et ne jamais envoyer sans avoir ouvert la page.
@@ -51,3 +55,14 @@ Mon cerveau : [[sam/moi|moi]] · [[sam/facons|façons]] · [[sam/erreurs|erreurs
   - Avant de « réparer » un en-tête YAML, vérifier qui le lit : `outils/qg.py` (`entete`) coupe au 1er « : » sans enlever les guillemets, donc mettre une valeur entre guillemets les ferait apparaître dans le QG.
 - 2026-12-04 : une note de cerveau sans plafond s'affiche en 2 temps : carte légère (chiffres, dernières lignes, conseil) puis « Tout voir » qui charge le texte à la demande ; sous-points `  - ` rendus en retrait (`li.sous`).
 - 2026-12-04 : double V WhatsApp = deux V identiques, le 2e décalé, et sa petite branche coupée net après le croisement avec la grande branche du 1er (`M1 6.5 4.5 10 11 2` + `M7.8 8.3 9.5 10 16 2`, viewBox 0 0 17 12). Heure + V sous la bulle claire (frère de la bulle dans `.fil`), le mot en `title` + texte caché `.lecteur`.
+- 2026-12-05 : avant un onglet qui dépend du serveur local, je vérifie que les routes existent (`grep messagerie outils/local.py`) et pas seulement que la relecture d'avant est validée. Pas de routes = je m'arrête, je ne les écris pas (métier de Malo).
+- 2026-12-05 : une mise à jour auto qui ne doit rien déranger se fait sur place : on garde les éléments (liste, champ, bulles) et on ne touche que ce qui change (`insertBefore` pour réordonner, ajout des seuls nœuds nouveaux). Le test le prouve en gardant une référence à l'élément (`window.__tL`) et en vérifiant qu'il est toujours le même après.
+- 2026-12-05 : un test qui écrit de faux messages dans la copie de l'état la remet telle quelle à la fin, sinon il fausse les tests suivants (les coches du téléphone ont viré à « Vu »). Une animation `finished` encore listée par `getAnimations()` n'est pas rejouée : ne compter que `running`.
+- 2026-12-05 : **check-list de relecture d'un changement du QG** (règle de Lucas, voir [[qg]] « Flèches de nouvelle version ») :
+  - 1) lire le code ; 2) valider avec `python3 outils/tester_qg.py` (sans erreur, ordinateur + téléphone) : sans validation, jamais de flèches chez Lucas.
+  - 3) si `qg/` change après, relancer le test ; 4) fermer sa tâche, puis lire `qg.pourquoi` dans `curl -s localhost:4400/api/etat`.
+  - 5) jamais « clique sur les flèches » à Lucas ; au plus « tu verras les flèches quand tout sera prêt ».
+- 2026-12-05 : un banc de correction se joue d'abord sur l'ANCIEN code (il doit échouer) puis sur le nouveau : preuve que le test voit vraiment le défaut.
+  - Le QG interdit l'évaluation de texte (CSP) : pas de `wait_for_function("…")`, une boucle Python d'`evaluate` à la place.
+  - Les fausses routes `/api/*` non testées répondent 503 (pas `{}`, qui fait planter la Messagerie et pollue la console).
+- 2026-12-05 : un changement de `qg.js` = on monte aussi `?v=` dans `index.html`, puis on relance `tester_qg.py` (qg/ a changé après la 1re validation).

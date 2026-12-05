@@ -159,26 +159,40 @@ def envoyer(id):
             mdp = mot_de_passe()
             if not mdp:
                 return _marquer_erreur(c, MOT_DE_PASSE_MANQUANT)
+        import envoi  # plafond du jour partagé avec la messagerie (garde-fou 11) ; ici pour éviter une boucle d'import
+        if not envoi.reserver():
+            return _marquer_erreur(c, f"plafond du jour atteint ({envoi.plafond()} e-mails) : part demain tout seul")
         m = EmailMessage()
         m["From"], m["To"], m["Subject"] = c["de"], c["a"], c["objet"]
         m["Date"], m["Message-ID"] = formatdate(localtime=True), make_msgid(domain="adsmove.be")
         m.set_content(c["corps"])
         copie = identifiant or os.environ.get("ADSMOVE_COPIE_TEST", "")
         destinataires = [c["a"]] + ([copie] if copie and copie.lower() != c["a"].lower() else [])  # Bcc : pas d'en-tête
+        etape = {"donnees": False}  # True dès que l'e-mail est confié au serveur : un échec après ne rend pas la place au plafond
+
+        def confier(s, de_env):
+            etape["donnees"] = True
+            s.send_message(m, from_addr=de_env, to_addrs=destinataires)
         try:
             if test:
                 hote, _, port = test.partition(":")
                 with smtplib.SMTP(hote, int(port or 25), timeout=30) as s:
-                    s.send_message(m, from_addr=identifiant or c["de"], to_addrs=destinataires)
+                    confier(s, identifiant or c["de"])
             else:
                 with smtplib.SMTP_SSL(SERVEUR, PORT, timeout=30) as s:
                     s.login(identifiant, mdp)
-                    s.send_message(m, from_addr=identifiant, to_addrs=destinataires)
+                    confier(s, identifiant)
         except smtplib.SMTPAuthenticationError:
+            envoi.liberer()
             return _marquer_erreur(c, "le serveur refuse l'identifiant ou le mot de passe")
-        except Exception as e:  # noqa: BLE001
+        except (smtplib.SMTPSenderRefused, smtplib.SMTPRecipientsRefused) as e:
+            envoi.liberer()
             return _marquer_erreur(c, f"envoi impossible ({type(e).__name__})")
-        c.update(etat="envoye", date_envoi=maintenant())
+        except Exception as e:  # noqa: BLE001
+            if not etape["donnees"]:  # serveur injoignable, coupure avant l'envoi : sûrement pas parti (sinon la relance toutes les 20 s mangerait le plafond)
+                envoi.liberer()
+            return _marquer_erreur(c, f"envoi impossible ({type(e).__name__})")
+        c.update(etat="envoye", date_envoi=maintenant(), message_id=m["Message-ID"])  # Message-ID : reconnaître notre copie à la relève
         c.pop("erreur", None)
         ecrire(c)
         return True

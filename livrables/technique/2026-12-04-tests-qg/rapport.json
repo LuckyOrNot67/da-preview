@@ -22,9 +22,14 @@
         "scenario": "coches Envoyé / Transmis / Vu (Sam et Max)",
         "ok": true,
         "detail": ""
+      },
+      {
+        "scenario": "Messages : discussion changée sur place, message qui arrive en haut",
+        "ok": true,
+        "detail": ""
       }
     ],
-    "toast": 0,
+    "toast": 1,
     "canvas": 1
   },
   "telephone": {
@@ -50,17 +55,22 @@
         "scenario": "coches Envoyé / Transmis / Vu (Sam et Max)",
         "ok": true,
         "detail": ""
+      },
+      {
+        "scenario": "Messages : discussion changée sur place, message qui arrive en haut",
+        "ok": true,
+        "detail": ""
       }
     ],
-    "toast": 0,
+    "toast": 1,
     "canvas": 1
   },
   "version_servie": {
     "local": true,
-    "servie": "e859d9023f",
-    "copie_servie": "e859d9023f",
-    "qg": "603878aedf",
+    "servie": "bc8877e659",
+    "copie_servie": "bc8877e659",
+    "qg": "54ee8bd00c",
     "prete": false,
-    "message": "ATTENTION : Lucas voit une ancienne version et l'icône n'est pas proposée (fichiers modifiés il y a moins de 30 s, ou un agent Technique travaille encore : normal pendant une tâche, à revérifier après l'avoir fermée)"
+    "message": "Pas encore de flèches chez Lucas (un agent de la Technique travaille). Normal pendant une tâche : elles viennent seules 3 min après la fin du travail de la Technique, si la version est validée."
   }
 }

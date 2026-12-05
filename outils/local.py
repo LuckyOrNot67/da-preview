@@ -16,13 +16,15 @@ Puis ouvrir http://localhost:4400/qg/
 - GitHub (règle de Lucas, 2026-12-04) : lancer.sh prend la version de GitHub au lancement ; ensuite rien ne part tout seul,
   seulement au clic de Lucas sur le voyant « GitHub » (outils/publier.sh, la version du Mac gagne). Plus de sauvegarde automatique.
 """
-import datetime, hashlib, json, os, re, shutil, subprocess, sys, threading, time
+import datetime, hashlib, hmac, json, os, re, secrets, shutil, subprocess, sys, tempfile, threading, time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import courriers  # e-mails à valider ; l'envoi n'a lieu qu'ici, sur le Mac de Lucas
+import releve  # messagerie : relève de la Réception en lecture seule, copie sur le Mac seulement (plan messagerie §7)
+import envoi  # messagerie étape 4 : brouillons, envoi au clic de Lucas, copie dans Envoyés, plafond du jour
 import qg as journal_qg  # le journal (verser, réserver, traiter) : mêmes fonctions que `python3 outils/qg.py`
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -98,6 +100,20 @@ OUBLI = 3 * 3600
 apercus = {}  # nom → {"port", "serveur", "vu"}
 
 
+def hote_refuse(h):
+    """Contrôle d'hôte, en tout début de GET, HEAD et POST (QG et aperçus) : contre le « rebinding » (un nom de domaine piégé
+    qui pointe vers le Mac, puis lit nos pages). Seuls localhost:<port> et 127.0.0.1:<port> passent, avec le port réellement
+    utilisé. Sinon : 403 sans contenu, et on répond True (relecture de Léo, 2026-12-05)."""
+    port = h.server.server_address[1]
+    if h.headers.get("Host", "") in (f"localhost:{port}", f"127.0.0.1:{port}"):
+        return False
+    h.close_connection = True  # le corps d'un POST refusé n'est pas lu : on ferme la connexion
+    h.send_response(403)
+    h.send_header("Content-Length", "0")
+    h.end_headers()
+    return True
+
+
 def ouvrir_apercu(nom, port=None):
     if nom not in APERCUS:
         raise KeyError(nom)
@@ -117,6 +133,12 @@ def ouvrir_apercu(nom, port=None):
 
         def log_message(self, *a):
             suivi["vu"] = time.time()  # quelqu'un regarde l'aperçu : il reste ouvert
+
+        def do_GET(self):
+            return None if hote_refuse(self) else super().do_GET()
+
+        def do_HEAD(self):
+            return None if hote_refuse(self) else super().do_HEAD()
 
     port = port or 4401
     while any(x["port"] == port for x in apercus.values()):
@@ -243,6 +265,11 @@ def un_max(prise):
         maxs.pop(prise, None)
         maj_etat()
         etat["dernier"] = time.time()
+    if nouveau_code["depuis"]:  # le trou entre deux Max est court : on y glisse la relance (les messages attendent, rien n'est perdu)
+        try:
+            relancer_si_besoin()
+        except Exception as e:  # noqa: BLE001
+            journal(f"Relance : {type(e).__name__} {e}")
     distribuer()  # ce qui est arrivé pendant que toutes les places étaient prises
 
 
@@ -276,7 +303,7 @@ def parcourir_piles(maintenant=None):
 def servir_piles():
     """Lance les tâches « en attente » qui peuvent partir : l'agent est libre ET personne ne travaille sur le même chantier (zone).
     Les plus anciennes d'abord ; une tâche qui attend garde son chantier réservé : l'un passe, puis l'autre."""
-    if not reprise_finie.is_set():
+    if not reprise_finie.is_set() or nouveau_code["depuis"]:  # nouveau code : on relance d'abord (voir relancer_si_besoin)
         return
     with verrou_maxs:
         for t, agent, zones, libre, valide in parcourir_piles():
@@ -349,19 +376,51 @@ class Occupe:
             requetes["n"] -= 1
 
 
+nouveau_code = {"depuis": None}  # heure où un nouveau code a été vu sur le disque (None = le serveur tourne sur le dernier code)
+verrou_relance = threading.Lock()  # un seul essai de relance à la fois (veille + fin de Max)
+
+
+def etat_code():
+    """Pour /api/etat : le serveur attend-il de repartir sur un nouveau code, et pourquoi (pour les agents et l'écran du QG)."""
+    if not nouveau_code["depuis"]:
+        return {"nouveau": False}
+    qui = sorted(travailleurs)
+    pourquoi = (f"attend la fin de la tâche en cours ({', '.join(qui)})" if qui else "attend la fin de Max" if maxs
+                else "relance imminente")
+    return {"nouveau": True, "depuis": nouveau_code["depuis"], "pourquoi": pourquoi}
+
+
 def relancer_si_besoin():
     """Le code (ce fichier, qg.py, courriers.py…) a changé sur le disque (sauvegarde GitHub ou travail de la Technique) : le processus
     se relance lui-même (os.execve, même terminal), SEULEMENT quand personne ne travaille (aucun Max, aucun agent, aucune sauvegarde,
-    aucune requête). Le nouveau code est d'abord essayé à part : s'il ne démarre pas, on garde l'ancien et la Technique est prévenue."""
+    aucune requête). Le nouveau code est d'abord essayé à part : s'il ne démarre pas, on garde l'ancien et la Technique est prévenue.
+    Piège du 2026-12-05 : avec des agents qui s'enchaînent (une tâche part pendant que Max tourne, Max repart à chaque fin de tâche),
+    ce « personne ne travaille » n'arrivait jamais : serveur de 6 h 03 encore là à 8 h 50, messagerie invisible pour Lucas.
+    Donc, dès qu'un nouveau code attend, servir_piles ne lance plus de NOUVELLE tâche (celles en cours finissent normalement,
+    Max continue de répondre à Lucas) : la relance se fait entre deux tâches, puis les tâches en attente partent sur le nouveau code."""
+    if not verrou_relance.acquire(blocking=False):
+        return
+    try:
+        _relancer_si_besoin()
+    finally:
+        verrou_relance.release()
+
+
+def _relancer_si_besoin():
     e = {f: hacher(f) for f in EMPREINTE}
     if e == EMPREINTE or e == relance_ratee["empreinte"]:
+        nouveau_code["depuis"] = None
         return
-    if maxs or travailleurs or not reprise_finie.is_set() or sauvegarde["en_cours"]:
+    if not nouveau_code["depuis"]:
+        nouveau_code["depuis"] = time.time()
+        journal("Nouveau code vu : plus de nouvelle tâche ; le QG local se relancera dès que les tâches en cours seront finies.")
+    if maxs or travailleurs or not reprise_finie.is_set() or sauvegarde["en_cours"] or verrou_releve.locked():
         return
     essai = subprocess.run([sys.executable, str(FICHIER)], cwd=RACINE, env={**os.environ, "QG_ESSAI": "1"},
                            capture_output=True, text=True, timeout=120)
     if essai.returncode != 0:
         relance_ratee["empreinte"] = e
+        nouveau_code["depuis"] = None  # on garde l'ancien : les piles repartent
         journal(f"Le nouveau code du QG local ne démarre pas : on garde l'ancien. {essai.stderr.strip()[-300:]}")
         journal_qg.ecrire({"date": journal_qg.maintenant(), "type": "message", "de": "qg", "a": "axel", "a_traiter": True,
                            "texte": "Le nouveau code du QG local (outils/) ne démarre pas : le QG continue avec l'ancien. "
@@ -385,6 +444,54 @@ def relancer_si_besoin():
         verrou.release()
 
 
+def version_code():
+    """Empreinte courte du code chargé (local.py + modules d'outils/) : la « version » citée par le contrôle après relance."""
+    return hashlib.sha1("".join(f"{k}{v}" for k, v in sorted(EMPREINTE.items())).encode()).hexdigest()[:10]
+
+
+def controle_apres_relance(attente=2):
+    """Auto-contrôle de sécurité après une VRAIE relance (os.execve, QG_RELANCE) : jamais au premier lancement ni avec QG_ESSAI
+    (décision d'Axel, suite de Léo, 2026-12-05). Fil à part, un seul passage, ne bloque jamais le démarrage. Interroge le QG lui-même :
+    (1) faux en-tête Host → 403 ; (2) /entreprise/prive/ → 404 ; (3) /api/etat contient qg.pourquoi.
+    UNE ligne au journal (rapport de malo à axel, copie leo) ; si un point échoue, elle commence par ÉCHEC et Max est réveillé."""
+    import http.client
+    time.sleep(attente)
+
+    def demander(chemin, hote):
+        c = http.client.HTTPConnection("127.0.0.1", PORT, timeout=10)
+        try:
+            c.putrequest("GET", chemin, skip_host=True)
+            c.putheader("Host", hote)
+            c.endheaders()
+            r = c.getresponse()
+            return r.status, r.read()
+        finally:
+            c.close()
+
+    vrai = f"127.0.0.1:{PORT}"
+    points = []
+    for nom, essai in (
+            ("hôte 403", lambda: demander("/qg/", "piege.example")[0] == 403),
+            ("privé 404", lambda: demander("/entreprise/prive/", vrai)[0] == 404),
+            ("pourquoi", lambda: (lambda s, b: s == 200 and "pourquoi" in (json.loads(b).get("qg") or {}))(*demander("/api/etat", vrai)))):
+        try:
+            points.append((nom, bool(essai())))
+        except Exception:  # noqa: BLE001 — serveur muet, réponse illisible… = échec de ce point
+            points.append((nom, False))
+    rates = [n for n, ok in points if not ok]
+    texte = (f"Après relance (version {version_code()}) : " + ", ".join(f"{n} {'ok' if ok else 'non'}" for n, ok in points))
+    if rates:
+        texte = f"ÉCHEC ({', '.join(rates)}) — {texte}"
+    journal(texte)
+    ligne = {"date": journal_qg.maintenant(), "type": "rapport", "de": "malo", "a": "axel", "cc": ["leo"], "texte": texte}
+    if rates:
+        ligne["a_traiter"] = True  # Max est réveillé et fait suivre à Axel
+    journal_qg.ecrire(ligne)
+    construire()
+    if rates:
+        distribuer()  # sinon la ligne « à traiter » attendrait le prochain message de Lucas (relecture de Léo, 2026-12-05)
+
+
 GELEE = 5 * 60  # une tâche en attente depuis 5 min alors que son agent et son chantier sont libres : les piles sont sans doute gelées
 gelees_signalees = set()  # (agent, id) déjà signalés : une seule alerte par tâche
 
@@ -395,7 +502,7 @@ def alerte_pile_gelee(maintenant=None):
     → une ligne dans le terminal + un message à Axel (une seule fois par tâche). Muette pendant la reprise du démarrage
     (attente normale) ; l'attente se compte depuis le départ des piles. Rend la liste des tâches signalées."""
     t = maintenant or time.time()
-    if reprise_en_cours.is_set() and not reprise_finie.is_set():
+    if (reprise_en_cours.is_set() and not reprise_finie.is_set()) or nouveau_code["depuis"]:  # attente normale (relance à venir)
         return []
     with verrou_maxs:
         a_voir = [(x, agent, valide) for x, agent, _z, libre, valide in parcourir_piles(t) if libre]
@@ -439,6 +546,10 @@ def veille_piles():
             alerte_pile_gelee()
         except Exception as e:  # noqa: BLE001
             journal(f"Alerte piles : {type(e).__name__} {e}")
+        try:
+            alerte_version_non_validee()
+        except Exception as e:  # noqa: BLE001
+            journal(f"Alerte version : {type(e).__name__} {e}")
 
 
 # ---------- Le code du QG servi à Lucas : une copie, remplacée seulement quand il clique (tout d'un coup, travail fini) ----------
@@ -459,39 +570,99 @@ def copier_qg():
     tmp.rename(QG_SERVI)
 
 
-ACTIF = 30 * 60  # une tâche « en cours » sans aucune ligne de son agent au journal depuis 30 min ne bloque plus la nouvelle version
+ACTIF = 30 * 60  # une tâche Technique « en cours »/« en attente » sans aucune ligne depuis 30 min est une oubliée : elle ne bloque plus
+RECENT = 3 * 60  # la Technique a écrit au journal il y a moins de 3 min : elle enchaîne peut-être (fin de tâche → relecture confiée)
+QG_VALIDE = RACINE / "entreprise" / ".qg-valide"  # empreinte du QG validée par tester_qg.py sans erreur (non versionné)
+version_non_validee = {"signalee": None}  # version déjà signalée à Max et Axel (non validée depuis 30 min) : une seule fois
 
 
-def technique_au_travail(maintenant=None):
-    """Un agent Technique est-il vraiment en train de travailler ? = une tâche « en cours » (dernier état de chaque tâche) dont l'agent
-    a écrit au journal depuis moins de 30 min. Les tâches « en attente » ne comptent pas (personne n'écrit dedans) ; une tâche
-    « en cours » oubliée ne bloque plus l'icône de nouvelle version (2026-12-04 : Lucas restait sur l'ancienne version)."""
-    dernier, vu = {}, {}
+def _quand(x):
+    try:
+        return datetime.datetime.fromisoformat(x.get("date", "")).timestamp()
+    except (TypeError, ValueError):
+        return None
+
+
+def technique_occupee(maintenant=None):
+    """Pourquoi la Technique n'a peut-être pas fini (texte), ou None si elle a vraiment fini.
+    Règle de Lucas (2026-12-05, « les flèches seulement quand tout est bon ») : occupée = un agent Technique tourne, OU un Max prépare
+    du travail pour elle, OU une de ses tâches est « en cours » / « en attente » (oubliée = rien depuis 30 min : ne compte plus),
+    OU elle a écrit au journal il y a moins de 3 min (le trou entre la fin d'une tâche et la relecture confiée)."""
+    t = maintenant or time.time()
+    if TECHNIQUE & set(travailleurs):
+        return "un agent de la Technique travaille"
+    if any(TECHNIQUE & set(m["pour"]) for m in list(maxs.values())):
+        return "Max prépare du travail pour la Technique"
+    dernier, vu, recent = {}, {}, 0
     for x in journal_qg.lire_journal()[0]:
-        qui = x.get("de")
+        qui, quand = x.get("de"), _quand(x)
         if qui not in TECHNIQUE:
             continue
-        try:
-            quand = datetime.datetime.fromisoformat(x.get("date", "")).timestamp()
-        except (TypeError, ValueError):
-            quand = None
         if quand is not None:
             vu[qui] = max(vu.get(qui, 0), quand)
+            recent = max(recent, quand)
         if x.get("type") == "tache":
-            dernier[(qui, x.get("id"))] = x.get("etat")
+            dernier[(qui, x.get("id"))] = (x.get("etat"), quand or 0)
+    for (qui, tid), (e, quand) in dernier.items():
+        if e in ("en cours", "en attente") and t - max(quand, vu.get(qui, 0)) < ACTIF:
+            return f"tâche « {tid} » de {qui} {e}"
+    if t - recent < RECENT:
+        return "la Technique vient d'écrire (moins de 3 min)"
+    return None
+
+
+def derniere_activite_technique():
+    return max((q for x in journal_qg.lire_journal()[0] if x.get("de") in TECHNIQUE for q in [_quand(x)] if q), default=0)
+
+
+def version_validee():
+    try:
+        return json.loads(QG_VALIDE.read_text(encoding="utf8")).get("version")
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def etat_qg(maintenant=None):
+    """{servie, prete, pourquoi} : `prete` = une nouvelle version FINIE et VÉRIFIÉE attend le clic de Lucas. Toutes les conditions
+    (règle de Lucas, 2026-12-05 : il avait cliqué trop tôt) : 30 s sans modification de qg/, Technique pas occupée (technique_occupee),
+    serveur local déjà reparti sur son nouveau code (outils/), et empreinte du QG validée par tester_qg.py (entreprise/.qg-valide).
+    Aucun contournement : tant qu'une condition manque, pas de flèches. `pourquoi` = la condition qui manque (pour les agents)."""
     t = maintenant or time.time()
-    return any(e == "en cours" and t - vu.get(qui, 0) < ACTIF for (qui, _), e in dernier.items())
-
-
-def etat_qg():
-    """{servie, prete} : `prete` = une nouvelle version FINIE attend le clic de Lucas (jamais pendant qu'un agent écrit dedans)."""
     servie, vraie = journal_qg.version_qg(QG_SERVI), journal_qg.version_qg(QG_VRAI)
-    prete = False
-    if vraie != servie and vraie != qg_refusee["version"]:
-        fichiers = [f for m in ("*.js", "*.css", "*.html") for f in QG_VRAI.glob(m)]
-        calme = time.time() - max((f.stat().st_mtime for f in fichiers), default=0) > CALME
-        prete = calme and (not technique_au_travail() or not (maxs or travailleurs))
-    return {"servie": servie, "prete": prete}
+    if vraie == servie:
+        return {"servie": servie, "prete": False, "pourquoi": "Lucas a déjà la dernière version"}
+    if vraie == qg_refusee["version"]:
+        return {"servie": servie, "prete": False, "pourquoi": "cette version n'a pas démarré chez Lucas (refusée)"}
+    fichiers = [f for m in ("*.js", "*.css", "*.html") for f in QG_VRAI.glob(m)]
+    pourquoi = None
+    if t - max((f.stat().st_mtime for f in fichiers), default=0) <= CALME:
+        pourquoi = "qg/ modifié il y a moins de 30 s"
+    elif {f: hacher(f) for f in EMPREINTE} != EMPREINTE:
+        pourquoi = "le serveur local n'est pas encore reparti sur son nouveau code"
+    elif version_validee() != vraie:
+        pourquoi = "version pas encore validée par tester_qg.py"
+    else:
+        pourquoi = technique_occupee(t)
+    return {"servie": servie, "prete": pourquoi is None, "pourquoi": pourquoi}
+
+
+def alerte_version_non_validee(maintenant=None):
+    """Une nouvelle version du QG attend, pas validée par tester_qg.py, et la Technique n'a rien écrit depuis 30 min : quelqu'un a oublié
+    la validation. Rapport à Max et Axel (jamais à Lucas), une seule fois par version. Rend True si un rapport est parti."""
+    t = maintenant or time.time()
+    servie, vraie = journal_qg.version_qg(QG_SERVI), journal_qg.version_qg(QG_VRAI)
+    if vraie in (servie, qg_refusee["version"], version_validee(), version_non_validee["signalee"]):
+        return False
+    if t - derniere_activite_technique() < ACTIF:
+        return False
+    version_non_validee["signalee"] = vraie
+    texte = (f"Le QG a une nouvelle version ({vraie}) non validée depuis 30 min sans activité de la Technique : Lucas ne voit pas "
+             "les flèches. À faire : python3 outils/tester_qg.py (sans erreur, il valide la version), ou corriger ce qui casse.")
+    journal(f"ATTENTION : nouvelle version du QG {vraie} non validée (tester_qg.py) : rapport à Max et Axel.")
+    for qui in ("max", "axel"):
+        journal_qg.ecrire({"date": journal_qg.maintenant(), "type": "rapport", "de": "qg", "a": qui, "a_traiter": True, "texte": texte})
+    construire()
+    return True
 
 
 def qg(*args):
@@ -561,6 +732,140 @@ def envoi_en_attente():
             journal(f"Envoi des e-mails : {type(e).__name__}")
 
 
+# ---------- Messagerie (plan livrables/technique/2026-12-05-messagerie/plan.md §7 ; garde-fous 4, 8, 9, 10) ----------
+# Les e-mails restent sur le Mac (releve.DOSSIER, ignoré par git) : jamais dans etat.json, le journal ni le terminal.
+# Lecture seule : aucune de ces routes ne touche le serveur Hostinger ; « lu » ici est propre au QG (qg.json).
+JETON = secrets.token_urlsafe(32)  # tiré au démarrage, donné à la page du QG, jamais écrit sur le disque
+HOTES = {f"localhost:{PORT}", f"127.0.0.1:{PORT}"}
+ORIGINES = {f"http://{h}" for h in HOTES}
+RELEVE_TOUTES = 5 * 60
+PRIVES = {(RACINE / "entreprise" / "prive").resolve(), releve.DOSSIER.resolve()}  # jamais servis comme fichiers
+verrou_releve = threading.Lock()  # une seule relève à la fois
+reveil_releve = threading.Event()  # interrupteur remis : relève tout de suite
+etat_releve = {"en_cours": False, "erreur": None}  # erreur = phrase courte (jamais de contenu d'e-mail)
+
+
+def _ecrire_prive(chemin, obj):
+    """Écriture atomique, lisible par Lucas seul (comme releve.py)."""
+    chemin.parent.mkdir(parents=True, exist_ok=True)
+    os.chmod(chemin.parent, 0o700)
+    fd, tmp = tempfile.mkstemp(dir=chemin.parent, prefix=".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf8") as f:
+            json.dump(obj, f, ensure_ascii=False, indent=1)
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, chemin)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
+
+
+def _lire_json(chemin):
+    try:
+        x = json.loads(chemin.read_text(encoding="utf8"))
+        return x if isinstance(x, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def releve_active():
+    """Interrupteur (garde-fou 8) : reglages.json {"releve": false} = plus aucune connexion au serveur."""
+    return _lire_json(releve.DOSSIER / "reglages.json").get("releve", True) is not False
+
+
+def lus_qg():
+    """Lu / non lu propre au QG. Si le serveur a renuméroté la Réception (uidvalidity), on repart de zéro."""
+    uv = releve.lire_etat().get("uidvalidity")
+    q = _lire_json(releve.DOSSIER / "qg.json")
+    if q.get("version") != 1 or q.get("uidvalidity") != uv:
+        return uv, set()
+    return uv, {u for u in q.get("lus", []) if isinstance(u, int)}
+
+
+verrou_lus = threading.Lock()
+
+
+def marquer_lu(uid, lu):
+    with verrou_lus:
+        uv, lus = lus_qg()
+        (lus.add if lu else lus.discard)(uid)
+        _ecrire_prive(releve.DOSSIER / "qg.json", {"version": 1, "uidvalidity": uv, "lus": sorted(lus)})
+
+
+def fiches():
+    for f in releve.MESSAGES.glob("*.json") if releve.MESSAGES.exists() else []:
+        x = _lire_json(f)
+        if isinstance(x.get("uid"), int):
+            yield x
+
+
+def liste_messagerie():
+    _, lus = lus_qg()
+    repondus = envoi.repondus()
+    champs = ("uid", "date", "de", "objet", "boite", "adresses_recues")
+    msgs = [{**{k: x.get(k) for k in champs}, "apercu": str(x.get("texte") or "")[:140], "nb_pieces": len(x.get("pieces") or []),
+             "lu": x["uid"] in lus, "lu_sur_serveur": bool(x.get("lu_sur_serveur")), "sur_serveur": bool(x.get("sur_serveur", True)),
+             "notre_envoi": bool(x.get("notre_envoi")), "trop_gros": bool(x.get("trop_gros")), "repondu": x["uid"] in repondus}
+            for x in fiches()]
+    msgs.sort(key=lambda m: (str(m["date"] or ""), m["uid"]), reverse=True)
+    return {"active": releve_active(), "derniere_releve": str(releve.lire_etat().get("derniere_releve") or ""), "nb": len(msgs),
+            "erreur": etat_releve["erreur"], "en_cours": etat_releve["en_cours"], "messages": msgs,
+            "envoi_actif": envoi.envoi_actif(), "plafond_jour": envoi.plafond(), "envoyes_aujourdhui": envoi.envoyes_aujourdhui()}
+
+
+def fiche_messagerie(uid):
+    x = _lire_json(releve.MESSAGES / f"{uid}.json")
+    if x.get("uid") != uid:
+        return None
+    x.pop("html", None)  # étape 2 : texte seulement (le HTML d'un e-mail est un contenu étranger)
+    x["lu"] = uid in lus_qg()[1]
+    return x
+
+
+def une_releve():
+    """Une relève, si l'interrupteur est sur « oui » et qu'aucune autre ne tourne. Seuls des nombres vont au terminal."""
+    if not releve_active() or not verrou_releve.acquire(blocking=False):
+        return
+    etat_releve["en_cours"] = True
+    try:
+        code, r, err = releve.relever_tout()
+        if code == 4:  # dossier de test sans faux serveur : on ne touche à rien, ce n'est pas une panne
+            etat_releve["erreur"] = None
+            return
+        etat_releve["erreur"] = releve.MESSAGES_ERREUR.get(code) if code else None
+        if code:
+            journal(f"Relève des e-mails : échec ({releve.MESSAGES_ERREUR.get(code)}{f', {err}' if err else ''}).")
+        elif r["nouveaux"]:
+            journal(f"Relève des e-mails : {r['nouveaux']} nouveau(x), {r['gardes']} gardé(s) sur le Mac.")
+    except Exception as e:  # noqa: BLE001  (la relève ne doit jamais faire tomber le QG)
+        etat_releve["erreur"] = "relève en panne"
+        journal(f"Relève des e-mails : {type(e).__name__}")
+    finally:
+        etat_releve["en_cours"] = False
+        verrou_releve.release()
+
+
+def releve_auto():
+    """Toutes les 5 minutes tant que le QG tourne (et tout de suite au démarrage ou quand l'interrupteur est remis)."""
+    while True:
+        une_releve()
+        reveil_releve.wait(RELEVE_TOUTES)
+        reveil_releve.clear()
+
+
+def _est_prive(reel):
+    """Vrai si le chemin est dans un dossier privé. Le disque du Mac ignore les majuscules (« /entreprise/Prive/… » = le même
+    dossier) : on compare donc les dossiers eux-mêmes (samefile), pas les noms (Léo, 2026-12-05)."""
+    for x in (reel, *reel.parents):
+        for d in PRIVES:
+            try:
+                if os.path.samefile(x, d):
+                    return True
+            except OSError:  # x ou d n'existe pas : rien à comparer
+                pass
+    return False
+
+
 def nom_sur(n):
     return re.sub(r"[^\w.-]+", "-", n.strip())[:120] or "fichier"
 
@@ -584,15 +889,119 @@ class QG(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(b)
 
+    def messagerie_refus(self, jeton=True):
+        """Garde-fou 10 : seulement le QG local. Rend un motif de refus, ou None si c'est bon."""
+        if not self.client_address[0].startswith("127.") and self.client_address[0] != "::1":
+            return "local seulement"
+        if self.headers.get("Host", "") not in HOTES:  # contre le « rebinding » (un nom de domaine piégé qui pointe vers le Mac)
+            return "hôte refusé"
+        o = self.headers.get("Origin")
+        if o is not None and o not in ORIGINES:
+            return "origine refusée"
+        if jeton and not hmac.compare_digest(self.headers.get("X-Adsmove-Jeton", "").encode(), JETON.encode()):
+            return "jeton"
+        return None
+
+    def get_messagerie(self, chemin):
+        refus = self.messagerie_refus(jeton=chemin != "/api/messagerie/jeton")
+        if refus:
+            return self.repondre(403, {"erreur": refus})
+        if chemin == "/api/messagerie/jeton":
+            return self.repondre(200, {"jeton": JETON})
+        if chemin == "/api/messagerie":
+            return self.repondre(200, liste_messagerie())
+        try:  # étape 4 : adresses « De », brouillons, envoyés
+            if chemin == "/api/messagerie/adresses":
+                return self.repondre(200, {"de": envoi.adresses_de(), "envoi_actif": envoi.envoi_actif(),
+                                           "plafond_jour": envoi.plafond(), "envoyes_aujourdhui": envoi.envoyes_aujourdhui()})
+            if chemin == "/api/messagerie/brouillons":
+                return self.repondre(200, {"brouillons": [b for b in envoi.tous() if b["etat"] != "envoye"]})
+            if chemin.startswith("/api/messagerie/brouillons/"):
+                return self.repondre(200, envoi.lire(chemin.rsplit("/", 1)[-1]))
+            if chemin == "/api/messagerie/envoyes":
+                return self.repondre(200, {"envoyes": envoi.envoyes()})
+            if chemin.startswith("/api/messagerie/envoyes/"):
+                uid = chemin.rsplit("/", 1)[-1]
+                x = envoi.fiche_envoye(int(uid)) if re.fullmatch(r"[0-9]{1,10}", uid) else None
+                return self.repondre(200, x) if x else self.repondre(404, {"erreur": "e-mail inconnu"})
+        except envoi.Refus as r:
+            return self.repondre(r.code, {"erreur": r.texte})
+        uid = chemin.rsplit("/", 1)[-1]
+        x = fiche_messagerie(int(uid)) if re.fullmatch(r"[0-9]{1,10}", uid) else None
+        return self.repondre(200, x) if x else self.repondre(404, {"erreur": "e-mail inconnu"})
+
+    def post_messagerie(self, chemin, corps):
+        refus = self.messagerie_refus()
+        if refus:
+            return self.repondre(403, {"erreur": refus})
+        try:
+            x = json.loads(corps or b"{}")
+        except ValueError:
+            x = None
+        if not isinstance(x, dict):
+            return self.repondre(400, {"erreur": "demande illisible"})
+        if chemin == "/api/messagerie/lu":
+            uid, lu = x.get("uid"), x.get("lu")
+            if type(uid) is not int or type(lu) is not bool or not (releve.MESSAGES / f"{uid}.json").exists():
+                return self.repondre(404 if type(uid) is int and type(lu) is bool else 400, {"erreur": "e-mail inconnu"})
+            marquer_lu(uid, lu)
+            return self.repondre(200, {"uid": uid, "lu": lu})
+        if chemin == "/api/messagerie/reglages":  # interrupteurs de la relève et de l'envoi (garde-fou 8)
+            if not ({"releve", "envoi"} & set(x)) or any(type(x[k]) is not bool for k in ("releve", "envoi") if k in x):
+                return self.repondre(400, {"erreur": "releve / envoi : vrai ou faux"})
+            r = {**_lire_json(releve.DOSSIER / "reglages.json"), **{k: x[k] for k in ("releve", "envoi") if k in x}}
+            _ecrire_prive(releve.DOSSIER / "reglages.json", r)
+            for k, nom in (("releve", "Relève"), ("envoi", "Envoi")):
+                if k in x:
+                    journal(f"{nom} des e-mails : {'remis en marche' if x[k] else 'coupé'} par Lucas.")
+            if x.get("releve"):
+                reveil_releve.set()
+            return self.repondre(200, {"releve": r.get("releve", True) is not False, "envoi": r.get("envoi", True) is not False})
+        try:  # étape 4 : brouillons et envoi (garde-fous 1, 6, 11)
+            if chemin == "/api/messagerie/brouillon":  # créer ({"reponse_a": uid} pour répondre dans le fil) ou enregistrer ({"id": …})
+                return self.repondre(200, envoi.modifier(x["id"], x) if x.get("id") else envoi.creer(x))
+            if chemin == "/api/messagerie/brouillon/supprimer":
+                envoi.supprimer(x.get("id"))
+                return self.repondre(200, {"ok": True})
+            if chemin == "/api/messagerie/envoyer":  # le clic de Lucas sur « Envoyer » : seul chemin d'envoi de la messagerie
+                b, alerte = envoi.envoyer(x.get("id"), x)
+                ok = b["etat"] == "envoye"
+                journal(f"Messagerie : un e-mail {'envoyé' if ok else 'pas envoyé'} ({envoi.envoyes_aujourdhui()}/{envoi.plafond()} aujourd'hui)"
+                        + (f", {b['erreur']}." if b.get("erreur") else "."))  # jamais d'adresse, d'objet ni de texte
+                if alerte:  # garde-fou 6 : alerte à Malo (sans contenu) ; refus du serveur = à traiter tout de suite
+                    journal_qg.ecrire({"date": journal_qg.maintenant(), "type": "message", "de": "qg", "a": "malo", "a_traiter": not ok,
+                                       "texte": f"Messagerie : envoi {'parti mais ' if ok else ''}en échec ({b.get('erreur')}). "
+                                                "Brouillon gardé sur le Mac ; voir livrables/technique/2026-12-05-messagerie/envoi.md."})
+                    construire()
+                    if not ok:
+                        distribuer()
+                return self.repondre(200 if ok else 502, b)
+        except envoi.Refus as r:
+            return self.repondre(r.code, {"erreur": r.texte})
+        return self.repondre(404, {"erreur": "inconnu"})
+
     def translate_path(self, path):
         """/qg/… vient de la copie servie (voir copier_qg) : le travail en cours d'un agent n'arrive jamais à moitié chez Lucas."""
         p = Path(super().translate_path(path))
+        reel = p.resolve()
+        if _est_prive(reel):  # e-mails du Mac : seulement par les routes /api/messagerie
+            return str(RACINE / "entreprise" / ".introuvable")
         try:
             return str(QG_SERVI / p.relative_to(QG_VRAI))
         except ValueError:
             return str(p)
 
+    def do_HEAD(self):
+        if hote_refuse(self):
+            return None
+        return super().do_HEAD()
+
     def do_GET(self):
+        if hote_refuse(self):
+            return None
+        chemin = urlparse(self.path).path
+        if chemin == "/api/messagerie" or chemin.startswith("/api/messagerie/"):
+            return self.get_messagerie(chemin)
         if urlparse(self.path).path == "/entreprise/etat.json":  # + les e-mails, gardés sur le Mac (jamais dans le fichier publié)
             try:
                 e = json.loads((RACINE / "entreprise" / "etat.json").read_text(encoding="utf8"))
@@ -610,12 +1019,14 @@ class QG(SimpleHTTPRequestHandler):
         if urlparse(self.path).path == "/api/etat":
             maj = RACINE / "entreprise" / "etat.json"
             return self.repondre(200, {"local": True, **etat, "en_attente": len(list(BOITE.glob("*.json"))), "qg": etat_qg(),
-                                       "statut": (STATUT_MAX.read_text(encoding="utf8").strip() if maxs and STATUT_MAX.exists() else None),
+                                       "code": etat_code(), "statut": (STATUT_MAX.read_text(encoding="utf8").strip() if maxs and STATUT_MAX.exists() else None),
                                        "maj_locale": maj.stat().st_mtime if maj.exists() else None, "sauvegarde": sauvegarde,
                                        "apercus": {n: f"http://localhost:{a['port']}/" for n, a in apercus.items()}})
         return super().do_GET()
 
     def do_POST(self):
+        if hote_refuse(self):
+            return None
         with Occupe():
             return self.poster()
 
@@ -625,6 +1036,8 @@ class QG(SimpleHTTPRequestHandler):
         u = urlparse(self.path)
         corps = self.rfile.read(int(self.headers.get("Content-Length", 0)))
         horo = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H-%M-%S-%f")
+        if u.path.startswith("/api/messagerie/"):
+            return self.post_messagerie(u.path, corps)
         if u.path == "/api/apercu":  # un agent ouvre (ou garde ouvert) un aperçu : python3 outils/apercu.py site
             nom = parse_qs(u.query).get("nom", [""])[0]
             try:
@@ -646,6 +1059,10 @@ class QG(SimpleHTTPRequestHandler):
             distribuer()
             return self.repondre(201, {"ok": True})
         if u.path == "/api/appliquer":  # clic de Lucas sur l'icône « nouvelle version » : tout le nouveau code d'un coup
+            e = etat_qg()  # on revérifie TOUT au moment du clic (2026-12-05 : Lucas avait cliqué sur une version pas finie)
+            if not e["prete"]:
+                journal(f"Clic sur les flèches refusé : version pas prête ({e['pourquoi']}).")
+                return self.repondre(409, {"erreur": "pas encore prête", **e})
             copier_qg()
             journal("Nouvelle version du QG appliquée.")
             return self.repondre(200, {"ok": True, **etat_qg()})
@@ -718,7 +1135,11 @@ if __name__ == "__main__":
         reprise_finie.set()
     threading.Thread(target=veille_piles, daemon=True).start()
     threading.Thread(target=envoi_en_attente, daemon=True).start()
+    threading.Thread(target=releve_auto, daemon=True).start()  # aussi après une relance (même piège que reprise_finie)
     distribuer()
     if not relancee:
         print(f"\n  QG adsmove en local : http://localhost:{PORT}/qg/\n  Max répond ici en quelques secondes. Laisse cette fenêtre ouverte (Ctrl+C pour arrêter).\n", flush=True)
-    ThreadingHTTPServer(("127.0.0.1", PORT), QG).serve_forever()
+    serveur = ThreadingHTTPServer(("127.0.0.1", PORT), QG)  # en écoute dès ici
+    if relancee:  # seulement après une vraie relance (jamais au premier lancement par lancer.sh ; QG_ESSAI est sorti plus haut)
+        threading.Thread(target=controle_apres_relance, daemon=True).start()
+    serveur.serve_forever()

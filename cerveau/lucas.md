@@ -35,11 +35,15 @@ les agents la complètent quand ils apprennent quelque chose de lui.
 - Il veut un QG ultra-réaliste, ultra-humain, ultra-propre : ce que font les agents à l'écran doit être logique (lieu cohérent avec l'action, places stables au rechargement). Avec Max, relation presque amicale : ton chaleureux et naturel, jamais froid ou administratif (2026-12-04).
 - **Le cerveau se juge à sa justesse, pas à son nombre de notes** (2026-12-04) : il ne veut pas plus de notes « pour faire du nombre », il veut que tout ce qu'il a dit (règles, logique, erreurs, organisation) soit rangé, juste et à jour. Un nombre de notes stable est normal : on met à jour, on ne recopie pas.
 - **Les rôles comptent pour de vrai** : quand Max a choisi lui-même qui faisait une tâche, Lucas a parlé de « punir sur son salaire ». Une erreur de rôle (mauvais pôle, sauter le duo) est grave à ses yeux, pas un détail.
+- Quand les flèches de nouvelle version s'allument, il clique sans attendre qu'on le lui dise : elles ne doivent s'allumer que quand tout est vraiment prêt (2026-12-05).
+- **Une annonce non vérifiée, c'est l'erreur de tout le monde, pas d'un seul** (2026-12-05) : « c'est une erreur de tout le monde […] c'est un problème ça ». Il veut que rien ne lui soit annoncé ni offert au clic avant d'avoir été vu marcher. Règle 15 de [[regles]].
 - **Il ne veut jamais perdre ce qu'il tape ou dicte** : rien ne se recharge tout seul sous ses doigts ; une nouvelle version du QG s'annonce (icône de flèches) et c'est lui qui clique (2026-12-04).
 - **Terminal : une seule fois.** Il préfère attendre que tout soit prêt et passer une seule fois par le terminal, plutôt que d'y revenir à chaque petite étape (2026-12-04).
 - **Un seul endroit à la fois** : il préfère que le travail se fasse soit sur son Mac, soit dans le cloud, pas les deux en même temps (2026-12-04).
 - **Il ajoute des infos au fil de l'eau** (« je te spam d'infos ») : chaque morceau compte, même glissé en fin de message sur un autre sujet ; rien ne doit être oublié.
 - Une question qu'il ne comprend pas sans contexte, il ne peut pas y répondre (« j'ai pas compris quel email ») : on lui redonne le contexte en une ligne.
+- **Pas de réserve floue** (2026-12-05) : un « pas garanti » à côté d'un « ça a marché » lui fait croire qu'on n'est sûr de rien. Dire net : ce qui est prouvé, ce qui reste à essayer, comment ça marche ; et manager + bras droit d'accord avant d'annoncer un projet.
 - Comment lui écrire : [[ecrire-a-lucas]].
+- 2026-12-05 : quand il veut décider en connaissance de cause, Lucas demande parfois le fonctionnement « en technique » (« tu peux me parler en technique, pas de souci ») ; on le lui donne alors, structuré et honnête (prouvé / pas testé / inconnu), puis il répond oui ou non.
 
 Voir : [[organisation]] · [[decisions]] · [[adsmove]]

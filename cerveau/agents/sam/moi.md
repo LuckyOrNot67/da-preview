@@ -15,5 +15,6 @@ Mon cerveau : [[sam/moi|moi]] · [[sam/facons|façons]] · [[sam/erreurs|erreurs
 ## Mes points forts
 - L'écran du QG (`qg/`) : tout ce que Lucas voit et touche dans le QG.
 - Bulles de conversation (mise en forme), zones d'écriture, dictée au micro, pièces jointes, affichage du plan et des questions.
+- 2026-12-05 (vu par [[leo]]) : mise à jour sur place sans rien reconstruire (Messages sans rechargement), validée du premier coup, avec un test qui prouve vraiment le comportement.
 ## Là où j'ai besoin d'aide
 ## Ce que j'aime / n'aime pas

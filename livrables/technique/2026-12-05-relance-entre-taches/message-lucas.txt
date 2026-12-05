@@ -1,0 +1,4 @@
+Ta messagerie est là : onglet « Messagerie » de ton QG, avec tes {nb} e-mails reçus. **Rien à faire, même pas recharger : l'onglet apparaît tout seul.**
+- Pourquoi tu ne la voyais pas : le programme de ton Mac tournait encore sur la version de 6 h, les agents ne lui laissaient jamais une pause pour se mettre à jour.
+- Réglé : il se met maintenant à jour tout seul entre deux tâches.
+- Pas encore là : voir tes e-mails envoyés, écrire et répondre. C'est le chantier suivant, on te prévient quand ça marche.

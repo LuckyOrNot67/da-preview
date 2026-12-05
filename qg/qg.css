@@ -592,3 +592,65 @@ body.barre-cachee .mission { opacity: 0; visibility: hidden; pointer-events: non
 .msg time.accuse { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 4px; font-size: 11px; font-weight: 600; opacity: 1; color: rgba(11, 11, 12, 0.55); }
 .accuse svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .msg time.accuse.vu { color: #0A6CDB; }
+
+/* Messagerie (QG local seulement) : e-mails reçus à gauche, lecture à droite ; téléphone : la liste, puis l'e-mail avec un retour */
+.onglets button[hidden] { display: none; }
+.mx-etat { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; flex: none; font-size: 12.5px; color: var(--mut); }
+.mx-etat .rouge-t { min-height: 0; }
+.mx-bt { padding: 6px 12px; border-radius: 999px; background: var(--survol); font-size: 12px; font-weight: 600; color: var(--fg); cursor: pointer; white-space: nowrap; flex: none; }
+.mx-bt:disabled { opacity: 0.5; }
+.filtres button.mx-trier { margin-left: auto; border: 1px dashed rgba(244, 244, 242, 0.25); }
+.filtres button.mx-trier.on { border-color: transparent; }
+.mx-cols { grid-template-columns: 320px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.mx-liste > .mx-l { align-items: flex-start; padding: 10px 8px; border-radius: 12px; text-align: left; cursor: pointer; }
+.mx-liste > .mx-l:hover, .mx-liste > .mx-l.sel { background: rgba(244, 244, 242, 0.08); }
+.mx-l .pt { margin-top: 5px; border-radius: 50%; background: #FF5C7A; }
+.mx-l.lu .pt { background: transparent; }
+.mx-l .mx-h { display: flex; align-items: baseline; gap: 8px; }
+.mx-l .mx-h b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx-l .mx-obj { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx-l.lu b { font-weight: 500; color: #C9C9CD; }
+.mx-l small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.mx-l .mx-boite { justify-self: start; margin-top: 3px; padding: 2px 8px; border-radius: 999px; background: var(--survol); }
+.mx-lecture { gap: 10px; }
+.mx-lecture .cv-tete b { text-transform: none; font-size: 18px; letter-spacing: -0.01em; }
+.mx-dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; flex: none; font-size: 12.5px; }
+.mx-dl dt { color: var(--mut); } .mx-dl dd { overflow-wrap: anywhere; }
+.mx-lecture .tags { flex: none; }
+.mx-corps { flex: 1; min-height: 120px; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; padding: 14px 16px; border-radius: var(--r-c); background: var(--creux); box-shadow: inset 0 0 0 1px var(--edge); font-size: 14px; line-height: 1.55; color: #D6D6D9; }
+.mx-pj { display: flex; flex-wrap: wrap; gap: 6px; flex: none; } .mx-pj .eye { width: 100%; margin: 0; }
+@media (max-width: 760px) {
+  .mx-cols { grid-template-columns: 1fr; }
+  .mx-lecture .cv-tete { flex-wrap: wrap; }
+}
+/* E-mails : un seul onglet en sous-parties (Reçus, Envoyés, Brouillons, À valider) + écran d'écriture (Sam, 2026-12-05) */
+.em-barre { display: flex; align-items: center; gap: 10px; flex: none; }
+.em-barre .em-sous { flex: 1; min-width: 0; }
+.em-sous button { font-size: 13px; padding: 7px 14px; }
+.em-sous .pastille { margin-left: 6px; vertical-align: 1px; }
+.em-ecrire { min-height: 36px; padding: 0 18px; font-size: 13.5px; flex: none; }
+.em-zone { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--gap); }
+.mx-l .em-rep { background: rgba(61, 220, 151, 0.16); color: #3DDC97; }
+.mx-lecture .cv-tete .em-sauve { flex: none; color: var(--mut); font-size: 12px; }
+.em-form { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; padding-right: 2px; }
+.em-champ { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 10px; flex: none; font-size: 12.5px; color: var(--mut); }
+.em-champ input, .em-champ select, .em-form textarea { width: 100%; min-width: 0; padding: 9px 12px; border: 0; border-radius: var(--r-s); background: var(--creux); box-shadow: inset 0 0 0 1px var(--edge); color: var(--fg); font: 400 14px/1.4 var(--b); outline: 0; }
+.em-champ select { appearance: none; -webkit-appearance: none; cursor: pointer; background-image: linear-gradient(45deg, transparent 50%, var(--mut) 50%), linear-gradient(135deg, var(--mut) 50%, transparent 50%); background-position: calc(100% - 17px) 50%, calc(100% - 12px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 30px; }
+.em-champ option { background: var(--plein); color: var(--fg); }
+.em-form textarea { flex: 1; min-height: 200px; resize: vertical; line-height: 1.55; }
+.em-champ input:focus, .em-champ select:focus, .em-form textarea:focus { box-shadow: inset 0 0 0 1px rgba(244, 244, 242, 0.45); }
+.em-form .em-err:empty { display: none; }
+.em-form .em-err { font-size: 13px; }
+.em-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: none; }
+.em-actions .btn { min-height: 40px; font-size: 13.5px; }
+.em-actions .btn:disabled { opacity: 0.6; }
+.em-info { flex: 1; min-width: 160px; margin: 0; color: var(--mut); font-size: 12px; text-align: right; }
+.filtres button.on .pastille.neutre { background: rgba(11, 11, 13, 0.14); color: var(--bg); }
+.em-form .micro { align-self: flex-start; }
+@media (max-width: 760px) {
+  .em-sous button { padding: 7px 11px; }
+  .em-ecrire { padding: 0 14px; }
+  .em-champ { grid-template-columns: 1fr; gap: 4px; }
+  .em-champ input, .em-champ select, .em-form textarea { font-size: 16px; }
+  .em-info { text-align: left; }
+}

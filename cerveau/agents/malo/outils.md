@@ -9,6 +9,7 @@ Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erre
 - Claude Code, GitHub, Terminal ; `python3 outils/qg.py` (journal, boîte, état du QG), `local.py`, `publier.sh` + `fusion_journal.py` (sauvegarde), `charge.py`, `courriers.py`, `apercu.py`.
 - Les mots de passe restent dans le trousseau du Mac de Lucas, jamais dans le dépôt.
 ## Commandes qui marchent
+- 2026-12-05 : banc local.py : copie rsync sans .git ni entreprise/prive, faux claude en tête du PATH, PORT libre, QG_SANS_SAUVEGARDE=1, ADSMOVE_TROUSSEAU=inexistant ; faux serveur IMAP = livrables/technique/2026-12-05-messagerie/banc/faux_imap.py. Tester une boucle : `import local`, raccourcir la constante, lancer le fil 3 s.
 - 2026-12-05 [global:outils] [global:memoire] : `python3 outils/qg.py chercher <mots> [--agent <nom>] [--json]` fouille tout le cerveau (global, cerveaux perso, archives) ; code 1 = rien trouvé. Lecture seule.
 ## Pièges des outils
 ## Mes notes préférées
@@ -19,3 +20,6 @@ Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erre
 - [[decisions]] : décisions de Lucas en vigueur, à relire avant de proposer une étape.
 - 2026-12-05 : `local.py` : `modele_agent(agent)` lit `model:` dans `.claude/agents/<agent>.md` pour la reprise après coupure (sonnet par défaut) ; Max reste `--model sonnet`. Le CLI `claude -p … --model claude-opus-5-5` est accepté (essai réel, réponse OK).
 - 2026-12-05 : `courriers.py` : e-mails dans `entreprise/prive/courriers/` ; identifiant = champ compte du trousseau `adsmove-smtp` (`compte()`). `essai_mail.py` : range boîte + mot de passe (vérifiés auprès d'Hostinger sans envoi) et dépose l'e-mail d'essai de contact@. Tests : `ADSMOVE_TROUSSEAU` (autre élément) + `ADSMOVE_SMTP_TEST` (faux serveur).
+- 2026-12-05 : `essai_lecture.py` : lecture seule de la boîte Hostinger (STATUS INBOX, codes 0 lu / 1 refusé / 2 trousseau vide / 3 injoignable). Test : `ADSMOVE_IMAP_TEST=hote:port` (faux serveur sans chiffrement). imaplib n'envoie que de l'ASCII : mot de passe accentué → AUTHENTICATE PLAIN en UTF-8.
+- 2026-12-05 : doc GitBook (docs.hostinger.com) : ajouter `.md` à l'adresse d'une page donne le texte brut ; la spécification complète de l'API Mail est à https://api.mail.hostinger.com/openapi/openapi.json (chercher un champ dans `components.schemas`).
+- 2026-12-05 : `local.py` : `controle_apres_relance()` + `version_code()` (empreinte courte du code chargé). Le serveur est créé (en écoute) avant `serve_forever`, le contrôle part dans un fil seulement si `relancee`. Envoyer un faux Host : `http.client` `putrequest(..., skip_host=True)` puis `putheader("Host", …)`.

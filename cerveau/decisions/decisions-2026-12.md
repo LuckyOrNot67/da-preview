@@ -8,6 +8,27 @@ Toutes les décisions de Lucas de décembre 2026, datées, telles qu'elles ont �
 Certaines ont été remplacées depuis : ce qui est **en vigueur** est dans [[decisions]]. Une nouvelle décision du mois s'ajoute en haut de cette note.
 Les lignes marquées **[remplacé : …]** ne s'appliquent plus : on les garde pour l'historique.
 
+## 2026-12-05 · E-mails : pas de limite par jour
+- Lucas (QG, à Malo) : « pq 20 par jours ? je veux pas de limite moi ». Pas de plafond de 20 envois par jour dans la messagerie. Chaque envoi reste à son clic. [[email]]
+
+## 2026-12-05 · Partie e-mail : ce que Lucas attend
+Dans le QG : voir les e-mails reçus, les e-mails envoyés, écrire et envoyer, « plein de trucs comme ça ». Tant que ce n'est pas là, la partie e-mail n'est pas validée. Rien ne part sans sa validation (inchangé). [[email]]
+
+- 2026-12-05 · Lucas (QG, à Léo) : « c'est une erreur de tout le monde laa... c'est un problème ça ». Règle pour **toute l'agence** : rien n'est annoncé comme fini, ni rendu cliquable pour Lucas, avant d'avoir été vérifié de bout en bout (vu marcher). [[regles]] [[erreurs]]
+- 2026-12-05 · Lucas (QG, à Léo) : il avait cliqué sur les flèches de nouvelle version avant que l'équipe lui dise de le faire, et ne les voyait plus ensuite. « Faut vraiment que les flèches je puisse cliquer quand tout est bon » : elles ne doivent s'offrir au clic que lorsque tout est prêt. [[qg]]
+- 2026-12-05 · Lucas (QG, à Max) : deux améliorations de l'onglet Messages du QG, **à lancer seulement quand plus aucune tâche ne tourne et que le chantier e-mails est validé par les agents** ; d'ici là Max ne bouge rien et garde la demande. (1) Cliquer une autre discussion ne rafraîchit pas toute la page : seule la sélection à gauche et la zone de droite (prénom + messages) changent. (2) La personne qui a envoyé le message le plus récent passe en haut de la liste. [[qg]]
+- 2026-12-05 · Lucas (QG, à Malo) : « va y fais tout » : construire toute la messagerie, étape par étape. Ne vaut pas pour un envoi réel (essai unique à lui demander, chaque envoi à son clic) ni un achat. [[email]]
+- 2026-12-05 · Lucas (QG, à Malo) : il n'a **qu'une seule boîte e-mail** (la nominative) ; les alias servent à faire plus pro, tout arrive dans la même boîte. Ça lui va **à condition qu'on sache trier**. Messagerie : « si le système marche, oui, vas-y » (oui sous condition).
+  - Condition remplie (Malo, 12-05) : tri par adresse vérifié (l'alias est dans le champ « À »). Son oui vaut accord : construction de la messagerie lancée étape par étape, q-plan-messagerie répondue. [[email]]
+## 2026-12-05 · Messagerie : plan ultra sûr, validé par Lucas, puis construction
+- Lucas (QG, à Malo, avec 2 captures) : il craint qu'un système non garanti bloque du jour au lendemain ; il se demande si un connecteur Gmail accepté par Hostinger serait plus solide. Il veut un plan d'action ultra sûr et sécurisé, soumis à sa validation ; la construction se lance après son accord. [[email]]
+
+## 2026-12-05 · Un projet annoncé = sûr et validé par le duo
+- Lucas (QG, à Malo) : « tu es pas convaincu de ce que tu as fait ??? […] ça va être faisable ou c'est un projet que tu testes sans être sûr ? t'es managers doivent être d'accord ». Avant d'annoncer un projet : manager et bras droit d'accord ; dire net ce qui est prouvé, ce qui reste à essayer et comment ça marche, sans réserve floue. [[lucas]] [[organisation]]
+
+## 2026-12-05 · Une vraie messagerie dans le QG
+- Lucas (QG, à Malo) : « moi je veux un vrai système de messagerie d'e-mail » : tous les e-mails que les clients envoient aux alias (contact@, info.conducteur@…) visibles dans le QG, avec réponse depuis le QG ; des agents lisent, trient, analysent et préparent une réponse qu'ils lui montrent. Il est partant pour un connecteur (Gmail ou autre) si besoin. [[email]]
+
 ## 2026-12-05 · Messagerie dans le QG : oui, avec essai
 - Lucas (QG, à Malo, « yess ! ») : on part sur la messagerie dans le QG, en commençant par un e-mail d'essai de contact@ vers lui. [[email]]
 

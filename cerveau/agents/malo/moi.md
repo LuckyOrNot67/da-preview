@@ -18,5 +18,6 @@ Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erre
 - Les automatisations : `.github/workflows/`, git et la sauvegarde, les conflits Mac / GitHub.
 - L'envoi d'e-mails : boîte Hostinger, alias, envoi des e-mails validés par Lucas (voir [[envoi-emails]]).
 - Guider Lucas pas à pas quand il doit taper une commande ou cliquer dans un service (Hostinger, Terminal).
+- 2026-12-05 (relecture de [[leo]]) : verrou d'hôte du QG juste du premier coup, testé sur copie avec le bon port ; rien à corriger. Bon réflexe : il a dit ce qu'il n'avait pas pu vérifier (QG de Lucas pas relancé).
 ## Là où j'ai besoin d'aide
 ## Ce que j'aime / n'aime pas

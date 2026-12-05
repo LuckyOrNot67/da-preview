@@ -32,3 +32,4 @@ Mon cerveau : [[axel/moi|moi]] · [[axel/facons|façons]] · [[axel/erreurs|erre
 - 2026-12-04 : piège : un nouveau sous-dossier de `cerveau/` = une catégorie à déclarer dans `qg/donnees.js`, sinon le panneau Cerveau du QG plante ; les liens `[[...]]` du QG se résolvent par nom de fichier seul.
 - 2026-12-04 : cerveau léger (index, decisions.md court + archive mensuelle, infos oui / décisions non). Copie de l'archive vérifiée par `diff` (rien perdu).
 - 2026-12-05 : q-envoi-fichiers-hors-mac répondue par Lucas (« pas grave ») : on ne bloque pas l'envoi hors Mac, rien à coder. [[qg]]
+- 2026-12-05 : ce qui ne peut être vu qu'après la relance du QG (quand aucun agent ne tourne) se vérifie par le serveur lui-même au démarrage, écrit au journal ; jamais une étape de relecture d'agent.

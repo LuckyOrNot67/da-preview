@@ -265,6 +265,7 @@ const brouillons = new Map(); // ce que Lucas a commencé à écrire à un agent
 const CLE_BR = "adsmove-qg-brouillons"; // brouillons gardés le temps d'un clic sur « nouvelle version » (rechargement voulu par Lucas)
 const brouillonMax = (() => { try { const o = JSON.parse(sessionStorage.getItem(CLE_BR) || "null"); sessionStorage.removeItem(CLE_BR); if (!o) return ""; for (const [k, v] of Object.entries(o.agents ?? {})) if (v) brouillons.set(k, v); return o.max ?? ""; } catch { return ""; } })();
 let citation = null; // message auquel Lucas est en train de répondre : { a: agent, date, texte }
+let mxNb = 0; // e-mails reçus non lus (messagerie du Mac), pour la pastille de l'onglet E-mails
 const mailsLocaux = new Map(); // décisions sur les e-mails pas encore appliquées par Max (QG en ligne)
 const P = $("#panneau");
 const heure = (d) => new Date(d).toLocaleTimeString("fr-BE", { hour: "2-digit", minute: "2-digit" });
@@ -350,14 +351,16 @@ function infoBulle(t, ok = true) { const n = document.createElement("div"); n.cl
 // la mise à jour automatique ne doit jamais effacer ce que Lucas est en train d'écrire
 function rafraichirVue() {
   const cle = (i) => i.closest("form")?.dataset.q || i.id, actif = document.activeElement;
-  const saisies = [...P.querySelectorAll("textarea[name=r], #msg")].filter((i) => i.value || i === actif).map((i) => ({ k: cle(i), v: i.value, f: i === actif, d: i.selectionStart }));
+  const saisies = [...P.querySelectorAll("textarea[name=r], #msg")].filter((i) => i.value || i === actif).map((i) => ({ el: i, k: cle(i), v: i.value, f: i === actif, d: i.selectionStart }));
   const haut = P.scrollTop;
   discret = true; try { rafraichirVue0(); } finally { discret = false; }
   P.scrollTop = haut; P.querySelectorAll("form.repondre").forEach(peindrePj);
-  for (const x of saisies) { const i = [...P.querySelectorAll("textarea[name=r], #msg")].find((j) => cle(j) === x.k); if (!i) continue; const fr = i.closest("form.refus"); if (fr) fr.hidden = false; i.value = x.v; i.dispatchEvent(new Event("input", { bubbles: true })); if (x.f) { i.focus({ preventScroll: true }); try { i.setSelectionRange(x.d, x.d); } catch {} } }
+  for (const x of saisies) { const i = [...P.querySelectorAll("textarea[name=r], #msg")].find((j) => cle(j) === x.k); if (!i || i === x.el) continue; const fr = i.closest("form.refus"); if (fr) fr.hidden = false; i.value = x.v; i.dispatchEvent(new Event("input", { bubbles: true })); if (x.f) { i.focus({ preventScroll: true }); try { i.setSelectionRange(x.d, x.d); } catch {} } }
 }
 function rafraichirVue0() {
-  if (ouvert?.obj && vueA === "conv" && !P.hidden && $("#fil")) { const f = $("#fil"), bas = f.scrollHeight - f.scrollTop - f.clientHeight < 40; f.innerHTML = filHtml(ouvert); if (bas) f.scrollTop = f.scrollHeight; }
+  const L = vue === "messages" && !P.hidden ? P.querySelector(".m-liste.convs") : null;
+  if (ouvert?.obj && vueA === "conv" && !P.hidden && $("#fil")) { majFil($("#fil"), ouvert); if (L) majListeConvs(L); }
+  else if (L) majListeConvs(L);
   else if (vue === "plan") panneauPlan(); else if (vue === "taches") panneauTaches(); else if (vue === "messages") panneauMessages(); else if (vue === "emails") panneauEmails();
 }
 async function ecrireA(a, texte, extra = {}) { await boiter({ type: "message", a: a.id, texte, ...extra }); rafraichirVue(); infoBulle(a.id === "max" ? "Max le lit tout de suite." : `Max le porte à ${a.nom}. Tu verras « Vu » sous ton message.`); }
@@ -424,17 +427,40 @@ function majBadges() {
   const c = $("#nb-conv"); if (c && ouvert?.obj) { const n = nonLus(ouvert); c.textContent = n || ""; c.hidden = !n; }
   P.querySelectorAll("[data-nbm]").forEach((e) => { const k = nonLus(agentDe(e.dataset.nbm)); e.textContent = k; e.hidden = !k; });
   const n = aToi(), bp = $("#nb-plan"); bp.textContent = n; bp.hidden = !n;
-  const nm = aValider(), bm = $("#nb-mail"); bm.textContent = nm; bm.hidden = !nm;
+  const nm = aValider() + mxNb, bm = $("#nb-mail"); bm.textContent = nm; bm.hidden = !nm;
 }
 // Messages : la liste des agents (pastilles de non-lus) et le fil à droite. Sur téléphone : la liste, puis le fil avec un bouton retour.
 const ordreConvs = () => { const der = (a) => fil(a).at(-1); return [...AGENTS].sort((x, y) => (der(y) ? quand(der(y)) : 0) - (der(x) ? quand(der(x)) : 0)); };
-function listeConvs(sel) {
-  return ordreConvs().map((a) => { const m = fil(a).at(-1), n = nonLus(a); return `<button type="button" class="${a.id === sel ? "sel" : ""}" data-act="msg" data-id="${a.id}" style="--c:${a.p.couleur}"><b class="av">${esc(a.nom[0])}</b><span><b>${esc(a.nom)}</b><small>${m ? esc((m.de === "lucas" ? "Toi : " : "") + String(m.texte ?? "").replace(/\*\*|__|`/g, "")) : esc(a.titre)}</small></span><em class="pastille" data-nbm="${a.id}" ${n ? "" : "hidden"}>${n}</em>${m ? `<em class="t">${jourHeure(m.date)}</em>` : ""}</button>`; }).join("");
+/** une ligne de la liste des discussions (aperçu du dernier message, pastille, heure) */
+function ligneConv(a, sel) {
+  const m = fil(a).at(-1), n = nonLus(a);
+  return `<button type="button" class="${a.id === sel ? "sel" : ""}" data-act="msg" data-id="${a.id}" style="--c:${a.p.couleur}"><b class="av">${esc(a.nom[0])}</b><span><b>${esc(a.nom)}</b><small>${m ? esc((m.de === "lucas" ? "Toi : " : "") + String(m.texte ?? "").replace(/\*\*|__|`/g, "")) : esc(a.titre)}</small></span><em class="pastille" data-nbm="${a.id}" ${n ? "" : "hidden"}>${n}</em>${m ? `<em class="t">${jourHeure(m.date)}</em>` : ""}</button>`;
+}
+const listeConvs = (sel) => ordreConvs().map((a) => ligneConv(a, sel)).join("");
+// Mise à jour sur place de la liste (demande de Lucas, 2026-12-05) : la dernière personne qui a écrit passe en haut, aperçu, heure et
+// pastille suivent ; seules les lignes qui ont changé sont touchées, la liste garde son défilement, rien n'est reconstruit.
+function majListeConvs(L) {
+  const sel = L.querySelector("button.sel")?.dataset.id, ordre = ordreConvs();
+  ordre.forEach((a, i) => {
+    let b = L.querySelector(`:scope > button[data-id="${a.id}"]`); const t = document.createElement("template"); t.innerHTML = ligneConv(a, sel); const nv = t.content.firstElementChild;
+    if (!b) { b = nv; L.append(b); } else if (b.innerHTML !== nv.innerHTML) b.innerHTML = nv.innerHTML;
+    if (L.children[i] !== b) L.insertBefore(b, L.children[i]);
+  });
+}
+// Fil ouvert mis à jour sur place : les bulles déjà affichées restent, seuls les nouveaux messages (et la ligne « est en train d'écrire ») changent.
+function majFil(f, a) {
+  const t = document.createElement("template"); t.innerHTML = filHtml(a); const N = [...t.content.childNodes], O = [...f.childNodes];
+  let i = 0; while (i < O.length && i < N.length && (O[i].isEqualNode(N[i]) || (O[i].nodeType === 1 && N[i].nodeType === 1 && O[i].outerHTML === N[i].outerHTML))) i++;
+  if (i === O.length && i === N.length) return;
+  const bas = f.scrollHeight - f.scrollTop - f.clientHeight < 40;
+  for (const x of O.slice(i)) x.remove();
+  f.append(...N.slice(i));
+  if (bas) f.scrollTop = f.scrollHeight;
 }
 function panneauMessages() {
   if (matchMedia("(min-width: 761px)").matches) { const L = ordreConvs(); return ficheAgent(L.find((a) => nonLus(a)) ?? L[0], true, "conv"); }
   ouvert = null; suivi = null; vueA = "profil";
-  ouvrir(`${tete("Messages")}<div class="m-cols"><div class="m-liste liste convs">${listeConvs()}</div></div>`, true);
+  ouvrir(`${tete("Messages")}<div class="m-cols"><div class="m-liste liste convs" data-sc="convs">${listeConvs()}</div></div>`, true);
 }
 // ---------- Plan de suivi ----------
 const quiHtml = (q) => { const a = agentDe(q); return q === "lucas" ? `<em class="resp moi">Toi</em>` : `<em class="resp" style="--c:${a?.p.couleur ?? "#A2A2A8"}">${esc(a?.nom ?? q)}</em>`; };
@@ -495,24 +521,43 @@ function portrait(a) {
   if (!k) return `<b class="portrait lettre" style="--c:${coul}">${esc(a.nom[0])}</b>`;
   return `<span class="portrait" style="--c:${coul}" role="img" aria-label="Portrait de ${esc(a.nom)}"><svg viewBox="0 0 64 64" aria-hidden="true">${k.coiffe === 2 ? `<rect x="19.5" y="17" width="25" height="24" rx="7" fill="${k.cheveux}"/>` : ""}${k.coiffe === 1 ? `<circle cx="32" cy="11.5" r="5.5" fill="${k.cheveux}"/>` : ""}<path d="M10 66c0-13 9-19 22-19s22 6 22 19z" fill="${k.haut}" stroke="rgba(244,244,242,.28)"/><rect x="28" y="38" width="8" height="11" rx="3.5" fill="${k.peau}"/><ellipse cx="32" cy="28" rx="10.5" ry="12" fill="${k.peau}"/><path d="M21.2 27c-1-8 4-13.500 10.800-13.500s11.800 5.500 10.800 13.500c-3-4.500-7-6-10.800-6s-7.800 1.500-10.800 6z" fill="${k.cheveux}"/><circle cx="28" cy="29.500" r="1.300" fill="#15151A"/><circle cx="36" cy="29.500" r="1.300" fill="#15151A"/></svg></span>`;
 }
+/** la discussion avec un agent : le fil, la zone d'écriture, la zone de dépôt */
+const chatHtml = (a) => `<div class="chat" style="--c:${a.p.couleur}"><div class="fil" id="fil">${filHtml(a)}</div>
+        <form class="ecrire" id="ecrire" autocomplete="off"><div class="cite" id="cite" hidden></div><div class="rang"><label class="plus" title="Envoyer des fichiers"><input type="file" id="fichiers" multiple hidden>+</label><textarea id="msg" rows="1" placeholder="Écrire à ${esc(a.nom)}…" aria-label="Message"></textarea><button type="submit" aria-label="Envoyer">↑</button></div></form>
+        <div class="depot">Dépose tes fichiers ici</div></div>`;
+/** la colonne droite de l'onglet Messages : prénom en haut, puis la discussion */
+const mFilHtml = (a) => `<div class="c-haut" style="--c:${a.p.couleur}"><button type="button" class="fermer retour" data-act="msgs-retour" aria-label="Retour à la liste">←</button><b class="av">${esc(a.nom[0])}</b><span><b>${esc(a.nom)}</b><small id="etat-a">${esc(a.titre)} · ${esc(lieu(a))}</small></span><button type="button" class="tag" data-act="profil" data-id="${a.id}">Profil</button></div>${chatHtml(a)}`;
+/** une discussion vient d'apparaître : citation, pièces jointes et brouillon de CET agent, fil en bas, lu */
+function apresConv(a) {
+  if (citation && citation.a !== a.id) citation = null;
+  majCite(); peindrePj($("#ecrire"));
+  const br = brouillons.get(a.id); if (br) { $("#msg").value = br; $("#msg").dispatchEvent(new Event("input", { bubbles: true })); }
+  const f = $("#fil"); f.scrollTop = f.scrollHeight; if (matchMedia("(hover:hover)").matches) $("#msg").focus({ preventScroll: true });
+  marquerLu(a);
+}
+// Onglet Messages, panneau déjà ouvert sur deux colonnes (demande de Lucas, 2026-12-05) : un clic sur une autre personne ne remplace
+// que la colonne droite (prénom + fil) et déplace la sélection. Pas de panneau reconstruit, pas d'animation, la liste garde son défilement.
+function changerConv(a) {
+  const Z = P.querySelector(".m-cols.ouvert > .m-fil"); if (!Z) return false;
+  if (a === ouvert) return true;
+  const m = $("#msg"); if (m && ouvert?.obj) { if (m.value) brouillons.set(ouvert.id, m.value); else brouillons.delete(ouvert.id); }
+  ouvert = a; vueA = "conv"; suivi = null;
+  Z.innerHTML = mFilHtml(a);
+  P.querySelectorAll(".m-liste.convs > button").forEach((b) => b.classList.toggle("sel", b.dataset.id === a.id));
+  apresConv(a); majBadges();
+  return true;
+}
 function ficheAgent(a, sansVol, mode = "profil", retour) {
   if (mode === "profil" && retour !== undefined) retourA = retour; // sans 4e argument (rafraîchissement) : on garde l'origine
   if (mode === "profil" && (retour !== undefined || ouvert !== a)) { fpOnglet = "profil"; fpNote = null; fpTout = null; } // un autre profil, ou une réouverture : on repart de l'onglet Profil
   ouvert = a; vueA = mode; const t = dernier("tache").filter((x) => x.de === a.id).slice(0, 6), outils = `<div class="tags">${a.outils.map((o) => `<span class="tag">${esc(o)}</span>`).join("")}<span class="tag mono">${esc(a.modele)}</span></div>`;
   if (mode === "conv") {
-    const dbl = vue === "messages", titre = `${esc(a.titre)} · ${esc(lieu(a))}`;
-    const chat = `<div class="chat" style="--c:${a.p.couleur}"><div class="fil" id="fil">${filHtml(a)}</div>
-        <form class="ecrire" id="ecrire" autocomplete="off"><div class="cite" id="cite" hidden></div><div class="rang"><label class="plus" title="Envoyer des fichiers"><input type="file" id="fichiers" multiple hidden>+</label><textarea id="msg" rows="1" placeholder="Écrire à ${esc(a.nom)}…" aria-label="Message"></textarea><button type="submit" aria-label="Envoyer">↑</button></div></form>
-        <div class="depot">Dépose tes fichiers ici</div></div>`;
-    if (dbl) ouvrir(`${tete("Messages")}<div class="m-cols ouvert"><div class="m-liste liste convs">${listeConvs(a.id)}</div>
-      <div class="m-fil"><div class="c-haut" style="--c:${a.p.couleur}"><button type="button" class="fermer retour" data-act="msgs-retour" aria-label="Retour à la liste">←</button><b class="av">${esc(a.nom[0])}</b><span><b>${esc(a.nom)}</b><small id="etat-a">${titre}</small></span><button type="button" class="tag" data-act="profil" data-id="${a.id}">Profil</button></div>${chat}</div></div>`, true);
+    const titre = `${esc(a.titre)} · ${esc(lieu(a))}`;
+    if (vue === "messages") ouvrir(`${tete("Messages")}<div class="m-cols ouvert"><div class="m-liste liste convs" data-sc="convs">${listeConvs(a.id)}</div>
+      <div class="m-fil">${mFilHtml(a)}</div></div>`, true);
     else ouvrir(`<div class="c-haut" style="--c:${a.p.couleur}"><b class="av">${esc(a.nom[0])}</b><span><b>${esc(a.nom)}</b><small id="etat-a">${titre}</small></span><button type="button" class="tag" data-act="profil" data-id="${a.id}">Profil</button><button type="button" class="fermer" data-act="fermer" aria-label="Fermer">×</button></div>
-      ${outils}${chat}`, true);
-    if (citation && citation.a !== a.id) citation = null;
-    majCite(); peindrePj($("#ecrire"));
-    const br = brouillons.get(a.id); if (br) { $("#msg").value = br; $("#msg").dispatchEvent(new Event("input", { bubbles: true })); }
-    const f = $("#fil"); f.scrollTop = f.scrollHeight; if (matchMedia("(hover:hover)").matches) $("#msg").focus({ preventScroll: true });
-    marquerLu(a);
+      ${outils}${chatHtml(a)}`, true);
+    apresConv(a);
   } else {
     const n = nonLus(a), m = a.memoire ?? {}, L = (k) => (Array.isArray(m[k]) ? m[k] : []), tc = tacheEnCours(a), occ = !!tc, sn = snAgent(a, true), trs = a.tachesRecentes ?? [], c = CERV()[a.id];
     const fais = L("fais"), forts = L("forts"), appris = L("appris"), erreurs = L("erreurs");
@@ -605,7 +650,10 @@ P.addEventListener("pointerup", finGlisse); P.addEventListener("pointercancel", 
   }, { passive: false });
 }
 
-// ---------- E-mails à valider (entreprise/courriers/) ----------
+// ---------- E-mails : un seul onglet, en sous-parties Reçus, Envoyés, Brouillons, À valider (Lucas, 2026-12-05) ----------
+// « À valider » = les e-mails préparés par les agents (entreprise/courriers/, visible aussi en ligne).
+// Reçus, Envoyés, Brouillons, Écrire et Répondre = la messagerie du Mac (local.py, QG local seulement).
+// Plan : livrables/technique/2026-12-05-messagerie/plan.md §7 ; routes : routes.md et envoi.md (Malo).
 const COURRIERS = () => (ETAT.courriers ?? []).map((c) => { const o = mailsLocaux.get(c.id); return o && c.etat === "a_valider" ? { ...c, etat: o.etat, mot: o.mot, attente: true } : c; });
 const aValider = () => COURRIERS().filter((c) => c.etat === "a_valider").length;
 async function decider(id, decision, mot = "") {
@@ -633,12 +681,346 @@ function carteMail(c) {
     <dl><dt>De</dt><dd>${esc(c.de)}</dd><dt>À</dt><dd>${esc(c.a)}</dd></dl><div class="mail-corps">${esc(c.corps)}</div>
     <small class="mail-par">Préparé par ${esc(a?.nom ?? c.agent)} · ${jourHeure(c.date)}</small>${statut}${actions}</article>`;
 }
-function panneauEmails() {
-  const L = COURRIERS(), att = L.filter((c) => c.etat === "a_valider"), autres = L.filter((c) => c.etat !== "a_valider").sort((x, y) => new Date(y.date) - new Date(x.date));
-  ouvrir(`${tete("E-mails", att.length ? `${att.length} à valider` : "rien à valider")}<div class="p-corps" data-sc="emails"><p class="lead">Les e-mails préparés par les agents. Rien ne part sans ton OK, et tu en reçois une copie dans la boîte principale.</p>
-    <h3>À valider <em class="pastille" ${att.length ? "" : "hidden"}>${att.length}</em></h3>${att.length ? att.map(carteMail).join("") : `<div class="vide-b">Aucun e-mail n'attend ta validation.</div>`}
-    ${autres.length ? `<h3>Déjà traités</h3>${autres.map(carteMail).join("")}` : ""}</div>`, false, true);
+
+// Messagerie du Mac. Garde-fous : rien en ligne (4) ; jeton de session gardé en mémoire seulement (10).
+// Un e-mail est un contenu étranger : TOUT ce qui en vient (et ce que Lucas tape) passe par textContent ou value, jamais innerHTML.
+// L'écran d'écriture est construit UNE fois par brouillon : aucune mise à jour automatique ne réécrit un champ (rien de ce que Lucas tape ne se perd).
+const MX = { jeton: null, liste: null, sig: "", filtre: "tout", sel: null, fiche: null, lire: false, panne: false, indispo: false,
+  onglet: null, env: null, envSig: "", envSel: null, envFiche: null, brs: null, brsSig: "", compo: null, adr: null, aSauver: null, tSauve: 0, envoiEnCours: false };
+const MX_ORDRE = ["contact", "info.annonceur", "info.conducteur", "partenaires", "nominative"];
+async function mxApi(chemin, o = {}, encore = true) {
+  if (!MX.jeton) { const r = await fetch("/api/messagerie/jeton", { cache: "no-store" }); if (!r.ok) throw new Error("messagerie"); MX.jeton = (await r.json()).jeton; }
+  const r = await fetch(chemin, { ...o, cache: "no-store", headers: { ...o.headers, "X-Adsmove-Jeton": MX.jeton } });
+  // le jeton change à chaque relance du QG local : on le redemande une fois
+  if (r.status === 403 && encore && (await r.clone().json().catch(() => ({}))).erreur === "jeton") { MX.jeton = null; return mxApi(chemin, o, false); }
+  // refus : le serveur rend {"erreur": "phrase à afficher"} (ou le brouillon avec son erreur)
+  if (!r.ok) { const corps = await r.json().catch(() => ({})); throw Object.assign(new Error("messagerie"), { status: r.status, corps }); }
+  return r.json();
 }
+const mxPost = (chemin, corps) => mxApi(chemin, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corps) });
+const mxNonLus = (L = MX.liste?.messages ?? []) => L.filter((m) => !m.lu && !m.notre_envoi).length;
+// nom affiché d'une adresse qui reçoit : tiré des e-mails eux-mêmes (rien d'inventé)
+function mxNomBoite(b) {
+  if (b === "a_trier") return "À trier";
+  for (const m of MX.liste?.messages ?? []) if (m.boite === b) { const A = m.adresses_recues ?? []; const x = A.find((a) => a.startsWith(b + "@")) ?? A[0]; if (x) return x; }
+  return b;
+}
+const mxEl = (tag, cls, texte) => { const e = document.createElement(tag); if (cls) e.className = cls; if (texte != null) e.textContent = String(texte); return e; };
+const mxTaille = (o) => (o >= 1e6 ? `${(o / 1e6).toFixed(1).replace(".", ",")} Mo` : `${Math.max(1, Math.round(o / 1e3))} Ko`);
+const mxPersonne = (p) => (!p ? "" : typeof p === "string" ? p : p.nom && p.adresse ? `${p.nom} <${p.adresse}>` : p.nom || p.adresse || "");
+const mxPersonnes = (v) => (Array.isArray(v) ? v.map(mxPersonne).filter(Boolean).join(", ") : String(v ?? ""));
+const emVisible = () => vue === "emails" && !P.hidden && !!$("#em-zone");
+const emRepeindre = () => { if (emVisible()) emPeindre(); };
+async function envCharger() {
+  let E; try { E = (await mxApi("/api/messagerie/envoyes")).envoyes; } catch { return false; }
+  const sig = JSON.stringify(E); if (sig === MX.envSig) return false; MX.envSig = sig; MX.env = E; return true;
+}
+async function brCharger() {
+  let B; try { B = (await mxApi("/api/messagerie/brouillons")).brouillons; } catch { return false; }
+  const sig = JSON.stringify(B.map((b) => [b.id, b.modifie_le, b.erreur, b.etat])); if (sig === MX.brsSig) return false; MX.brsSig = sig; MX.brs = B; return true;
+}
+async function mxRafraichir() {
+  if (!LOCAL) return;
+  let L; try { L = await mxApi("/api/messagerie"); MX.panne = false; MX.indispo = false; } catch { if (MX.liste && !MX.panne) MX.panne = true; else if (!MX.liste) MX.indispo = true; emRepeindre(); return; }
+  if (!MX.adr) MX.adr = await mxApi("/api/messagerie/adresses").catch(() => null);
+  let change = false;
+  const sig = JSON.stringify([L.active, L.erreur, L.en_cours, L.derniere_releve, L.envoi_actif, L.envoyes_aujourdhui, L.plafond_jour, L.messages.map((m) => [m.uid, m.lu, m.lu_sur_serveur, m.sur_serveur, m.repondu])]);
+  if (sig !== MX.sig || !MX.liste) { MX.sig = sig; MX.liste = L; mxNb = mxNonLus(); majBadges(); change = true; }
+  // Envoyés et Brouillons ne se relisent que quand on les regarde (le compteur des brouillons, lui, suit toujours)
+  if (emVisible() && MX.onglet === "envoyes" && (await envCharger())) change = true;
+  if (await brCharger()) change = true;
+  if (change) emRepeindre();
+}
+function panneauEmails() {
+  if (emVisible()) return emPeindre();
+  ouvert = null; suivi = null;
+  if (!MX.onglet || (!LOCAL && MX.onglet !== "valider")) MX.onglet = !LOCAL || aValider() ? "valider" : "recus";
+  ouvrir(`${tete("E-mails", "…")}<div class="em-barre"><div class="filtres defile em-sous" id="em-sous" role="group" aria-label="Parties des e-mails"></div><button type="button" class="btn em-ecrire" data-mx="ecrire" hidden>Écrire</button></div><div class="em-zone" id="em-zone"></div>`, false, true);
+  emPeindre();
+  if (LOCAL) { mxRafraichir(); if (MX.onglet === "envoyes") envCharger().then((c) => c && emRepeindre()); }
+}
+function emPeindre() {
+  const L = MX.liste, nv = aValider(), nl = L ? mxNonLus() : 0, nb = MX.brs?.length ?? 0, fine = P.querySelector(".p-haut .fine");
+  if (fine) fine.textContent = [nl && `${nl} non lu${nl > 1 ? "s" : ""}`, nv && `${nv} à valider`].filter(Boolean).join(" · ") || (LOCAL && !L && !MX.indispo ? "chargement…" : "rien de neuf");
+  // les sous-parties (en ligne : seulement « À valider », la messagerie reste sur le Mac)
+  const S = $("#em-sous"); S.replaceChildren();
+  const parts = LOCAL ? [["recus", "Reçus", nl, ""], ["envoyes", "Envoyés", 0, ""], ["brouillons", "Brouillons", nb, " neutre"], ["valider", "À valider", nv, ""]] : [["valider", "À valider", nv, ""]];
+  for (const [o, nom, n, cl] of parts) {
+    const bt = mxEl("button", o === MX.onglet ? "on" : "", nom); bt.type = "button"; bt.dataset.mx = "sous"; bt.dataset.o = o; bt.setAttribute("aria-pressed", String(o === MX.onglet));
+    if (n) bt.append(mxEl("em", "pastille" + cl, n)); S.append(bt);
+  }
+  const ec = P.querySelector(".em-ecrire"); if (ec) ec.hidden = !LOCAL || !L;
+  // la zone : reconstruite seulement quand on change de sous-partie
+  const Z = $("#em-zone"), o = MX.onglet;
+  if (Z.dataset.o !== o) {
+    Z.dataset.o = o;
+    Z.innerHTML = o === "valider" ? `<div class="p-corps" id="em-valider" data-sc="emails"></div>`
+      : `<div class="mx-etat" id="mx-etat"></div>${o === "recus" ? `<div class="filtres defile" id="mx-filtres" role="group" aria-label="Filtrer par adresse qui a reçu"></div>` : ""}<div class="m-cols mx-cols" id="mx-cols"><div class="m-liste liste mx-liste" id="mx-liste" data-sc="mx-liste-${o}"></div><div class="m-fil mx-lecture" id="mx-lecture"></div></div>`;
+  }
+  if (o === "valider") valPeindre(); else if (o === "recus") mxPeindre(); else if (o === "envoyes") envPeindre(); else brPeindre();
+}
+function valPeindre() {
+  const Z = $("#em-valider"), C = COURRIERS(), sig = JSON.stringify(C.map((c) => [c.id, c.etat, c.erreur, c.attente, c.mot, c.date_envoi]));
+  if (Z.dataset.sig === sig) return; Z.dataset.sig = sig;
+  const att = C.filter((c) => c.etat === "a_valider"), autres = C.filter((c) => c.etat !== "a_valider").sort((x, y) => new Date(y.date) - new Date(x.date));
+  Z.innerHTML = `<p class="lead">Les e-mails préparés par les agents. Rien ne part sans ton OK, et tu en reçois une copie dans la boîte principale.${LOCAL ? "" : " Tes e-mails reçus, tes envoyés et le bouton Écrire sont dans le QG de ton Mac."}</p>
+    <h3>À valider <em class="pastille" ${att.length ? "" : "hidden"}>${att.length}</em></h3>${att.length ? att.map(carteMail).join("") : `<div class="vide-b">Aucun e-mail n'attend ta validation.</div>`}
+    ${autres.length ? `<h3>Déjà traités</h3>${autres.map(carteMail).join("")}` : ""}`;
+}
+// ---- Reçus ----
+function mxPeindre() {
+  const L = MX.liste, M = L?.messages ?? [];
+  // état de la relève + interrupteur (garde-fou 8)
+  const et = $("#mx-etat"); et.replaceChildren();
+  if (MX.panne) et.append(mxEl("span", "rouge-t", "Le serveur local ne répond pas : la liste n'est plus à jour."));
+  else if (L) {
+    et.append(mxEl("span", "", !L.active ? "Relève coupée : le QG ne se connecte plus à ta boîte." : L.en_cours ? "Relève en cours…" : `Relevé ${L.derniere_releve ? jourHeure(L.derniere_releve) : "jamais"} · toutes les 5 min`));
+    if (L.erreur) et.append(mxEl("span", "rouge-t", L.erreur));
+    const bt = mxEl("button", "mx-bt", L.active ? "Couper la relève" : "Rallumer la relève"); bt.type = "button"; bt.dataset.mx = "releve"; et.append(bt);
+  }
+  // filtres : toutes, chaque adresse qui a reçu des e-mails, puis « À trier » à part
+  const F = $("#mx-filtres"); F.replaceChildren();
+  const vues = ["tout", ...MX_ORDRE.filter((b) => M.some((m) => m.boite === b)), "a_trier"];
+  if (!vues.includes(MX.filtre)) MX.filtre = "tout";
+  for (const b of vues) {
+    const k = b === "tout" ? M.length : M.filter((m) => m.boite === b).length, bt = mxEl("button", b === MX.filtre ? "on" : "", `${b === "tout" ? "Toutes" : mxNomBoite(b)} · ${k}`);
+    bt.type = "button"; bt.dataset.mx = "filtre"; bt.dataset.b = b; if (b === "a_trier") bt.classList.add("mx-trier"); bt.setAttribute("aria-pressed", String(b === MX.filtre)); F.append(bt);
+  }
+  // la liste
+  const Z = $("#mx-liste"), haut = Z.scrollTop, V = MX.filtre === "tout" ? M : M.filter((m) => m.boite === MX.filtre); Z.replaceChildren();
+  if (!L) Z.append(mxEl("div", "vide-b", MX.indispo ? "La messagerie de ton Mac ne répond pas pour l'instant." : "Chargement des e-mails…"));
+  else if (!V.length) Z.append(mxEl("div", "vide-b", MX.filtre === "a_trier" ? "Rien à trier : chaque e-mail reçu est arrivé sur une de tes adresses." : M.length ? "Aucun e-mail reçu sur cette adresse." : "Aucun e-mail relevé pour l'instant."));
+  for (const m of V) {
+    const bt = mxEl("button", `mx-l${m.lu ? " lu" : ""}${m.uid === MX.sel ? " sel" : ""}`); bt.type = "button"; bt.dataset.mx = "ouvrir"; bt.dataset.uid = m.uid;
+    const s = mxEl("span"), h = mxEl("span", "mx-h"); h.append(mxEl("b", "", m.de?.nom || m.de?.adresse || "(sans expéditeur)"), mxEl("em", "t", m.date ? jourHeure(m.date) : ""));
+    s.append(h, mxEl("b", "mx-obj", m.objet || "(sans objet)"), mxEl("small", "", m.apercu || ""));
+    if (MX.filtre === "tout") s.append(mxEl("em", "mx-boite", mxNomBoite(m.boite)));
+    if (m.repondu) s.append(mxEl("em", "mx-boite em-rep", "Répondu"));
+    bt.append(mxEl("i", "pt"), s); if (!m.lu) bt.setAttribute("aria-label", `Non lu : ${m.objet || "sans objet"}`); Z.append(bt);
+  }
+  Z.scrollTop = haut;
+  $("#mx-cols").classList.toggle("ouvert", MX.lire && MX.sel != null);
+  mxLecture();
+}
+function mxLecture() {
+  const Z = $("#mx-lecture"); if (!Z) return;
+  const f = MX.fiche, m = MX.liste?.messages.find((x) => x.uid === MX.sel);
+  const pret = f ? "1" : f === false ? "x" : "0", c0 = Z.querySelector(".mx-corps"), defil = c0 ? [c0.dataset.sc, c0.scrollTop] : null;
+  const cle = `${MX.sel ?? ""}|${m?.lu}|${m?.repondu}|${pret}`;
+  // rien n'a changé : on ne touche pas à l'écran
+  if (Z.dataset.cle === cle) return;
+  Z.dataset.cle = cle; Z.replaceChildren();
+  if (MX.sel == null) { const v = mxEl("div", "vide-b cv-vide"); v.append(mxEl("b", "", "Choisis un e-mail"), "Il s'affiche ici. Pour lui répondre : « Répondre », en haut de l'e-mail."); return Z.append(v); }
+  const t = mxEl("div", "cv-tete"), r = mxEl("button", "fermer retour", "←"); r.type = "button"; r.dataset.mx = "retour"; r.setAttribute("aria-label", "Retour à la liste");
+  const ti = mxEl("span"); ti.append(mxEl("b", "", (f ?? m)?.objet || "(sans objet)"), mxEl("small", "", (f ?? m)?.date ? jourHeure((f ?? m).date) : "")); t.append(r, ti);
+  if (m) {
+    const rp = mxEl("button", "mx-bt em-repondre", "Répondre"); rp.type = "button"; rp.dataset.mx = "repondre"; t.append(rp);
+    const lu = mxEl("button", "mx-bt", m.lu ? "Marquer non lu" : "Marquer lu"); lu.type = "button"; lu.dataset.mx = "lu"; t.append(lu);
+  }
+  Z.append(t);
+  if (!f) return Z.append(mxEl("p", "fine", MX.fiche === false ? "Impossible d'ouvrir cet e-mail pour l'instant." : "Chargement…"));
+  // qui a écrit, à qui, et surtout l'adresse d'adsmove qui l'a reçu
+  const dl = mxEl("dl", "mx-dl"), ligne = (k, v) => { if (v) dl.append(mxEl("dt", "", k), mxEl("dd", "", v)); };
+  ligne("De", mxPersonne(f.de)); ligne("Reçu sur", (f.adresses_recues ?? []).join(", ") || "à trier (aucune de tes adresses en destinataire visible)");
+  ligne("À", mxPersonnes(f.a)); ligne("Cc", mxPersonnes(f.cc));
+  if ((f.repondre_a ?? []).length) ligne("Répondre à", mxPersonnes(f.repondre_a));
+  Z.append(dl);
+  const notes = [m?.repondu && "Tu as déjà répondu depuis le QG", f.lu_sur_serveur && "Déjà lu ailleurs (téléphone ou messagerie en ligne)", f.sur_serveur === false && "N'est plus dans ta boîte en ligne : copie gardée sur ton Mac", f.trop_gros && "Très gros e-mail : seul l'en-tête a été copié"].filter(Boolean);
+  if (notes.length) { const tg = mxEl("div", "tags"); for (const x of notes) tg.append(mxEl("span", "tag", x)); Z.append(tg); }
+  const c = mxEl("div", "mx-corps", f.texte || (f.trop_gros ? "" : "(e-mail sans texte)")); c.dataset.sc = `mx-${f.uid}`; Z.append(c); if (defil?.[0] === c.dataset.sc) c.scrollTop = defil[1];
+  mxPieces(Z, f.pieces);
+}
+function mxPieces(Z, pieces) {
+  if (!(pieces ?? []).length) return;
+  const pj = mxEl("div", "mx-pj"); pj.append(mxEl("p", "eye", `${pieces.length} pièce${pieces.length > 1 ? "s" : ""} jointe${pieces.length > 1 ? "s" : ""} · à ouvrir dans ta messagerie habituelle`));
+  for (const p of pieces) pj.append(mxEl("span", "tag mono", `${p.nom || "sans nom"} · ${mxTaille(p.taille || 0)}`));
+  Z.append(pj);
+}
+async function mxOuvrir(uid) {
+  MX.sel = uid; MX.lire = true; MX.fiche = null; mxPeindre();
+  let f; try { f = await mxApi(`/api/messagerie/${uid}`); } catch { if (MX.sel === uid) { MX.fiche = false; mxLecture(); } return; }
+  if (MX.sel !== uid) return; MX.fiche = f; mxLecture();
+  const m = MX.liste?.messages.find((x) => x.uid === uid); if (m && !m.lu) mxMarquer(m, true);
+}
+async function mxMarquer(m, lu) {
+  try { await mxPost("/api/messagerie/lu", { uid: m.uid, lu }); } catch { return infoBulle("Le serveur local ne répond pas : rien n'a changé.", false); }
+  m.lu = lu; MX.sig = ""; mxNb = mxNonLus(); majBadges();
+  emRepeindre();
+}
+// ---- Envoyés : la copie du dossier « Envoyés » de ta boîte, + ce qui vient de partir du QG ----
+const envCle = (m) => (m.source === "serveur" ? `s${m.uid}` : `q${m.id}`);
+function envPeindre() {
+  const L = MX.liste, et = $("#mx-etat"); et.replaceChildren();
+  if (L) {
+    et.append(mxEl("span", "", `Aujourd'hui : ${L.envoyes_aujourdhui ?? 0} e-mail${(L.envoyes_aujourdhui ?? 0) > 1 ? "s" : ""} envoyé${(L.envoyes_aujourdhui ?? 0) > 1 ? "s" : ""} depuis le QG`));
+    if (L.envoi_actif === false) et.append(mxEl("span", "rouge-t", "Envoi coupé : rien ne peut partir."));
+    const bt = mxEl("button", "mx-bt", L.envoi_actif === false ? "Rallumer l'envoi" : "Couper l'envoi"); bt.type = "button"; bt.dataset.mx = "envoi"; et.append(bt);
+  }
+  const Z = $("#mx-liste"), haut = Z.scrollTop; Z.replaceChildren();
+  if (!MX.env) Z.append(mxEl("div", "vide-b", MX.indispo ? "La messagerie de ton Mac ne répond pas pour l'instant." : "Chargement des e-mails envoyés…"));
+  else if (!MX.env.length) Z.append(mxEl("div", "vide-b", "Aucun e-mail envoyé pour l'instant."));
+  for (const m of MX.env ?? []) {
+    const k = envCle(m), bt = mxEl("button", `mx-l lu${k === MX.envSel ? " sel" : ""}`); bt.type = "button"; bt.dataset.mx = "env"; bt.dataset.k = k;
+    const s = mxEl("span"), h = mxEl("span", "mx-h"); h.append(mxEl("b", "", `À ${(m.a ?? []).join(", ") || "(personne)"}`), mxEl("em", "t", m.date ? jourHeure(m.date) : ""));
+    s.append(h, mxEl("b", "mx-obj", m.objet || "(sans objet)"), mxEl("small", "", m.apercu || ""), mxEl("em", "mx-boite", `De ${m.de || "?"}`));
+    if (m.erreur) s.append(mxEl("small", "rouge-t", m.erreur));
+    bt.append(mxEl("i", "pt"), s); Z.append(bt);
+  }
+  Z.scrollTop = haut;
+  $("#mx-cols").classList.toggle("ouvert", MX.lire && MX.envSel != null);
+  envLecture();
+}
+function envLecture() {
+  const Z = $("#mx-lecture"); if (!Z) return;
+  const f = MX.envFiche, m = MX.env?.find((x) => envCle(x) === MX.envSel), pret = f ? "1" : f === false ? "x" : "0", cle = `${MX.envSel ?? ""}|${pret}|${m?.erreur ?? ""}`;
+  if (Z.dataset.cle === cle) return;
+  Z.dataset.cle = cle; Z.replaceChildren();
+  if (MX.envSel == null) { const v = mxEl("div", "vide-b cv-vide"); v.append(mxEl("b", "", "Choisis un e-mail envoyé"), "Tout ce qui est parti de tes adresses adsmove, depuis le QG ou d'ailleurs."); return Z.append(v); }
+  const t = mxEl("div", "cv-tete"), r = mxEl("button", "fermer retour", "←"); r.type = "button"; r.dataset.mx = "retour"; r.setAttribute("aria-label", "Retour à la liste");
+  const ti = mxEl("span"), d = f?.date_envoi || f?.date || m?.date; ti.append(mxEl("b", "", (f ?? m)?.objet || "(sans objet)"), mxEl("small", "", d ? `Envoyé ${jourHeure(d)}` : "")); t.append(r, ti); Z.append(t);
+  if (!f) return Z.append(mxEl("p", "fine", f === false ? "Impossible d'ouvrir cet e-mail pour l'instant." : "Chargement…"));
+  const dl = mxEl("dl", "mx-dl"), ligne = (k, v) => { if (v) dl.append(mxEl("dt", "", k), mxEl("dd", "", v)); };
+  ligne("De", mxPersonne(f.de)); ligne("À", mxPersonnes(f.a)); ligne("Cc", mxPersonnes(f.cc)); Z.append(dl);
+  if (m?.source === "qg") { const tg = mxEl("div", "tags"); tg.append(mxEl("span", "tag", "Parti du QG · sa copie arrive dans « Envoyés » à la prochaine relève")); Z.append(tg); }
+  if (m?.erreur) Z.append(mxEl("p", "rouge-t", m.erreur));
+  Z.append(mxEl("div", "mx-corps", f.texte || "(e-mail sans texte)"));
+  mxPieces(Z, f.pieces);
+}
+async function envOuvrir(k) {
+  MX.envSel = k; MX.lire = true; MX.envFiche = null; emPeindre();
+  let f; try { f = await mxApi(k[0] === "s" ? `/api/messagerie/envoyes/${k.slice(1)}` : `/api/messagerie/brouillons/${k.slice(1)}`); } catch { f = false; }
+  if (MX.envSel !== k) return; MX.envFiche = f; envLecture();
+}
+// ---- Brouillons et écran d'écriture (Écrire, Répondre) ----
+function brPeindre() {
+  const L = MX.liste, et = $("#mx-etat"); et.replaceChildren();
+  et.append(mxEl("span", "", "Gardés sur ton Mac pendant que tu écris. Rien ne part sans ton clic sur « Envoyer »."));
+  if (L?.envoi_actif === false) et.append(mxEl("span", "rouge-t", "Envoi coupé (voir Envoyés)."));
+  const Z = $("#mx-liste"), haut = Z.scrollTop; Z.replaceChildren();
+  const B = [...(MX.brs ?? [])]; if (MX.compo && !B.some((b) => b.id === MX.compo.id)) B.unshift(MX.compo);
+  if (!MX.brs && !MX.compo) Z.append(mxEl("div", "vide-b", "Chargement des brouillons…"));
+  else if (!B.length) Z.append(mxEl("div", "vide-b", "Aucun brouillon. « Écrire » pour un nouvel e-mail, ou « Répondre » sur un e-mail reçu."));
+  for (const b0 of B) {
+    const b = MX.compo?.id === b0.id ? MX.compo : b0, bt = mxEl("button", `mx-l lu${b.id === MX.compo?.id ? " sel" : ""}`); bt.type = "button"; bt.dataset.mx = "br"; bt.dataset.id = b.id;
+    const s = mxEl("span"), h = mxEl("span", "mx-h"); h.append(mxEl("b", "", b.a ? `À ${b.a}` : "(pas encore de destinataire)"), mxEl("em", "t", b.modifie_le ? jourHeure(b.modifie_le) : ""));
+    s.append(h, mxEl("b", "mx-obj", b.objet || "(sans objet)"), mxEl("small", "", String(b.texte || "").slice(0, 140)), mxEl("em", "mx-boite", `De ${b.de || "?"}${b.reponse_a != null ? " · réponse" : ""}`));
+    if (b.erreur) s.append(mxEl("small", "rouge-t", b.erreur));
+    bt.append(mxEl("i", "pt"), s); Z.append(bt);
+  }
+  Z.scrollTop = haut;
+  $("#mx-cols").classList.toggle("ouvert", MX.lire && !!MX.compo);
+  compoPeindre();
+}
+const compoChamps = (f) => Object.fromEntries(["de", "a", "cc", "objet", "texte"].map((k) => [k, f.elements.namedItem(k)?.value ?? ""]));
+function compoInfo() {
+  const i = $("#em-info"), L = MX.liste; if (!i || !L) return;
+  i.textContent = L.envoi_actif === false ? "Envoi coupé : rallume-le dans Envoyés pour pouvoir envoyer." : `Aujourd'hui : ${L.envoyes_aujourdhui ?? 0} envoyé${(L.envoyes_aujourdhui ?? 0) > 1 ? "s" : ""} depuis le QG.`;
+}
+function compoPeindre() {
+  const Z = $("#mx-lecture"); if (!Z) return;
+  const b = MX.compo, cle = b ? `compo:${b.id}` : "vide";
+  // déjà à l'écran : on ne touche à aucun champ
+  if (Z.dataset.cle === cle) return compoInfo();
+  Z.dataset.cle = cle; Z.replaceChildren();
+  if (!b) { const v = mxEl("div", "vide-b cv-vide"); v.append(mxEl("b", "", "Choisis un brouillon"), "Ou appuie sur « Écrire » pour un nouvel e-mail."); return Z.append(v); }
+  const t = mxEl("div", "cv-tete"), r = mxEl("button", "fermer retour", "←"); r.type = "button"; r.dataset.mx = "retour"; r.setAttribute("aria-label", "Retour à la liste");
+  const ti = mxEl("span"); ti.append(mxEl("b", "", b.reponse_a != null ? "Réponse" : "Nouvel e-mail"), mxEl("small", "", b.reponse_a != null ? "Dans le même fil que l'e-mail reçu" : "Brouillon gardé sur ton Mac"));
+  t.append(r, ti, mxEl("small", "em-sauve", "")); Z.append(t);
+  const f = mxEl("form", "em-form"); f.id = "em-form"; f.autocomplete = "off"; f.dataset.id = b.id; f.noValidate = true; f.dataset.lignes = "1";
+  // jamais d'envoi par le formulaire lui-même (rechargerait la page) : seul le bouton « Envoyer » envoie
+  f.addEventListener("submit", (e) => e.preventDefault());
+  const champ = (nom, lab, el) => { const l = mxEl("label", "em-champ"); l.append(mxEl("span", "", lab), el); el.name = nom; f.append(l); return el; };
+  const de = champ("de", "De", mxEl("select")), A = [...(MX.adr?.de ?? []).map((x) => x.adresse)];
+  if (b.de && !A.includes(b.de)) A.unshift(b.de);
+  for (const x of A) { const o = mxEl("option", "", x); o.value = x; de.append(o); }
+  de.value = b.de || A[0] || "";
+  for (const [nom, lab, ph] of [["a", "À", "adresse@exemple.be (plusieurs : sépare par une virgule)"], ["cc", "Cc", "facultatif"], ["objet", "Objet", ""]]) {
+    const i = champ(nom, lab, mxEl("input")); i.type = "text"; if (nom !== "objet") i.inputMode = "email"; i.dataset.micro = "1"; i.value = b[nom] || ""; if (ph) i.placeholder = ph; i.spellcheck = nom === "objet";
+  }
+  const tx = mxEl("textarea"); tx.name = "texte"; tx.value = b.texte || ""; tx.placeholder = "Ton message…"; tx.setAttribute("aria-label", "Ton message"); f.append(tx);
+  f.append(mxEl("p", "rouge-t em-err", b.erreur || ""));
+  const ac = mxEl("div", "em-actions"), env = mxEl("button", "btn", "Envoyer"), sup = mxEl("button", "mx-bt", "Supprimer le brouillon");
+  env.type = "button"; env.dataset.mx = "envoyer"; sup.type = "button"; sup.dataset.mx = "supprimer";
+  const info = mxEl("p", "em-info"); info.id = "em-info"; ac.append(env, sup, info); f.append(ac);
+  f.querySelector(".em-err").id = "em-err";
+  Z.append(f); compoInfo();
+}
+// enregistrement pendant la frappe : on garde la dernière version tapée (même si le panneau se ferme entre-temps)
+async function compoSauver() {
+  clearTimeout(MX.tSauve); const s = MX.aSauver; if (!s) return; MX.aSauver = null;
+  const st = () => P.querySelector(".em-sauve");
+  try { const b = await mxPost("/api/messagerie/brouillon", { id: s.id, ...s.x }); if (MX.compo?.id === s.id) MX.compo = b; if (st()) st().textContent = "Enregistré"; }
+  catch (e) { if (st()) st().textContent = e.status === 409 || e.status === 404 ? "" : "Pas enregistré : le serveur local ne répond pas"; }
+}
+function compoTape(e) {
+  // seulement le brouillon ouvert (un champ qui disparaît après l'envoi ou la suppression peut encore lancer « change »)
+  const f = e.target.closest?.("#em-form"); if (!f || MX.envoiEnCours || f.dataset.id !== MX.compo?.id) return;
+  MX.aSauver = { id: f.dataset.id, x: compoChamps(f) };
+  const st = P.querySelector(".em-sauve"); if (st) st.textContent = "…";
+  clearTimeout(MX.tSauve); MX.tSauve = setTimeout(compoSauver, 700);
+}
+P.addEventListener("input", compoTape); P.addEventListener("change", compoTape);
+// deux appuis pour un geste qui ne se rattrape pas (même principe que « OK, envoie »)
+function deuxAppuis(bt, texte, normal) {
+  if (bt.dataset.pret) return true;
+  bt.dataset.pret = "1"; bt.textContent = texte;
+  setTimeout(() => { if (bt.isConnected && !bt.disabled) { delete bt.dataset.pret; bt.textContent = normal; } }, 5000);
+  return false;
+}
+async function compoEnvoyer(bt) {
+  const f = $("#em-form"); if (!f || MX.envoiEnCours || !deuxAppuis(bt, "Sûr ? Appuie encore pour envoyer", "Envoyer")) return;
+  clearTimeout(MX.tSauve); MX.aSauver = null; MX.envoiEnCours = true; bt.disabled = true; bt.textContent = "Envoi…";
+  const id = f.dataset.id, err = $("#em-err"); err.textContent = "";
+  let b;
+  try { b = await mxPost("/api/messagerie/envoyer", { id, ...compoChamps(f) }); }
+  catch (e) {
+    MX.envoiEnCours = false; bt.disabled = false; delete bt.dataset.pret; bt.textContent = "Envoyer";
+    // le serveur a gardé ce que Lucas voit (avec l'erreur) : la liste le montre aussi
+    MX.compo = e.corps?.id === id ? e.corps : { ...MX.compo, ...compoChamps(f), erreur: e.corps?.erreur || "" };
+    err.textContent = e.status ? `Pas envoyé : ${e.corps?.erreur || "refusé par le serveur"}.` : "Le serveur local ne répond pas. Regarde dans Envoyés avant de renvoyer.";
+    MX.brsSig = ""; brCharger().then(emRepeindre);
+    return;
+  }
+  MX.envoiEnCours = false; MX.compo = null; MX.lire = false;
+  infoBulle(b.erreur ? `Ton e-mail est parti (${b.erreur}).` : "Ton e-mail est parti.");
+  MX.onglet = "envoyes"; MX.envSel = null; MX.envFiche = null; MX.brsSig = ""; MX.envSig = "";
+  await Promise.all([brCharger(), envCharger()]); emRepeindre(); mxRafraichir();
+}
+async function compoSupprimer(bt) {
+  const f = $("#em-form"); if (!f || MX.envoiEnCours || !deuxAppuis(bt, "Sûr ? Appuie encore pour supprimer", "Supprimer le brouillon")) return;
+  clearTimeout(MX.tSauve); MX.aSauver = null; bt.disabled = true;
+  try { await mxPost("/api/messagerie/brouillon/supprimer", { id: f.dataset.id }); } catch (e) { bt.disabled = false; return infoBulle(e.corps?.erreur || "Le serveur local ne répond pas : rien n'a changé.", false); }
+  MX.compo = null; MX.lire = false; MX.brsSig = ""; await brCharger(); emRepeindre();
+}
+async function emEcrire(corps = {}) {
+  await compoSauver();
+  let b; try { b = await mxPost("/api/messagerie/brouillon", corps); } catch (e) { return infoBulle(e.corps?.erreur || "Le serveur local ne répond pas : impossible d'ouvrir un brouillon.", false); }
+  if (!MX.adr) MX.adr = await mxApi("/api/messagerie/adresses").catch(() => null);
+  MX.compo = b; MX.lire = true; MX.onglet = "brouillons"; MX.brsSig = ""; await brCharger(); emRepeindre();
+  const f = $("#em-form"); (corps.reponse_a != null ? f?.elements.namedItem("texte") : f?.elements.namedItem("a"))?.focus({ preventScroll: true });
+}
+P.addEventListener("click", async (e) => {
+  const el = e.target.closest("[data-mx]"); if (!el || !P.contains(el)) return;
+  const k = el.dataset.mx;
+  if (k === "sous") { if (MX.onglet === el.dataset.o) return; await compoSauver(); MX.onglet = el.dataset.o; MX.lire = false; emPeindre(); if (MX.onglet === "envoyes" && (await envCharger())) emRepeindre(); if (MX.onglet === "brouillons" && (await brCharger())) emRepeindre(); }
+  else if (k === "ecrire") { el.disabled = true; await emEcrire(); el.disabled = false; }
+  else if (k === "repondre") { if (MX.sel != null) { el.disabled = true; await emEcrire({ reponse_a: MX.sel }); el.disabled = false; } }
+  else if (k === "ouvrir") mxOuvrir(+el.dataset.uid);
+  else if (k === "env") envOuvrir(el.dataset.k);
+  else if (k === "br") { await compoSauver(); const b = MX.brs?.find((x) => x.id === el.dataset.id) ?? (MX.compo?.id === el.dataset.id ? MX.compo : null); if (b) { if (MX.compo?.id !== b.id) MX.compo = b; MX.lire = true; emPeindre(); } }
+  else if (k === "envoyer") compoEnvoyer(el);
+  else if (k === "supprimer") compoSupprimer(el);
+  else if (k === "filtre") { MX.filtre = el.dataset.b; mxPeindre(); $("#mx-liste").scrollTop = 0; }
+  else if (k === "retour") { await compoSauver(); MX.lire = false; emPeindre(); }
+  else if (k === "lu") { const m = MX.liste?.messages.find((x) => x.uid === MX.sel); if (m) mxMarquer(m, !m.lu); }
+  else if (k === "releve" || k === "envoi") {
+    const on = k === "releve" ? !MX.liste?.active : MX.liste?.envoi_actif === false; el.disabled = true;
+    const dit = k === "releve" ? (on ? "Relève rallumée : tes e-mails arrivent." : "Relève coupée : le QG ne se connecte plus à ta boîte.") : (on ? "Envoi rallumé." : "Envoi coupé : plus rien ne peut partir du QG.");
+    try { await mxPost("/api/messagerie/reglages", { [k]: on }); infoBulle(dit); } catch { infoBulle("Le serveur local ne répond pas : rien n'a changé.", false); }
+    el.disabled = false; MX.sig = ""; mxRafraichir();
+  }
+});
+if (LOCAL) { mxRafraichir(); setInterval(mxRafraichir, 10000); addEventListener("focus", mxRafraichir); }
 
 // rechargement du journal toutes les 60 s : les nouveautés deviennent des notifications
 let vus = new Set(ETAT.journal.map((x) => x.date + x.de + x.texte));
@@ -650,7 +1032,9 @@ function majSynchro(s) {
   $("#sy-local").innerHTML = `<i class="ok"></i>Local à jour · ${hhmm(s.maj_locale)}`;
   const gh = $("#sy-github"); gh.classList.toggle("tourne", !!g.en_cours); gh.classList.toggle("ko", !!g.erreur && !g.en_cours);
   gh.innerHTML = g.en_cours ? `<i class="roue"></i>GitHub · envoi…` : `<i class="${g.erreur ? "ko" : g.a_envoyer ? "att" : "ok"}"></i>GitHub · ${g.erreur ? "à refaire" : g.a_envoyer ? "envoyer mon travail ↑" : `à jour${g.derniere ? " · " + hhmm(g.derniere) : ""}`}`;
-  const mb = $("#maj-bt"); if (mb && s.qg?.prete && mb.hidden) mb.hidden = false; // allumée, elle reste fixe jusqu'au clic : jamais de clignotement
+  // flèches = l'avis du serveur (s.qg.prete) : allumées quand une version finie et vérifiée attend, éteintes dès qu'il retire l'annonce ;
+  // on ne touche qu'en cas de changement (pas de clignotement) et jamais pendant un clic en cours (bouton désactivé)
+  const mb = $("#maj-bt"); if (mb && !mb.disabled) { const pr = !!s.qg?.prete; if (mb.hidden === pr) mb.hidden = !pr; }
   gh.title = g.erreur ? `Dernière sauvegarde impossible : ${g.erreur}. Clique pour réessayer.` : (g.a_envoyer ? "Ton Mac est bien à jour. Ce voyant dit seulement que ton Mac a du travail en plus (messages, tâches, cases) que GitHub n'a pas encore. " : "") + "Rien ne part tout seul : clique pour envoyer le travail du Mac sur GitHub.";
 }
 document.addEventListener("click", (e) => { if (e.target.closest("#sy-github")) fetch("/api/sauver", { method: "POST" }).then(() => infoBulle("Envoi sur GitHub lancé.")); });
@@ -665,7 +1049,8 @@ const chantierQG = () => AGENTS.some((a) => a.pole === "technique" && tacheEnCou
 function versionNouvelle(v) { const b = $("#maj-bt"); if (LOCAL || !b || !VERSION0 || !v) return; const montrer = v !== VERSION0 && !chantierQG(); if (b.hidden === montrer) b.hidden = !montrer; }
 $("#maj-bt")?.addEventListener("click", async (ev) => {
   // mode local : on demande d'abord au serveur de servir le nouveau code (sinon recharger ne change rien), puis on recharge
-  if (LOCAL) { const bt = ev.currentTarget; bt.disabled = true; const r = await fetch("/api/appliquer", { method: "POST" }).catch(() => null); if (!r?.ok) { bt.disabled = false; return infoBulle("Mise à jour impossible : relance le QG (bash lancer.sh).", false); } try { sessionStorage.setItem("qg-applique", Date.now()); } catch {} }
+  // 409 = le serveur dit « pas encore prête » : on éteint les flèches (elles reviendront quand tout sera fini), message court sans jargon
+  if (LOCAL) { const bt = ev.currentTarget; bt.disabled = true; const r = await fetch("/api/appliquer", { method: "POST" }).catch(() => null); if (r?.status === 409) { bt.hidden = true; bt.disabled = false; return infoBulle("Pas encore prêt : les flèches reviendront quand tout sera fini.", false); } if (!r?.ok) { bt.disabled = false; return infoBulle("Mise à jour impossible : relance le QG (bash lancer.sh).", false); } try { sessionStorage.setItem("qg-applique", Date.now()); } catch {} }
   // Lucas a choisi de recharger : ce qu'il était en train d'écrire est gardé et revient après le rechargement
   try { const m = $("#msg"); if (m && ouvert?.obj && m.value.trim()) brouillons.set(ouvert.id, m.value); sessionStorage.setItem(CLE_BR, JSON.stringify({ max: $("#m-texte")?.value ?? "", agents: Object.fromEntries(brouillons) })); } catch {}
   location.reload();
@@ -944,7 +1329,7 @@ document.addEventListener("click", (e) => {
   if (a === "fp-theme") { cvTheme = el.dataset.t; cvQ = ""; cvLire = false; onglet("cerveau"); }
   if (a === "cv-retour") { cvLire = false; panneauCerveau(); }
   if (a === "cv-theme") { cvTheme = el.dataset.t; cvQ = ""; cvLire = false; panneauCerveau(); }
-  if (a === "msg") { const ag = agentDe(el.dataset.id); if (ag) { onglet("messages", true); ficheAgent(ag, true, "conv"); } }
+  if (a === "msg") { const ag = agentDe(el.dataset.id); if (ag && !(vue === "messages" && vueA === "conv" && ouvert?.obj && !P.hidden && changerConv(ag))) { onglet("messages", true); ficheAgent(ag, true, "conv"); } }
   if (a === "msgs-retour") { onglet("messages"); }
   if (a === "fermer") fermer();
   if (a === "vue") onglet("bureau");

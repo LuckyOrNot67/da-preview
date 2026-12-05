@@ -10,6 +10,8 @@ entreprise/.conflits.log
 entreprise/.qg-servi/
 entreprise/.qg-avant/
 entreprise/.qg-tmp/
+entreprise/.qg-valide
+entreprise/.qg-valide.tmp
 entreprise/.journal.verrou
 entreprise/.*.tmp
 entreprise/.statut-max

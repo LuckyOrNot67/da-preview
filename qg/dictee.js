@@ -1,6 +1,7 @@
 // Zones d'écriture : sans limite de longueur, elles grandissent avec le texte. Entrée envoie, Maj+Entrée = ligne.
 const grandir = (c) => {
-  if (c.tagName !== "TEXTAREA") return;
+  // data-lignes (écran d'écriture des e-mails) : la zone garde sa taille, Entrée va à la ligne
+  if (c.tagName !== "TEXTAREA" || c.closest("[data-lignes]")) return;
   const fin = c.selectionStart >= c.value.length - 1 || c.scrollTop + c.clientHeight >= c.scrollHeight - 4 || document.activeElement !== c; // curseur en fin de texte ou zone déjà tout en bas
   c.style.height = "auto"; c.style.height = Math.min(c.scrollHeight, innerHeight * 0.4) + "px";
   if (fin) c.scrollTop = c.scrollHeight;
@@ -8,7 +9,7 @@ const grandir = (c) => {
 };
 document.addEventListener("input", (e) => grandir(e.target));
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.target.tagName === "TEXTAREA") { e.preventDefault(); e.target.form?.requestSubmit(); }
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.target.tagName === "TEXTAREA" && !e.target.closest("[data-lignes]")) { e.preventDefault(); e.target.form?.requestSubmit(); }
 });
 document.addEventListener("submit", () => setTimeout(() => document.querySelectorAll("textarea").forEach(grandir), 50), true);
 

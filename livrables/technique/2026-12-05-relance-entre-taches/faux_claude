@@ -1,0 +1,12 @@
+#!/bin/bash
+# Faux « claude » du banc : agent = dort $DUREE_AGENT s ; Max = confie UNE fois une tâche à leo (chantier outils) puis dort 8 s.
+B="$BANC_DIR"
+if [[ " $* " == *" --agent "* ]]; then
+  echo "$(date +%T) agent debut $*" | cut -c1-60 >> "$B/log-claude"; sleep "${DUREE_AGENT:-15}"; echo "$(date +%T) agent fin" >> "$B/log-claude"; exit 0
+fi
+echo "$(date +%T) max debut" >> "$B/log-claude"
+if [ ! -f "$B/max-a-confie" ]; then
+  touch "$B/max-a-confie"
+  python3 outils/qg.py confier --a leo --id t2 --texte "suite" --consigne "suite" --zone outils --de max >/dev/null 2>&1
+fi
+sleep 8; echo "$(date +%T) max fin" >> "$B/log-claude"; exit 0

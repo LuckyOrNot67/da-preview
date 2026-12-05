@@ -16,6 +16,10 @@ Mon cerveau : [[leo/moi|moi]] · [[leo/facons|façons]] · [[leo/erreurs|erreurs
 ## Comment je réagis
 ## Comment j'exécute
 ## Ce que j'ai appris
+- 2026-12-05 : relire un essai de lecture = le relancer + comparer les non-lus avant/après.
+  - Limite : si la boîte a déjà 0 non lu, ce contrôle ne prouve rien ; c'est le code (EXAMINE + BODY.PEEK) qui garantit.
+  - Chez Hostinger, Delivered-To porte toujours la nominative : ne jamais la compter comme destinataire.
+- 2026-12-05 : `outils/local.py` écoute 127.0.0.1 mais ne vérifie pas l'origine : toute route qui agit (envoyer un e-mail) doit exiger Origin = localhost:4400 + un jeton donné à la page. Vérifier une spec d'API soi-même (schéma de la requête), pas seulement le résumé.
 - 2026-12-04 : quand Lucas pose plusieurs questions, lui répondre d'abord point par point (message), puis UNE seule question avec le choix. Ne jamais affirmer une info de son compte qu'on ne voit pas (forfait) : dire où il la voit.
 - 2026-12-04 : pour vérifier un statut de tâche dans le QG, pas besoin de journal factice : mes propres tâches en pile (« en attente ») apparaissent dans la capture Tâches de `tester_qg.py`.
 - 2026-12-04 : tester une migration sur une copie du dépôt, puis vérifier « aucune ligne perdue » par script (chaque ligne de l'ancien fichier retrouvée dans les nouvelles notes ou l'archive).
@@ -62,3 +66,18 @@ Mon cerveau : [[leo/moi|moi]] · [[leo/facons|façons]] · [[leo/erreurs|erreurs
 - 2026-12-05 : `os.execve` garde l'heure de départ du processus : `ps lstart` ne dit pas quelle version du code tourne. Preuve plus sûre : une tâche confiée qui démarre.
 - 2026-12-05 : tester une règle de qg.py sans toucher au vrai journal : seuls les cas qui doivent être REFUSÉS se lancent sur le vrai journal (rien n'est écrit) ; les cas acceptés se vérifient à la lecture (variable QG_JOURNAL_TEST refusée en Bash).
 - 2026-12-05 : tester un script que Lucas tape au clavier dans un VRAI terminal (module pty + select, sur une copie) : un test « par l'entrée » cache les outils qui lisent le terminal (security -w a bloqué ainsi). Repérer les invites par un texte exact, pas un mot qui revient (« mot de passe » était déjà dans la 1re question).
+- 2026-12-05 : relire un script de lecture de boîte IMAP : seul STATUS (sans SELECT ni FETCH) garantit qu'aucun e-mail ne passe « lu » ; n'afficher que le nom du type d'erreur (jamais son message) ; une variable de test qui passe en connexion non chiffrée doit se limiter à localhost.
+- 2026-12-05 : vérifier qu'un contenu privé n'a pas fui sans l'afficher :
+  - un script lit les valeurs (objets, adresses, Message-ID, début du texte) et les cherche dans `git ls-files` + etat.json + journal ; il n'imprime que le nombre et les fichiers touchés.
+  - pour une trouvaille : dire son type (champ, « de chez nous ? »), jamais la valeur.
+- 2026-12-05 : protéger un dossier sur le Mac : ne jamais comparer des noms de chemin (le disque ignore les majuscules : `/Prive/` = `/prive/`). Comparer les dossiers eux-mêmes (`os.path.samefile` sur le chemin et ses parents), et tester en vrai avec 3 casses.
+- 2026-12-05 : une règle pour toute l'agence ne se transmet pas aux autres pôles avec `transmettre.py` (refusé, voulu) : message `--a <manager>` à Iris, Hugo, Paul, qui la font passer.
+- 2026-12-05 : relire un test avant de croire son « OK » : celui de Sam compare les nœuds (=== même liste, même champ) et curseur/focus ; un test qui ne regarde que l'affichage n'aurait pas prouvé « pas de rechargement ».
+- 2026-12-05 : **check-list de relecture d'un changement du QG** (règle de Lucas, voir [[qg]] « Flèches de nouvelle version ») :
+  - 1) lire le code ; 2) valider avec `python3 outils/tester_qg.py` (sans erreur, ordinateur + téléphone) : sans validation, jamais de flèches chez Lucas.
+  - 3) si `qg/` change après, relancer le test ; 4) fermer sa tâche, puis lire `qg.pourquoi` dans `curl -s localhost:4400/api/etat`.
+  - 5) jamais « clique sur les flèches » à Lucas ; au plus « tu verras les flèches quand tout sera prêt ».
+- 2026-12-05 : **vérifier qu'un e-mail est arrivé** (relecture malo-essai-pas-recu) :
+  - 1) copie cachée dans la relève = seulement « parti » ;
+  - 2) arrivé = réponse du destinataire avec `In-Reply-To` = notre Message-ID ET `dkim=pass` de son domaine (pas falsifiable) ;
+  - 3) refus : IMAP lecture seule (`select readonly`, SEARCH mailer-daemon / postmaster / Undeliver) sur toute la boîte, la relève peut être en retard ; adresses masquées à l'écran.

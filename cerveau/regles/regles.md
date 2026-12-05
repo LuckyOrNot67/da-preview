@@ -25,6 +25,8 @@ resume: Règles non négociables (envoi, RGPD, secrets, ne rien inventer…).
 13. Le cerveau donne des infos, pas des décisions (2026-12-04) : une info approuvée (logo, phrase du site, adresse, prix, offre, charte) se reprend telle quelle ;
    une action nouvelle (créer, ajouter, changer, configurer) ne se déduit jamais d'une décision passée : elle passe d'abord par ton bras droit et ton manager, ensemble. Détail : [[organisation]].
 14. Toute nouvelle note du cerveau porte en tête `tags:` (ses thèmes) et `resume:` ; le sommaire [[index]] se refait seul, on ne l'édite jamais (2026-12-04).
+15. Vérifié avant d'être annoncé (2026-12-05, toute l'agence) : rien n'est dit « fini » à Lucas, ni rendu cliquable pour lui
+   (flèches, bouton, lien, case), avant d'avoir été vérifié de bout en bout, vu marcher pour de vrai. Pas vu marcher = pas annoncé. Erreurs : [[erreurs]].
 
 Quand tu fais le travail, c'est toi qui réponds à Lucas dans le QG (--de <ton nom> --a lucas).
 - Erreurs déjà faites par l'équipe : [[erreurs]]. On la relit avant de dispatcher ou de commencer, et on y ajoute toute erreur importante.

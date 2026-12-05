@@ -139,3 +139,52 @@ Détail et sources : livrables/technique/2026-12-04-benchmark-emails/comparaison
 - « yess ! » à q-email-essai : messagerie dans le QG, d'abord un e-mail d'essai de contact@ vers lui.
 - 2026-12-05 (Malo, méthode du duo Axel + Léo) : essai prêt, pas encore donné à Lucas (relecture de Léo d'abord). Identifiant d'envoi = sa boîte nominative, rangée dans le trousseau du Mac avec le mot de passe (plus de global@ dans la config publique). E-mails préparés gardés sur le Mac (dossier privé), jamais dans l'état publié : l'onglet E-mails n'est rempli que dans le QG du Mac. Testé avec un faux serveur ; le vrai envoi depuis contact@ reste à confirmer par Lucas (arrivé + expéditeur).
 - 2026-12-05 (relecture Léo) : mot de passe rangé par `security add-generic-password -w` lancé hors du terminal (sinon il bloque dans un vrai terminal) ; un mot de passe avec accent revient en hexadécimal et est redécodé par `courriers.mot_de_passe()`. Connexion chiffrée à Hostinger OK depuis le Python du Mac.
+
+## Essai depuis contact@ reçu, questions de Lucas (2026-12-05, QG, à Malo)
+- Essai réussi : l'e-mail est arrivé avec contact@ comme expéditeur (envoyé vers une adresse hors adsmove).
+- Il voit aussi le message dans la Réception de sa boîte Hostinger, rien dans « Envoyés » : il ne comprenait pas comment.
+- Répondre depuis la messagerie Hostinger « bugue » chez lui (cause inconnue : capture demandée).
+- Il veut voir les réponses dans le QG et choisir l'alias quand il envoie depuis le QG.
+- Explication donnée (Malo, méthode du duo, vérifiée dans le code) : connexion SMTP du Mac à Hostinger avec la boîte nominative (trousseau), en-tête « De : contact@ » ; pas de copie dans « Envoyés » (envoi hors webmail) ; la Réception reçoit la copie cachée que `courriers.envoyer` ajoute vers la boîte nominative quand le destinataire est une autre adresse.
+- Ajouts possibles proposés, rien promis ni lancé : copie dans « Envoyés », choix de l'alias dans le QG ; lire les réponses = gros chantier (duo).
+
+## Vraie messagerie demandée (Lucas, 2026-12-05, QG, à Malo)
+- Voir dans le QG tous les e-mails reçus sur les alias (clients, conducteurs…) et y répondre, comme une messagerie.
+- Des agents s'occupent des e-mails reçus : tri, analyse, réponse préparée et montrée à Lucas. Connecteur Gmail ou autre accepté si besoin.
+- Rappels : rien ne part sans sa validation ; dépôt public = aucun e-mail reçu ni donnée de personne dedans.
+- 2026-12-05 (Malo, décision du duo Axel + Léo) : faisable avec l'abonnement, sans Gmail : QG branché directement sur la boîte Hostinger (Mac allumé seulement, e-mails jamais en ligne, contenu lu par Claude pour le tri ; envoi depuis un alias non garanti hors webmail, essai contact@ réussi). Brouillon de réponse : livrables/technique/2026-12-05-messagerie/reponse.md, en relecture chez Léo, pas encore envoyé. Question à poser ensuite : q-messagerie-hostinger. Après son oui (ne pas lancer avant) : Léo méthode et sécurité, Malo relève et envoi, Sam onglet Messagerie, tri et brouillons = pôle Suivi commercial (Paul).
+- 2026-12-05 (relecture Léo) : brouillon corrigé, prêt à envoyer par Malo avec q-messagerie-hostinger. 5 lignes ; « quand le QG tourne sur ton Mac » (pas « Mac allumé ») ; question avec si oui / si non (non → Gmail, même limite d'envoi depuis un alias).
+- 2026-12-05 (Malo) : réponse envoyée à Lucas telle que relue par Léo, puis question q-messagerie-hostinger posée (ouverte). On attend son oui ou non ; rien construit ni envoyé par e-mail.
+
+## Essai de lecture de la boîte réussi (Malo, 2026-12-05, plan Axel + Léo)
+- Le Mac lit la boîte Hostinger par la porte « lecture » (IMAP), avec le mot de passe déjà rangé dans le trousseau. Lecture seule : aucun e-mail ouvert, rien envoyé, rien écrit (aucun nombre ni contenu gardé).
+- Donc les deux portes marchent sans Gmail : lecture (prouvée) et envoi depuis contact@ (prouvé). Détail : [[envoi-emails]].
+- Réponse envoyée à Lucas (sa phrase « pas garanti » était mal dite : prouvé pour contact@, juste pas promis par écrit par Hostinger), et q-messagerie-hostinger reposée en oui/non. Rien construit avant son oui.
+
+## Plan sûr de la messagerie (Malo, 2026-12-05, méthode Axel + Léo)
+- Lucas craint que l'envoi depuis contact@ par notre système « bloque du jour au lendemain » ; il hésitait avec Gmail (image 1) et l'API Mail Hostinger (image 2). Il veut un plan « ultra sûr », à valider avant construction.
+- Doc lue : l'API Mail Hostinger (incluse dans tous les forfaits) **n'envoie pas depuis un alias** (pas de champ « De », seulement le nom affiché). Hostinger : hors webmail, la seule façon promise d'envoyer depuis une adresse = en faire une vraie boîte (pas forcément payante : voir 2026-12-05 ci-dessous).
+- Gmail : boîte d'ailleurs = appli téléphone seulement ; Gmailify et POP arrêtés sur ordinateur (plus de nouveaux après le 1er trimestre 2026, fin en janvier 2027) ; et il envoie par la même porte Hostinger (même risque).
+- Proposé : garder notre système (lecture + envoi prouvés), secours prêt = vraie boîte pour l'adresse bloquée, garde-fous (clic de Lucas, pas de connecteur avec envoi, pas de webhook, e-mails sur le Mac, échec en rouge). Plan : livrables/technique/2026-12-05-messagerie/plan.md, en relecture chez Léo, pas encore montré à Lucas.
+- 2026-12-05 (relecture Léo) : plan OK à envoyer après l'avis d'Axel. Spec API vérifiée (aucun champ expéditeur). Message réécrit : Gmail passe par la même porte Hostinger, donc bloquerait aussi. Garde-fous ajoutés : rien du contenu des e-mails dans le journal public ; bouton Envoyer qui n'accepte que le QG (origine + jeton) ; plafond d'envois par jour. Avis de Léo : garder notre système + secours, pas d'achat maintenant.
+
+## Vraie boîte : payante ? blocage d'un alias ? (Malo, 2026-12-05, méthode du duo Axel + Léo)
+- Question de Lucas : « payante pour qui ? » ; si Hostinger bloque un alias, il en bloque un et c'est fini ? supprimer puis recréer l'alias, ça règle ?
+- Payante = pour Lucas, à Hostinger, et **seulement si son forfait n'a plus de place de boîte libre**. E-mail gratuit des hébergements web/cloud : 1 à 100 boîtes (ou illimité) selon forfait et version ; forfaits Business Email : boîte en plus payante, au prorata du temps restant. Prix chiffré non publié dans l'aide : X. Forfait de Lucas : X (hPanel > Emails > Boîtes). Sources : livrables/technique/2026-12-05-messagerie/plan.md.
+- Blocage d'un alias : Hostinger n'écrit rien dessus, étendue inconnue. Le plus probable : toutes les adresses en plus d'un coup (même porte d'envoi). Réception continue ; secours : répondre depuis le webmail Hostinger, ou vraie boîte.
+- Supprimer et recréer un alias bloqué : déconseillé (même porte, même blocage ; e-mails envoyés à l'adresse pendant qu'elle n'existe pas = perdus). Supprimer une vraie boîte efface ses e-mails (récupérable 30 jours).
+
+
+## Une seule boîte, tri voulu, oui sous condition (Lucas, 2026-12-05, QG, à Malo)
+- Une seule boîte (la nominative) ; les alias font plus pro ; tout au même endroit lui va tant qu'on sait trier.
+- « Si le système marche, je peux te dire oui, vas-y. » Il ne connaissait pas sa formule Hostinger.
+- 2026-12-05 (Malo, méthode Axel + Léo) : essai en lecture seule des en-têtes des derniers e-mails (`essai_lecture.py --en-tetes` : À, Cc, Delivered-To, X-Original-To + « De est-il @adsmove.be ? » ; rien ouvert, rien marqué lu, rien gardé). Résultat sur 8 e-mails :
+  - contact@ : 5, info.annonceur@ : 1, tous trouvés dans « À ». info.conducteur@ et partenaires@ : 0 (rien reçu encore, à revoir au 1er e-mail).
+  - Delivered-To = toujours la boîte nominative (6/6) : Hostinger ne garde pas l'alias dans l'adresse de livraison. Donc tri par le champ « À »/« Cc » ; alias en copie cachée = intriable (case « à trier »).
+  - 1 copie cachée de notre envoi (essai contact@), 1 e-mail sans aucune de nos adresses.
+  - Condition remplie : son oui vaut accord, q-plan-messagerie répondue. Rien construit encore. Suite : relecture Léo, relève (Malo), onglet Messagerie (Sam), tri et brouillons (pôle Suivi commercial).
+  - Relu et relancé par Léo (2026-12-05) : même résultat, non-lus inchangés, validé. Lecture du domaine de « De » acceptée (oui/non, jamais affiché ni gardé).
+  - Pour la relève : la nominative est dans Delivered-To de **chaque** e-mail, elle ne compte pas comme destinataire.
+  - Un « De @adsmove.be » peut être falsifié : reconnaître nos copies par le Message-ID gardé à l'envoi.
+- 2026-12-05 (Malo, étape 1 du plan) : relève faite : les e-mails de la Réception sont copiés sur le Mac seulement (dossier privé, jamais publié), sans rien marquer lu. Tri par adresse (À/Cc) : contact, info.annonceur, info.conducteur, partenaires, nominative, à trier. Pas encore automatique ni visible : onglet Messagerie = étape 2 (Sam). Détail et format : livrables/technique/2026-12-05-messagerie/releve.md.
+- 2026-12-05 (Sam) : onglet **Messagerie** du QG local fait (lecture seule : liste, lecture, adresse qui a reçu, filtres + « À trier », lu/non lu propre au QG, bouton pour couper la relève ; aucun bouton Envoyer ; absent du QG en ligne). Testé sur faux e-mails. Détails : [[onglet]]. Relecture de Léo à suivre.

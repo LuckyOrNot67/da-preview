@@ -15,6 +15,7 @@ Une seule réponse « non » = on n'envoie pas, on réécrit.
 - Y a-t-il un chiffre de durée ? → on l'enlève.
 - Y a-t-il un mot de technicien ? → on le traduit.
 - Plus de 5 lignes ? → on coupe, le détail va dans un fichier.
+- J'annonce « fini » ou je lui offre un clic ? → seulement si je l'ai vu marcher de bout en bout (règle 15 de [[regles]], 2026-12-05).
 
 ## Un message ne dit que 3 choses
 

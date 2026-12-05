@@ -15,6 +15,7 @@ avec son en-tête `tags: decisions, archive`), puis ajoute, change ou retire sa 
 
 ## Organisation des agents
 - 2026-12-04 · Lucas : les accusés de lecture de ses messages dans le QG = **deux petits V comme sur WhatsApp** (pas une « coche »). [[qg]]
+- Quand Lucas dit « attends que tout soit fini » : Max garde la demande en rappel et ne lance rien (ni duo ni tâche) avant (12-05).
 - **Un chantier, un agent à la fois** (2026-12-04) : jamais deux agents sur les mêmes fichiers en même temps ; une tâche qui va ensemble ne se coupe pas. Max occupé = petit signe animé dans le chat (« parle avec le pôle X »), il lit tout en revenant. Voir [[qg]].
 - **Piles de tâches** (2026-12-04) : Max confie puis redevient libre ; chaque agent fait ses tâches une par une (une demande de plus = une tâche de plus dans sa pile, jamais d'annulation) ; l'onglet Tâches montre « En cours » et « En attente ». Voir [[qg]].
 - Tout tourne sur l'abonnement Claude Max de Lucas : jamais de clé API, jamais de crédit prépayé (12-03).
@@ -32,6 +33,7 @@ avec son en-tête `tags: decisions, archive`), puis ajoute, change ou retire sa 
 - Le bras droit conseille aussi le « qui » et le modèle ; le manager suit ou conteste, il garde le dernier mot (12-04). [[organisation]]
 - QG : un changement de code ne s'applique chez Lucas qu'au clic sur l'icône de synchro, une fois tout fini (même Cmd+Maj+R ne charge pas un travail à moitié fait) ; tout l'historique est gardé (12-05). [[decisions-2026-12]]
 - Le cerveau s'enrichit sans jamais perdre l'important (pas de plafond qui bride le savoir) ; tout savoir utile d'un agent va aussi dans le cerveau global (12-05). [[decisions-2026-12]]
+- QG, onglet Messages : changer de discussion ne recharge rien (seules la sélection à gauche et la zone de droite changent) ; la personne qui a écrit en dernier passe en haut de la liste (12-05). [[decisions-2026-12]]
 - Vérifier le QG = l'interface par-dessus la 3D (menus, tâches, plan, cerveau) : pas de bug, modifs présentes, sans tester chaque bouton ; la carte 3D n'est plus testée, Lucas signale ses bugs (12-05). [[decisions-2026-12]]
 - Modèles : Identité et Technique en Opus 5.5 par défaut (Fable sur demande justifiée au duo) ; Prospection et Suivi commercial en Sonnet (Opus ou Fable sur demande justifiée) ; montée de modèle demandée après 15 min sur la même tâche (12-05). [[decisions-2026-12]]
 - Reprise après coupure : option B (rien noter, l'agent relit le travail fait), 1 reprise max par tâche, < 24 h, 3 au plus par démarrage (12-05). [[decisions-2026-12]]
@@ -52,8 +54,11 @@ avec son en-tête `tags: decisions, archive`), puis ajoute, change ou retire sa 
 - Le cerveau donne les **infos approuvées** ; il ne remplace pas une **décision** (12-04). [[organisation]]
 
 ## Travailler avec Lucas
+- Toute l'agence : rien n'est annoncé fini ni rendu cliquable pour Lucas avant d'avoir été vu marcher de bout en bout (12-05). [[regles]]
+- Avant d'annoncer un projet à Lucas : manager et bras droit d'accord ; dire net ce qui est prouvé et ce qui reste à essayer, sans réserve floue (12-05). [[organisation]]
 - **Cases du plan** (2026-12-04) : une case cochée n'est validée qu'après 1 minute ; pendant ce chrono, Lucas peut annuler en recliquant. Voir [[qg]].
 - Tout se fait dans le QG, pas dans le chat ; Max relève le QG automatiquement (12-03). [[qg]]
+- QG : les flèches de nouvelle version ne s'offrent au clic que quand tout est prêt (travail fini et vérifié) (12-05). [[qg]]
 - QG : les données se mettent à jour toutes seules ; nouvelle version du code = icône de flèches, Lucas clique quand il veut ; jamais de rechargement forcé, jamais perdre ce qu'il tape ou dicte (12-04). [[qg]]
 - QG : micro dans toutes les zones d'écriture, aucune limite de longueur de texte (12-04). [[qg]]
 - Étapes dans le terminal : tout préparer d'abord, Lucas y passe une seule fois (12-04). [[ecrire-a-lucas]]
@@ -77,6 +82,11 @@ avec son en-tête `tags: decisions, archive`), puis ajoute, change ou retire sa 
 - QG : une seule direction artistique : en-tête et tous les panneaux avec le même fond, plus opaque ; mêmes règles (défilement fin, séparations) ; profil d'agent = vraie page de profil, même taille que Messages, cerveau compris (12-04). [[decisions-2026-12]]
 
 ## E-mail
+- Pas de limite d'envois par jour dans la messagerie (« je veux pas de limite ») ; chaque envoi reste à son clic (12-05). [[email]]
+- Messagerie : « fais tout » = tout construire étape par étape ; envoi réel et achat restent soumis à son accord (12-05). [[email]]
+- Une seule boîte (la nominative) ; les alias font plus pro, tout arrive au même endroit et le QG trie par adresse. Oui à la construction de la messagerie, condition (tri) vérifiée (12-05). [[email]]
+- Messagerie : plan ultra sûr et sécurisé (rien qui puisse lâcher du jour au lendemain) ; accord de Lucas donné (12-05), construction étape par étape. [[email]]
+- Il veut une VRAIE messagerie dans le QG : recevoir les e-mails des alias, y répondre ; des agents les trient, les analysent et préparent les réponses à lui montrer ; connecteur Gmail ou autre accepté si besoin (12-05). [[email]]
 - Oui à la messagerie dans le QG, en commençant par un e-mail d'essai de contact@ vers Lucas (12-05). [[email]]
 - Lucas ne veut PLUS utiliser la messagerie Hostinger : e-mails dans le QG adsmove avec un agent qui les envoie, ou un connecteur Gmail ou autre (12-05). [[email]]
 - Boîte principale = l'adresse nominative de Lucas chez Hostinger (format prénom.nom recommandé, à confirmer) ; pas de global@ (12-03). [[email]]

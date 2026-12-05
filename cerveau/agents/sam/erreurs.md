@@ -22,5 +22,8 @@ Mon cerveau : [[sam/moi|moi]] · [[sam/facons|façons]] · [[sam/erreurs|erreurs
   - À ne plus faire : dans `qg/qg.js` (une instruction par longue ligne), un commentaire va sur SA ligne, au-dessus. Et `node --input-type=module --check < qg/qg.js` seul, juste après chaque modification, avant toute autre commande.
 - 2026-12-04 : sur le Mac, le QG local sert `qg/` en direct et la sauvegarde horaire envoie tout sur GitHub : mes fichiers à moitié faits peuvent partir avant la relecture de Léo (c'est arrivé à 10:13, par chance sur une version testée).
   - À faire pour un gros chantier : travailler sur une copie (`/tmp/...`), tester la copie, puis remplacer les fichiers de `qg/` d'un coup.
+- 2026-12-05 (évité, vu au banc) : un champ qui disparaît après l'envoi lançait encore « change » → sauvegarde d'un brouillon déjà parti (409). À faire : une sauvegarde automatique vérifie que le formulaire est encore celui ouvert.
 ## Erreurs qui reviennent
 - 2026-12-05 (évité) : la couleur d'un élément partagé (`.fichier`, texte clair) se perd sur la bulle claire de Lucas. À faire : tout nouvel élément dans une bulle se regarde aussi dans `.msg.moi`, capture à l'appui.
+- 2026-12-05 (évité) : j'allais oublier de monter `?v=` de qg.js après la correction des flèches (le navigateur de Lucas aurait pu garder l'ancien code). À faire : `?v=` monté dans la même passe que le remplacement du fichier.
+- 2026-12-05 (vu par Axel, sam-fleches-eteindre) : message à Lucas parti avant la vérification sur son vrai QG (règle 15). Code juste du premier coup et banc avant/après propre (réussite) ; mais l'annonce attend toujours le feu vert de la relecture.

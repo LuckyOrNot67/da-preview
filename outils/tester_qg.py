@@ -142,6 +142,108 @@ def verifier_coches(page, res, pe, nom):
                 "detail": " | ".join(faux + pe[avant:])})
 
 
+# Messages sans rechargement (Lucas, 2026-12-05) : un clic sur une autre discussion ne change que la colonne droite ; un message qui
+# arrive fait monter son auteur en haut de la liste sans toucher à ce que Lucas tape. Le message est ajouté à la COPIE de l'état
+# (fichier servi au navigateur), puis le QG le relit par son chemin normal (__qg.rafraichir).
+
+
+def simuler_message(copie, qui, texte, minute):
+    f = copie / "entreprise" / "etat.json"
+    e = json.loads(f.read_text(encoding="utf-8"))
+    e["journal"].append({"date": f"2099-02-01T10:{minute:02d}:00+01:00", "type": "message", "de": qui, "a": "lucas", "texte": texte})
+    f.write_text(json.dumps(e, ensure_ascii=False), encoding="utf-8")
+
+
+def verifier_messages_sur_place(page, res, pe, nom, copie):
+    avant, faux, etape = len(pe), [], "début"
+    f_etat = copie / "entreprise" / "etat.json"
+    origine = f_etat.read_text(encoding="utf-8")  # remis tel quel à la fin : les faux messages ne doivent pas fausser les autres tests
+    tel = nom == "telephone"
+    try:
+        page.evaluate("() => document.querySelector('[data-act=\"fermer\"]')?.click()")
+        etape = "onglet Messages"
+        cliquer(page, page.get_by_role("button", name="Messages"))
+        page.wait_for_selector("#panneau .m-liste.convs", state="attached", timeout=8000)
+        if not tel:
+            etape = "clic sur une autre discussion"
+            r = page.evaluate("""async () => {
+              const P = document.querySelector('#panneau'), L = P.querySelector('.m-liste.convs'), M0 = P.querySelector('.m-fil');
+              const A = L.querySelector('button.sel').dataset.id, B = [...L.children].find((b) => !b.classList.contains('sel')).dataset.id;
+              L.scrollTop = 40; const sc = L.scrollTop; const m = P.querySelector('#msg'); m.value = 'TEST-brouillon-de-' + A; m.dispatchEvent(new Event('input', { bubbles: true }));
+              P.querySelector(`.m-liste.convs > button[data-id="${B}"]`).click();
+              const nomB = window.__qg.AGENTS.find((a) => a.id === B).nom;
+              const o = { memeListe: P.querySelector('.m-liste.convs') === L, memeColonne: P.querySelector('.m-fil') === M0, anim: P.getAnimations().filter((a) => a.playState === 'running').map((a) => (a.animationName || a.transitionProperty || '?') + ':' + a.playState + ':' + Math.round(a.currentTime ?? 0)).join(','),
+                sel: [...L.querySelectorAll('button.sel')].map((b) => b.dataset.id), attendu: B, prenom: P.querySelector('.m-fil .c-haut span > b')?.textContent, nomB,
+                fil: !!P.querySelector('.m-fil #fil'), msgVide: P.querySelector('#msg').value === '', scAvant: sc, scApres: L.scrollTop };
+              P.querySelector(`.m-liste.convs > button[data-id="${A}"]`).click();
+              o.brouillon = P.querySelector('#msg').value; o.brouillonAttendu = 'TEST-brouillon-de-' + A; o.memeListe2 = P.querySelector('.m-liste.convs') === L;
+              const mm = P.querySelector('#msg'); mm.value = ''; mm.dispatchEvent(new Event('input', { bubbles: true }));
+              return o; }""")
+            if not (r["memeListe"] and r["memeColonne"] and r["memeListe2"]):
+                faux.append(f"panneau reconstruit : {r}")
+            if r["anim"]:
+                faux.append(f"animation d'ouverture rejouée : {r['anim']}")
+            if r["sel"] != [r["attendu"]] or r["prenom"] != r["nomB"] or not r["fil"] or not r["msgVide"]:
+                faux.append(f"sélection ou fil faux : {r}")
+            if r["scAvant"] != r["scApres"]:
+                faux.append(f"défilement de la liste perdu : {r['scAvant']} → {r['scApres']}")
+            if r["brouillon"] != r["brouillonAttendu"]:
+                faux.append(f"brouillon perdu en revenant : « {r['brouillon']} »")
+            page.screenshot(path=str(SORTIE / f"{nom}-messages-sur-place.png"))
+        else:
+            etape = "téléphone : liste → fil → retour"
+            cliquer(page, page.locator("#panneau .m-liste.convs > button").nth(1))
+            page.wait_for_selector("#panneau #fil", state="visible", timeout=8000)
+            page.evaluate("() => { const m = document.querySelector('#msg'); m.value = 'TEST-brouillon-tel'; m.dispatchEvent(new Event('input', { bubbles: true })); }")
+            qui = page.evaluate("() => document.querySelector('#panneau .m-liste.convs button.sel')?.dataset.id")
+            cliquer(page, page.locator('#panneau [data-act="msgs-retour"]'))
+            page.wait_for_selector("#panneau .m-liste.convs", state="visible", timeout=8000)
+            cliquer(page, page.locator(f'#panneau .m-liste.convs > button[data-id="{qui}"]'))
+            page.wait_for_selector("#panneau #fil", state="visible", timeout=8000)
+            b = page.evaluate("() => document.querySelector('#msg').value")
+            if b != "TEST-brouillon-tel":
+                faux.append(f"téléphone : brouillon perdu en revenant (« {b} »)")
+            page.screenshot(path=str(SORTIE / f"{nom}-messages-fil.png"))
+        # un message arrive pour le dernier de la liste, pendant que Lucas tape (curseur au milieu)
+        etape = "message qui arrive"
+        dernier = page.evaluate("""() => { const P = document.querySelector('#panneau'), L = P.querySelector('.m-liste.convs'), m = P.querySelector('#msg');
+          m.value = 'TEST-saisie-en-cours'; m.dispatchEvent(new Event('input', { bubbles: true })); m.focus(); m.setSelectionRange(4, 4);
+          window.__tL = L; window.__tM = m; window.__tB = P.querySelector('#fil .msg'); return L.lastElementChild.dataset.id; }""")
+        simuler_message(copie, dernier, f"TEST-arrive-{nom}", 10 if tel else 0)
+        page.evaluate("() => window.__qg.rafraichir()")
+        page.wait_for_function(f"() => document.querySelector('#panneau .m-liste.convs')?.firstElementChild?.dataset.id === '{dernier}'", timeout=20000)
+        r = page.evaluate("""() => { const P = document.querySelector('#panneau'), m = P.querySelector('#msg'), L = P.querySelector('.m-liste.convs');
+          return { memeListe: L === window.__tL, memeChamp: m === window.__tM, valeur: m.value, curseur: m.selectionStart, focus: document.activeElement === m,
+                   bulle: !window.__tB || window.__tB.isConnected, apercu: L.firstElementChild.querySelector('small')?.textContent || '' }; }""")
+        if not r["memeListe"]:
+            faux.append("liste reconstruite à l'arrivée du message")
+        if not (r["memeChamp"] and r["valeur"] == "TEST-saisie-en-cours" and r["curseur"] == 4 and r["focus"]):
+            faux.append(f"saisie dérangée : {r}")
+        if not r["bulle"]:
+            faux.append("fil ouvert reconstruit (anciennes bulles remplacées)")
+        if f"TEST-arrive-{nom}" not in r["apercu"]:
+            faux.append(f"aperçu non mis à jour : « {r['apercu']} »")
+        # un message arrive dans la discussion ouverte : il s'ajoute au fil, les anciennes bulles restent
+        etape = "message dans la discussion ouverte"
+        ouvert = page.evaluate("() => document.querySelector('#panneau .m-liste.convs button.sel')?.dataset.id")
+        if ouvert:
+            simuler_message(copie, ouvert, f"TEST-fil-{nom}", 12 if tel else 2)
+            page.evaluate("() => window.__qg.rafraichir()")
+            page.wait_for_function(f"() => (document.querySelector('#fil')?.textContent || '').includes('TEST-fil-{nom}')", timeout=20000)
+            r = page.evaluate("() => ({ bulle: !window.__tB || window.__tB.isConnected, valeur: document.querySelector('#msg').value, champ: document.querySelector('#msg') === window.__tM, premier: document.querySelector('#panneau .m-liste.convs').firstElementChild.dataset.id })")
+            if not (r["bulle"] and r["champ"] and r["valeur"] == "TEST-saisie-en-cours"):
+                faux.append(f"fil ou saisie dérangés par un message de la discussion ouverte : {r}")
+            if r["premier"] != ouvert:
+                faux.append(f"la discussion ouverte n'est pas passée en haut : {r['premier']}")
+        page.screenshot(path=str(SORTIE / f"{nom}-messages-arrivee.png"))
+        page.evaluate("() => { const m = document.querySelector('#msg'); if (m) { m.value = ''; m.dispatchEvent(new Event('input', { bubbles: true })); } }")
+    except Exception as e:  # noqa: BLE001
+        faux.append(f"bloqué à l'étape « {etape} » : {str(e).splitlines()[0]}")
+    f_etat.write_text(origine, encoding="utf-8")
+    res.append({"scenario": "Messages : discussion changée sur place, message qui arrive en haut", "ok": not faux and not pe[avant:],
+                "detail": " | ".join(faux + pe[avant:])})
+
+
 def verifier_version_servie():
     """Le QG local du Mac (s'il tourne) : quelle version sert-il vraiment à Lucas (copie entreprise/.qg-servi), et l'icône de nouvelle
     version est-elle proposée (`prete`) ? Le test du navigateur, lui, porte sur qg/ : sans ce contrôle, un code juste peut rester
@@ -163,8 +265,8 @@ def verifier_version_servie():
     elif prete:
         msg = "OK : nouvelle version prête, l'icône de flèches s'affiche chez Lucas (il clique)"
     else:
-        msg = ("ATTENTION : Lucas voit une ancienne version et l'icône n'est pas proposée (fichiers modifiés il y a moins de 30 s, "
-               "ou un agent Technique travaille encore : normal pendant une tâche, à revérifier après l'avoir fermée)")
+        msg = (f"Pas encore de flèches chez Lucas ({etat.get('pourquoi') or 'raison non donnée : QG local sur un ancien code ?'}). "
+               "Normal pendant une tâche : elles viennent seules 3 min après la fin du travail de la Technique, si la version est validée.")
     return {"local": True, "servie": servie, "copie_servie": copie, "qg": vraie, "prete": prete, "message": msg}
 
 
@@ -182,6 +284,9 @@ def main():
                  "Dis-le à Max : Lucas doit créer l'environnement de test (python3 -m venv ~/.adsmove-tests, puis son pip install playwright).")
     copie = Path(tempfile.mkdtemp(prefix="qg-test-"))
     shutil.copytree(RACINE / "qg", copie / "qg")
+    sys.path.insert(0, str(RACINE / "outils"))
+    import qg as journal_qg
+    version_testee = journal_qg.version_qg(copie / "qg")  # l'empreinte de CE QU'ON TESTE (pas de qg/, qui peut bouger pendant le test)
     for sous in ("fonts", "img", "application/img"):  # le QG charge polices, logo et photos des panneaux de la ville : sans eux, 404
         if (RACINE / "site" / sous).is_dir():
             shutil.copytree(RACINE / "site" / sous, copie / "site" / sous)
@@ -252,6 +357,7 @@ def main():
                 verifier_conv_sam(page, res, pe)
                 page.screenshot(path=str(SORTIE / f"{nom}-conv-sam-profil.png"))
                 verifier_coches(page, res, pe, nom)
+                verifier_messages_sur_place(page, res, pe, nom, copie)
                 rapport[nom] = {"erreurs_console": erreurs, "requetes_en_echec": echecs, "scenarios": res,
                                 "toast": page.locator("#toast").count(), "canvas": page.locator("canvas").count()}
                 ctx.close()
@@ -270,7 +376,20 @@ def main():
     for nom, v in rapport.items():
         for s in v.get("scenarios", []):
             print(("OK   " if s["ok"] else "ECHEC"), nom, "-", s["scenario"], s["detail"] if not s["ok"] else "")
-    sys.exit(1 if any(v["erreurs_console"] or not all(s["ok"] for s in v.get("scenarios", [])) for v in rapport.values()) else 0)
+    rate = any(v["erreurs_console"] or not all(s["ok"] for s in v.get("scenarios", [])) for v in rapport.values())
+    if not rate and len(rapport) == len(VUES):
+        # Validation (règle de Lucas, 2026-12-05) : sans erreur, ordinateur ET téléphone → l'empreinte testée est notée ; le QG local
+        # n'allume les flèches que pour une version notée ici (outils/local.py, etat_qg). Fichier non versionné (.gitignore).
+        valide = RACINE / "entreprise" / ".qg-valide"
+        tmp = valide.with_name(".qg-valide.tmp")
+        tmp.write_text(json.dumps({"version": version_testee, "date": journal_qg.maintenant()}), encoding="utf-8")
+        tmp.replace(valide)
+        print(f"Version {version_testee} validée : les flèches pourront s'allumer chez Lucas quand la Technique aura fini.")
+        if version_testee != journal_qg.version_qg(RACINE / "qg"):
+            print("ATTENTION : qg/ a changé pendant le test : la version actuelle n'est PAS validée, relance le test.")
+    else:
+        print("Version NON validée : pas de flèches chez Lucas tant que ce test n'est pas sans erreur.")
+    sys.exit(1 if rate else 0)
 
 
 if __name__ == "__main__":
