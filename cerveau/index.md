@@ -12,7 +12,7 @@ Nouvelle note : un sujet, courte, avec des liens [[...]], et **toujours** un en-
 
 ## Thèmes
 
-[[index#agents|agents]] (39) · [[index#application|application]] (1) · [[index#archive|archive]] (1) · [[index#axel|axel]] (1) · [[index#cerveau|cerveau]] (1) · [[index#commercial|commercial]] (3) · [[index#communication|communication]] (2) · [[index#conducteurs|conducteurs]] (3) · [[index#crm|crm]] (1) · [[index#decisions|decisions]] (2) · [[index#design|design]] (2) · [[index#direction|direction]] (1) · [[index#email|email]] (2) · [[index#entreprise|entreprise]] (2) · [[index#erreurs|erreurs]] (1) · [[index#eva|eva]] (1) · [[index#fichiers|fichiers]] (1) · [[index#identite|identite]] (11) · [[index#ines|ines]] (1) · [[index#jade|jade]] (1) · [[index#journal|journal]] (17) · [[index#lea|lea]] (1) · [[index#leo|leo]] (1) · [[index#lina|lina]] (1) · [[index#lucas|lucas]] (4) · [[index#malo|malo]] (1) · [[index#marque|marque]] (3) · [[index#max|max]] (1) · [[index#memoire|memoire]] (3) · [[index#noah|noah]] (1) · [[index#offre|offre]] (7) · [[index#organisation|organisation]] (6) · [[index#outils|outils]] (3) · [[index#paul|paul]] (1) · [[index#prix|prix]] (1) · [[index#prospection|prospection]] (7) · [[index#qg|qg]] (5) · [[index#rappels|rappels]] (1) · [[index#regles|regles]] (5) · [[index#rgpd|rgpd]] (1) · [[index#savoir|savoir]] (1) · [[index#site|site]] (3) · [[index#suivi|suivi]] (3) · [[index#technique|technique]] (9) · [[index#tom|tom]] (1) · [[index#web|web]] (4) · [[index#zoe|zoe]] (1)
+[[index#agents|agents]] (39) · [[index#application|application]] (1) · [[index#archive|archive]] (1) · [[index#axel|axel]] (1) · [[index#cerveau|cerveau]] (1) · [[index#commercial|commercial]] (3) · [[index#communication|communication]] (3) · [[index#conducteurs|conducteurs]] (3) · [[index#crm|crm]] (1) · [[index#decisions|decisions]] (2) · [[index#design|design]] (2) · [[index#direction|direction]] (1) · [[index#email|email]] (2) · [[index#entreprise|entreprise]] (2) · [[index#erreurs|erreurs]] (1) · [[index#eva|eva]] (1) · [[index#fichiers|fichiers]] (1) · [[index#identite|identite]] (11) · [[index#ines|ines]] (1) · [[index#jade|jade]] (1) · [[index#journal|journal]] (17) · [[index#lea|lea]] (1) · [[index#leo|leo]] (1) · [[index#lina|lina]] (1) · [[index#lucas|lucas]] (4) · [[index#malo|malo]] (1) · [[index#marque|marque]] (3) · [[index#max|max]] (1) · [[index#memoire|memoire]] (3) · [[index#noah|noah]] (1) · [[index#offre|offre]] (7) · [[index#organisation|organisation]] (6) · [[index#outils|outils]] (3) · [[index#paul|paul]] (1) · [[index#prix|prix]] (1) · [[index#prospection|prospection]] (7) · [[index#qg|qg]] (5) · [[index#rappels|rappels]] (1) · [[index#regles|regles]] (5) · [[index#rgpd|rgpd]] (1) · [[index#savoir|savoir]] (1) · [[index#site|site]] (3) · [[index#suivi|suivi]] (3) · [[index#technique|technique]] (9) · [[index#tom|tom]] (1) · [[index#web|web]] (4) · [[index#zoe|zoe]] (1)
 
 ## agents
 
@@ -92,9 +92,10 @@ Thèmes voisins : [[index#offre|offre]] · [[index#crm|crm]] · [[index#prix|pri
 
 ## communication
 
-Thèmes voisins : [[index#regles|regles]] · [[index#lucas|lucas]] · [[index#marque|marque]]
+Thèmes voisins : [[index#regles|regles]] · [[index#agents|agents]] · [[index#lucas|lucas]] · [[index#marque|marque]] · [[index#memoire|memoire]] · [[index#outils|outils]]
 
 - [[ecrire-a-lucas]] : Comment écrire un message ou une question à Lucas.
+- [[savoir-des-agents]] : Savoir des agents utile à tous (lignes [global:…] de leurs cerveaux), par sujet. Note générée, ne pas éditer.
 - [[ton-et-interdits]] : Ton à employer, mots interdits.
 
 ## conducteurs
@@ -262,7 +263,7 @@ Thèmes voisins : [[index#agents|agents]] · [[index#journal|journal]]
 
 ## memoire
 
-Thèmes voisins : [[index#agents|agents]] · [[index#qg|qg]] · [[index#outils|outils]] · [[index#organisation|organisation]] · [[index#savoir|savoir]] · [[index#technique|technique]]
+Thèmes voisins : [[index#agents|agents]] · [[index#qg|qg]] · [[index#outils|outils]] · [[index#communication|communication]] · [[index#organisation|organisation]] · [[index#savoir|savoir]]
 
 - [[cerveau-agents]] : Cahier des charges du cerveau personnel des agents (dossier, 6 notes, cerveaux dans etat.json, migration, sécurité, « rien ne se perd », mémoire sans plafond, savoir partagé, qg.py chercher).
 - [[fiche-agent]] : Gabarit du cerveau personnel de chaque agent (dossier cerveau/agents/<nom>/, 6 notes) et du renvoi <nom>.md.
@@ -299,7 +300,7 @@ Thèmes voisins : [[index#agents|agents]] · [[index#regles|regles]] · [[index#
 
 ## outils
 
-Thèmes voisins : [[index#qg|qg]] · [[index#agents|agents]] · [[index#memoire|memoire]] · [[index#technique|technique]] · [[index#email|email]] · [[index#savoir|savoir]]
+Thèmes voisins : [[index#qg|qg]] · [[index#agents|agents]] · [[index#memoire|memoire]] · [[index#technique|technique]] · [[index#communication|communication]] · [[index#email|email]]
 
 - [[cerveau-agents]] : Cahier des charges du cerveau personnel des agents (dossier, 6 notes, cerveaux dans etat.json, migration, sécurité, « rien ne se perd », mémoire sans plafond, savoir partagé, qg.py chercher).
 - [[envoi-emails]] : Envoi des e-mails depuis le QG (clic « OK » de Lucas).
@@ -331,7 +332,7 @@ Thèmes voisins : [[index#agents|agents]] · [[index#commercial|commercial]] · 
 
 ## qg
 
-Thèmes voisins : [[index#agents|agents]] · [[index#memoire|memoire]] · [[index#outils|outils]] · [[index#technique|technique]] · [[index#email|email]] · [[index#organisation|organisation]]
+Thèmes voisins : [[index#agents|agents]] · [[index#memoire|memoire]] · [[index#outils|outils]] · [[index#technique|technique]] · [[index#communication|communication]] · [[index#email|email]]
 
 - [[cerveau-agents]] : Cahier des charges du cerveau personnel des agents (dossier, 6 notes, cerveaux dans etat.json, migration, sécurité, « rien ne se perd », mémoire sans plafond, savoir partagé, qg.py chercher).
 - [[envoi-emails]] : Envoi des e-mails depuis le QG (clic « OK » de Lucas).
@@ -363,7 +364,7 @@ Thèmes voisins : [[index#organisation|organisation]] · [[index#regles|regles]]
 
 ## savoir
 
-Thèmes voisins : [[index#agents|agents]] · [[index#memoire|memoire]] · [[index#outils|outils]] · [[index#qg|qg]]
+Thèmes voisins : [[index#agents|agents]] · [[index#communication|communication]] · [[index#memoire|memoire]] · [[index#outils|outils]] · [[index#qg|qg]]
 
 - [[savoir-des-agents]] : Savoir des agents utile à tous (lignes [global:…] de leurs cerveaux), par sujet. Note générée, ne pas éditer.
 

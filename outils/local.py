@@ -251,6 +251,26 @@ AGENTS_EN_MEME_TEMPS = 4
 travailleurs = {}  # agent → id de la tâche qu'il fait en ce moment
 repos = {}  # agent → heure avant laquelle on ne le relance pas (après un échec de lancement : pas de boucle)
 reprise_finie = threading.Event()
+reprise_en_cours = threading.Event()  # la reprise du démarrage tourne : les piles attendent, c'est normal (pas d'alerte)
+reprise_fin = {"heure": 0.0}  # quand le départ des piles a été donné : l'attente d'une tâche ne compte qu'à partir de là
+
+
+def parcourir_piles(maintenant=None):
+    """LA règle de départ, partagée par servir_piles et alerte_pile_gelee (à appeler sous verrou_maxs) : les tâches en attente, plus
+    anciennes d'abord, avec (tache, agent, zones, libre, valide). libre = son tour est venu (agent libre, tête de sa pile, chantier
+    pas pris ni réservé par une tâche plus ancienne, place libre, pas au repos) ; valide = l'agent existe. Une tâche qui attend
+    garde son chantier réservé. L'appelant peut remplir `travailleurs` entre deux tâches : la suite en tient compte."""
+    t0 = maintenant or time.time()
+    piles = journal_qg.file_attente()
+    premieres = {a: L[0]["id"] for a, L in piles.items()}
+    prises = {z for x in travailleurs.values() for z in x["zones"]}
+    for t in sorted((t for L in piles.values() for t in L), key=lambda t: t["debut"]):
+        agent, zones = t["de"], journal_qg.zones_de(t)
+        libre = (agent not in travailleurs and premieres.get(agent) == t["id"] and not (zones & prises)
+                 and len(travailleurs) < AGENTS_EN_MEME_TEMPS and t0 >= repos.get(agent, 0))
+        valide = bool(re.fullmatch(r"[a-z0-9_-]+", agent or "")) and (RACINE / ".claude" / "agents" / f"{agent}.md").exists()
+        prises |= zones  # lancée ou en attente : personne d'autre ne passe devant sur ce chantier
+        yield t, agent, zones, libre, valide
 
 
 def servir_piles():
@@ -259,16 +279,8 @@ def servir_piles():
     if not reprise_finie.is_set():
         return
     with verrou_maxs:
-        piles = journal_qg.file_attente()
-        premieres = {a: L[0]["id"] for a, L in piles.items()}
-        prises = {z for t in travailleurs.values() for z in t["zones"]}
-        for t in sorted((t for L in piles.values() for t in L), key=lambda t: t["debut"]):
-            agent, zones = t["de"], journal_qg.zones_de(t)
-            libre = (agent not in travailleurs and premieres.get(agent) == t["id"] and not (zones & prises)
-                     and len(travailleurs) < AGENTS_EN_MEME_TEMPS and time.time() >= repos.get(agent, 0)
-                     and re.fullmatch(r"[a-z0-9_-]+", agent or "") and (RACINE / ".claude" / "agents" / f"{agent}.md").exists())
-            prises |= zones  # lancée ou en attente : personne d'autre ne passe devant sur ce chantier
-            if libre:
+        for t, agent, zones, libre, valide in parcourir_piles():
+            if libre and valide:
                 travailleurs[agent] = {"id": t["id"], "zones": zones}
                 threading.Thread(target=un_agent, args=(agent, t), daemon=True).start()
 
@@ -379,33 +391,29 @@ gelees_signalees = set()  # (agent, id) déjà signalés : une seule alerte par 
 
 def alerte_pile_gelee(maintenant=None):
     """Garde-fou (2026-12-05 : après une relance, les piles ne partaient plus et Lucas a cru que les agents ne travaillaient pas) :
-    une tâche en tête de pile qui attend depuis plus de 5 min alors que son agent est libre, son chantier libre et une place libre
-    → une ligne dans le terminal + un message à Axel (une seule fois par tâche). Rend la liste des tâches signalées."""
+    une tâche dont le tour est venu (même règle que servir_piles : parcourir_piles) mais qui attend depuis plus de 5 min
+    → une ligne dans le terminal + un message à Axel (une seule fois par tâche). Muette pendant la reprise du démarrage
+    (attente normale) ; l'attente se compte depuis le départ des piles. Rend la liste des tâches signalées."""
     t = maintenant or time.time()
+    if reprise_en_cours.is_set() and not reprise_finie.is_set():
+        return []
     with verrou_maxs:
-        piles = journal_qg.file_attente()
-        prises = {z for x in travailleurs.values() for z in x["zones"]}
-        pleines = len(travailleurs) >= AGENTS_EN_MEME_TEMPS
-        occupes = set(travailleurs)
+        a_voir = [(x, agent, valide) for x, agent, _z, libre, valide in parcourir_piles(t) if libre]
     signalees = []
-    if pleines:
-        return signalees
-    for agent, L in piles.items():
-        tache = L[0]
+    for tache, agent, valide in a_voir:
         cle = (agent, tache["id"])
-        if cle in gelees_signalees or agent in occupes or t < repos.get(agent, 0):
-            continue
-        if journal_qg.zones_de(tache) & prises:
+        if cle in gelees_signalees:
             continue
         try:
             debut = datetime.datetime.fromisoformat(tache.get("debut", "")).timestamp()
         except (TypeError, ValueError):
             continue
-        if t - debut < GELEE:
+        if t - max(debut, reprise_fin["heure"]) < GELEE:
             continue
         gelees_signalees.add(cle)
         signalees.append(cle)
-        pourquoi = "départ des tâches jamais donné : reprise non finie" if not reprise_finie.is_set() else "raison inconnue"
+        pourquoi = ("départ des tâches jamais donné : reprise non finie" if not reprise_finie.is_set()
+                    else f"agent « {agent} » inconnu (pas de fiche)" if not valide else "raison inconnue")
         journal(f"ATTENTION : « {tache['id']} » ({agent}) attend depuis plus de 5 min alors que tout est libre ({pourquoi}).")
         journal_qg.ecrire({"date": journal_qg.maintenant(), "type": "message", "de": "qg", "a": "axel", "a_traiter": True,
                            "texte": f"La tâche « {tache['id']} » de {agent} attend depuis plus de 5 min alors que l'agent et son chantier "
@@ -536,7 +544,9 @@ def reprise_apres_coupure():
     except Exception as e:  # noqa: BLE001
         journal(f"Reprise après coupure : {type(e).__name__}")
     finally:
+        reprise_fin["heure"] = time.time()
         reprise_finie.set()  # les piles ne démarrent qu'après : jamais deux fois le même agent en même temps
+        reprise_en_cours.clear()
 
 
 def envoi_en_attente():
@@ -583,6 +593,20 @@ class QG(SimpleHTTPRequestHandler):
             return str(p)
 
     def do_GET(self):
+        if urlparse(self.path).path == "/entreprise/etat.json":  # + les e-mails, gardés sur le Mac (jamais dans le fichier publié)
+            try:
+                e = json.loads((RACINE / "entreprise" / "etat.json").read_text(encoding="utf8"))
+                e["courriers"] = courriers.tous()
+            except (OSError, json.JSONDecodeError):
+                return super().do_GET()
+            b = json.dumps(e, ensure_ascii=False).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(b)))
+            self.end_headers()
+            self.wfile.write(b)
+            return None
         if urlparse(self.path).path == "/api/etat":
             maj = RACINE / "entreprise" / "etat.json"
             return self.repondre(200, {"local": True, **etat, "en_attente": len(list(BOITE.glob("*.json"))), "qg": etat_qg(),
@@ -685,10 +709,12 @@ if __name__ == "__main__":
     if not relancee:
         # la sauvegarde de démarrage rattrape GitHub : une fois finie, on sert tout de suite le code du QG rattrapé (Lucas vient de lancer)
         threading.Thread(target=lambda: (sauvegarde_finie.wait(timeout=600), copier_qg()), daemon=True).start()
+        reprise_en_cours.set()  # posé avant le départ du fil : la veille ne voit jamais un « trou » entre les deux
         threading.Thread(target=reprise_apres_coupure, daemon=True).start()
     else:
         # 2026-12-05 : sans ça, après une relance (os.execve) les piles ne partaient plus jamais (servir_piles attend reprise_finie).
         # Pas de reprise ici : la relance n'a lieu que quand personne ne travaille, il n'y a rien à reprendre.
+        reprise_fin["heure"] = time.time()
         reprise_finie.set()
     threading.Thread(target=veille_piles, daemon=True).start()
     threading.Thread(target=envoi_en_attente, daemon=True).start()

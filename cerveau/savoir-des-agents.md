@@ -1,10 +1,13 @@
 ---
-tags: savoir, agents, memoire, outils, qg
+tags: savoir, agents, communication, memoire, outils, qg
 resume: Savoir des agents utile à tous (lignes [global:…] de leurs cerveaux), par sujet. Note générée, ne pas éditer.
 ---
 # Savoir des agents
 Note générée par `python3 outils/qg.py construire` à partir des lignes `[global:<sujet>]` des cerveaux perso. Corriger la ligne d'origine, jamais ici.
 Chercher partout : `python3 outils/qg.py chercher <mots>`.
+
+## communication
+- 2026-12-05 · [[malo]] · [[malo/facons|facons]] : un onglet du QG qui n'existe que sur le Mac (E-mails) : toujours écrire « le QG sur ton Mac », sinon Lucas ouvre le QG en ligne et le trouve vide.
 
 ## memoire
 - 2026-12-05 · [[malo]] · [[malo/facons|facons]] : tester l'alerte « ligne datée disparue » dans une copie du dépôt AVEC son `.git` (elle compare au dernier commit) ; une ligne coupée en sous-points ou déplacée telle quelle dans `journal-<nom>.md` ne doit pas alerter.
@@ -14,6 +17,8 @@ Chercher partout : `python3 outils/qg.py chercher <mots>`.
 - 2026-12-04 · [[leo]] · [[leo/facons|facons]] : découper une ligne longue sans perdre un mot : couper au « ; » ou « . » hors backticks et parenthèses, puis comparer la suite des mots avant/après (sous-points `  - ` retirés) et le nombre de lignes datées.
 
 ## outils
+- 2026-12-05 · [[malo]] · [[malo/facons|facons]] : un garde-fou qui juge « ça aurait dû partir » doit réutiliser LA règle de départ (même fonction), pas la recopier : une 2e logique oublie un cas (réservation) et crie à tort. Et distinguer « attente normale » (reprise en cours) de « jamais démarré » par un drapeau posé avant le fil.
+- 2026-12-05 · [[malo]] · [[malo/facons|facons]] : un dossier ignoré par git ne suffit pas : vérifier aussi ce que `qg.py construire` recopie dans etat.json (publié). Les e-mails y partaient en entier ; maintenant `courriers: []` publié et le QG local les reçoit par local.py.
 - 2026-12-05 · [[malo]] · [[malo/erreurs|erreurs]] : `grep -vxF "$L"` avec une ligne qui commence par « - » : grep la prend pour une option, l'essai est faussé sans erreur visible. Toujours `grep -e "$L"`, et relire la sortie de chaque essai.
 - 2026-12-05 · [[malo]] · [[malo/erreurs|erreurs]] : la relance du QG (execve, `QG_RELANCE`) sautait le seul endroit qui donnait le départ des piles (`reprise_finie.set()` dans `reprise_apres_coupure`) : tâches gelées sans aucune erreur visible. Un `Event` attendu par une boucle doit être posé sur TOUS les chemins de démarrage ; tester chaque chemin (normal ET relance), pas seulement le normal.
 - 2026-12-05 · [[malo]] · [[malo/outils|outils]] : `python3 outils/qg.py chercher <mots> [--agent <nom>] [--json]` fouille tout le cerveau (global, cerveaux perso, archives) ; code 1 = rien trouvé. Lecture seule.

@@ -33,7 +33,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import courriers  # e-mails à valider (entreprise/courriers/)
+import courriers  # e-mails à valider (entreprise/prive/courriers/, jamais publiés)
 import index_cerveau  # sommaire du cerveau (cerveau/index.md), refait à chaque construction
 import cerveaux  # cerveau personnel des agents (cerveau/agents/<nom>/), cahier : cerveau/projets/cerveau-agents.md
 
@@ -501,7 +501,7 @@ def construire():
             t["suspect"] = bool(ts)
             t["sans_nouvelle_min"] = ts["sans_nouvelle_min"] if ts else 0
     etat = {"maj": maintenant(), "poles": poles, "agents": ags, "notes": notes(), "plan": plan, "journal": journal,
-            "courriers": courriers.tous(), "suspectes": sus,
+            "courriers": [], "suspectes": sus,  # e-mails : jamais publiés (adresses), le QG local les sert (local.py)
             "echecs": echecs(journal, ags), "version_qg": version_qg()}
     etat["cerveaux"] = tous_les_cerveaux(ags, themes)
     etat["savoir"] = savoir
@@ -796,7 +796,7 @@ def main():
         except ValueError as e:
             p.error(str(e))
         ecrire({"date": maintenant(), "type": "message", "de": x.agent, "a": "lucas",
-                "texte": f"Un e-mail attend ta validation (onglet E-mails) : {c['objet']}"})
+                "texte": "Un e-mail attend ta validation dans l'onglet E-mails du QG sur ton Mac."})
         print(f"E-mail déposé : {c['id']} (à valider par Lucas)")
         sys.exit(0 if construire() else 1)
     if x.cmd == "statut":

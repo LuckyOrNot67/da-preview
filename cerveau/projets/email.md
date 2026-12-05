@@ -137,3 +137,5 @@ Détail et sources : livrables/technique/2026-12-04-benchmark-emails/comparaison
 
 ## Oui à l'essai (Lucas, 2026-12-05)
 - « yess ! » à q-email-essai : messagerie dans le QG, d'abord un e-mail d'essai de contact@ vers lui.
+- 2026-12-05 (Malo, méthode du duo Axel + Léo) : essai prêt, pas encore donné à Lucas (relecture de Léo d'abord). Identifiant d'envoi = sa boîte nominative, rangée dans le trousseau du Mac avec le mot de passe (plus de global@ dans la config publique). E-mails préparés gardés sur le Mac (dossier privé), jamais dans l'état publié : l'onglet E-mails n'est rempli que dans le QG du Mac. Testé avec un faux serveur ; le vrai envoi depuis contact@ reste à confirmer par Lucas (arrivé + expéditeur).
+- 2026-12-05 (relecture Léo) : mot de passe rangé par `security add-generic-password -w` lancé hors du terminal (sinon il bloque dans un vrai terminal) ; un mot de passe avec accent revient en hexadécimal et est redécodé par `courriers.mot_de_passe()`. Connexion chiffrée à Hostinger OK depuis le Python du Mac.

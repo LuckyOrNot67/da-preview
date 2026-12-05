@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """E-mails préparés par les agents, à valider par Lucas dans le QG, puis envoyés depuis son Mac.
 
-Un e-mail = un fichier JSON dans entreprise/courriers/ :
+Un e-mail = un fichier JSON dans entreprise/prive/courriers/ (dossier ignoré par git : jamais publié, ni dans etat.json ;
+seul le QG local du Mac le montre, voir outils/local.py) :
   id, de (alias adsmove), a, objet, corps, agent, etat (a_valider | valide | envoye | refuse), dates, mot (si refusé).
 
 Règles (voir cerveau/regles/regles.md) :
@@ -10,6 +11,9 @@ Règles (voir cerveau/regles/regles.md) :
   si le texte change ensuite, l'e-mail revient à « a_valider ».
 - L'envoi n'a lieu que depuis le Mac de Lucas (outils/local.py), pour un e-mail « valide » dont l'empreinte est bonne.
 - Le mot de passe SMTP n'est JAMAIS dans le dépôt : il est lu dans le trousseau macOS (service « adsmove-smtp »).
+  L'identifiant d'envoi (la boîte nominative de Lucas) est le champ « compte » du même élément du trousseau, pas dans le dépôt.
+  Les deux sont rangés par : python3 outils/essai_mail.py
+- Aucune adresse dans les messages d'erreur ni dans les identifiants d'e-mail (ils passent dans le terminal et le journal).
 """
 import datetime, hashlib, json, os, re, smtplib, subprocess, threading
 from email.message import EmailMessage
@@ -18,10 +22,9 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 RACINE = Path(__file__).resolve().parent.parent
-DOSSIER = RACINE / "entreprise" / "courriers"
-ENTREPRISE = RACINE / "outils" / "entreprise.json"
+DOSSIER = RACINE / "entreprise" / "prive" / "courriers"
 SERVEUR, PORT = "smtp.hostinger.com", 465
-SERVICE_TROUSSEAU = "adsmove-smtp"
+SERVICE_TROUSSEAU = os.environ.get("ADSMOVE_TROUSSEAU", "adsmove-smtp")  # autre nom : tests seulement
 ETATS = ("a_valider", "valide", "envoye", "refuse")
 MOT_DE_PASSE_MANQUANT = "mot de passe pas encore configuré"
 _verrou = threading.RLock()
@@ -62,24 +65,16 @@ def tous():
     return sorted(sortie, key=lambda c: c.get("date", ""))
 
 
-def config():
-    try:
-        return json.loads(ENTREPRISE.read_text(encoding="utf8"))
-    except (OSError, json.JSONDecodeError):
-        return {}
-
-
 def deposer(de, a, objet, corps, agent, id=None):
     """Un agent prépare un e-mail : il reste « a_valider » tant que Lucas n'a pas cliqué."""
     if not _MAIL.match(a or ""):
-        raise ValueError(f"adresse du destinataire invalide : {a!r}")
+        raise ValueError("adresse du destinataire invalide")
     if not _MAIL.match(de or "") or not de.lower().endswith("@adsmove.be"):
         raise ValueError("« de » doit être une adresse adsmove (ex. info@adsmove.be)")
     if not (objet or "").strip() or not (corps or "").strip():
         raise ValueError("objet et corps ne peuvent pas être vides")
     if not id:
-        slug = re.sub(r"[^a-z0-9]+", "-", re.sub(r"@.*", "", a.lower())).strip("-")[:30]
-        id = f"{datetime.datetime.now():%Y-%m-%d-%H%M%S}-{slug}"
+        id = f"{datetime.datetime.now():%Y-%m-%d-%H%M%S}-{os.urandom(3).hex()}"  # sans l'adresse : l'id passe dans le journal
     if _chemin(id).exists():
         raise ValueError(f"l'e-mail {id} existe déjà")
     c = {"id": id, "de": de, "a": a, "objet": objet.strip(), "corps": corps.strip(), "agent": agent,
@@ -105,6 +100,17 @@ def decider(id, decision, mot=""):
         return c
 
 
+def compte():
+    """Identifiant d'envoi = champ « compte » de l'élément du trousseau ; None s'il n'y est pas."""
+    try:
+        r = subprocess.run(["security", "find-generic-password", "-s", SERVICE_TROUSSEAU],
+                           capture_output=True, text=True, timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    m = re.search(r'"acct"<blob>="([^"]*)"', r.stdout) if r.returncode == 0 else None
+    return m.group(1).strip() if m and _MAIL.match(m.group(1).strip()) else None
+
+
 def mot_de_passe():
     """Lu dans le trousseau macOS ; None s'il n'y est pas. Jamais écrit nulle part."""
     try:
@@ -113,6 +119,14 @@ def mot_de_passe():
     except (OSError, subprocess.SubprocessError):
         return None
     mdp = r.stdout.rstrip("\r\n") if r.returncode == 0 else ""
+    # security -w rend le mot de passe en hexadécimal s'il a un accent (é, ç…) : on le redécode (vu par Léo, 2026-12-05)
+    if mdp and len(mdp) % 2 == 0 and re.fullmatch(r"[0-9a-fA-F]+", mdp):
+        try:
+            brut = bytes.fromhex(mdp).decode("utf8")
+            if not brut.isascii():
+                mdp = brut
+        except ValueError:
+            pass
     return mdp or None
 
 
@@ -137,11 +151,11 @@ def envoyer(id):
             ecrire(c)
             return True
         test = os.environ.get("ADSMOVE_SMTP_TEST")  # « hote:port » d'un faux serveur, sans mot de passe ni chiffrement
-        identifiant = (config().get("smtp_identifiant") or "").strip()
+        identifiant = None if test else compte()
         mdp = None
         if not test:
             if not identifiant:
-                return _marquer_erreur(c, "adresse d'envoi pas encore configurée (outils/entreprise.json)")
+                return _marquer_erreur(c, "adresse d'envoi pas encore rangée dans le trousseau du Mac")
             mdp = mot_de_passe()
             if not mdp:
                 return _marquer_erreur(c, MOT_DE_PASSE_MANQUANT)

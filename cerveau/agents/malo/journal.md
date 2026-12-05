@@ -6,6 +6,7 @@ resume: Malo : mes 3 dernières tâches et mon journal.
 Équipe : manager [[axel]] · bras droit [[leo]] · pôle technique
 Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erreurs]] · [[malo/outils|outils]] · [[malo/recus|reçus]] · [[malo/journal|journal]]
 ## Mes 3 dernières tâches
+- 2026-12-05 : malo-alerte-pile (relecture Léo) : l'alerte « pile gelée » suit la même règle que le départ des tâches (une seule boucle partagée) et se tait pendant la reprise du démarrage ; 12 cas testés sur copie, vrai journal intact.
 - 2026-12-05 : malo-suite-email (duo Axel + Léo) : réponse à Lucas sur la suite des e-mails (Gmail écarté, idée « e-mails dans le QG » après essai), question q-email-qg, tests 3 et réception des 3 autres alias demandés. Rien construit ni envoyé.
 - 2026-12-05 : malo-recus-prives (décision du duo) : fichiers reçus ignorés par git, contrôle des questions de `qg.py` corrigé (ouvertes seulement, fermeture par l'auteur), règle dans [[qg]]. Testé sur copie.
 - 2026-12-05 : étape 2 « cerveau qui s'enrichit » (contrat §11 A-F, aval Axel) : plafond de 40 lignes retiré, 280 car. = conseil, tag [global:…] + note générée savoir-des-agents, `qg.py chercher`, champs etat.json, alerte « ligne datée disparue » ; testé dans une copie.
@@ -28,3 +29,6 @@ Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erre
 - 2026-12-05 : malo-pile-gelee : après une relance, le QG local ne donnait plus le départ aux tâches (cause Léo) ; corrigé dans local.py + alerte « pile gelée » (5 min → terminal + message à Axel). Testé sur copie : ancien code 0 agent lancé, nouveau OK ; alerte 1 fois, pas si agent ou chantier occupé. Prend effet après une relance à la main. Relecture Léo demandée.
 - 2026-12-05 : malo-messagerie-qg : réponse à Lucas (messagerie dans le QG) + question q-email-essai. Rien construit ni envoyé.
 - 2026-12-05 : relu par Léo (malo-pile-gelee) : correction validée ; faux positif de l'alerte quand un chantier est réservé par une tâche plus ancienne en attente (à corriger, voir recus).
+- 2026-12-05 : malo-alerte-pile : `parcourir_piles()` partagé par servir_piles et alerte_pile_gelee (réservation des chantiers par les tâches plus anciennes) ; alerte muette si reprise en cours, attente comptée depuis la fin de la reprise ; bug « départ jamais donné » toujours détecté. Prend effet à la prochaine relance du QG.
+- 2026-12-05 : malo-essai-mail : identifiant d'envoi dans le trousseau (compte), e-mails dans entreprise/prive/courriers, etat.json publié sans e-mails (local.py les sert au QG du Mac), ids sans adresse, `outils/essai_mail.py` (une commande pour Lucas). Testé sur copie + faux serveur + trousseau d'essai. Relecture Léo demandée avant d'envoyer la commande à Lucas.
+- 2026-12-05 : malo-essai-mail-message : message de l'essai d'e-mail envoyé à Lucas (validé par Léo, retouche « QG sur ton Mac » reprise). J'attends son retour : reçu ? expéditeur contact@ ?

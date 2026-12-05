@@ -18,3 +18,4 @@ Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erre
 - [[organisation]] : règles d'équipe, modèles et duo.
 - [[decisions]] : décisions de Lucas en vigueur, à relire avant de proposer une étape.
 - 2026-12-05 : `local.py` : `modele_agent(agent)` lit `model:` dans `.claude/agents/<agent>.md` pour la reprise après coupure (sonnet par défaut) ; Max reste `--model sonnet`. Le CLI `claude -p … --model claude-opus-5-5` est accepté (essai réel, réponse OK).
+- 2026-12-05 : `courriers.py` : e-mails dans `entreprise/prive/courriers/` ; identifiant = champ compte du trousseau `adsmove-smtp` (`compte()`). `essai_mail.py` : range boîte + mot de passe (vérifiés auprès d'Hostinger sans envoi) et dépose l'e-mail d'essai de contact@. Tests : `ADSMOVE_TROUSSEAU` (autre élément) + `ADSMOVE_SMTP_TEST` (faux serveur).
