@@ -88,3 +88,4 @@ Modèle habituel : Sonnet (fiche `.claude/agents/leo.md`). Rend compte à : Axel
 - 2026-12-04 : gabarit `fiche-agent.md` et lecture des fiches par `qg.py` ; `construire` testé OK.
 - 2026-12-04 : accès large des agents (local.py + .claude/settings.json). Appris : `Write(...)` en deny n'est pas valide (seul `Edit(chemin)`) ; les options `--allowedTools/--disallowedTools` sont variadiques : une seule chaîne virgulée chacune, placées en dernier ; tester les refus avec un vrai `claude -p --model haiku` et un faux `claude` pour la ligne exacte.
 ~~~~
+- 2026-12-05 : factures@ retiré par Lucas ; q-alias-liste fermée, q-alias-4-crees posée ; note email.md mise à jour.

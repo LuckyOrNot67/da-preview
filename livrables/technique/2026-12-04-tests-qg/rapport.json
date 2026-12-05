@@ -57,9 +57,9 @@
   },
   "version_servie": {
     "local": true,
-    "servie": "dbf87eda9e",
-    "copie_servie": "dbf87eda9e",
-    "qg": "7e53fc1238",
+    "servie": "e859d9023f",
+    "copie_servie": "e859d9023f",
+    "qg": "603878aedf",
     "prete": false,
     "message": "ATTENTION : Lucas voit une ancienne version et l'icône n'est pas proposée (fichiers modifiés il y a moins de 30 s, ou un agent Technique travaille encore : normal pendant une tâche, à revérifier après l'avoir fermée)"
   }

@@ -8,6 +8,15 @@ Toutes les décisions de Lucas de décembre 2026, datées, telles qu'elles ont �
 Certaines ont été remplacées depuis : ce qui est **en vigueur** est dans [[decisions]]. Une nouvelle décision du mois s'ajoute en haut de cette note.
 Les lignes marquées **[remplacé : …]** ne s'appliquent plus : on les garde pour l'historique.
 
+## 2026-12-05 · Messagerie dans le QG : oui, avec essai
+- Lucas (QG, à Malo, « yess ! ») : on part sur la messagerie dans le QG, en commençant par un e-mail d'essai de contact@ vers lui. [[email]]
+
+## 2026-12-05 · E-mails : plus de webmail Hostinger
+- Lucas (QG, à Malo) : « non moi je veux plus utiliser la messagerie hostinger mais utiliser notre messagerie avec un agent qui lui envoie les e-mails via le QG adsmove, ou alors un connecteur vers Gmail ou autre ». Voir [[email]].
+
+- 2026-12-05 (Lucas, QG, à Axel) : **l'envoi de fichiers hors du Mac n'est pas bloqué**. Question « bloquer l'envoi quand tu n'es pas sur ton Mac ? », sa réponse : « pas grave ». Ces fichiers restent publics. [[qg]]
+- Alias créés (12-05, Lucas) : contact@, info.annonceur@, info.conducteur@, partenaires@ (adsmove.be) existent chez Hostinger, le point est accepté ; tests pas encore faits. [[email]]
+- 2026-12-05 (Lucas, QG, à Léo, après la liste des 5 adresses) : **pas de factures@ pour l'instant** (« car facture on as pas encore besoin ! ») : la 5e place reste libre pour plus tard. Ses mots : « le "factures@adsmove.be : les paiements, quand tu factureras." j'ai pas mis donc y a une place de libre dans les alias pour plus tard si besoin !! ». « J'ai pas mis » peut vouloir dire qu'il a créé les 4 autres lui-même : à vérifier, pas confirmé. [[email]]
 - 2026-12-04 (Lucas, QG, à Léo) : une fois la comparaison avec les concurrents faite, il veut qu'on lui redonne **la liste définitive des 5 adresses e-mail** (alias). Ses mots : « et après une fois que tu as check ça tu me redonnes définitivement les 5 alias ». Donc 5 noms, pas 4. Rien n'est créé sans lui.
 - 2026-12-04 (Lucas, QG, à Léo, après la liste des 4 adresses) : **« pour moi c'est bon »**, et il demande de regarder comment des concurrents (ex. Rainbooh) et d'autres agences ont organisé leurs adresses e-mail (quels noms, comment on les contacte) pour être dans les normes. **Façon de travailler : avant de figer un choix visible des clients, comparer avec les usages du secteur.** [[email]]
 - 2026-12-04 (Lucas, QG, réponse à Léo sur les adresses e-mail) : **contact@ OK. prospection@ : non. Partenariats : pourquoi pas, mais un nom plus global. Annonceurs et conducteurs : OK sur le principe**, mais il pense qu'une forme du type « info.annonceur@ » serait peut-être plus compréhensible (piste, pas tranché). Ses mots : « contacte ok prospection je suis pas dingue partenariat pourquoi pas mais plus global tu vois annonceur et conducteur ok mais tu aurais peut-être besoin de info.nonceur ou un truc comme ça serait peut-être plus compréhensible et prospection certainement pas du coup ». Liste finale pas encore validée, aucun alias créé. Détail : [[email]].

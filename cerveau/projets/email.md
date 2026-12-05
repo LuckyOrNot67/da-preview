@@ -101,3 +101,39 @@ Détail et sources : livrables/technique/2026-12-04-benchmark-emails/comparaison
 - postmaster@ sort des 5 (consigne du duo) : adresse technique, gérée à part ; Hostinger la gère-t-il seul : X, à vérifier par Malo.
 - Pas d'adresse vie privée : personne n'en a chez les concurrents et le RGPD ne l'exige pas (contact@ suffit).
 - Point refusé à la création → tiret. Question q-alias-liste mise à jour (créer les 5 ?). Rien créé avant son oui ; puis les 3 tests.
+
+## factures@ retiré (Lucas, 2026-12-05)
+- Lucas n'a pas mis factures@ : pas besoin de facturer pour l'instant. La 5e place reste libre pour plus tard.
+- Liste gardée : contact@, info.annonceur@, info.conducteur@, partenaires@ (4 alias, vers la boîte principale).
+- Création : À CONFIRMER (question q-alias-4-crees : déjà créées, avec l'orthographe exacte vue chez Hostinger, ou guidage). Rien n'est considéré créé, rien coché. q-alias-liste fermée (répondue).
+- Après sa réponse : tests, contact@ d'abord (Malo, Opus 5.5).
+
+## 4 alias créés (Lucas, 2026-12-05)
+- contact@adsmove.be, info.annonceur@adsmove.be, info.conducteur@adsmove.be, partenaires@adsmove.be : créés (le point est accepté). 5e place libre.
+- Reste : les 3 tests (réception, réponse depuis l'alias dans le même fil, envoi depuis l'alias).
+- 2026-12-05 (Malo) : consigne des tests mise à jour (livrables/technique/2026-12-04-tests-alias/consigne.md) : contact@ d'abord (3 tests, réponse et envoi dans le webmail Hostinger), puis réception seule pour les 3 autres. Test 1 envoyé à Lucas ; suite après sa réponse. Rien coché avant les 3 tests réussis ; test 3 raté → plan B par le duo.
+- 2026-12-05 (Léo) : consigne des tests relue, test 1 donné à Lucas correct. Précisions ajoutées (spams, ligne « De »/« From: »). L'étape du plan « Valider les 5 adresses » (phase Identité) est à passer à 4 par Iris.
+- 2026-12-05 (Jade, duo avec Iris) : étapes du plan mises à jour : « Tester tes 4 adresses e-mail » et « Créer les 4 adresses dans Hostinger » (fait le 5 déc.). Rien coché : les deux se cochent ensemble après les 3 essais réussis, confirmés par Iris.
+
+## Essai contact@ : retour de Lucas (2026-12-05, QG, à Malo)
+- Le message envoyé à contact@ est arrivé (test 1 réussi).
+- En répondant dans le webmail Hostinger, l'adresse principale est proposée par défaut ; Lucas peut cliquer sur « De » et choisir l'alias. Il dit que c'est parfait (capture reçue).
+- Pas encore confirmé : réponse réellement reçue depuis l'alias dans le même fil, et envoi d'un nouveau message depuis l'alias. Rien coché.
+- Attention : la capture montre l'adresse nominative (dépôt public).
+- 2026-12-05 (Malo, duo Axel + Léo) : la capture de Lucas montrait son adresse nominative : déplacée hors de ce qui est publié (dossier privé ignoré par git, jamais envoyée sur GitHub). Les 4 captures déjà publiées (12-04) ne montrent que le QG : rien de perso. Lucas a l'essai 2 à faire (répondre à « test 1 » en choisissant contact@, puis vérifier fil + expéditeur dans son Gmail). À chaque réponse, l'adresse principale est proposée par défaut : choisir l'alias à la main.
+
+## Essai 2 réussi, question sur la suite (Lucas, 2026-12-05, QG, à Malo)
+- La réponse arrive dans le même fil, envoyée avec l'alias qu'il a choisi (test 2 réussi). Il dit avoir tous les alias.
+- Il demande comment faire le reste de la partie e-mail. Pistes citées, rien de tranché : écrire directement depuis le QG, ou connecter Gmail avec un agent qui y a accès et s'occupe de tout.
+- 2026-12-05 (Malo, décision du duo Axel + Léo) : Gmail abandonné (envoi depuis un alias garanti seulement dans le webmail Hostinger). On reste au webmail pour l'instant.
+  - Proposé à Lucas (question q-email-qg) : e-mails rangés dans le QG sur son Mac, un agent prépare les réponses, rien ne part sans son clic. Avant : un seul essai d'envoi depuis contact@ vers lui, avec son oui. Non garanti.
+  - Si l'essai rate : lecture + brouillons dans le QG, envoi au webmail. S'il dit oui : mot de passe dans le trousseau du Mac, aucun e-mail ni adresse de personne dans le dépôt, le journal ou l'état publié.
+  - Encore à confirmer par Lucas (demandé dans le même message) : nouveau message depuis l'alias (test 3) et réception sur les 3 autres alias. Rien coché avant.
+
+## Choix de Lucas : plus de webmail Hostinger (2026-12-05)
+- Réponse à q-email-qg : il veut notre messagerie (QG adsmove) avec un agent qui envoie les e-mails, ou sinon un connecteur Gmail ou autre. Le repli « envoyer au webmail » ne lui convient pas.
+- Inchangé : rien ne part sans sa validation.
+- 2026-12-05 (Malo, méthode du duo Axel + Léo) : réponse envoyée : messagerie dans le QG (lecture + réponses, Hostinger reste là où les e-mails arrivent, e-mails gardés sur le Mac, pas sur le QG en ligne), QG conseillé plutôt que Gmail. Question q-email-essai : son oui pour un seul e-mail d'essai depuis contact@ vers lui. q-email-qg réglée. Rien construit ni envoyé.
+
+## Oui à l'essai (Lucas, 2026-12-05)
+- « yess ! » à q-email-essai : messagerie dans le QG, d'abord un e-mail d'essai de contact@ vers lui.

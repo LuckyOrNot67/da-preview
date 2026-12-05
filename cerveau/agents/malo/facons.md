@@ -16,6 +16,9 @@ Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erre
 ## Comment je réagis
 ## Comment j'exécute
 ## Ce que j'ai appris
+- 2026-12-05 : une capture reçue de Lucas peut montrer une adresse perso : je l'ouvre avant tout et, si besoin, je la range dans `entreprise/prive/` (ignoré par git) avant le moindre envoi sur GitHub. Le QG ne fait qu'un lien vers GitHub, rien ne casse.
+- 2026-12-05 (mis à jour, tâche malo-recus-prives) : `qg.py` ne bloque plus qu'une question OUVERTE d'un employé à Lucas sans `--direct` ; fermer : permis à l'auteur seulement (sinon refus qui nomme l'auteur). Fermer celle d'un autre = la demander à son auteur ou au duo.
+- 2026-12-05 : `.gitignore` testé par `git check-ignore -v` + `git add -A --dry-run` sur un fichier d'essai (puis supprimé) : preuve sans rien committer. Sous zsh, une commande dans une variable ne se découpe pas : passer par une fonction.
 - 2026-12-05 : `aRangerListe` (etat.json), bouton `{"type":"ranger"}` (boîte) et reprise après coupure (`qg.py reprise-liste` / `reprise-prendre`, appelés par `local.py` après la sauvegarde GitHub).
   - Piège : `qg.py` affiche « QG reconstruit… » : lire la DERNIÈRE ligne de sa sortie. Test sans vrai claude : faux `claude` dans un dossier mis en tête du PATH, `local.py` importé dans une copie.
 - 2026-12-04 : `publier.sh` bloque avant commit si un motif de secret (clé, jeton, mot de passe en clair) est dans les lignes ajoutées ; affiche le fichier, jamais le secret ; testé dans une copie avec origin nu local (propre publié, faux secret bloqué, rien poussé).
@@ -50,3 +53,5 @@ Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erre
 - 2026-12-04 : tester un faux agent : un faux `claude` en tête du PATH ; la durée se lit dans un fichier, pas dans une variable d'environnement (le processus déjà lancé ne voit pas la nouvelle valeur).
 - 2026-12-04 [global:outils] : « un agent travaille-t-il ? » ne se lit pas au seul dernier état d'une tâche : une tâche « en attente » ou « en cours » oubliée bloque tout. Compter seulement les « en cours » dont l'agent a écrit au journal depuis 30 min (`technique_au_travail`, `local.py`).
 - 2026-12-04 [global:outils] : WebSearch refusé ? Lire les pages avec curl (-A Mozilla, -L) et chercher la bonne page dans le plan du site (sitemap_index.xml du support) : un lien d'aide noté peut être mort ou redirigé ailleurs, vérifier l'adresse finale.
+- 2026-12-05 : réponse à une idée de Lucas (« connecter Gmail, un agent fait tout ») : partir de la limite vérifiée (alias = webmail seulement), proposer une piste testable avec un plan de repli, et dire franchement que ce n'est pas garanti.
+- 2026-12-05 : prouver une correction en deux temps sur une copie sans git (faux `claude` en tête du PATH, autre `PORT`) : l'ancien code (`git show HEAD:…`) reproduit la panne, le nouveau la corrige. Et ajouter un garde-fou qui prévient (terminal + message à Axel) si la panne revient.

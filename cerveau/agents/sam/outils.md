@@ -22,3 +22,4 @@ Mon cerveau : [[sam/moi|moi]] · [[sam/facons|façons]] · [[sam/erreurs|erreurs
 - [[organisation]] : qui fait quoi, modèles et duo.
 - [[ecrire-a-lucas]] : comment écrire à Lucas (1re ligne, puces, une question).
 - 2026-12-04 : sans WebGL, `qg/qg.js` s'arrête à la création du rendu 3D, avant les gestionnaires de clics : aucun onglet ne répond. Signature dans le test : « 6 clics expirés » + « profil : s'ouvre » en échec. Regarder d'abord `[pageerror] Error creating WebGL context` dans le rapport.
+- 2026-12-05 : tester le mode Mac (LOCAL) sans le vrai serveur : Playwright `page.route("**/api/etat", …fulfill(200, {"local": true, "qg": {}, "sauvegarde": {}}))` sur un simple serveur de fichiers. En mode Mac le fil se redessine toutes les 2 s : jamais de `scroll_into_view` sur un élément gardé, passer par `page.evaluate`.

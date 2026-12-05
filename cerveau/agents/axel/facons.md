@@ -31,3 +31,4 @@ Mon cerveau : [[axel/moi|moi]] · [[axel/facons|façons]] · [[axel/erreurs|erre
 - 2026-12-04 : sommaire du cerveau généré (`outils/index_cerveau.py`, lancé par `qg.py construire`) à partir des `tags:`. Un en-tête `---` en tête de note ne gêne ni le QG ni `qg.py rappels`.
 - 2026-12-04 : piège : un nouveau sous-dossier de `cerveau/` = une catégorie à déclarer dans `qg/donnees.js`, sinon le panneau Cerveau du QG plante ; les liens `[[...]]` du QG se résolvent par nom de fichier seul.
 - 2026-12-04 : cerveau léger (index, decisions.md court + archive mensuelle, infos oui / décisions non). Copie de l'archive vérifiée par `diff` (rien perdu).
+- 2026-12-05 : q-envoi-fichiers-hors-mac répondue par Lucas (« pas grave ») : on ne bloque pas l'envoi hors Mac, rien à coder. [[qg]]

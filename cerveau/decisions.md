@@ -44,6 +44,7 @@ avec son en-tête `tags: decisions, archive`), puis ajoute, change ou retire sa 
 - Tâche bloquée ou en erreur : affichée « bloqué » / « erreur » dans le QG, Max prévient le duo du pôle, l'employé ou le bras droit règle ; une tâche ne traîne pas (40 min = trop) et se ferme dès qu'elle est finie (12-04).
 - Échec visible + bouton « Relancer » (2 fois max) : le duo cherche la faute ; faute de Lucas → on lui dit exactement quoi faire ; faute de l'agent → remarque, réexplication, formation dans sa fiche, puis relance (12-04). [[organisation]]
 
+- QG hors du Mac : l'envoi de fichiers reste possible, même s'ils sont alors publics (« pas grave », 12-05). [[qg]]
 ## Le cerveau
 - Tenu par les agents ; Lucas ne l'édite jamais, tout le monde le nourrit (12-03, 12-04).
 - Notes Markdown légères au format Obsidian (un sujet par note, liens [[...]]), sans l'application Obsidian ; chaque note porte ses thèmes (`tags:`), entrée : [[index]] par thèmes, refait tout seul (12-03, 12-04).
@@ -76,8 +77,12 @@ avec son en-tête `tags: decisions, archive`), puis ajoute, change ou retire sa 
 - QG : une seule direction artistique : en-tête et tous les panneaux avec le même fond, plus opaque ; mêmes règles (défilement fin, séparations) ; profil d'agent = vraie page de profil, même taille que Messages, cerveau compris (12-04). [[decisions-2026-12]]
 
 ## E-mail
+- Oui à la messagerie dans le QG, en commençant par un e-mail d'essai de contact@ vers Lucas (12-05). [[email]]
+- Lucas ne veut PLUS utiliser la messagerie Hostinger : e-mails dans le QG adsmove avec un agent qui les envoie, ou un connecteur Gmail ou autre (12-05). [[email]]
 - Boîte principale = l'adresse nominative de Lucas chez Hostinger (format prénom.nom recommandé, à confirmer) ; pas de global@ (12-03). [[email]]
 - Alias (12-04, Lucas) : contact@ OK ; PAS de prospection@ ; partenariats = nom plus global à proposer ; annonceurs et conducteurs OK, forme à préciser (piste « info.annonceur@ ») ; factures@ plus tard. Liste des 4 (contact@, info.annonceur@, info.conducteur@, partenaires@) : « pour moi c'est bon » (12-04), comparaison avec les concurrents demandée avant de créer ; aucun alias créé. Lucas attend après la comparaison la liste définitive des **5** alias (12-04). Voulu : réponse depuis l'alias qui a reçu (à tester). [[email]]
+- Alias (12-05, Lucas) : pas de factures@ pour l'instant, la 5e place reste libre pour plus tard. [[email]]
+- Alias créés (12-05, Lucas) : contact@, info.annonceur@, info.conducteur@, partenaires@ (adsmove.be) existent chez Hostinger, le point est accepté ; tests pas encore faits. [[email]]
 - Envoi : Lucas clique « OK » dans le QG (= validation), envoi en mode local depuis son Mac, mot de passe dans le trousseau, jamais dans le dépôt (12-03). [[envoi-emails]]
 - Pas de limite d'e-mails par semaine ; chaque e-mail validé par Lucas (12-03).
 

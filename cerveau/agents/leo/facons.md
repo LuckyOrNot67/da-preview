@@ -56,3 +56,6 @@ Mon cerveau : [[leo/moi|moi]] · [[leo/facons|façons]] · [[leo/erreurs|erreurs
 - 2026-12-04 : pour tester un affichage qui dépend du journal, j'ajoute des lignes repères datées en 2099 à la COPIE de `etat.json` (jamais au vrai) et je lis le DOM bulle par bulle : cas couverts même sans vraies données.
 - 2026-12-04 : tester `local.py` en entier sans risque : copie rsync SANS `.git` (aucun push possible), `PATH` avec un faux `claude`, `PORT` libre, `QG_DEJA_A_JOUR=1`.
   - Ne jamais demander à Lucas un Ctrl+C pendant qu'un agent travaille : les agents sont des enfants de `local.py`.
+- 2026-12-05 : quand Lucas répond en partie à une question (ex. retire un élément d'une liste), fermer l'ancienne en « répondue » et poser la suite avec un nouvel id : pas de doublon, et ne jamais en déduire qu'il a fait l'action (créé, coché).
+- 2026-12-05 : avant de corriger une étape du plan, vérifier sa phase (`entreprise/plan.json`) : Identité → on ne touche pas, on remonte à Max pour Iris.
+- 2026-12-05 : tester une règle de qg.py sans toucher au vrai journal : seuls les cas qui doivent être REFUSÉS se lancent sur le vrai journal (rien n'est écrit) ; les cas acceptés se vérifient à la lecture (variable QG_JOURNAL_TEST refusée en Bash).

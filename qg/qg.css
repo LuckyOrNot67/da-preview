@@ -216,6 +216,7 @@ button.maquette { cursor: pointer; background: none; }
 .plus { background: rgba(244, 244, 242, 0.12); color: var(--fg); }
 .msg.reglee { opacity: 0.6; } .pq { color: var(--mut); font-size: 13px; }
 .attente { color: #FFC24B !important; }
+.msg.moi .fichier { background: rgba(10, 10, 12, 0.08); color: var(--bg); word-break: break-all; } /* nom du fichier lisible sur la bulle claire de Lucas */
 .msg.moi .attente { color: #8A5A00 !important; opacity: 0.9; } /* « Envoyé ✓ » lisible sur la bulle claire de Lucas */
 .connexion[hidden] { display: none; }
 /* glisser un message pour y répondre */

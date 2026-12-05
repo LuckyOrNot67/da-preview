@@ -867,8 +867,15 @@ def main():
         if x.type in ("tache", "demande", "question") and not (x.id and x.etat):
             p.error("une tâche, une demande ou une question a besoin de --id et --etat")
         if x.type == "question" and x.vers == "lucas" and x.de in EMPLOYES and not x.direct:
-            p.error(f"{x.de} ne pose pas de question à Lucas : la question passe par le manager ou le bras droit du pôle "
-                    "(option --direct seulement si Lucas lui a parlé directement)")
+            if x.etat == "ouverte":
+                p.error(f"{x.de} ne pose pas de question à Lucas : la question passe par le manager ou le bras droit du pôle "
+                        "(option --direct seulement si Lucas lui a parlé directement)")
+            # Fermer (répondue, annulée…) : permis à l'employé seulement pour une question qu'il a lui-même posée.
+            auteur = next((y.get("de") for y in lire_journal()[0]
+                           if y.get("type") == "question" and y.get("id") == x.id and y.get("a") == "lucas"), None)
+            if auteur != x.de:
+                p.error(f"{x.de} ne peut fermer que ses propres questions à Lucas : « {x.id} » "
+                        + (f"a été posée par {auteur}." if auteur else "n'existe pas dans le journal."))
         if x.type == "range" and not (x.reponse_a and x.notes):
             p.error("range : --reponse_a <date du message de Lucas> et --notes <chemins séparés par des virgules | rien> sont obligatoires")
         ligne = {"date": maintenant(), "type": x.type, "de": x.de}

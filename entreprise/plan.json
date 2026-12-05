@@ -47,16 +47,15 @@
     },
     {
      "id": "alias-email",
-     "texte": "Valider les 5 adresses e-mail en plus",
+     "texte": "Tester tes 4 adresses e-mail",
      "qui": "lucas",
-     "question": "iris/q-alias",
-     "detail": "Réponds oui ou change un nom. Malo te guide ensuite."
+     "detail": "contact@, info.annonceur@, info.conducteur@ et partenaires@ sont créées. Malo te guide pour les essais ; on coche quand les 3 essais sont réussis."
     },
     {
      "id": "creer-alias",
-     "texte": "Créer ces adresses dans Hostinger",
+     "texte": "Créer les 4 adresses dans Hostinger",
      "qui": "lucas",
-     "detail": "C'est toi qui le fais : nous n'avons pas accès à ton compte."
+     "detail": "Fait le 5 déc. On le coche avec les essais."
     },
     {
      "id": "infos-legales",

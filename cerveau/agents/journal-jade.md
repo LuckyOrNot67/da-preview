@@ -59,3 +59,4 @@ Modèle habituel : Sonnet (fiche `.claude/agents/jade.md`). Rend compte à : Iri
 ## Mes 3 dernières tâches
 - 2026-12-04 : renforcement de cerveau/regles/ecrire-a-lucas.md (check-list, interdits, avant/après) + rappel dans CLAUDE.md et consigne-max.
 ~~~~
+- 2026-12-05 : étapes alias du plan mises à jour (4 adresses, essais), rien coché.

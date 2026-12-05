@@ -6,6 +6,8 @@ resume: Malo : mes 3 dernières tâches et mon journal.
 Équipe : manager [[axel]] · bras droit [[leo]] · pôle technique
 Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erreurs]] · [[malo/outils|outils]] · [[malo/recus|reçus]] · [[malo/journal|journal]]
 ## Mes 3 dernières tâches
+- 2026-12-05 : malo-suite-email (duo Axel + Léo) : réponse à Lucas sur la suite des e-mails (Gmail écarté, idée « e-mails dans le QG » après essai), question q-email-qg, tests 3 et réception des 3 autres alias demandés. Rien construit ni envoyé.
+- 2026-12-05 : malo-recus-prives (décision du duo) : fichiers reçus ignorés par git, contrôle des questions de `qg.py` corrigé (ouvertes seulement, fermeture par l'auteur), règle dans [[qg]]. Testé sur copie.
 - 2026-12-05 : étape 2 « cerveau qui s'enrichit » (contrat §11 A-F, aval Axel) : plafond de 40 lignes retiré, 280 car. = conseil, tag [global:…] + note générée savoir-des-agents, `qg.py chercher`, champs etat.json, alerte « ligne datée disparue » ; testé dans une copie.
 - 2026-12-05 : lot « À ranger + reprise » (contrat §10, option B) : aRangerListe, bouton ranger, reprise au démarrage. Testé sur copies (1 reprise, 2e = raté, vieille tâche, max 3, état relu).
 - 2026-12-04 : annulation de la suite des alias (coche par erreur) : q-alias et alias-contact rouvertes, q-alias-crees annulée, email.md, decisions, règles d'Axel, Léo et moi corrigées (« sauf coche par erreur »). Rien envoyé à Lucas.
@@ -20,3 +22,9 @@ Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erre
 - 2026-12-04 : `tester_qg.py` passé sur un serveur multi-connexions (fin des RESET sur le Mac). Testé : code 0, aucun RESET. Non commité (consigne).
 - 2026-12-04 : « relance après mise à jour » : `lancer.sh` met à jour avant de lancer Python ; `local.py` se relance seul (execve) si son code change, quand personne ne travaille. Testé sur copie avec faux claude : 5 tâches parties, pas de relance pendant un agent, code cassé refusé (message à Axel), aperçu gardé, même processus. Non commité (consigne). Relecture Léo demandée.
 - 2026-12-04 : liste des alias + limites Hostinger lues sur les pages officielles (5/10/30 selon forfait, suppression libère la place, envoi depuis alias documenté seulement dans le webmail). Brouillon pour Léo, rien envoyé à Lucas.
+- 2026-12-05 : tests des alias lancés : q-alias-4-crees fermée, consigne mise à jour (4 alias, contact@ d'abord), test 1 seul envoyé à Lucas. À relire par Léo. Rien coché.
+- 2026-12-05 : essai 2 des alias : capture avec l'adresse nominative mise à l'abri (entreprise/prive/, .gitignore), 4 anciennes captures vérifiées (rien de perso), essai 2 donné à Lucas, proposition durable remontée à Axel. Rien coché.
+- 2026-12-05 : malo-recus-prives : `entreprise/recus/*` ignoré par git (4 captures suivies gardées), `qg.py` : contrôle des questions limité aux ouvertes + fermeture par l'auteur seul (8 cas testés sur copie), règle notée dans [[qg]]. Limite signalée : en ligne, le QG envoie encore le fichier sur GitHub (Sam).
+- 2026-12-05 : malo-pile-gelee : après une relance, le QG local ne donnait plus le départ aux tâches (cause Léo) ; corrigé dans local.py + alerte « pile gelée » (5 min → terminal + message à Axel). Testé sur copie : ancien code 0 agent lancé, nouveau OK ; alerte 1 fois, pas si agent ou chantier occupé. Prend effet après une relance à la main. Relecture Léo demandée.
+- 2026-12-05 : malo-messagerie-qg : réponse à Lucas (messagerie dans le QG) + question q-email-essai. Rien construit ni envoyé.
+- 2026-12-05 : relu par Léo (malo-pile-gelee) : correction validée ; faux positif de l'alerte quand un chantier est réservé par une tâche plus ancienne en attente (à corriger, voir recus).

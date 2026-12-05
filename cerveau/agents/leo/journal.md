@@ -6,6 +6,7 @@ resume: Léo : mes 3 dernières tâches et mon journal.
 Équipe : manager [[axel]] · bras droit (moi) · pôle technique
 Mon cerveau : [[leo/moi|moi]] · [[leo/facons|façons]] · [[leo/erreurs|erreurs]] · [[leo/outils|outils]] · [[leo/recus|reçus]] · [[leo/journal|journal]]
 ## Mes 3 dernières tâches
+- 2026-12-05 (Opus 5.5, duo d'accord) : factures@ retiré par Lucas (5e place libre). Message court + question q-alias-4-crees (déjà créées ou guidage) ; q-alias-liste fermée ; note e-mail à jour. Rien coché.
 - 2026-12-04 (Opus 5.5, décision d'Axel) : relecture DA de Sam + chrono des tâches + icône de nouvelle version. Tâches revenu en colonne fine (`.fin`, 440 px) ;
   - chrono vivant (`data-depuis` + « sans nouvelle » calculé dans le navigateur), empreinte du QG en direct dans `/api/etat` (`local.py`), brouillons gardés au clic ; onglet actif visible sur téléphone, `**` retirés des aperçus Messages, « Envoyé ✓ » lisible ; `tester_qg.py` se relance enfin dans le venv. Test réel 13/13 + tester_qg 6/6.
 - 2026-12-04 (Opus) : étape 3 « cerveau qui s'enrichit » : relu et testé le lot de Malo (chercher, savoir, ligne disparue, transmettre) et le « Tout voir » de Sam (ordinateur + téléphone, 0 erreur) ;
@@ -46,3 +47,7 @@ Mon cerveau : [[leo/moi|moi]] · [[leo/facons|façons]] · [[leo/erreurs|erreurs
 - 2026-12-04 (Opus 5.5, aval d'Axel) : Lucas « j'ai pas compris » sur la liste des adresses → un message simple (4 adresses en entier + qui écrit, toutes dans sa boîte habituelle) et q-alias-liste simplifiée.
 - 2026-12-04 (Opus 5.5, aval d'Axel) : comparaison des adresses e-mail (Rainbooh + 6 sites, règles SPF Économie / RGPD / RFC 5321). Liste de Lucas gardée, 5e = postmaster@. q-alias-liste : « on crée ces 5 ? ». Écart global@ dans les infos entreprise → Axel/Malo.
 - 2026-12-04 20 h 45 · leo-alias-5 : liste définitive des 5 adresses envoyée à Lucas (postmaster@ remplacé par factures@), question mise à jour.
+- 2026-12-05 · leo-factures-plus-tard : Lucas garde 4 adresses (pas de factures@, 5e place libre). Message court + q-alias-4-crees (créées ou guidage), q-alias-liste fermée. Rien coché, tests de Malo après sa réponse.
+- 2026-12-05 : relecture consigne tests alias (Malo) : test 1 envoyé à Lucas correct, rien à lui réécrire. Ajouts : spams si rien reçu, « De » / « From: » dans « Afficher l'original ». Étape alias-email (« 5 adresses ») = phase Identité : non modifiée, remontée à Max pour Iris.
+- 2026-12-05 · leo-relit-recus : relu malo-recus-prives + sam-lien-recus. Envoi réel en mode Mac (fichier ignoré par git, lien local 200), qg.py (employé : ne pose pas, ne ferme pas la question d'un autre), publier.sh (git add -A respecte l'ignore), tester_qg.py ordinateur + téléphone OK. Les 4 captures suivies du 4/12 : écrans du QG seulement (pas de donnée de personne), en ligne depuis 7e8d83d. Aucune correction.
+- 2026-12-05 : leo-relit-pile : réparation de Malo validée sur journal de test ; faux positif de l'alerte signalé. Le QG qui tourne est une relance sur l'ancien code et ne se relance plus seul (il attend le même signal) : seule la relance par Lucas répare.

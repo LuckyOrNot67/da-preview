@@ -276,7 +276,8 @@ const jourHeure = (d) => { const x = new Date(d), auj = new Date().toDateString(
 /** l'en-tête commun à tous les panneaux : titre, précision facultative, croix (voir la référence de style en tête de qg.css) */
 const tete = (titre, sous = "", act = "fermer") => `<div class="p-haut"><h2>${titre}</h2>${sous ? `<span class="fine">${sous}</span>` : ""}<button type="button" class="fermer" data-act="${act}" aria-label="Fermer">×</button></div>`;
 const agentDe = (id) => AGENTS.find((a) => a.id === id);
-const lien = (f) => (f ? `<a class="fichier" href="https://github.com/LuckyOrNot67/da-preview/blob/main/${encodeURI(f)}" target="_blank" rel="noopener">${esc(f.split("/").pop())}</a>` : "");
+// fichier : sur le Mac, servi par le serveur local ; en ligne, les fichiers reçus de Lucas (jamais sur GitHub) s'affichent sans lien
+const lien = (f) => (!f ? "" : LOCAL ? `<a class="fichier" href="/${encodeURI(f)}" target="_blank" rel="noopener">${esc(f.split("/").pop())}</a>` : /^entreprise\/(recus|prive)\//.test(f) ? `<span class="fichier" title="Ouvre le QG sur ton Mac pour voir ce fichier">${esc(f.split("/").pop())} · sur le Mac</span>` : `<a class="fichier" href="https://github.com/LuckyOrNot67/da-preview/blob/main/${encodeURI(f)}" target="_blank" rel="noopener">${esc(f.split("/").pop())}</a>`);
 let discret = false; // mise à jour silencieuse : pas d'animation d'ouverture
 /** affiche le panneau. conv : une conversation ; vaste : true = panneau « large » (Messages, Profil, Cerveau, Plan, E-mails), "fin" = colonne fine (Tâches), sinon étroit */
 function ouvrir(html, conv, vaste) {

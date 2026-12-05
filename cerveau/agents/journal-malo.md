@@ -80,3 +80,5 @@ Modèle habituel : Sonnet (fiche `.claude/agents/malo.md`). Rend compte à : Axe
 - 2026-12-04 : règles « plan par pôle », « un seul endroit », « terminal une fois » et rafraîchissement du QG (CLAUDE.md, consigne-max, 16 fiches agents ; QG hors code).
 - 2026-12-04 : phase « QG » ajoutée au plan (en dernier, avance en parallèle), 5 étapes faites + 3 à faire, 9 = 9 coches métier conservées.
 ~~~~
+- 2026-12-05 : malo-pile-gelee : après une relance, le QG local ne donnait plus le départ aux tâches (cause Léo) ; corrigé dans local.py + alerte « pile gelée » (5 min → terminal + message à Axel). Testé sur copie : ancien code 0 agent lancé, nouveau OK ; alerte 1 fois, pas si agent ou chantier occupé. Prend effet après une relance à la main. Relecture Léo demandée.
+- 2026-12-05 : malo-messagerie-qg : réponse à Lucas (messagerie dans le QG) + question q-email-essai. Rien construit ni envoyé.

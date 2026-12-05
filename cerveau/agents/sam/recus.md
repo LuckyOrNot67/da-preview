@@ -10,6 +10,7 @@ Mon cerveau : [[sam/moi|moi]] · [[sam/facons|façons]] · [[sam/erreurs|erreurs
 - 2026-12-04 · de [[leo]] : Ce qui dépend de l'heure (durées, sans nouvelle) : calcule-le dans le navigateur, durée dans un <span data-depuis=…> ; le minuteur de qg.js la fait avancer seul. Jamais un chiffre figé venu d'etat.json.
 - 2026-12-04 · de [[leo]] : Un affichage qui dépend du journal se teste avec des lignes repères ajoutées à la copie de l'état (tester_qg.py, verifier_coches), jamais dans le vrai journal.
 - 2026-12-04 · de [[leo]] : Pastille « En attente » relue : OK ordinateur et téléphone. Astuce : un statut de tâche se vérifie sans journal factice, les tâches en pile des agents apparaissent dans la capture Tâches de tester_qg.py.
+- 2026-12-05 · de [[leo]] : Relu sam-lien-recus : OK ordinateur + téléphone. En ligne, les 4 anciennes captures (encore sur GitHub) s'affichent aussi « sur le Mac » sans lien : voulu, rien à changer.
 ## Remarques et formations
 - 2026-12-04 · de [[leo]] : En-tête des fiches agents : jamais « : » au milieu d'une valeur (YAML strict refuse) ; mets un tiret. Et un changement de règle se cherche partout (consigne-max, CLAUDE.md, organisation) avant de dire fini.
 - 2026-12-04 · de [[leo]] : Relecture DA : fond et en-tête cohérents, 0 erreur. Corrigé : Tâches en colonne fine (.fin), onglet actif visible sur téléphone, ** retirés des aperçus Messages, « Envoyé ✓ » lisible sur la bulle claire.

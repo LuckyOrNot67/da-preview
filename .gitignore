@@ -13,3 +13,11 @@ entreprise/.qg-tmp/
 entreprise/.journal.verrou
 entreprise/.*.tmp
 entreprise/.statut-max
+
+# captures et fichiers privés de Lucas (adresse nominative…), jamais publiés
+entreprise/prive/
+
+# fichiers envoyés par Lucas depuis le QG : gardés sur le Mac seulement (données possibles de personnes)
+# (les captures déjà suivies avant 2026-12-05 restent dans le dépôt)
+entreprise/recus/*
+!entreprise/recus/.gitkeep

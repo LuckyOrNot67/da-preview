@@ -373,6 +373,48 @@ def relancer_si_besoin():
         verrou.release()
 
 
+GELEE = 5 * 60  # une tâche en attente depuis 5 min alors que son agent et son chantier sont libres : les piles sont sans doute gelées
+gelees_signalees = set()  # (agent, id) déjà signalés : une seule alerte par tâche
+
+
+def alerte_pile_gelee(maintenant=None):
+    """Garde-fou (2026-12-05 : après une relance, les piles ne partaient plus et Lucas a cru que les agents ne travaillaient pas) :
+    une tâche en tête de pile qui attend depuis plus de 5 min alors que son agent est libre, son chantier libre et une place libre
+    → une ligne dans le terminal + un message à Axel (une seule fois par tâche). Rend la liste des tâches signalées."""
+    t = maintenant or time.time()
+    with verrou_maxs:
+        piles = journal_qg.file_attente()
+        prises = {z for x in travailleurs.values() for z in x["zones"]}
+        pleines = len(travailleurs) >= AGENTS_EN_MEME_TEMPS
+        occupes = set(travailleurs)
+    signalees = []
+    if pleines:
+        return signalees
+    for agent, L in piles.items():
+        tache = L[0]
+        cle = (agent, tache["id"])
+        if cle in gelees_signalees or agent in occupes or t < repos.get(agent, 0):
+            continue
+        if journal_qg.zones_de(tache) & prises:
+            continue
+        try:
+            debut = datetime.datetime.fromisoformat(tache.get("debut", "")).timestamp()
+        except (TypeError, ValueError):
+            continue
+        if t - debut < GELEE:
+            continue
+        gelees_signalees.add(cle)
+        signalees.append(cle)
+        pourquoi = "départ des tâches jamais donné : reprise non finie" if not reprise_finie.is_set() else "raison inconnue"
+        journal(f"ATTENTION : « {tache['id']} » ({agent}) attend depuis plus de 5 min alors que tout est libre ({pourquoi}).")
+        journal_qg.ecrire({"date": journal_qg.maintenant(), "type": "message", "de": "qg", "a": "axel", "a_traiter": True,
+                           "texte": f"La tâche « {tache['id']} » de {agent} attend depuis plus de 5 min alors que l'agent et son chantier "
+                                    f"sont libres : les piles du QG local semblent gelées ({pourquoi}). À vérifier."})
+    if signalees:
+        construire()
+    return signalees
+
+
 def veille_piles():
     """Toutes les 3 s : le code a-t-il changé (relance si tout le monde est libre) ? Y a-t-il une tâche en attente pour un agent libre ?"""
     while True:
@@ -385,6 +427,10 @@ def veille_piles():
             servir_piles()
         except Exception as e:  # noqa: BLE001
             journal(f"Piles : {type(e).__name__} {e}")
+        try:
+            alerte_pile_gelee()
+        except Exception as e:  # noqa: BLE001
+            journal(f"Alerte piles : {type(e).__name__} {e}")
 
 
 # ---------- Le code du QG servi à Lucas : une copie, remplacée seulement quand il clique (tout d'un coup, travail fini) ----------
@@ -640,6 +686,10 @@ if __name__ == "__main__":
         # la sauvegarde de démarrage rattrape GitHub : une fois finie, on sert tout de suite le code du QG rattrapé (Lucas vient de lancer)
         threading.Thread(target=lambda: (sauvegarde_finie.wait(timeout=600), copier_qg()), daemon=True).start()
         threading.Thread(target=reprise_apres_coupure, daemon=True).start()
+    else:
+        # 2026-12-05 : sans ça, après une relance (os.execve) les piles ne partaient plus jamais (servir_piles attend reprise_finie).
+        # Pas de reprise ici : la relance n'a lieu que quand personne ne travaille, il n'y a rien à reprendre.
+        reprise_finie.set()
     threading.Thread(target=veille_piles, daemon=True).start()
     threading.Thread(target=envoi_en_attente, daemon=True).start()
     distribuer()

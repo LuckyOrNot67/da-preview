@@ -15,6 +15,7 @@ Chercher partout : `python3 outils/qg.py chercher <mots>`.
 
 ## outils
 - 2026-12-05 · [[malo]] · [[malo/erreurs|erreurs]] : `grep -vxF "$L"` avec une ligne qui commence par « - » : grep la prend pour une option, l'essai est faussé sans erreur visible. Toujours `grep -e "$L"`, et relire la sortie de chaque essai.
+- 2026-12-05 · [[malo]] · [[malo/erreurs|erreurs]] : la relance du QG (execve, `QG_RELANCE`) sautait le seul endroit qui donnait le départ des piles (`reprise_finie.set()` dans `reprise_apres_coupure`) : tâches gelées sans aucune erreur visible. Un `Event` attendu par une boucle doit être posé sur TOUS les chemins de démarrage ; tester chaque chemin (normal ET relance), pas seulement le normal.
 - 2026-12-05 · [[malo]] · [[malo/outils|outils]] : `python3 outils/qg.py chercher <mots> [--agent <nom>] [--json]` fouille tout le cerveau (global, cerveaux perso, archives) ; code 1 = rien trouvé. Lecture seule.
 - 2026-12-04 · [[leo]] · [[leo/outils|outils]] : `awk length` compte des octets (accents = 2) : pour la limite des 280 caractères, compter en Python (`len` de la chaîne), comme `cerveaux.py`.
 - 2026-12-04 · [[malo]] · [[malo/facons|facons]] : un programme déjà lancé garde l'ancien code même si le fichier change sur le disque : toute mise à jour (git pull) se fait AVANT de lancer, ou le programme se relance lui-même (execve) quand il est libre, après avoir essayé le nouveau code à part. Un script bash qui peut être modifié par sa propre mise à jour : tout dans une fonction.

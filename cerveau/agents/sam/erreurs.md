@@ -23,3 +23,4 @@ Mon cerveau : [[sam/moi|moi]] · [[sam/facons|façons]] · [[sam/erreurs|erreurs
 - 2026-12-04 : sur le Mac, le QG local sert `qg/` en direct et la sauvegarde horaire envoie tout sur GitHub : mes fichiers à moitié faits peuvent partir avant la relecture de Léo (c'est arrivé à 10:13, par chance sur une version testée).
   - À faire pour un gros chantier : travailler sur une copie (`/tmp/...`), tester la copie, puis remplacer les fichiers de `qg/` d'un coup.
 ## Erreurs qui reviennent
+- 2026-12-05 (évité) : la couleur d'un élément partagé (`.fichier`, texte clair) se perd sur la bulle claire de Lucas. À faire : tout nouvel élément dans une bulle se regarde aussi dans `.msg.moi`, capture à l'appui.
