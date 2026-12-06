@@ -1,8 +1,8 @@
 {
  "version": 1,
- "maj": "2026-12-06T19:58:12+01:00",
+ "maj": "2026-12-06T21:11:41+01:00",
  "annonceurs": {
-  "a_trier": 4,
+  "a_trier": 6,
   "retenu": 0,
   "ecarte": 0,
   "email_pret": 0,
@@ -24,6 +24,6 @@
  "recherche": {
   "active": true,
   "dernier_lot": "2026-12-06",
-  "lots_semaine": 1
+  "lots_semaine": 2
  }
 }
