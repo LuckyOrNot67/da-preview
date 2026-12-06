@@ -1506,7 +1506,7 @@ class QG(SimpleHTTPRequestHandler):
         try:  # refonte v2 (contrat §5) : nouvel e-mail, discussion avec l'agent, versions, envoi depuis l'adresse imposée
             if chemin == "/api/messagerie/signature":
                 r = redaction.ecrire_signature(x)
-                journal("Signature des e-mails : enregistrée par Lucas." if r["signature"] else "Signature des e-mails : effacée par Lucas.")
+                journal("Signature des e-mails : enregistrée par Lucas.")
                 return self.repondre(200, r)
             if chemin == "/api/messagerie/nouveau":
                 return self.repondre(200, redaction.nouveau(x))

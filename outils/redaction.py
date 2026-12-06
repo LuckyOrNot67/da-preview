@@ -125,96 +125,99 @@ def active():
     return True, None
 
 
-# ---------- signature (privée, sur le Mac ; jamais dans le dépôt) ----------
-SIGNATURE = releve.DOSSIER / "signature.txt"
+# ---------- signature (une par adresse ; nom et téléphone de Lucas gardés sur le Mac, jamais dans le dépôt) ----------
+SIGNATURE = releve.DOSSIER / "signature.json"
 BALISE = "[signature]"          # ce que l'agent écrit à la fin du brouillon ; le QG met la vraie signature à la place
-MAX_SIGNATURE = 600
-SIGNATURE_PROPOSEE = "Cordialement,\n\nLucas\nFondateur, adsmove\nPublicité sur véhicules en Belgique\n{adresse}"
+FORMULE = "Cordialement,"
+SITE = ("adsmove.be", "https://adsmove.be")
+SERVICES = {"contact": ("L'équipe adsmove", "Publicité sur véhicules en Belgique"),   # adresse → (qui signe, ligne grise)
+            "info.annonceur": ("Service annonceurs", "adsmove"),
+            "info.conducteur": ("Service conducteurs", "adsmove"),
+            "partenaires": ("Partenariats", "adsmove")}
+IMG = "https://luckyornot67.github.io/da-preview/site/img/signature/"  # images publiques (site), jamais en pièce jointe
+IMG_LOCAL = "/site/img/signature/"                                     # les mêmes, pour l'aperçu dans le QG
+POLICE = "font-family:Arial,Helvetica,sans-serif;"
+_CHAMPS = {"formule": 60, "nom": 60, "telephone": 25}
 
 
-def signature():
-    try:
-        t = SIGNATURE.read_text(encoding="utf8").strip()
-    except OSError:
-        return None
-    return t or None
+def reglages_signature():
+    d = _lire_json(SIGNATURE)
+    d = d if isinstance(d, dict) else {}
+    return {"formule": str(d.get("formule") or FORMULE), "nom": str(d.get("nom") or ""), "telephone": str(d.get("telephone") or "")}
 
 
 def ecrire_signature(x):
-    """{signature} : la signature de Lucas, gardée sur le Mac seulement. « {adresse} » = l'adresse d'où part l'e-mail."""
-    t = x.get("signature")
-    if not isinstance(t, str):
-        raise Refus(400, "signature attendue")
-    t = re.sub(r"[^\S\n]+\n", "\n", t.replace("\r\n", "\n").replace("\r", "\n")).strip()
-    if len(t) > MAX_SIGNATURE or re.search(r"[\x00-\x09\x0b-\x1f]", t) or BALISE in t:
-        raise Refus(400, f"signature trop longue ({MAX_SIGNATURE} caractères au plus) ou illisible")
+    """{formule, nom, telephone} : ce qui est propre à Lucas. Gardé sur le Mac seulement (dossier privé)."""
+    r = reglages_signature()
+    for k, maxi in _CHAMPS.items():
+        if k in x:
+            v = x[k]
+            if not isinstance(v, str) or len(v.strip()) > maxi or re.search(r"[\x00-\x1f<>]", v) or BALISE in v:
+                raise Refus(400, f"{k} : {maxi} caractères au plus, sur une ligne")
+            r[k] = v.strip()
+    if r["telephone"] and not re.fullmatch(r"\+?[0-9][0-9 ().-]{5,}", r["telephone"]):
+        raise Refus(400, "téléphone : des chiffres, par exemple +32 4XX XX XX XX")
+    r["formule"] = r["formule"] or FORMULE
     with _verrou:
-        SIGNATURE.parent.mkdir(parents=True, exist_ok=True)
-        tmp = SIGNATURE.with_name(".signature.tmp")
-        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-        with os.fdopen(fd, "w", encoding="utf8") as f:
-            f.write(t + "\n" if t else "")
-        os.replace(tmp, SIGNATURE)
+        releve._json(SIGNATURE, r)
     return etat_signature()
 
 
-def etat_signature():
-    sig = signature() or ""
-    ap = _carte(sig.replace("{adresse}", f"contact@{releve.DOMAINE}")).replace(LOGO_URL, LOGO_LOCAL) if sig else ""
-    return {"signature": sig, "proposee": SIGNATURE_PROPOSEE, "max": MAX_SIGNATURE, "apercu": ap}
+def _identite(de):
+    """Qui signe depuis cette adresse : un service (alias) ou Lucas (son adresse à son nom). None s'il manque son nom."""
+    de = (de or "").strip().lower()
+    local, _, domaine = de.partition("@")
+    r = reglages_signature()
+    if domaine == releve.DOMAINE and local in SERVICES:
+        titre, sous, tel = *SERVICES[local], ""
+    elif r["nom"]:
+        titre, sous, tel = r["nom"], "Fondateur · adsmove", r["telephone"]
+    else:
+        return None
+    return {"formule": r["formule"], "titre": titre, "sous": sous,
+            "lignes": ([("tel", tel, "tel:" + re.sub(r"[^+0-9]", "", tel))] if tel else []) + [("mail", de, f"mailto:{de}"), ("web", *SITE)]}
 
 
-# ---------- signature habillée (logo + carte), pour la version HTML de l'e-mail ----------
-LOGO_URL = "https://luckyornot67.github.io/da-preview/site/img/logo/signature-adsmove.png"  # image publique (site), jamais en pièce jointe
-LOGO_LOCAL = "/site/img/logo/signature-adsmove.png"                                         # la même, pour l'aperçu dans le QG
-POLICE = "font-family:Arial,Helvetica,sans-serif;"
-_LIEN = re.compile(r"(https?://[^\s<>\"]+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+|\+\d[\d ]{7,16}\d)")
+def signature_texte(de):
+    """La signature en texte simple (version texte de l'e-mail, et ce que Lucas voit dans le brouillon)."""
+    i = _identite(de)
+    return i and "\n".join([i["formule"], "", i["titre"], i["sous"]] + [v for _, v, _ in i["lignes"]])
 
 
-def _liens(ligne):
-    """Texte échappé ; adresses e-mail, téléphones (+32…) et liens deviennent cliquables."""
-    r = []
-    for i, bout in enumerate(_LIEN.split(ligne)):
-        e = html.escape(bout)
-        if i % 2 == 0:
-            r.append(e)
-            continue
-        href = bout if bout.startswith("http") else f"mailto:{bout}" if "@" in bout else "tel:" + bout.replace(" ", "")
-        r.append(f'<a href="{html.escape(href)}" style="color:#0B0B0D;text-decoration:none;">{e}</a>')
-    return "".join(r)
-
-
-def _carte(sig):
-    """La signature en « carte » : formule de politesse, puis logo à gauche et lignes à droite (tableau + styles en ligne : Gmail, Outlook, Apple Mail)."""
-    blocs = [[l.strip() for l in b.split("\n") if l.strip()] for b in re.split(r"\n\s*\n", sig.strip())]
-    blocs = [b for b in blocs if b]
-    if not blocs:
+def _carte(de, img=IMG):
+    """La signature « codée » : logo, trait fin, puis qui signe et une ligne par contact avec son icône.
+    Tableaux + styles en ligne (Gmail, Outlook, Apple Mail) ; images en HTTPS, avec texte de remplacement."""
+    i = _identite(de)
+    if not i:
         return ""
-    formule = blocs.pop(0) if len(blocs) > 1 else []
-    lignes = [l for b in blocs for l in b]
-    h = [f'<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="{POLICE}font-size:14px;line-height:1.45;color:#0B0B0D;">']
-    if formule:
-        h.append(f'<tr><td colspan="2" style="padding:0 0 14px 0;">{"<br>".join(html.escape(l) for l in formule)}</td></tr>')
-    h.append('<tr><td style="padding:0 16px 0 0;vertical-align:middle;">'
-             f'<img src="{LOGO_URL}" alt="adsmove" width="120" height="80" style="display:block;border:0;width:120px;height:80px;border-radius:12px;"></td>'
-             '<td style="padding:2px 0 2px 16px;vertical-align:middle;border-left:2px solid #0B0B0D;">')
-    for i, l in enumerate(lignes):
-        style = "font-size:16px;font-weight:bold;" if i == 0 else "color:#5F5F66;" if i == 1 else "padding-top:4px;" if i == 2 else ""
-        h.append(f'<div style="{style}">{_liens(l)}</div>')
-    h.append("</td></tr></table>")
-    return "".join(h)
+    e = html.escape
+    rangs = "".join(f'<tr><td style="padding:3px 8px 3px 0;vertical-align:middle;"><img src="{img}{k}.png" alt="" width="18" height="18" style="display:block;border:0;"></td>'
+                    f'<td style="padding:3px 0;vertical-align:middle;{POLICE}font-size:13px;"><a href="{e(lien)}" style="color:#0B0B0D;text-decoration:none;">{e(v)}</a></td></tr>'
+                    for k, v, lien in i["lignes"])
+    return (f'<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="{POLICE}font-size:13px;line-height:1.4;color:#0B0B0D;">'
+            f'<tr><td colspan="2" style="padding:0 0 14px 0;font-size:14px;">{e(i["formule"])}</td></tr>'
+            f'<tr><td style="padding:0 18px 0 0;vertical-align:middle;"><a href="{SITE[1]}" style="text-decoration:none;">'
+            f'<img src="{img}logo.png" alt="adsmove" width="120" height="63" style="display:block;border:0;width:120px;height:63px;"></a></td>'
+            f'<td style="padding:0 0 0 18px;border-left:1px solid #C9C9CE;vertical-align:middle;">'
+            f'<div style="font-size:17px;font-weight:bold;">{e(i["titre"])}</div><div style="color:#6B6B72;font-size:13px;">{e(i["sous"])}</div>'
+            f'<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="margin-top:8px;">{rangs}</table></td></tr></table>')
+
+
+def etat_signature():
+    r = reglages_signature()
+    adr = [f"{a}@{releve.DOMAINE}" for a in SERVICES] + ([envoi.nominative()] if r["nom"] and envoi.nominative() else [])
+    return {**r, "pret": bool(r["nom"]), "max": _CHAMPS, "apercus": [{"adresse": a, "html": _carte(a, IMG_LOCAL)} for a in adr]}
 
 
 def habiller(texte, de):
-    """Version HTML de l'e-mail : le même texte, avec la signature en carte (logo). Rien si la signature de Lucas n'est pas dans le texte."""
-    sig = signature()
-    rendu = sig.replace("{adresse}", de or "") if sig else None
+    """Version HTML de l'e-mail : le même texte, avec la signature en carte. Rien si la signature n'est pas (ou plus) dans le texte."""
+    rendu = signature_texte(de)
     if not rendu or rendu not in texte:
         return None
     avant, _, apres = texte.partition(rendu)
     para = lambda t: "".join(f'<p style="margin:0 0 14px 0;">{html.escape(b.strip()).replace(chr(10), "<br>")}</p>'
                              for b in re.split(r"\n\s*\n", t.strip()) if b.strip())
-    return (f'<div style="{POLICE}font-size:14px;line-height:1.5;color:#0B0B0D;">{para(avant)}{_carte(rendu)}'
+    return (f'<div style="{POLICE}font-size:14px;line-height:1.5;color:#0B0B0D;">{para(avant)}{_carte(de)}'
             + (f'<div style="padding-top:14px;">{para(apres)}</div>' if apres.strip() else "") + "</div>")
 
 
@@ -229,17 +232,15 @@ def _de(f, id):
 
 
 def _signer(texte, de):
-    """Met la signature de Lucas à la place de [signature]. Sans signature enregistrée : rien ne change (et l'envoi sera refusé)."""
-    sig = signature()
-    if BALISE not in texte or not sig:
-        return texte
-    return texte.replace(BALISE, sig.replace("{adresse}", de or ""))
+    """Met la signature de l'adresse d'envoi à la place de [signature]."""
+    sig = signature_texte(de)
+    return texte.replace(BALISE, sig) if sig and BALISE in texte else texte
 
 
 def _designer(texte, de):
     """L'inverse, pour l'agent : il revoit « [signature] », jamais le nom ni le téléphone de Lucas."""
-    sig = signature()
-    return texte.replace(sig.replace("{adresse}", de or ""), BALISE) if sig else texte
+    sig = signature_texte(de)
+    return texte.replace(sig, BALISE) if sig else texte
 
 
 def _claude():
@@ -415,7 +416,7 @@ def liste(dossier="reception", filtre="atraiter"):
     if nb is None:
         nb = sum(1 for x in recus() if etat_de(x, lire_fiche(x["uid"]), dep, rep_) in A_TRAITER)
     ok, pourquoi = active()
-    return {"messages": r, "nb_atraiter": nb, "signature": bool(signature()), "preparation": {"active": ok, "raison": pourquoi, "plafond": PLAFOND,
+    return {"messages": r, "nb_atraiter": nb, "signature": True, "preparation": {"active": ok, "raison": pourquoi, "plafond": PLAFOND,
                                                                "lances_heure": len(_lancements()), "en_file": len(_file)},
             "en_ce_moment": en_ce_moment()}
 
@@ -660,8 +661,8 @@ def envoyer(id, x):
         if n != _derniere(f):
             raise Refus(409, "version", derniere=_derniere(f))
         if BALISE in f["versions"][-1]["texte"]:  # jamais un « [signature] » qui part chez quelqu'un
-            if not signature():
-                raise Refus(409, "il manque ta signature : enregistre-la dans Réglages (en bas à gauche), ou écris-la à la place de « [signature] »")
+            if not signature_texte(_de(f, id)):
+                raise Refus(409, "il manque ton nom pour signer depuis cette adresse : Réglages (en bas à gauche) → Signature, ou écris-le à la place de « [signature] »")
             _ajouter_version(f, _signer(f["versions"][-1]["texte"], _de(f, id)), "agent")
             ecrire_fiche(f)
             raise Refus(409, "version", derniere=_derniere(f))  # Lucas relit le texte signé avant de valider

@@ -677,7 +677,12 @@ body.barre-cachee .mission { opacity: 0; visibility: hidden; pointer-events: non
 .ml-sig textarea:focus { outline: none; border-color: rgba(255,255,255,.3); }
 .ml-sig .ml-bt { justify-self: start; }
 .ml-sig-apercu { display: grid; gap: 6px; }
-.ml-sig-carte { background: #fff; border-radius: var(--r-s); padding: 12px; overflow-x: auto; }
+.ml-sig-carte { background: #fff; border-radius: var(--r-s); padding: 10px; overflow: hidden; }
+.ml-sig-carte > table { zoom: 0.44; }
+.ml-sig-champ { display: grid; gap: 3px; }
+.ml-sig input { width: 100%; box-sizing: border-box; font: inherit; font-size: 12px; color: var(--fg); background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.12); border-radius: var(--r-s); padding: 7px 8px; }
+.ml-sig input:focus { outline: none; border-color: rgba(255,255,255,.3); }
+.ml-sig-adr { margin-top: 6px !important; }
 /* 2. la liste */
 .ml-col-haut { flex: none; display: flex; align-items: center; gap: 10px; padding: 16px 20px 10px; }
 .ml-filtres { flex: none; display: flex; gap: 4px; padding: 0 20px 10px; border-bottom: 1px solid var(--edge); }

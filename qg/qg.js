@@ -922,28 +922,29 @@ function mlReglages() {
   }
   mlSignature();
 }
-// Signature : gardée sur le Mac seulement ; le QG la met à la place de « [signature] » dans les réponses préparées
+// Signature : une par adresse (le QG la met à la place de « [signature] ») ; ton nom et ton téléphone restent sur ton Mac
 async function mlSignature() {
-  const D = $("#ml-regl"); if (!D || !LOCAL) return;
-  let B = $("#ml-sig"); const dit = $("#ml-sig-etat");
-  if (B) { if (dit && !B.dataset.sale) dit.textContent = ML.sigOk ? "enregistrée · elle reste sur ton Mac" : "pas encore enregistrée : rien ne peut partir sans elle"; return; }
-  B = mxEl("div", "ml-sig"); B.id = "ml-sig";
-  const tete = mxEl("span"); tete.append(mxEl("b", "", "Signature"), Object.assign(mxEl("span", "fine", "…"), { id: "ml-sig-etat" }));
-  const z = mxEl("textarea"); z.id = "ml-sig-zone"; z.rows = 6; z.spellcheck = false; z.setAttribute("aria-label", "Ta signature");
-  const aide = mxEl("p", "fine", "1re ligne : la formule. Puis une ligne vide, ton nom, et une ligne par info (téléphone…). Le logo s'ajoute tout seul. {adresse} = l'adresse d'où part l'e-mail.");
-  const bt = mlBouton("Enregistrer la signature", "ml-bt petit");
-  const ap = mxEl("div", "ml-sig-apercu"); ap.id = "ml-sig-apercu"; ap.hidden = true;
-  const voir = (r) => { ap.hidden = !r.apercu; ap.replaceChildren(); if (r.apercu) { ap.append(mxEl("p", "fine", "Ce que la personne verra :")); const c = mxEl("div", "ml-sig-carte"); c.innerHTML = r.apercu; ap.append(c); } };
-  B.append(tete, z, aide, bt, ap); D.append(B);
-  z.addEventListener("input", () => { B.dataset.sale = "1"; $("#ml-sig-etat").textContent = "pas encore enregistrée"; });
+  const D = $("#ml-regl"); if (!D || !LOCAL || $("#ml-sig")) return;
+  const B = mxEl("div", "ml-sig"); B.id = "ml-sig";
+  const tete = mxEl("span"), dit = mxEl("span", "fine", "…"); tete.append(mxEl("b", "", "Signature"), dit);
+  const champ = (k, nom, ex) => { const l = mxEl("label", "ml-sig-champ"), z = mxEl("input"); z.type = "text"; z.placeholder = ex; z.dataset.k = k; z.dataset.micro = "1"; z.autocomplete = "off"; l.append(mxEl("span", "fine", nom), z); return l; };
+  const C = [champ("formule", "Formule", "Cordialement,"), champ("nom", "Ton prénom et ton nom", "Prénom Nom"), champ("telephone", "Ton téléphone (facultatif)", "+32 4XX XX XX XX")];
+  const aide = mxEl("p", "fine", "Chaque adresse a sa signature, avec le logo. Ton nom et ton téléphone ne servent que pour ton adresse à toi, et restent sur ton Mac.");
+  const bt = mlBouton("Enregistrer la signature", "ml-bt petit"), ap = mxEl("div", "ml-sig-apercu");
+  B.append(tete, ...C, aide, bt, ap); D.append(B);
+  const val = (k) => B.querySelector(`input[data-k="${k}"]`);
+  const voir = (r) => {
+    for (const k of ["formule", "nom", "telephone"]) { val(k).value = r[k] ?? ""; if (r.max?.[k]) val(k).maxLength = r.max[k]; }
+    dit.textContent = "elle se met toute seule selon l'adresse d'envoi";
+    ap.replaceChildren(mxEl("p", "fine", "Ce que la personne verra :"));
+    for (const a of r.apercus ?? []) { const c = mxEl("div", "ml-sig-carte"); c.innerHTML = a.html; ap.append(mxEl("p", "fine ml-sig-adr", a.adresse), c); }
+  };
   bt.addEventListener("click", async () => {
     bt.disabled = true;
-    const r = await mlAction("/api/messagerie/signature", { signature: z.value }, "Signature enregistrée.");
-    bt.disabled = false;
-    if (r) { z.value = r.signature; voir(r); delete B.dataset.sale; ML.sigOk = !!r.signature; ML.sig = ""; mlRafraichir(); mlSignature(); }
+    const r = await mlAction("/api/messagerie/signature", { formule: val("formule").value, nom: val("nom").value, telephone: val("telephone").value }, "Signature enregistrée.");
+    bt.disabled = false; if (r) voir(r);
   });
-  try { const r = await mxApi("/api/messagerie/signature"); z.value = r.signature || r.proposee; z.maxLength = r.max; voir(r); ML.sigOk = !!r.signature; if (!r.signature) B.dataset.sale = "1"; $("#ml-sig-etat").textContent = r.signature ? "enregistrée · elle reste sur ton Mac" : "proposition à relire, puis « Enregistrer »"; }
-  catch { $("#ml-sig-etat").textContent = "le serveur local ne répond pas"; }
+  try { voir(await mxApi("/api/messagerie/signature")); } catch { dit.textContent = "le serveur local ne répond pas"; }
 }
 function mlPuce(texte, on, k, v, cl = "") { const b = mlBouton(texte, "ml-filtre" + cl + (on ? " on" : "")); b.dataset.ml = k; b.dataset.v = v; b.setAttribute("aria-pressed", String(on)); return b; }
 function mlListe() {
