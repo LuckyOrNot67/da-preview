@@ -740,7 +740,7 @@ const mlBouton = (texte, cls, fn) => { const b = mxEl("button", cls, texte); b.t
 
 const ML_ETATS = { prep: ["En préparation", "gris"], question: ["Question pour toi", "jaune"], prete: ["Réponse prête", "vert"], echec: ["Échec de préparation", "rouge"], envoye: ["Envoyé", "mut"], sansrep: ["Sans réponse", "mut"] };
 const ML_ATRAITER = new Set(["prep", "question", "prete", "echec"]), ML_TRI = ["question", "prete", "prep", "echec"];
-const ML = { dossier: LOCAL ? "reception" : "prospection", filtre: "atraiter", filtreChoisi: false, adr: null, sel: null, nouv: null,
+const ML = { dossier: LOCAL ? "reception" : "prospection", filtre: "tout", filtreChoisi: false, adr: null, sel: null, nouv: null,
   rec: null, env: null, brs: null, sig: "", envSig: "", brsSig: "", prep: null, ce: null, adr4: [], releve: null, releveSig: "", releveT: 0, indispo: false, panne: false,
   f: null, edition: false, touche: false, bases: new Map(), aSauver: null, tSauve: 0, chaine: Promise.resolve(), etatSauve: "", envoi: false, demande: false,
   flux: null, fin: null, partiel: null, baseTexte: "", surligne: null, revSrc: null, filBas: false, nouvSauve: "", tNouv: 0, minuteur: 0 };
@@ -831,10 +831,8 @@ function panneauEmails() {
     <aside class="ml-col ml-nav" aria-label="Dossiers">
       <button type="button" class="ml-bt plein ml-nouveau" data-ml="nouveau">+ Nouvel e-mail</button>
       <nav class="ml-dossiers" id="ml-dossiers"></nav>
-      <section class="ml-tri" id="ml-tri-etat" aria-label="Trier par état"><h4>Par état</h4><div id="ml-etats"></div></section>
       <section class="ml-tri" id="ml-tri-adr" aria-label="Trier par adresse"><h4 id="ml-titre-adr">Reçu sur</h4><div id="ml-adrs"></div></section>
-      <section class="ml-ce" id="ml-ce" aria-label="Agents au travail"><h4>En ce moment <span class="fine" id="ml-nb-agents"></span></h4><div id="ml-agents" role="list"></div><p class="fine">Rien ne part sans ton clic. Marche quand le QG tourne sur ton Mac.</p></section>
-      <details class="ml-regl" id="ml-regl"><summary title="Relève, envoi, préparation">Réglages</summary><div id="ml-regl-corps"></div></details>
+      <details class="ml-regl" id="ml-regl"><summary title="Réglages : relève, envoi, préparation, signature" aria-label="Réglages"><span class="ml-roue-regl" aria-hidden="true">⚙</span><span>Réglages</span></summary><div class="ml-regl-pop" id="ml-regl-pop"><div id="ml-regl-corps"></div></div></details>
     </aside>
     <section class="ml-col ml-liste" aria-label="Liste des e-mails">
       <div class="ml-col-haut"><h3 id="ml-titre-liste">Réception</h3><div class="ml-segs ml-tel" id="ml-segs" role="group" aria-label="Dossiers"></div><button type="button" class="ml-bt plein ml-rond ml-tel" data-ml="nouveau" aria-label="Nouvel e-mail">+</button></div>
@@ -852,9 +850,9 @@ function panneauEmails() {
 function mlPeindre() {
   const Z = $("#ml"); if (!Z) return;
   const nat = (ML.rec ?? []).filter((m) => ML_ATRAITER.has(m.etat)).length, nv = aValider(), fine = P.querySelector(".p-haut .fine");
-  if (fine) fine.textContent = [LOCAL && nat && `${nat} à traiter`, nv && `${nv} à valider`].filter(Boolean).join(" · ") || (LOCAL && !ML.rec && !ML.indispo ? "chargement…" : "rien de neuf");
+  if (fine) fine.textContent = [LOCAL && nat && `${nat} à traiter`, nv && `${nv} à valider`].filter(Boolean).join(" · ") || (LOCAL && !ML.rec && !ML.indispo ? "chargement…" : "");
   // filtre par défaut « À traiter » ; « Tout » tant que la préparation automatique n'est pas en marche (sinon la liste serait vide)
-  if (!ML.filtreChoisi) ML.filtre = ML.prep && !ML.prep.active ? "tout" : "atraiter";
+  if (!ML.filtreChoisi) ML.filtre = "tout";
   Z.dataset.mlvue = ML.sel || ML.nouv ? "lecture" : "liste"; Z.dataset.dossier = ML.dossier;
   mlNav(); mlListe(); mlLecture();
 }
@@ -878,12 +876,8 @@ function mlNav() {
     const s = mlBouton(nom, "ml-seg" + (ML.dossier === k ? " on" : "")); s.dataset.ml = "dossier"; s.dataset.d = k; if (n) s.append(mxEl("em", "ml-nb", n)); S.append(s);
   }
   const rec = ML.dossier === "reception", env = ML.dossier === "envoyes";
-  $("#ml-tri-etat").hidden = !LOCAL || !rec; $("#ml-tri-adr").hidden = !LOCAL || !(rec || env);
-  for (const x of P.querySelectorAll(".ml-nouveau, .ml-rond, #ml-ce, #ml-regl")) x.hidden = !LOCAL;
-  // Par état (Réception) : les nombres suivent l'adresse choisie
-  const E = $("#ml-etats"); E.replaceChildren();
-  const base = (ML.rec ?? []).filter((m) => !ML.adr || m.recu_sur === ML.adr);
-  for (const k of ML_TRI) { const n = base.filter((m) => m.etat === k).length; if (k === "echec" && !n && ML.filtre !== k) continue; E.append(mlTriLigne(ML_ETATS[k][0], n, ML.filtre === k, ML_ETATS[k][1], "etat", k)); }
+  $("#ml-tri-adr").hidden = !LOCAL || !(rec || env);
+  for (const x of P.querySelectorAll(".ml-nouveau, .ml-rond, #ml-regl")) x.hidden = !LOCAL;
   // Par adresse : en Réception, les nombres suivent l'état choisi ; dans Envoyés, ce qui est parti de chaque adresse
   $("#ml-titre-adr").textContent = env ? "Envoyé depuis" : "Reçu sur";
   const A = $("#ml-adrs"); A.replaceChildren();
@@ -891,11 +885,13 @@ function mlNav() {
   for (const adr of ML.adr4) { const b = mlTriLigne(mlCourt(adr), pool.filter((m) => m.recu_sur === adr).length, ML.adr === adr, "adr", "adr", adr); b.title = adr; A.append(b); }
   mlAgents(); mlReglages();
 }
+// Réception : tout, ou seulement ce qui attend Lucas (réponses à valider, questions de l'agent)
+const ML_FILTRES = [["tout", "Tout"], ["prete", "Réponses à valider"], ["question", "Questions de l'agent"]];
 // « En ce moment » : les agents au travail (le serveur dit lesquels ; le temps avance dans la page)
 function mlAgents() {
-  const Z = $("#ml-agents"); if (!Z) return; Z.replaceChildren();
+  const Z = $("#ml-agents") ?? document.createElement("div"); Z.replaceChildren();
   const ce = ML.ce ?? {}, T = ce.travaux ?? [], W = ce.en_attente ?? [];
-  $("#ml-nb-agents").textContent = T.length ? `${T.length} au travail` : "";
+
   const ligne = (id, cls) => { const b = mlBouton("", "ml-agent" + (cls ? " " + cls : "")); b.dataset.ml = "agent"; b.dataset.id = id; b.setAttribute("role", "listitem"); Z.append(b); return b; };
   for (const t of T) { const s = mxEl("span", "ml-agent-temps", mlSecondes(t.depuis)); s.dataset.mls = t.depuis; ligne(t.id).append(mxEl("i", "ml-roue"), mxEl("b", "ml-agent-nom", mlNom(t.id)), s, mxEl("span", "ml-agent-quoi", t.type === "revision" ? "L'agent réécrit ta réponse" : "L'agent prépare la réponse")); }
   for (const t of W) ligne(t.id, "attend").append(mxEl("i", "ml-point gris"), mxEl("b", "ml-agent-nom", mlNom(t.id)), mxEl("span", "ml-agent-temps", ""), mxEl("span", "ml-agent-quoi", "En file d'attente : un agent à la fois"));
@@ -905,8 +901,8 @@ function mlAgents() {
   // téléphone : une ligne résumée au-dessus de la liste
   const tel = $("#ml-agents-tel"); tel.replaceChildren();
   if (T.length) { tel.append(mxEl("i", "ml-roue"), mxEl("span", "", (T.length > 1 ? `${T.length} agents préparent : ` : "Un agent prépare : ") + T.map((t) => mlNom(t.id)).join(", "))); tel.dataset.ml = "agent"; tel.dataset.id = T[0].id; }
-  else { tel.append(mxEl("span", "", W.length ? `${W.length} en file d'attente · rien ne part sans ton clic` : "Aucun agent au travail · rien ne part sans ton clic")); delete tel.dataset.ml; }
-  tel.hidden = !LOCAL || ML.dossier === "prospection";
+  else { tel.append(mxEl("span", "", `${W.length} en file d'attente`)); delete tel.dataset.ml; }
+  tel.hidden = !LOCAL || ML.dossier === "prospection" || (!T.length && !W.length);
 }
 // Réglages (garde-fou 8) : couper ou rallumer la relève, l'envoi et la préparation automatique
 function mlReglages() {
@@ -924,7 +920,7 @@ function mlReglages() {
 }
 // Signature : une par adresse (le QG la met à la place de « [signature] ») ; ton nom et ton téléphone restent sur ton Mac
 async function mlSignature() {
-  const D = $("#ml-regl"); if (!D || !LOCAL || $("#ml-sig")) return;
+  const D = $("#ml-regl-pop"); if (!D || !LOCAL || $("#ml-sig")) return;
   const B = mxEl("div", "ml-sig"); B.id = "ml-sig";
   const tete = mxEl("span"), dit = mxEl("span", "fine", "…"); tete.append(mxEl("b", "", "Signature"), dit);
   const champ = (k, nom, ex) => { const l = mxEl("label", "ml-sig-champ"), z = mxEl("input"); z.type = "text"; z.placeholder = ex; z.dataset.k = k; z.dataset.micro = "1"; z.autocomplete = "off"; l.append(mxEl("span", "fine", nom), z); return l; };
@@ -952,16 +948,15 @@ function mlListe() {
   $("#ml-titre-liste").textContent = { reception: "Réception", envoyes: "Envoyés", brouillons: "Brouillons", prospection: "Prospection" }[ML.dossier];
   F.replaceChildren(); F.hidden = !LOCAL || !(rec || env);
   if (rec) {
-    F.append(mlPuce("À traiter", ML.filtre === "atraiter", "filtre", "atraiter"), mlPuce("Tout", ML.filtre === "tout", "filtre", "tout"));
-    const nat = (ML.rec ?? []).filter((m) => ML_ATRAITER.has(m.etat) && (!ML.adr || m.recu_sur === ML.adr)).length; F.firstChild.append(mxEl("em", "", nat));
-    // téléphone : les tris en puces qui défilent (ordinateur : colonne de gauche)
     const base = (ML.rec ?? []).filter((m) => !ML.adr || m.recu_sur === ML.adr);
-    for (const k of ML_TRI) { const n = base.filter((m) => m.etat === k).length; if (k !== "echec" || n) F.append(mlPuce(`${ML_ETATS[k][0]} ${n}`, ML.filtre === k, "etat", k, " ml-tel-puce " + ML_ETATS[k][1])); }
+    for (const [k, nom] of [...ML_FILTRES, ...(base.some((m) => m.etat === "echec") || ML.filtre === "echec" ? [["echec", "Échecs"]] : [])]) {
+      const p = mlPuce(nom, ML.filtre === k, "filtre", k); if (k !== "tout") p.append(mxEl("em", "", base.filter((m) => m.etat === k).length)); F.append(p);
+    }
   }
   if (rec || env) { const pool = env ? ML.env ?? [] : (ML.rec ?? []).filter((m) => mlPasse(m, ML.filtre)); for (const adr of ML.adr4) F.append(mlPuce(`${mlCourt(adr)} ${pool.filter((m) => m.recu_sur === adr).length}`, ML.adr === adr, "adr", adr, " ml-tel-puce adr")); }
   // rappel du tri choisi + « Tout voir »
   const ta = $("#ml-tri-actif"), morceaux = []; ta.replaceChildren();
-  if (rec && ML_ETATS[ML.filtre]) morceaux.push(ML_ETATS[ML.filtre][0]);
+  if (rec && ML.filtre !== "tout") morceaux.push((ML_FILTRES.find((x) => x[0] === ML.filtre) ?? [, ML_ETATS[ML.filtre]?.[0] ?? ML.filtre])[1]);
   if ((rec || env) && ML.adr) morceaux.push((env ? "depuis " : "reçu sur ") + ML.adr);
   ta.hidden = !morceaux.length;
   if (morceaux.length) { const b = mlBouton("Tout voir", "ml-lien"); b.dataset.ml = "tout-voir"; ta.append(mxEl("span", "", "Trié : " + morceaux.join(" · ")), b); }
@@ -972,7 +967,7 @@ function mlListe() {
   const L = rec ? (ML.rec ?? []).filter((m) => mlPasse(m, ML.filtre) && (!ML.adr || m.recu_sur === ML.adr)) : env ? (ML.env ?? []).filter((m) => !ML.adr || m.recu_sur === ML.adr) : ML.brs ?? [];
   const haut = Z.scrollTop; Z.replaceChildren();
   if (!charge) Z.append(mxEl("p", "ml-vide", ML.indispo ? "La messagerie de ton Mac ne répond pas pour l'instant." : "Chargement des e-mails…"));
-  else if (!L.length) Z.append(mxEl("p", "ml-vide", ML.adr || ML_ETATS[ML.filtre] ? "Rien ici pour ce tri." : env ? "Rien d'envoyé pour l'instant." : !rec ? "Aucun brouillon." : ML.filtre === "atraiter" ? "Tout est traité. Les nouveaux e-mails arriveront ici, déjà préparés." : "Aucun e-mail relevé pour l'instant."));
+  else if (!L.length) Z.append(mxEl("p", "ml-vide", ML.adr || ML.filtre !== "tout" ? "Rien ici pour ce tri." : env ? "Rien d'envoyé pour l'instant." : !rec ? "Aucun brouillon." : ML.filtre === "atraiter" ? "Tout est traité. Les nouveaux e-mails arriveront ici, déjà préparés." : "Aucun e-mail relevé pour l'instant."));
   const ouvertId = mlIdOuvert();
   for (const m of L) {
     const b = mlBouton("", "ml-ligne"); b.dataset.ml = "ouvrir"; b.dataset.id = m.id; b.setAttribute("role", "listitem");
@@ -1043,6 +1038,8 @@ function mlCarte(qui, quand, texte, cls, det) {
   c.append(t, mxEl("div", "ml-msg-texte", texte ?? ""));
   return c;
 }
+// un e-mail parti : sa signature fixe (logo, qui signe, adresse, site) montrée comme la personne l'a reçue
+function mlAvecSig(carte, h) { if (h) { const c = mxEl("div", "ml-sig-carte ml-sig-envoye"); c.innerHTML = h; carte.append(c); } return carte; }
 function mlHaut(Z, titre) {
   const h = mxEl("div", "ml-haut"), r = mlBouton("‹", "ml-retour"); r.dataset.ml = "retour"; r.setAttribute("aria-label", "Retour à la liste");
   const t = mxEl("div", "ml-titre"); t.append(mxEl("h3", "", titre), mxEl("span", "ml-tag-zone")); h.append(r, t); Z.append(h);
@@ -1055,7 +1052,7 @@ function mlConstruire(Z) {
   if (!f) return Z.append(mxEl("p", "ml-vide", f === false ? "Impossible d'ouvrir cet e-mail pour l'instant." : "Chargement…"));
   const corps = mxEl("div", "ml-corps"), doc = mxEl("div", "ml-doc"), chat = mxEl("div", "ml-chat"), e = f.email;
   doc.dataset.sc = "ml-doc-" + ML.sel; corps.append(doc, chat); Z.append(corps);
-  if (/^[sb]-/.test(e.id)) { corps.classList.add("seul"); chat.remove(); doc.append(mlCarte("Toi", e.quand, e.texte || "(e-mail sans texte)", "nous", `depuis ${e.recu_sur} · à ${e.adr}`)); return; }
+  if (/^[sb]-/.test(e.id)) { corps.classList.add("seul"); chat.remove(); doc.append(mlAvecSig(mlCarte("Toi", e.quand, e.texte || "(e-mail sans texte)", "nous", `depuis ${e.recu_sur} · à ${e.adr}`), f.signature_html)); return; }
   if (f.avant?.length) { const b = mlBouton(`${f.avant.length} message${f.avant.length > 1 ? "s" : ""} avant`, "ml-replies", () => b.replaceWith(...f.avant.map((a) => mlCarte(a.qui, a.quand, a.texte, a.depuis === "envoyé" ? "nous petit" : "petit", a.depuis === "envoyé" ? "envoyé" : "reçu")))); doc.append(b); }
   doc.append(mlCarte(e.nom || e.adr, e.quand, e.texte || "(e-mail sans texte)", "", `${e.adr} · a écrit à ${e.recu_sur || "une copie cachée"}`));
   if (e.pieces?.length) { const pj = mxEl("div", "ml-pj"); pj.append(mxEl("span", "fine", `${e.pieces.length} pièce${e.pieces.length > 1 ? "s" : ""} jointe${e.pieces.length > 1 ? "s" : ""} · à ouvrir dans ta messagerie habituelle`)); for (const p of e.pieces) pj.append(mxEl("span", "tag", `${p.nom || "sans nom"} · ${p.taille >= 1e6 ? (p.taille / 1e6).toFixed(1).replace(".", ",") + " Mo" : Math.max(1, Math.round((p.taille || 0) / 1e3)) + " Ko"}`)); doc.append(pj); }
@@ -1097,7 +1094,7 @@ function mlMaj() {
       if (S.dataset.k !== k) {
         S.dataset.k = k; S.replaceChildren();
         if (k === "rep") { S.append(mlCarteReponse(f)); mlVoirBouton(); }
-        else { const v = f.versions?.at(-1); S.append(v ? mlCarte("Toi", v.quand, v.texte, "nous", `envoyé depuis ${f.de_impose?.de ?? ""}`) : mxEl("p", "ml-note", "Réponse envoyée.")); ML.edition = false; }
+        else { const v = f.versions?.at(-1); S.append(v ? mlAvecSig(mlCarte("Toi", v.quand, v.texte, "nous", `envoyé depuis ${f.de_impose?.de ?? ""}`), f.signature_html) : mxEl("p", "ml-note", "Réponse envoyée.")); ML.edition = false; }
       }
       mlMajReponse();
     }
@@ -1432,7 +1429,7 @@ const mlAdresseOk = (a) => { const L = String(a).split(/[,;]/).map((x) => x.trim
 function mlConstruireNouveau(Z) {
   const n = ML.nouv; mlHaut(Z, "Nouvel e-mail");
   if (n.id && !ML.f) return Z.append(mxEl("p", "ml-vide", "Chargement…"));
-  const corps = mxEl("div", "ml-corps"), doc = mxEl("div", "ml-doc"), chat = mxEl("div", "ml-chat"), c = mxEl("section", "ml-reponse ml-compo");
+  const corps = mxEl("div", "ml-corps"), doc = mxEl("div", "ml-doc ml-doc-compo"), chat = mxEl("div", "ml-chat"), c = mxEl("section", "ml-reponse ml-compo");
   corps.append(doc, chat); Z.append(corps); doc.append(c);
   const ligne = (lab, el) => { const l = mxEl("label", "ml-rep-ligne"); l.append(mxEl("span", "", lab), el); c.append(l); return el; };
   const de = ligne("De", mxEl("select")); de.id = "ml-nouv-de";
@@ -1440,7 +1437,7 @@ function mlConstruireNouveau(Z) {
   for (const x of A) { const o = mxEl("option", "", x); o.value = x; de.append(o); } de.value = n.de || A[0] || "";
   const a = ligne("À", mxEl("input")); a.id = "ml-nouv-a"; a.type = "text"; a.inputMode = "email"; a.placeholder = "adresse@exemple.be (plusieurs : sépare par une virgule)"; a.value = n.a; a.dataset.micro = "1"; a.spellcheck = false;
   const o = ligne("Objet", mxEl("input")); o.id = "ml-nouv-objet"; o.type = "text"; o.placeholder = "Objet"; o.value = n.objet; o.dataset.micro = "1";
-  const ta = mxEl("textarea", "ml-rep-texte"); ta.id = "ml-nouv-texte"; ta.setAttribute("aria-label", "Ton e-mail (écrit par l'agent)"); ta.placeholder = "L'agent écrit l'e-mail ici. Dis-lui en bas à qui tu écris et pourquoi."; ta.readOnly = true; ta.dataset.micro = "1"; ta.tabIndex = -1; ta.value = ML.f?.versions?.at(-1)?.texte ?? ""; c.append(ta); const sigN = mxEl("div", "ml-sig-fixe"); sigN.id = "ml-nouv-sig"; c.append(sigN);
+  const ta = mxEl("textarea", "ml-rep-texte"); ta.id = "ml-nouv-texte"; ta.setAttribute("aria-label", "Ton e-mail (écrit par l'agent)"); ta.placeholder = "L'agent écrit l'e-mail ici. Dis-lui en bas à qui tu écris et pourquoi."; ta.readOnly = true; ta.dataset.micro = "1"; ta.tabIndex = -1; ta.value = ML.f?.versions?.at(-1)?.texte ?? ""; const defile = mxEl("div", "ml-compo-defile"); c.append(defile); defile.append(ta); const sigN = mxEl("div", "ml-sig-fixe"); sigN.id = "ml-nouv-sig"; defile.append(sigN);
   const bas = mxEl("div", "ml-rep-bas"), err = mxEl("p", "ml-rep-err"); err.id = "ml-nouv-err";
   const ferme = mlBouton("Fermer", "ml-lien"); ferme.dataset.ml = "retour"; ferme.id = "ml-nouv-fermer";
   const env = mlBouton("Valider et envoyer", "ml-bt plein ml-envoyer", (ev) => mlEnvoyerNouveau(ev.currentTarget)); env.id = "ml-envoyer";
@@ -1498,6 +1495,7 @@ P.addEventListener("click", async (e) => {
     ML.releveT = 0; ML.sig = ""; mlRafraichir();
   }
 });
+document.addEventListener("click", (e) => { const d = $("#ml-regl"); if (d?.open && !d.contains(e.target)) d.open = false; });
 if (LOCAL) { mlRafraichir(); addEventListener("focus", mlRafraichir); }
 
 // rechargement du journal toutes les 60 s : les nouveautés deviennent des notifications
@@ -1996,7 +1994,7 @@ function remettrePlace() {
     if (typeof o.cvTheme === "string") cvTheme = o.cvTheme; if (NOTES.some((n) => n.f === o.cvNote)) { cvNote = o.cvNote; cvLire = !!o.cvLire; }
     if (typeof o.cvQ === "string") cvQ = o.cvQ;
     if (["reception", "envoyes", "brouillons", "prospection"].includes(o.ml?.dossier) && (LOCAL || o.ml.dossier === "prospection")) ML.dossier = o.ml.dossier;
-    if (o.ml?.filtre === "atraiter" || o.ml?.filtre === "tout" || ML_ETATS[o.ml?.filtre]) { ML.filtre = o.ml.filtre; ML.filtreChoisi = true; }
+    if (["tout", "prete", "question"].includes(o.ml?.filtre)) { ML.filtre = o.ml.filtre; ML.filtreChoisi = true; }
     if (typeof o.ml?.adr === "string" && /@/.test(o.ml.adr)) ML.adr = o.ml.adr;
     // 3. le panneau ouvert
     const VUES = ["plan", "taches", "cerveau", "messages", "emails"], v = VUES.includes(o.vue) ? o.vue : "bureau", pan = o.pan;

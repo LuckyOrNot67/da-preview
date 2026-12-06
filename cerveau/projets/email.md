@@ -270,3 +270,9 @@ Fait dans le cloud, **pas encore vu sur le Mac de Lucas** (aucun accès à sa bo
 - Nouvel e-mail : le texte est écrit **par l'agent seulement** (lecture seule, pas de dictaphone) ; on demande les changements en bas. Le texte grandit avec son contenu ; boutons « Envoyer l'e-mail » / « Finir plus tard » à la fin du cadre. Réponse : bouton « Envoyer la réponse » (l'adresse d'envoi est déjà écrite en haut).
 - Banc : deux contrôles adaptés au nouveau « From: adsmove <…> ». 70/70.
 
+## Écran, 2026-12-06 (après le 2e retour de Lucas)
+- Nouvel e-mail : le cadre vert remplit la colonne ; seul le texte (et la signature) défile ; « Envoyer l'e-mail » reste toujours en bas à droite du cadre. Réponse : la barre « Envoyer la réponse » reste collée en bas.
+- Colonne de gauche : plus de « Par état » ni de « En ce moment » ; Réglages = roue en bas à gauche, panneau qui s'ouvre vers le haut (relève, envoi, préparation, signature), fermé au clic ailleurs.
+- Réception : « Tout » par défaut ; filtres Tout · Réponses à valider · Questions de l'agent (+ Échecs s'il y en a).
+- Envoyés : la signature fixe s'affiche en carte (logo) sous le texte, comme reçue ; le texte de signature collé est retiré (`redaction.fiche`, `signature_html`).
+

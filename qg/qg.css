@@ -659,12 +659,15 @@ body.barre-cachee .mission { opacity: 0; visibility: hidden; pointer-events: non
 .ml-agent-temps { font-size: 11px; color: var(--mut); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ml-coche { font-style: normal; color: var(--vert); font-size: 11px; width: 10px; text-align: center; }
 .ml-agent-vide { padding: 4px 8px; font-size: 12px; color: var(--mut); }
-.ml-regl { flex: none; font-size: 12px; color: var(--mut); }
-.ml-regl summary { cursor: pointer; padding: 6px 14px; border-radius: var(--r-s); list-style: none; }
+/* Réglages : une petite roue en bas à gauche ; le panneau s'ouvre vers le haut, par-dessus la liste */
+.ml-nav { overflow: visible; }
+.ml-regl { flex: none; margin-top: auto; position: relative; font-size: 12px; color: var(--mut); }
+.ml-regl summary { cursor: pointer; display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 999px; list-style: none; }
 .ml-regl summary::-webkit-details-marker { display: none; }
-.ml-regl summary::before { content: "›"; display: inline-block; margin-right: 6px; transition: transform 0.2s; }
-.ml-regl[open] summary::before { transform: rotate(90deg); }
-.ml-regl summary:hover { background: var(--survol); color: var(--fg); }
+.ml-roue-regl { font-size: 16px; line-height: 1; transition: transform 0.3s; }
+.ml-regl[open] .ml-roue-regl { transform: rotate(60deg); }
+.ml-regl summary:hover, .ml-regl[open] summary { background: var(--survol); color: var(--fg); }
+.ml-regl-pop { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 20; width: min(360px, 80vw); max-height: min(70vh, 640px); overflow-y: auto; padding: 8px 0; border-radius: var(--r-c); background: var(--plein); box-shadow: 0 0 0 1px var(--edge), 0 18px 40px rgba(0, 0, 0, 0.55); }
 .ml-regl-l { display: flex; align-items: center; gap: 8px; padding: 6px 14px; }
 .ml-regl-l > span { flex: 1; min-width: 0; display: grid; }
 .ml-regl-l b { color: var(--fg); font-weight: 600; }
@@ -758,7 +761,17 @@ textarea.ml-rep-texte[readonly] { opacity: 0.75; }
 .ml-compo textarea.ml-rep-texte { box-shadow: none; border-bottom: 1px solid var(--edge); border-radius: 0; min-height: 220px; }
 .ml-compo textarea.ml-rep-texte[readonly] { opacity: 1; resize: none; overflow: hidden; cursor: default; }
 .ml-compo textarea.ml-rep-texte[readonly]:placeholder-shown { min-height: 120px; }
-@media (min-width: 761px) { .ml-doc .ml-compo .ml-rep-bas { position: static; margin-bottom: 0; padding-bottom: 12px; background: none; } }
+/* nouvel e-mail : le cadre vert remplit la colonne ; seul le texte défile, le bouton « Envoyer l'e-mail » reste toujours en bas à droite */
+@media (min-width: 761px) {
+  .ml-doc.ml-doc-compo { display: flex; flex-direction: column; }
+  .ml-doc-compo .ml-compo { flex: 1 0 auto; min-height: 0; display: flex; flex-direction: column; }
+  .ml-doc-compo .ml-compo:has(.ml-compo-defile) { flex: 1 1 0; min-height: 360px; }
+  .ml-compo-defile { flex: 1 1 0; min-height: 150px; overflow-y: auto; }
+  .ml-doc .ml-compo .ml-rep-bas { flex: none; position: static; margin-bottom: 0; padding-bottom: 12px; background: none; box-shadow: none; }
+}
+@media (max-width: 760px) { .ml-compo .ml-rep-bas { position: sticky; bottom: 0; z-index: 1; background: var(--plein); border-radius: 0 0 var(--r-c) var(--r-c); } }
+.ml-compo-defile .ml-sig-fixe { padding: 0 16px 12px; }
+.ml-sig-envoye { margin: 4px 0 0; }
 .ml-rep-texte mark { background: rgba(245, 196, 81, 0.28); color: var(--fg); border-radius: 3px; padding: 0 1px; }
 .ml-rep-texte del { color: var(--rouge); opacity: 0.75; text-decoration-thickness: 1.5px; }
 .ml-attente { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 22px 16px; color: var(--mut); }

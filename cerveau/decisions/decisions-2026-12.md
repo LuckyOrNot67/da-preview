@@ -8,6 +8,10 @@ Toutes les décisions de Lucas de décembre 2026, datées, telles qu'elles ont �
 Certaines ont été remplacées depuis : ce qui est **en vigueur** est dans [[decisions]]. Une nouvelle décision du mois s'ajoute en haut de cette note.
 Les lignes marquées **[remplacé : …]** ne s'appliquent plus : on les garde pour l'historique.
 
+## 2026-12-06 · E-mails : bouton Envoyer toujours visible, Réglages en roue, Réception « Tout » ; la Prospection devient la priorité
+- Lucas (chat cloud) : on ne doit jamais défiler pour trouver « Envoyer » ; enlever « En ce moment / aucun agent au travail » et « rien de neuf » ; Réglages = une petite roue qui s'ouvre vers le haut ; Réception montre **tout** par défaut ; « Par état » et « En préparation » ne servent pas (l'agent est très rapide) → filtres « Tout · Réponses à valider · Questions de l'agent » ; dans Envoyés, la signature doit se voir comme la personne l'a reçue. Détail : [[email]].
+- Lucas : **la prospection est maintenant le plus important** : annonceurs (10 ou 20 par semaine, pertinents, avec le pourquoi et la bonne personne chez eux) et conducteurs (statuts, compte activé avec un e-mail identifiant + mot de passe temporaire). Avis des duos Prospection et Technique rendus le 2026-12-06 ; décisions de Lucas attendues (droit de l'e-mail nominatif, région, rythme, serveur des comptes).
+
 ## 2026-12-06 · E-mails : expéditeur « adsmove », nouvel e-mail écrit par l'agent seulement
 - Lucas (chat cloud, après son premier vrai test) : le nom d'expéditeur affiché doit être « adsmove » ; le logo doit être net et visible tout de suite ; dans un nouvel e-mail, pas de dictaphone ni d'écriture à la main : l'agent écrit tout, on lui parle en bas. Détail : [[email]].
 

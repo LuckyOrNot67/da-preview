@@ -512,9 +512,15 @@ def fiche(id):
             if b["etat"] != "envoye":
                 return None
             de, a, objet, quand, texte = b.get("de", ""), b.get("a", ""), b.get("objet", ""), b.get("date_envoi", ""), b.get("texte", "")
-        return {"email": {"id": id, "nom": "", "adr": a, "recu_sur": de, "objet": objet, "quand": quand, "texte": texte, "pieces": []},
+        # parti avec la signature fixe : on la montre comme la personne l'a reçue (carte avec le logo), pas en texte
+        sigt = signature_texte(de) if de else None
+        # brouillon du QG (b-) : parti par envoi.py, donc toujours avec la signature fixe ; relu dans « Envoyés » (s-) : si on l'y retrouve
+        signe = bool(sigt) and (id.startswith("b-") or sigt in texte.replace("\r\n", "\n"))
+        return {"email": {"id": id, "nom": "", "adr": a, "recu_sur": de, "objet": objet, "quand": quand,
+                          "texte": nettoyer(texte, de) if signe else texte, "pieces": []},
                 "avant": [], "de_impose": {"de": de, "raison": "envoye"}, "etat": "envoye", "discussion": [], "versions": [],
-                "proposition": None, "travail": None, "erreur": None, "file": False}
+                "proposition": None, "travail": None, "erreur": None, "file": False,
+                "signature_html": _carte(de, IMG_LOCAL) if signe else ""}
     if not id.isdigit():
         return None
     x = recu(int(id))
