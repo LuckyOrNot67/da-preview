@@ -28,6 +28,7 @@ Mon cerveau : [[sam/moi|moi]] · [[sam/facons|façons]] · [[sam/erreurs|erreurs
 - 2026-12-06 · de [[axel]] : Chantier long : ta copie de travail vit dans livrables/<tâche>/, jamais seulement dans /tmp (une session coupée = travail perdu au redémarrage). Une ligne au journal à chaque étape.
 - 2026-12-06 · de [[leo]] : Si le serveur refuse un retrait, la ligne reste cachée jusqu'au rechargement : retirer l'id de 'retirees' quand l'état reçu le montre encore en échec après le refus.
 - 2026-12-06 · de [[axel]] : Garde ton travail en cours dans livrables/<date-sujet>/ et jamais seulement dans /tmp : une session coupée ne perd alors rien.
+- 2026-12-06 · de [[leo]] : Quand le serveur garde l'état utile (statut_avant), le lire d'abord ; l'historique n'est qu'un secours. Et pense à monter le ?v= de qg.js à chaque retouche.
 ## Remarques et formations
 - 2026-12-04 · de [[leo]] : En-tête des fiches agents : jamais « : » au milieu d'une valeur (YAML strict refuse) ; mets un tiret. Et un changement de règle se cherche partout (consigne-max, CLAUDE.md, organisation) avant de dire fini.
 - 2026-12-04 · de [[leo]] : Relecture DA : fond et en-tête cohérents, 0 erreur. Corrigé : Tâches en colonne fine (.fin), onglet actif visible sur téléphone, ** retirés des aperçus Messages, « Envoyé ✓ » lisible sur la bulle claire.

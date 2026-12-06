@@ -6,6 +6,7 @@ resume: Léo : mes 3 dernières tâches et mon journal.
 Équipe : manager [[axel]] · bras droit (moi) · pôle technique
 Mon cerveau : [[leo/moi|moi]] · [[leo/facons|façons]] · [[leo/erreurs|erreurs]] · [[leo/outils|outils]] · [[leo/recus|reçus]] · [[leo/journal|journal]]
 ## Mes 3 dernières tâches
+- 2026-12-06 (Opus 5.5) : relu l'onglet Prospection (Malo serveur + Sam écran) + essai réel claude -p : validé avec 5 corrections (plafond de sortie compté sur tout le flux, bce trop long qui rejetait l'entreprise, brouillon de prospection écrit sans désinscription une fraction de seconde, demandes de Lucas bloquées pendant un lot, « Reprendre » sans statut_avant). Essai : 75 s, 18 appels, 3 rendues, 2 fiches, 1 adresse générique vérifiée.
 - 2026-12-05 (Opus 5.5) : relu malo-fleches-pretes : validé sans correction (essai 14/14, tester_qg 10/10, version 7381152ce0 validée).
   - Check-list de relecture du QG ajoutée à mes façons et à celles de Sam. Reste Sam (écran : éteindre les flèches, message sur refus). Pas vu de bout en bout : QG de Lucas sur l’ancien code.
 - 2026-12-05 (Opus 5.5) : relu l'option « en-têtes » (Malo), relancée pour de vrai : validée sans correction ; lecture du domaine de « De » acceptée. Consigne de relève écrite pour Malo (Opus 5.5).

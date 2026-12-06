@@ -163,8 +163,9 @@ def _une_ligne(v):
     return re.sub(r"[\r\n\t\x00\x0b\x0c\x1c-\x1e\x85  ]+", " ", str(v or "")).strip()
 
 
-def creer(x, auteur="lucas"):
-    """Nouveau brouillon. Avec "reponse_a": uid d'un e-mail reçu → réponse dans le même fil, champs pré-remplis."""
+def creer(x, auteur="lucas", desinscription=None):
+    """Nouveau brouillon. Avec "reponse_a": uid d'un e-mail reçu → réponse dans le même fil, champs pré-remplis.
+    desinscription (prospection) : posée AVANT la première écriture, pour qu'aucune ancienne route ne voie ce brouillon sans elle (Léo)."""
     b = {"id": f"b-{secrets.token_hex(8)}", "etat": "brouillon", "de": f"contact@{releve.DOMAINE}", "a": "", "cc": "", "objet": "",
          "texte": "", "reponse_a": None, "en_reponse_a": "", "references": "", "auteur": auteur, "cree_le": maintenant()}
     uid = x.get("reponse_a")
@@ -183,6 +184,8 @@ def creer(x, auteur="lucas"):
                  objet=objet if re.match(r"(?i)^\s*(re|réf)\s*:", objet) else f"Re: {objet}".strip(),
                  en_reponse_a=mid, references=" ".join(x for x in (_une_ligne(f.get("references")), mid) if x)[-4000:])
     b.update(_champs(x))
+    if desinscription:
+        b["desinscription"] = str(desinscription)
     b["modifie_le"] = maintenant()
     with _fichiers:
         _ecrire(b)

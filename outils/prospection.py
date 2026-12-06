@@ -41,7 +41,8 @@ PAR_LOT = 5
 MAX_LOTS_SEMAINE = 4
 DELAI_LOT = 15 * 60
 MAX_APPELS = 40
-MAX_SORTIE = 50_000
+MAX_SORTIE = 50_000      # réponse de l'agent (texte + JSON final)
+MAX_FLUX = 4_000_000     # tout le flux (résultats de WebSearch/WebFetch compris : ~8 Ko par recherche) ; essai réel Léo 2026-12-06
 MAX_PAGES = 15
 PAGE_DELAI = 10
 PAGE_TAILLE = 2 * 1024 * 1024
@@ -1318,7 +1319,7 @@ def lancer_agent(entree, noter_pid=lambda p: None, arret=lambda: False):
                 raise Echec("arrêté")
             for l in nouvelles:
                 lu += len(l)
-                if lu > MAX_SORTIE:
+                if lu > MAX_FLUX:  # le flux entier (résultats des outils compris) ; la réponse elle-même est bornée par MAX_SORTIE
                     raise Echec("réponse trop longue")
                 try:
                     ev = json.loads(l)
@@ -1345,6 +1346,8 @@ def lancer_agent(entree, noter_pid=lambda p: None, arret=lambda: False):
                         elif isinstance(c, dict) and c.get("type") == "text":
                             texte = str(c.get("text") or "")[-MAX_SORTIE:]
                 elif t == "result":
+                    if len(str(ev.get("result") or "")) > MAX_SORTIE or len(json.dumps(ev.get("structured_output"))) > MAX_SORTIE:
+                        raise Echec("réponse trop longue")
                     resultat = ev
             if resultat is not None or fin_lecture.is_set():
                 break
@@ -1404,7 +1407,7 @@ def valider_entree(o):
             return None, "forme invalide"
     try:
         e = {k: _propre(o.get(k), k) for k in ("nom", "secteur", "ville", "forme", "pourquoi")}
-        bce = _propre(o.get("bce"), "bce")
+        bce = o.get("bce") if isinstance(o.get("bce"), str) and len(o["bce"]) <= 200 else None  # mal écrit ou trop long : retiré, jamais rejeté (§6.1)
         if not isinstance(o["site"], str) or len(o["site"]) > LONGUEURS["url"]:
             raise Refus(422, "url")
         dec = o.get("decideur")
@@ -1426,8 +1429,10 @@ def valider_entree(o):
     dom = enregistrable(h)
     if gratuit(dom):
         return None, "pas de site d'entreprise"
-    if bce and not re.fullmatch(r"0?\d{3}\.\d{3}\.\d{3}|\d{10}", bce):
-        bce = None
+    if bce:  # « BE 0123.456.789 », « 0123 456 789 », « 123456789 » → 0123.456.789 ; autre chose → retiré (essai réel Léo 2026-12-06)
+        ch = re.sub(r"(?i)^\s*BE\s*", "", bce)
+        ch = re.sub(r"[\s.\-/]", "", ch)
+        bce = f"{ch.zfill(10)[:4]}.{ch.zfill(10)[4:7]}.{ch.zfill(10)[7:]}" if re.fullmatch(r"[01]?\d{9}", ch) else None
     if dec and not dec["nom"]:
         dec = None
     if tel and (not tel["numero"] or not re.fullmatch(r"\+?[0-9][0-9 ().\/-]{5,}", tel["numero"])):

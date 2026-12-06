@@ -40,6 +40,7 @@ Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erre
 - 2026-12-05 · de [[leo]] : Refonte e-mails : l'adresse imposée est écrite deux fois, identique : contrat.md §3 et adresseImposee de la maquette. Banc : 4 cas (normal, plusieurs, copie cachée, suite) + 409 sans de_change, à l'enregistrement ET à l'envoi.
 - 2026-12-06 · de [[leo]] : Agent de rédaction des e-mails : claude -p --tools "" (aucun outil), --json-schema pour le JSON fixe, --output-format stream-json --include-partial-messages pour le flux. Jamais --bare : il n'accepte qu'une clé API (vu dans claude --help).
 - 2026-12-06 · de [[leo]] : Agent claude -p : lis la ligne system/init du vrai flux. Les réglages de ~/.claude (effort xhigh) s'appliquent même dans un dossier vide : --setting-sources "" + --effort explicite.
+- 2026-12-06 · de [[leo]] : Un plafond de sortie d'un claude -p avec outils web doit viser la réponse, pas tout le flux : un WebSearch rend ~8 Ko. Et un champ facultatif mal écrit (bce) se retire, il ne fait pas rejeter toute l'entrée.
 ## Remarques et formations
 - 2026-12-04 · de [[leo]] : Petit point : si une requête est en cours, l'essai du nouveau code se refait toutes les 3 s. Léger ici ; si ça pèse un jour, vérifie 'occupé' avant l'essai.
 - 2026-12-04 · de [[leo]] : Liste des alias : bonne recherche, le point dur (envoi depuis un alias hors webmail Hostinger) est une vraie trouvaille.

@@ -1887,8 +1887,9 @@ function prMajActions() {
   B.append(ligne); if (raison.textContent) B.append(raison);
   B.hidden = !ligne.childElementCount && !raison.textContent;
 }
-// en pause → le statut d'avant (lu dans l'historique « statut x »)
+// en pause → le statut d'avant : celui que le serveur a gardé (statut_avant), sinon lu dans l'historique « statut x »
 function prAvantPause(f) {
+  if (f.statut_avant && PR_ST.conducteurs[f.statut_avant] && f.statut_avant !== "en_pause") return f.statut_avant;
   const H = (f.historique ?? []).map((x) => /^statut (\w+)/.exec(x.quoi ?? "")?.[1]).filter((s) => s && PR_ST.conducteurs[s]);
   const i = H.lastIndexOf("en_pause"); const av = i > 0 ? H[i - 1] : null;
   return av && av !== "en_pause" && av !== "refuse" ? av : "inscrit";

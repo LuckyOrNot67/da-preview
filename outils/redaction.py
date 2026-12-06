@@ -695,6 +695,9 @@ def envoyer(id, x):
             raise Refus(409, "version", derniere=_derniere(f))
         if not signature_texte(_de(f, id)):
             raise Refus(409, "il manque ton nom pour signer depuis cette adresse : Réglages (en bas à gauche) → Signature")
+        phrase = None
+        if f.get("prospection") and not f.get("nouveau"):
+            raise Refus(409, "e-mail de prospection abîmé : rien n'est parti")
         if f.get("nouveau"):
             if de not in ALIAS or de != f.get("de"):
                 raise Refus(409, "de_impose", de_impose={"de": f.get("de"), "raison": "nouveau"})
@@ -721,7 +724,8 @@ def envoyer(id, x):
             if b and b["etat"] != "brouillon":
                 raise Refus(409, "déjà envoyé" if b["etat"] == "envoye" else "envoi déjà en cours")
         if b is None:
-            b = envoi.creer({**champs, **({} if f.get("nouveau") else {"reponse_a": int(id)})}, auteur="lucas")
+            b = envoi.creer({**champs, **({} if f.get("nouveau") else {"reponse_a": int(id)})}, auteur="lucas",
+                            desinscription=phrase if f.get("prospection") else None)
             f["envoi_id"] = b["id"]
             ecrire_fiche(f)
         controle = None
@@ -900,12 +904,12 @@ def boucle():
 def _prochain():
     if not active()[0]:
         return None
-    plein = len(_lancements()) >= PLAFOND or AUTRE()  # pendant un lot de recherche : seulement les demandes de Lucas
+    plein = len(_lancements()) >= PLAFOND
     with _cond:  # révisions d'abord (Lucas attend), préparations demandées ensuite si le plafond le permet (file triée)
-        for i, t in enumerate(_file):
+        for i, t in enumerate(_file):  # la file = demandes de Lucas seulement (révision, Réessayer) : elles passent aussi pendant un lot
             if t.type == "revision" or not plein:
                 return _file.pop(i)
-    if plein:
+    if plein or AUTRE():  # pendant un lot de recherche : pas de préparation automatique (Léo, relecture 2026-12-06)
         return None
     for uid in _a_preparer():
         with _verrou:
