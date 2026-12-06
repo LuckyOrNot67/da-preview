@@ -12,7 +12,7 @@ Usage : python3 outils/tester_qg.py
 - Résultat : livrables/technique/2026-12-04-tests-qg/ (captures + rapport.json).
 - Ne teste PAS la 3D de la carte (déplacements, lieux, rendu) : règle de Lucas (2026-12-04), il signale lui-même
   les bugs 3D. On vérifie ce qui est par-dessus : chargement sans erreur, onglets (Plan, Tâches, Cerveau, Messages,
-  E-mails), menu Ville, profil d'un agent (bouton injecté), parcours Messages → Sam → Profil. La 3D se charge mais on ne l'attend pas. Code 0 = tout va bien.
+  E-mails, Prospection), menu Ville, profil d'un agent (bouton injecté), parcours Messages → Sam → Profil. La 3D se charge mais on ne l'attend pas. Code 0 = tout va bien.
 - Ne télécharge rien : si Playwright ou Chromium manquent, le script le dit et s'arrête.
 - Si `import playwright` échoue, il se relance tout seul avec ~/.adsmove-tests/bin/python (s'il existe).
 """
@@ -30,7 +30,7 @@ VUES = {
 # reconnu sur Mac : pas de WebGL, qg.js s'arrête net avant ses gestionnaires de clics, et tous les clics du test expirent.
 ARGS = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
 # vues du QG à photographier : (nom du fichier, bouton à cliquer ou None)
-ONGLETS = [("bureau", None), ("plan", "Plan"), ("taches", "Tâches"), ("cerveau", "Cerveau"), ("messages", "Messages"), ("emails", "E-mails")]
+ONGLETS = [("bureau", None), ("plan", "Plan"), ("taches", "Tâches"), ("cerveau", "Cerveau"), ("messages", "Messages"), ("emails", "E-mails"), ("prospection", "Prospection")]
 
 
 def cliquer(page, loc, delai=8000):

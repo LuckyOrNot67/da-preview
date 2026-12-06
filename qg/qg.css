@@ -899,3 +899,93 @@ body.sans-credits .panneau, body.sans-credits .poles { top: 120px; }
 @media (max-width: 760px) {
   .panneau.plein { left: 8px; right: 8px; bottom: 8px; width: auto; }
 }
+
+/* ---------- Onglet Prospection (2026-12-06) : mêmes colonnes et mêmes classes de base que E-mails (.ml, .ml-col, .ml-ligne, .ml-bt…).
+   À elle : la recherche (.pr-lot), la fiche (.pr-doc, blocs .pr-bloc, contact en cadre vert) et la barre d'actions du bas (.pr-actions),
+   toujours visible : elle est hors de la zone qui défile. ---------- */
+.pr { grid-template-columns: 210px 360px minmax(0, 1fr); }
+/* la barre du haut a un onglet de plus : les noms ne se coupent jamais (« E-mails ») ; trop étroit = la rangée glisse */
+@media (min-width: 761px) { .onglets { overflow-x: auto; scrollbar-width: none; } .onglets button { white-space: nowrap; flex: none; } }
+@media (min-width: 761px) and (max-width: 1439px) { .onglets button { padding: 8px 9px; } .onglets .pastille { margin-left: 4px; } .barre { gap: 10px; } }
+.pr.enligne { grid-template-columns: minmax(0, 1fr) !important; }
+.pr-lot { display: grid; gap: 6px; padding: 12px 12px 12px; border-radius: var(--r-c); background: rgba(61, 220, 151, 0.05); box-shadow: inset 0 0 0 1px rgba(61, 220, 151, 0.18); }
+.pr-lot:empty, .pr-lot[hidden] { display: none; }
+.pr-lot .fine { margin: 0; font-size: 11.5px; }
+.pr-lot > * { min-width: 0; }
+.pr .ml-filtres { flex-wrap: wrap; row-gap: 6px; }
+.pr-lot .rouge { color: var(--rouge); }
+.pr-trouver { width: 100%; text-align: center; padding: 11px 14px; white-space: normal; }
+.pr-lot-encours { display: grid; gap: 6px; padding: 4px 2px; font-size: 12.5px; color: var(--vert); }
+.pr-lot-txt { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.pr-lot-encours .ml-lien { justify-self: start; font-size: 12px; }
+.pr-barre { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.pr-barre i { height: 4px; border-radius: 2px; background: var(--edge); }
+.pr-barre i.on { background: var(--vert); }
+.pr-interr { justify-self: start; font-size: 11.5px; }
+.pr-raison { margin: 0; }
+.pr-ligne .ml-debut { grid-column: 1 / -1; }
+.pr-niv { font-weight: 600; }
+.pr-ajout { margin-left: auto; color: var(--fg); box-shadow: inset 0 0 0 1px var(--edge); }
+/* la fiche */
+.pr-l, #pr-l { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.pr-doc { flex: 1; min-height: 0; overflow-y: auto; gap: 14px; }
+.pr-bloc { display: grid; gap: 6px; padding: 14px 16px; border-radius: var(--r-c); background: var(--carte); box-shadow: inset 0 0 0 1px var(--edge); }
+.pr-bloc h4 { margin: 0 0 2px; font: 700 11px/1 var(--b); letter-spacing: 0.06em; text-transform: uppercase; color: var(--mut); }
+.pr-bloc p { margin: 0; }
+.pr-contact { background: var(--creux); box-shadow: inset 0 0 0 1.5px rgba(61, 220, 151, 0.35); }
+.pr-pourquoi { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+.pr-adr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.pr-adr b { font-size: 15px; overflow-wrap: anywhere; }
+.pr-bloc .fine.jaune { color: var(--jaune); } .pr-bloc .fine.vert { color: var(--vert); }
+.pr-extrait { margin: 2px 0 0; padding: 8px 12px; border-left: 2px solid var(--edge); color: var(--mut); font-size: 12.5px; white-space: pre-wrap; overflow-wrap: anywhere; background: rgba(0, 0, 0, 0.2); border-radius: 0 var(--r-s) var(--r-s) 0; }
+.pr-url { color: var(--fg); text-decoration: underline; text-decoration-color: rgba(244, 244, 242, 0.35); text-underline-offset: 3px; overflow-wrap: anywhere; }
+a.pr-url:hover { text-decoration-color: var(--fg); }
+.pr-champ { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 10px; align-items: baseline; font-size: 13.5px; overflow-wrap: anywhere; }
+.pr-sources { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13px; }
+.pr-histo { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 12.5px; }
+.pr-histo li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px; }
+.pr-opp { justify-self: start; color: var(--rouge); font-size: 12.5px; }
+.pr-accord { margin-top: 4px; font-size: 13px; }
+.pr-accord summary { cursor: pointer; color: var(--jaune); font-weight: 600; }
+.pr-accord[open] { display: grid; gap: 8px; }
+.pr-f { display: grid; gap: 4px; }
+.pr-f input, .pr-f select, .pr-f textarea, .pr-accord input, .pr-accord textarea { width: 100%; box-sizing: border-box; font: 400 14px/1.4 var(--b); color: var(--fg); background: var(--creux); border: 0; outline: 0; box-shadow: inset 0 0 0 1px var(--edge); border-radius: var(--r-s); padding: 8px 10px; color-scheme: dark; }
+.pr-f input:focus, .pr-f select:focus, .pr-f textarea:focus { box-shadow: inset 0 0 0 1px rgba(244, 244, 242, 0.35); }
+.pr-f select option { background: var(--plein); }
+.pr-form { display: grid; gap: 12px; }
+.pr-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+/* la barre d'actions : toujours à l'écran, au bas de la fiche */
+.pr-actions { flex: none; display: grid; gap: 6px; padding: 12px 20px 14px; border-top: 1px solid var(--edge); background: var(--plein); }
+.pr-actions[hidden] { display: none; }
+.pr-boutons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pr-actions .pr-raison { color: var(--mut); font-size: 12.5px; }
+.pr-actions .pr-raison.rouge { color: var(--rouge); }
+.pr-ecarter { margin-left: auto; color: var(--mut); }
+/* en ligne : les nombres seulement */
+.pr-enligne { overflow-y: auto; padding: 24px; display: grid; align-content: start; gap: 18px; max-width: 900px; }
+.pr-mac { display: grid; gap: 6px; padding: 16px 18px; border-radius: var(--r-c); background: rgba(61, 220, 151, 0.05); box-shadow: inset 0 0 0 1.5px rgba(61, 220, 151, 0.35); }
+.pr-mac h3 { margin: 0; font: 700 18px/1.2 var(--d); text-transform: none; letter-spacing: -0.01em; }
+.pr-mac p { margin: 0; color: var(--mut); }
+.pr-compte h4 { margin: 0 0 8px; font: 700 11px/1 var(--b); letter-spacing: 0.06em; text-transform: uppercase; color: var(--mut); }
+.pr-compte-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.pr-chiffre { position: relative; display: grid; gap: 2px; padding: 12px 14px; border-radius: var(--r-c); background: var(--carte); box-shadow: inset 0 0 0 1px var(--edge); }
+.pr-chiffre b { font: 700 22px/1 var(--d); }
+.pr-chiffre span { font-size: 12.5px; color: var(--mut); }
+.pr-chiffre .ml-point { position: absolute; top: 14px; right: 14px; }
+.pr-chiffre.zero { opacity: 0.45; }
+@media (min-width: 761px) and (max-width: 1399px) { .pr { grid-template-columns: 190px 300px minmax(0, 1fr); } }
+@media (min-width: 761px) and (max-width: 1100px) { .pr { grid-template-columns: 170px 250px minmax(0, 1fr); } }
+@media (max-width: 760px) {
+  .pr-lot-tel { margin: 10px 14px 0; flex: none; }
+  .ml .pr-lot-tel.ml-tel { display: grid !important; }
+  .ml .pr-lot-tel.ml-tel[hidden], .ml .pr-lot-tel.ml-tel:empty { display: none !important; }
+  .pr .ml-l { overflow: hidden; }
+  .pr-doc { overflow-y: auto; padding: 12px; }
+  .pr-actions { padding: 10px 12px 12px; }
+  .pr-boutons .ml-bt { flex: 1 1 auto; text-align: center; }
+  .pr-ecarter { margin-left: 0; }
+  .pr-champ { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .pr-grille { grid-template-columns: minmax(0, 1fr); }
+  .pr-f input, .pr-f select, .pr-f textarea, .pr-accord input, .pr-accord textarea { font-size: 16px; }
+  .pr-enligne { padding: 14px; }
+}

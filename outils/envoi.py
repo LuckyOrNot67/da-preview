@@ -42,6 +42,7 @@ _en_cours = set()              # brouillons en train de partir (en mémoire : ap
 
 
 SIGNER = None  # redaction.py y met signer(texte, de) → (texte signé, HTML avec la signature fixe, images) ou None
+LIST_UNSUBSCRIBE = f"<mailto:contact@{releve.DOMAINE}?subject=desinscription>"  # prospection (contrat 2026-12-06 §7)
 NOM_EXPEDITEUR = "adsmove"  # le nom affiché dans la boîte de la personne (comme « SHEIN », « Zalando »), décision de Lucas
 
 
@@ -188,9 +189,23 @@ def creer(x, auteur="lucas"):
     return b
 
 
+def poser_desinscription(id, phrase):
+    """Prospection (contrat 2026-12-06 §7) : le brouillon d'un e-mail de prospection porte la phrase de désinscription, ajoutée à l'envoi
+    avant la signature (jamais dans le texte modifiable), avec l'en-tête List-Unsubscribe. Il ne part plus que par la rédaction (contrôle)."""
+    with _fichiers:
+        b = lire(id)
+        if b["etat"] != "brouillon":
+            raise Refus(409, "déjà envoyé" if b["etat"] == "envoye" else "envoi en cours")
+        b["desinscription"] = str(phrase)
+        _ecrire(b)
+        return b
+
+
 def modifier(id, x):
     with _fichiers:
         b = lire(id)
+        if b.get("desinscription"):
+            raise Refus(409, "e-mail de prospection : modifie-le dans E-mails")
         if b["etat"] != "brouillon":
             raise Refus(409, "déjà envoyé" if b["etat"] == "envoye" else "envoi en cours")
         b.update(_champs(x), modifie_le=maintenant())
@@ -259,8 +274,13 @@ def construire_message(b):
     if irt:
         m["In-Reply-To"] = irt
         m["References"] = _une_ligne(b.get("references")) or irt
+    phrase = str(b.get("desinscription") or "").strip()
+    texte = b["texte"]
+    if phrase:  # prospection : phrase de désinscription une seule fois, juste avant la signature, + List-Unsubscribe
+        texte = texte.replace(phrase, "").rstrip()
+        m["List-Unsubscribe"] = LIST_UNSUBSCRIBE
     if SIGNER:  # la signature est fixe : toujours ajoutée ici, jamais dans le texte modifiable
-        r = SIGNER(b["texte"], de)
+        r = SIGNER(texte, de, phrase) if phrase else SIGNER(texte, de)
         if not r:
             raise Refus(422, "il manque ton nom pour signer depuis cette adresse (Réglages → Signature)")
         m.set_content(r[0])
@@ -269,7 +289,7 @@ def construire_message(b):
         for cid, png in r[2]:  # logo et icônes DANS l'e-mail : nets et visibles tout de suite (pas de chargement depuis le site)
             h.add_related(png, maintype="image", subtype="png", cid=f"<{cid}>", filename=cid.split("@")[0], disposition="inline")
     else:
-        m.set_content(b["texte"])
+        m.set_content(texte + (f"\n\n{phrase}" if phrase else ""))
     return m, de, a + cc
 
 
@@ -335,15 +355,20 @@ def copier_dans_envoyes(brut):
             pass
 
 
-def envoyer(id, x):
+def envoyer(id, x, controle=None):
     """Clic de Lucas sur « Envoyer » : enregistre ce qu'il voit, puis envoie UNE fois. Rend (brouillon, alerte).
-    Lève Refus (409 déjà en cours/envoyé, 422 champ, 423 envoi coupé) ; un échec du serveur rend le brouillon avec « erreur »."""
+    Lève Refus (409 déjà en cours/envoyé, 422 champ, 423 envoi coupé) ; un échec du serveur rend le brouillon avec « erreur ».
+    controle : fonction appelée par la rédaction (prospection) ; un e-mail de prospection ne part jamais sans elle."""
     if os.environ.get("ADSMOVE_MESSAGERIE") and not os.environ.get("ADSMOVE_SMTP_TEST"):
         raise Refus(423, "dossier de test : envoi réel refusé")
     with _fichiers:
         b = lire(id)
+        if b.get("desinscription") and controle is None:
+            raise Refus(409, "e-mail de prospection : envoie-le depuis E-mails")
         if b["etat"] != "brouillon":
             raise Refus(409, "déjà envoyé" if b["etat"] == "envoye" else "envoi déjà en cours")
+        if controle is not None:
+            controle()  # prospection : relu ici, sous le verrou d'envoi, juste avant de partir (lève un refus : rien ne part)
         b.update(_champs(x), modifie_le=maintenant())
         b.pop("erreur", None)
 

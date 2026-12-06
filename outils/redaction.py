@@ -85,6 +85,8 @@ _cond = threading.Condition()      # file + réveil
 _reveil = threading.Event()        # une relève a trouvé du nouveau
 GARDE = contextlib.nullcontext     # local.py y met « occupé + Mac éveillé » (pas de relance du QG pendant que l'agent écrit)
 CLAUDE = None                      # chemin de claude (local.py)
+PROSPECTION = None                 # outils/prospection.py s'y inscrit : contrôle avant l'envoi d'un e-mail de prospection (contrat 2026-12-06 §7)
+AUTRE = lambda: False              # noqa: E731  local.py : vrai pendant un lot de recherche (un seul claude -p de fond : les préparations attendent)
 _dernier = {}                      # dernier travail fini : {id, type, fini}
 
 
@@ -232,13 +234,16 @@ def etat_signature():
     return {**r, "pret": bool(r["nom"]), "max": _CHAMPS, "apercus": [{"adresse": a, "html": _carte(a, IMG_LOCAL)} for a in adr]}
 
 
-def signer(texte, de):
+def signer(texte, de, avant_signature=None):
     """À l'envoi : (texte complet, HTML, images en ligne [(cid, png)]). La signature est toujours ajoutée, toujours la même mise en page avec le logo.
-    None s'il est impossible de signer (adresse à son nom sans son nom dans les Réglages)."""
+    None s'il est impossible de signer (adresse à son nom sans son nom dans les Réglages).
+    avant_signature : phrase de désinscription d'un e-mail de prospection, mise après le texte et avant la signature (contrat 2026-12-06 §7)."""
     sig = signature_texte(de)
     if not sig:
         return None
     corps = nettoyer(texte, de)
+    if avant_signature:
+        corps = (corps + "\n\n" + str(avant_signature).strip()).strip()
     para = lambda t: "".join(f'<p style="margin:0 0 14px 0;">{html.escape(b.strip()).replace(chr(10), "<br>")}</p>'
                              for b in re.split(r"\n\s*\n", t.strip()) if b.strip())
     # tout l'e-mail sur fond blanc (Lucas) : sur une boîte blanche on ne voit aucun cadre, et sur une boîte sombre (mode sombre)
@@ -694,6 +699,10 @@ def envoyer(id, x):
             if de not in ALIAS or de != f.get("de"):
                 raise Refus(409, "de_impose", de_impose={"de": f.get("de"), "raison": "nouveau"})
             champs = {"de": de, "a": f.get("a", ""), "objet": f.get("objet", ""), "texte": f["versions"][-1]["texte"]}
+            if f.get("prospection"):  # e-mail de prospection : contrôlé avant l'envoi (destinataire, opposition, niveau, statut)
+                if PROSPECTION is None:
+                    raise Refus(503, "prospection pas chargée : rien n'est parti")
+                phrase = PROSPECTION.controle_envoi({**f, "a": champs["a"]})
         else:
             x_recu = recu(int(id))
             if not x_recu:
@@ -715,7 +724,12 @@ def envoyer(id, x):
             b = envoi.creer({**champs, **({} if f.get("nouveau") else {"reponse_a": int(id)})}, auteur="lucas")
             f["envoi_id"] = b["id"]
             ecrire_fiche(f)
-    b, alerte = envoi.envoyer(b["id"], champs)  # lève envoi.Refus (409/422/423) ; échec serveur = brouillon avec « erreur »
+        controle = None
+        if f.get("prospection"):
+            envoi.poser_desinscription(b["id"], phrase)
+            # relu sous le verrou d'envoi juste avant de partir (fiches de prospection seulement : jamais le verrou de la rédaction ici)
+            controle = lambda: PROSPECTION.controle_envoi({**f, "a": champs["a"]})  # noqa: E731
+    b, alerte = envoi.envoyer(b["id"], champs, controle=controle)  # lève envoi.Refus (409/422/423) ; échec serveur = brouillon avec « erreur »
     with _verrou:
         f = lire_fiche(id) or f
         if b["etat"] == "envoye":
@@ -723,6 +737,8 @@ def envoyer(id, x):
         else:
             f["erreur"] = b.get("erreur")
         ecrire_fiche(f)
+    if b["etat"] == "envoye" and f.get("prospection") and PROSPECTION is not None:
+        PROSPECTION.apres_envoi(f)  # la fiche annonceur passe « contacte » (hors verrou de la rédaction)
     return (200 if b["etat"] == "envoye" else 502), {"etat": f["etat"], "erreur": b.get("erreur"), "version": n, "de": b.get("de")}, alerte
 
 
@@ -884,7 +900,7 @@ def boucle():
 def _prochain():
     if not active()[0]:
         return None
-    plein = len(_lancements()) >= PLAFOND
+    plein = len(_lancements()) >= PLAFOND or AUTRE()  # pendant un lot de recherche : seulement les demandes de Lucas
     with _cond:  # révisions d'abord (Lucas attend), préparations demandées ensuite si le plafond le permet (file triée)
         for i, t in enumerate(_file):
             if t.type == "revision" or not plein:

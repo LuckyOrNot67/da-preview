@@ -26,6 +26,7 @@ import courriers  # e-mails à valider ; l'envoi n'a lieu qu'ici, sur le Mac de 
 import releve  # messagerie : relève de la Réception en lecture seule, copie sur le Mac seulement (plan messagerie §7)
 import envoi  # messagerie étape 4 : brouillons, envoi au clic de Lucas, copie dans Envoyés (aucune limite par jour)
 import redaction  # refonte E-mails (contrat v2) : préparation par un agent sans outil, discussion, versions, envoi depuis l'adresse imposée
+import prospection  # onglet Prospection (contrat 2026-12-06) : fiches privées, recherche web contrôlée, « Préparer l'e-mail »
 import qg as journal_qg  # le journal (verser, réserver, traiter) : mêmes fonctions que `python3 outils/qg.py`
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -392,6 +393,22 @@ panne = {"oui": False}  # un Max a échoué : on ne relance pas en boucle, on r�
 
 def construire():
     subprocess.run(["python3", "outils/qg.py", "construire"], cwd=RACINE, capture_output=True)
+
+
+_construire_prevu = threading.Event()
+
+
+def construire_bientot():
+    """Reconstruit etat.json une fois, ~2 s après le dernier changement (la prospection en fait plusieurs d'affilée)."""
+    if _construire_prevu.is_set():
+        return
+    _construire_prevu.set()
+
+    def plus_tard():
+        time.sleep(2)
+        _construire_prevu.clear()
+        construire()
+    threading.Thread(target=plus_tard, daemon=True).start()
 
 
 def maj_etat():
@@ -1218,7 +1235,7 @@ JETON = secrets.token_urlsafe(32)  # tiré au démarrage, donné à la page du Q
 HOTES = {f"localhost:{PORT}", f"127.0.0.1:{PORT}"}
 ORIGINES = {f"http://{h}" for h in HOTES}
 RELEVE_TOUTES = 5 * 60
-PRIVES = {(RACINE / "entreprise" / "prive").resolve(), releve.DOSSIER.resolve()}  # jamais servis comme fichiers
+PRIVES = {(RACINE / "entreprise" / "prive").resolve(), releve.DOSSIER.resolve(), prospection.DOSSIER.resolve()}  # jamais servis comme fichiers
 verrou_releve = threading.Lock()  # une seule relève à la fois
 reveil_releve = threading.Event()  # interrupteur remis : relève tout de suite
 etat_releve = {"en_cours": False, "erreur": None}  # erreur = phrase courte (jamais de contenu d'e-mail)
@@ -1558,6 +1575,71 @@ class QG(SimpleHTTPRequestHandler):
             return self.repondre(r.code, {"erreur": r.texte})
         return self.repondre(404, {"erreur": "inconnu"})
 
+    # ---------- Prospection (contrat livrables/technique/2026-12-06-prospection/contrat.md §10) : même verrou que la messagerie ----------
+    def get_prospection(self, chemin, requete):
+        refus = self.messagerie_refus()
+        if refus:
+            return self.repondre(403, {"erreur": refus})
+        q = {k: v[0] for k, v in parse_qs(requete, keep_blank_values=False).items()}
+        try:
+            if chemin == "/api/prospection":
+                return self.repondre(200, prospection.vue())
+            if chemin == "/api/prospection/annonceurs":
+                return self.repondre(200, prospection.annonceurs(q))
+            if chemin == "/api/prospection/conducteurs":
+                return self.repondre(200, prospection.conducteurs(q))
+            if chemin == "/api/prospection/lots":
+                return self.repondre(200, {"lots": prospection.lots(20)})
+            if chemin == "/api/prospection/opposition":
+                return self.repondre(200, {"adresses": prospection.opposition()})
+            m = re.fullmatch(r"/api/prospection/(annonceurs|conducteurs|lots)/([a-z0-9-]{1,40})", chemin)
+            if m:
+                genre, id = m.groups()
+                f = {"annonceurs": prospection.annonceur, "conducteurs": prospection.conducteur, "lots": prospection.lot}[genre]
+                return self.repondre(200, f(id))
+        except (prospection.Refus, redaction.Refus, envoi.Refus) as r:
+            return self.repondre(r.code, {"erreur": r.texte, **getattr(r, "plus", {})})
+        return self.repondre(404, {"erreur": "inconnu"})
+
+    def post_prospection(self, chemin, corps):
+        refus = self.messagerie_refus()
+        if refus:
+            return self.repondre(403, {"erreur": refus})
+        if corps is None:
+            return self.repondre(413, {"erreur": "demande trop longue (64 Ko au plus)"})
+        try:
+            x = json.loads(corps or b"{}")
+        except ValueError:
+            x = None
+        if not isinstance(x, dict):
+            return self.repondre(400, {"erreur": "demande illisible"})
+        P = prospection
+        try:
+            if chemin == "/api/prospection/recherche":
+                return self.repondre(202, P.lancer_recherche())
+            if chemin == "/api/prospection/recherche/arreter":
+                return self.repondre(200, P.arreter())
+            if chemin == "/api/prospection/reglages":
+                return self.repondre(200, P.ecrire_reglages(x))
+            if chemin == "/api/prospection/opposition":
+                return self.repondre(200, P.ajouter_opposition(x))
+            if chemin == "/api/prospection/conducteurs/nouveau":
+                return self.repondre(201, P.nouveau_conducteur(x))
+            m = re.fullmatch(r"/api/prospection/annonceurs/([a-z0-9-]{1,40})/(statut|modifier|accord|reverifier|preparer)", chemin)
+            if m:
+                id, action = m.groups()
+                if action == "preparer":
+                    return self.repondre(201, P.preparer(id, x))
+                f = {"statut": P.statut_annonceur, "modifier": P.modifier_annonceur, "accord": P.accord, "reverifier": P.reverifier}[action]
+                return self.repondre(200, f(id, x))
+            m = re.fullmatch(r"/api/prospection/conducteurs/([a-z0-9-]{1,40})/(statut|modifier)", chemin)
+            if m:
+                id, action = m.groups()
+                return self.repondre(200, (P.statut_conducteur if action == "statut" else P.modifier_conducteur)(id, x))
+        except (P.Refus, redaction.Refus, envoi.Refus) as r:
+            return self.repondre(r.code, {"erreur": r.texte, **getattr(r, "plus", {})})
+        return self.repondre(404, {"erreur": "inconnu"})
+
     def translate_path(self, path):
         """/qg/… vient de la copie servie (voir copier_qg) : le travail en cours d'un agent n'arrive jamais à moitié chez Lucas."""
         p = Path(super().translate_path(path))
@@ -1580,6 +1662,8 @@ class QG(SimpleHTTPRequestHandler):
         chemin = urlparse(self.path).path
         if chemin == "/api/messagerie" or chemin.startswith("/api/messagerie/"):
             return self.get_messagerie(chemin)
+        if chemin == "/api/prospection" or chemin.startswith("/api/prospection/"):
+            return self.get_prospection(chemin, urlparse(self.path).query)
         if urlparse(self.path).path == "/entreprise/etat.json":  # + les e-mails, gardés sur le Mac (jamais dans le fichier publié)
             try:
                 e = json.loads((RACINE / "entreprise" / "etat.json").read_text(encoding="utf8"))
@@ -1614,6 +1698,16 @@ class QG(SimpleHTTPRequestHandler):
         if not self.client_address[0].startswith("127.") and self.client_address[0] != "::1":
             return self.repondre(403, {"erreur": "local seulement"})
         u = urlparse(self.path)
+        if u.path.startswith("/api/prospection/"):  # corps JSON de 64 Ko au plus (contrat §10) : au-delà, 413 sans le garder
+            try:
+                n = int(self.headers.get("Content-Length", 0))
+            except ValueError:
+                n = -1
+            if n < 0 or n > 10_000_000:
+                self.close_connection = True
+                return self.repondre(413, {"erreur": "demande trop longue (64 Ko au plus)"})
+            corps = self.rfile.read(n)
+            return self.post_prospection(u.path, corps if n <= prospection.MAX_CORPS else None)
         corps = self.rfile.read(int(self.headers.get("Content-Length", 0)))
         horo = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H-%M-%S-%f")
         if u.path.startswith("/api/messagerie/"):
@@ -1719,6 +1813,10 @@ if __name__ == "__main__":
     threading.Thread(target=releve_auto, daemon=True).start()  # aussi après une relance (même piège que reprise_finie)
     redaction.CLAUDE, redaction.GARDE = CLAUDE, GardeRedaction
     threading.Thread(target=redaction.boucle, daemon=True).start()  # file de préparation des e-mails (aussi après une relance)
+    prospection.CLAUDE, prospection.GARDE, prospection.JOURNAL = CLAUDE, GardeRedaction, journal
+    prospection.APRES_CHANGEMENT = construire_bientot  # compteurs publics → etat.json (nombres seulement)
+    redaction.AUTRE = prospection.lot_tourne  # un seul claude -p de fond : pendant un lot, la rédaction ne prépare que pour Lucas
+    threading.Thread(target=prospection.boucle, daemon=True).start()  # recherche de prospects (interrupteur éteint par défaut)
     distribuer()
     if not relancee:
         print(f"\n  QG adsmove en local : http://localhost:{PORT}/qg/\n  Max répond ici en quelques secondes. Laisse cette fenêtre ouverte (Ctrl+C pour arrêter).\n", flush=True)

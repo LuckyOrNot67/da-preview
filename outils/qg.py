@@ -240,6 +240,30 @@ def notes():
     return sortie
 
 
+PROSP_ST = {"annonceurs": ("a_trier", "retenu", "email_pret", "contacte", "repondu", "interesse", "pas_interesse", "ecarte", "oppose"),
+            "conducteurs": ("inscrit", "a_appeler", "appele", "valide", "compte_a_creer", "refuse", "en_pause")}
+
+
+def compteurs_prospection():
+    """Compteurs publics de l'onglet Prospection (contrat 2026-12-06 §11) : entreprise/prospection-compteurs.json, écrit par le QG du Mac.
+    Seulement des nombres connus (statuts du contrat) et deux dates : tout le reste est ignoré, jamais un nom. Absent ou abîmé : None."""
+    try:
+        c = json.loads((RACINE / "entreprise" / "prospection-compteurs.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(c, dict):
+        return None
+    nb = lambda v: v if isinstance(v, int) and not isinstance(v, bool) and 0 <= v < 10**6 else 0  # noqa: E731
+    date = lambda v, n: v if isinstance(v, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}" + (r"T[0-9:.+\-Z]{5,30}" if n else ""), v) else None  # noqa: E731
+    r = c.get("recherche") if isinstance(c.get("recherche"), dict) else {}
+    out = {"version": 1, "maj": date(c.get("maj"), True)}
+    for k, sts in PROSP_ST.items():
+        d = c.get(k) if isinstance(c.get(k), dict) else {}
+        out[k] = {s: nb(d.get(s)) for s in sts}
+    out["recherche"] = {"active": r.get("active") is True, "dernier_lot": date(r.get("dernier_lot"), False), "lots_semaine": nb(r.get("lots_semaine"))}
+    return out
+
+
 def version_qg(dossier=None):
     """Empreinte courte du contenu de qg/*.js, *.css, *.html (seulement le QG : le QG compare avec celle qu'il avait au chargement).
     `dossier` : une copie du QG (celle que le mode local sert à Lucas) au lieu du vrai dossier."""
@@ -580,7 +604,8 @@ def construire():
             t["sans_nouvelle_min"] = ts["sans_nouvelle_min"] if ts else 0
     etat = {"maj": maintenant(), "poles": poles, "agents": ags, "notes": notes(), "plan": plan, "journal": journal,
             "courriers": [], "suspectes": sus,  # e-mails : jamais publiés (adresses), le QG local les sert (local.py)
-            "echecs": echecs(journal, ags), "version_qg": version_qg()}
+            "echecs": echecs(journal, ags), "version_qg": version_qg(),
+            "prospection": compteurs_prospection()}  # nombres seulement (contrat Prospection §11)
     etat["cerveaux"] = tous_les_cerveaux(ags, themes)
     etat["savoir"] = savoir
     etat["nonRanges"], etat["rangesSansTrace"] = controle_range(journal)
