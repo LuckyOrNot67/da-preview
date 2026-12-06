@@ -1071,8 +1071,19 @@ function mlCarteReponse(f) {
   const sans = mlBouton("Ne pas répondre", "ml-lien", mlSansReponse); sans.id = "ml-sans";
   const env = mlBouton("Valider et envoyer", "ml-bt plein ml-envoyer", (ev) => mlEnvoyer(ev.currentTarget)); env.id = "ml-envoyer";
   bas.append(err, sans, env);
-  c.append(de, mxEl("div", "ml-rep-a fine", `À : ${f.email.nom ? `${f.email.nom} <${f.email.adr}>` : f.email.adr}`), zone, outils, bas);
+  const sig = mxEl("div", "ml-sig-fixe"); sig.id = "ml-rep-sig";
+  c.append(de, mxEl("div", "ml-rep-a fine", `À : ${f.email.nom ? `${f.email.nom} <${f.email.adr}>` : f.email.adr}`), zone, sig, outils, bas);
   return c;
+}
+// Signature fixe (toujours ajoutée à l'envoi, jamais modifiable ici ; seule l'adresse ou le lien changent si tu le demandes à l'agent)
+function mlSigFixe(el, f) {
+  if (!el) return;
+  const h = f?.signature_html ?? "", cle = h + "|" + !!f?.signature_manque;
+  if (el.dataset.cle === cle) return; el.dataset.cle = cle; el.replaceChildren();
+  if (f?.signature_manque) { el.append(mxEl("p", "fine ml-sig-manque", "Signature : il manque ton nom pour signer depuis cette adresse (Réglages, en bas à gauche → Signature).")); return; }
+  if (!h) return;
+  const t = mxEl("p", "fine", "Signature ajoutée à l'envoi · fixe (pour changer l'adresse ou le lien de cet e-mail, demande-le à l'agent)"), c = mxEl("div", "ml-sig-carte");
+  c.innerHTML = h; el.append(t, c);
 }
 // Mise à jour de ce qui est ouvert, SANS toucher à la case de discussion ni au texte en modification
 function mlMaj() {
@@ -1104,8 +1115,9 @@ function mlVoirBouton() {
 function mlMajReponse() {
   const f = ML.f, zone = $("#ml-rep-zone"); if (!f || !zone) return;
   const outils = $("#ml-rep-outils"), env = $("#ml-envoyer"), vs = f.versions ?? [], v = vs.at(-1), tr = f.travail, coupe = ML.releve?.envoi_actif === false;
+  mlSigFixe($("#ml-rep-sig"), f);
   // « grisé » posé au dessin, jamais après coup (erreur du 05/12)
-  env.disabled = !v || !v.texte.trim() || !!tr || ML.envoi || coupe;
+  env.disabled = !v || !v.texte.trim() || !!tr || ML.envoi || coupe || !!f.signature_manque;
   env.textContent = ML.envoi ? "Envoi…" : `Valider et envoyer depuis ${mlCourt(f.de_impose?.de)}`;
   $("#ml-sans").hidden = f.etat === "sansrep" || !!tr;
   $("#ml-rep-err").textContent = coupe ? "Envoi coupé (Réglages, en bas à gauche) : rien ne peut partir." : "";
@@ -1428,7 +1440,7 @@ function mlConstruireNouveau(Z) {
   for (const x of A) { const o = mxEl("option", "", x); o.value = x; de.append(o); } de.value = n.de || A[0] || "";
   const a = ligne("À", mxEl("input")); a.id = "ml-nouv-a"; a.type = "text"; a.inputMode = "email"; a.placeholder = "adresse@exemple.be (plusieurs : sépare par une virgule)"; a.value = n.a; a.dataset.micro = "1"; a.spellcheck = false;
   const o = ligne("Objet", mxEl("input")); o.id = "ml-nouv-objet"; o.type = "text"; o.placeholder = "Objet"; o.value = n.objet; o.dataset.micro = "1";
-  const ta = mxEl("textarea", "ml-rep-texte"); ta.id = "ml-nouv-texte"; ta.setAttribute("aria-label", "Ton e-mail"); ta.placeholder = "Écris toi-même, ou demande à l'agent de le rédiger."; ta.value = ML.f?.versions?.at(-1)?.texte ?? ""; c.append(ta);
+  const ta = mxEl("textarea", "ml-rep-texte"); ta.id = "ml-nouv-texte"; ta.setAttribute("aria-label", "Ton e-mail"); ta.placeholder = "Écris toi-même, ou demande à l'agent de le rédiger."; ta.value = ML.f?.versions?.at(-1)?.texte ?? ""; c.append(ta); const sigN = mxEl("div", "ml-sig-fixe"); sigN.id = "ml-nouv-sig"; c.append(sigN);
   const bas = mxEl("div", "ml-rep-bas"), err = mxEl("p", "ml-rep-err"); err.id = "ml-nouv-err";
   const ferme = mlBouton("Fermer", "ml-lien"); ferme.dataset.ml = "retour"; ferme.id = "ml-nouv-fermer";
   const env = mlBouton("Valider et envoyer", "ml-bt plein ml-envoyer", (ev) => mlEnvoyerNouveau(ev.currentTarget)); env.id = "ml-envoyer";
@@ -1440,6 +1452,7 @@ function mlConstruireNouveau(Z) {
 }
 function mlMajNouveau() {
   const n = ML.nouv, env = $("#ml-envoyer"), ta = $("#ml-nouv-texte"); if (!n || !env || !ta) return;
+  mlSigFixe($("#ml-nouv-sig"), ML.f);
   env.disabled = !mlAdresseOk(n.a) || !ta.value.trim() || !!ML.f?.travail || ML.envoi || ML.releve?.envoi_actif === false || ta.readOnly;
   env.textContent = ML.envoi ? "Envoi…" : `Valider et envoyer depuis ${mlCourt(n.de)}`;
   const f = $("#ml-nouv-fermer"); if (f) f.textContent = n.id ? "Fermer (gardé dans Brouillons)" : "Fermer";

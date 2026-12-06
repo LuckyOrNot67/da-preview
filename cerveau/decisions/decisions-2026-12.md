@@ -8,6 +8,9 @@ Toutes les décisions de Lucas de décembre 2026, datées, telles qu'elles ont �
 Certaines ont été remplacées depuis : ce qui est **en vigueur** est dans [[decisions]]. Une nouvelle décision du mois s'ajoute en haut de cette note.
 Les lignes marquées **[remplacé : …]** ne s'appliquent plus : on les garde pour l'historique.
 
+## 2026-12-06 · Signature des e-mails fixe
+- Lucas (chat cloud) : la signature ne doit jamais pouvoir changer (logo et disposition toujours là). Seule exception : il demande à l'agent une autre adresse e-mail ou un autre lien dans la signature d'un e-mail. Modèle choisi : n° 1 (logo, trait, icônes), une signature par adresse. Détail : [[email]].
+
 ## 2026-12-06 · Brief e-mails exécuté par Max (cloud) : préparation en marche, signature dans les Réglages
 - Lucas (chat cloud) : « Lis CLAUDE.md puis le brief, et fais ce qui y est écrit. » Fait : consigne de rédaction posée (l'interrupteur), signature privée dans E-mails → Réglages, envoi bloqué tant qu'il reste `[signature]`. Essayé avec un vrai agent sur de faux e-mails ; **pas prouvé sur le Mac**. Signature : proposition seulement, Lucas la valide en l'enregistrant. Détail : [[email]].
 
