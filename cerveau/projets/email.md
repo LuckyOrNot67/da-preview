@@ -262,3 +262,11 @@ Fait dans le cloud, **pas encore vu sur le Mac de Lucas** (aucun accès à sa bo
 - L'agent n'a aucune clé pour la changer ; si on le lui demande, il répond dans sa note qu'elle est fixe (vérifié avec un vrai agent).
 - **Fond** : tout l'e-mail HTML est dans un bloc blanc. Sur une boîte blanche, aucun cadre visible (texte et signature alignés) ; sur une boîte sombre (mode sombre, certains webmails), l'e-mail apparaît en carte blanche lisible. Vérifié en rendu sur fond blanc et fond #1F1F1F, pas dans une vraie boîte.
 - Sans son nom dans les Réglages, un envoi depuis son adresse à son nom est refusé ; les alias signent toujours.
+
+## Premier vrai test de Lucas (2026-12-06, 15 h 17) et corrections
+- **Prouvé sur le Mac + Gmail** : e-mail parti de info.annonceur@ avec la signature fixe (logo, Service annonceurs, adresse, site), corps sans signature.
+- Ses remarques : (1) dans la boîte, l'expéditeur s'affichait « contact » / « info.annonceur » → il veut **« adsmove »** comme nom (comme SHEIN, Zalando) ; (2) logo un peu pixelisé et apparu après ~5 s ; (3) écran « Nouvel e-mail » confus : dictaphone dans le texte, case qui défile dans une zone qui défile, cadre vert coupé, boutons pas clairs.
+- Corrigé : en-tête `From: adsmove <adresse>` (`envoi.NOM_EXPEDITEUR`) ; logo redessiné depuis le SVG du kit en 480 px (4x) ; logo et icônes **joints dans l'e-mail** (images en ligne « cid », multipart/related) au lieu d'être chargés depuis le site : affichés tout de suite, même hors ligne. ~30 Ko par e-mail.
+- Nouvel e-mail : le texte est écrit **par l'agent seulement** (lecture seule, pas de dictaphone) ; on demande les changements en bas. Le texte grandit avec son contenu ; boutons « Envoyer l'e-mail » / « Finir plus tard » à la fin du cadre. Réponse : bouton « Envoyer la réponse » (l'adresse d'envoi est déjà écrite en haut).
+- Banc : deux contrôles adaptés au nouveau « From: adsmove <…> ». 70/70.
+

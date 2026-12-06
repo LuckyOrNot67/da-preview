@@ -1033,7 +1033,7 @@ function mlAccueil() {
   a.append(mxEl("h3", "", "Ici, tu ne lis pas tes e-mails : tu valides."));
   const ol = mxEl("ol");
   for (const t of ["Un e-mail arrive : un agent le lit tout seul, tout de suite.", "Il prépare la réponse. S'il lui manque une info (un prix, une date…), il te pose la question dans l'e-mail.",
-    "Tu relis. Tu veux changer quelque chose ? Tu lui écris, comme dans un chat, et tu vois la réponse changer.", "Tu cliques sur « Valider et envoyer ». Elle part de l'adresse qui a reçu l'e-mail. Rien ne part sans ton clic."]) ol.append(mxEl("li", "", t));
+    "Tu relis. Tu veux changer quelque chose ? Tu lui écris, comme dans un chat, et tu vois la réponse changer.", "Tu cliques sur « Envoyer la réponse ». Elle part de l'adresse qui a reçu l'e-mail. Rien ne part sans ton clic."]) ol.append(mxEl("li", "", t));
   a.append(ol, mxEl("p", "fine", "Ouvre un e-mail de la liste."));
   return a;
 }
@@ -1118,7 +1118,7 @@ function mlMajReponse() {
   mlSigFixe($("#ml-rep-sig"), f);
   // « grisé » posé au dessin, jamais après coup (erreur du 05/12)
   env.disabled = !v || !v.texte.trim() || !!tr || ML.envoi || coupe || !!f.signature_manque;
-  env.textContent = ML.envoi ? "Envoi…" : `Valider et envoyer depuis ${mlCourt(f.de_impose?.de)}`;
+  env.textContent = ML.envoi ? "Envoi…" : "Envoyer la réponse";
   $("#ml-sans").hidden = f.etat === "sansrep" || !!tr;
   $("#ml-rep-err").textContent = coupe ? "Envoi coupé (Réglages, en bas à gauche) : rien ne peut partir." : "";
   // redessiné seulement si quelque chose a changé (un bouton remplacé pendant un clic avalerait ce clic)
@@ -1315,7 +1315,7 @@ async function mlSuivre(id) {
     else if (ed && ed.value !== v.texte) { mlTape(id, ed.value); mlSauver(); infoBulle("Tu modifiais le texte : ta version est gardée. Celle de l'agent est dans l'historique (« Revenir à la version d'avant »)."); }
     if (ML.nouv) { const ta = $("#ml-nouv-texte"); if (ta && (ecrivait || ta.value === ML.nouvSauve) && !ML.aSauver) { ta.value = v.texte; ML.nouvSauve = v.texte; ML.bases.set(id, v.n); } if (ta) ta.readOnly = false; }
   }
-  if (ML.nouv) { const ta = $("#ml-nouv-texte"); if (ta) ta.readOnly = false; }
+  if (ML.nouv) { const ta = $("#ml-nouv-texte"); if (ta) ta.readOnly = true; }
   mlMaj();
   if (f.travail) setTimeout(() => { if (mlIdOuvert() === id && !ML.flux) mlRelire(); }, 2000);
   mlRafraichir();
@@ -1440,7 +1440,7 @@ function mlConstruireNouveau(Z) {
   for (const x of A) { const o = mxEl("option", "", x); o.value = x; de.append(o); } de.value = n.de || A[0] || "";
   const a = ligne("À", mxEl("input")); a.id = "ml-nouv-a"; a.type = "text"; a.inputMode = "email"; a.placeholder = "adresse@exemple.be (plusieurs : sépare par une virgule)"; a.value = n.a; a.dataset.micro = "1"; a.spellcheck = false;
   const o = ligne("Objet", mxEl("input")); o.id = "ml-nouv-objet"; o.type = "text"; o.placeholder = "Objet"; o.value = n.objet; o.dataset.micro = "1";
-  const ta = mxEl("textarea", "ml-rep-texte"); ta.id = "ml-nouv-texte"; ta.setAttribute("aria-label", "Ton e-mail"); ta.placeholder = "Écris toi-même, ou demande à l'agent de le rédiger."; ta.value = ML.f?.versions?.at(-1)?.texte ?? ""; c.append(ta); const sigN = mxEl("div", "ml-sig-fixe"); sigN.id = "ml-nouv-sig"; c.append(sigN);
+  const ta = mxEl("textarea", "ml-rep-texte"); ta.id = "ml-nouv-texte"; ta.setAttribute("aria-label", "Ton e-mail (écrit par l'agent)"); ta.placeholder = "L'agent écrit l'e-mail ici. Dis-lui en bas à qui tu écris et pourquoi."; ta.readOnly = true; ta.dataset.micro = "1"; ta.tabIndex = -1; ta.value = ML.f?.versions?.at(-1)?.texte ?? ""; c.append(ta); const sigN = mxEl("div", "ml-sig-fixe"); sigN.id = "ml-nouv-sig"; c.append(sigN);
   const bas = mxEl("div", "ml-rep-bas"), err = mxEl("p", "ml-rep-err"); err.id = "ml-nouv-err";
   const ferme = mlBouton("Fermer", "ml-lien"); ferme.dataset.ml = "retour"; ferme.id = "ml-nouv-fermer";
   const env = mlBouton("Valider et envoyer", "ml-bt plein ml-envoyer", (ev) => mlEnvoyerNouveau(ev.currentTarget)); env.id = "ml-envoyer";
@@ -1453,9 +1453,10 @@ function mlConstruireNouveau(Z) {
 function mlMajNouveau() {
   const n = ML.nouv, env = $("#ml-envoyer"), ta = $("#ml-nouv-texte"); if (!n || !env || !ta) return;
   mlSigFixe($("#ml-nouv-sig"), ML.f);
-  env.disabled = !mlAdresseOk(n.a) || !ta.value.trim() || !!ML.f?.travail || ML.envoi || ML.releve?.envoi_actif === false || ta.readOnly;
-  env.textContent = ML.envoi ? "Envoi…" : `Valider et envoyer depuis ${mlCourt(n.de)}`;
-  const f = $("#ml-nouv-fermer"); if (f) f.textContent = n.id ? "Fermer (gardé dans Brouillons)" : "Fermer";
+  mlHauteur(ta); // le texte grandit avec son contenu : une seule zone qui défile (plus de case dans une case)
+  env.disabled = !mlAdresseOk(n.a) || !ta.value.trim() || !!ML.f?.travail || ML.partiel != null || ML.envoi || ML.releve?.envoi_actif === false;
+  env.textContent = ML.envoi ? "Envoi…" : "Envoyer l'e-mail";
+  const f = $("#ml-nouv-fermer"); if (f) f.textContent = n.id ? "Finir plus tard" : "Annuler";
 }
 async function mlEnvoyerNouveau(bt) {
   const n = ML.nouv; if (!n || ML.envoi || bt.disabled) return;

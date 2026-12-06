@@ -136,7 +136,8 @@ SERVICES = {"contact": ("L'équipe adsmove", "Publicité sur véhicules en Belgi
             "info.annonceur": ("Service annonceurs", "adsmove"),
             "info.conducteur": ("Service conducteurs", "adsmove"),
             "partenaires": ("Partenariats", "adsmove")}
-IMG = "https://luckyornot67.github.io/da-preview/site/img/signature/"  # images publiques (site), jamais en pièce jointe
+IMG = "cid"                                                            # dans l'e-mail : images jointes en ligne (cid), affichées tout de suite, sans téléchargement
+IMG_DOSSIER = RACINE / "site" / "img" / "signature"                     # logo (480 px, net en écran Retina) et icônes
 IMG_LOCAL = "/site/img/signature/"                                     # les mêmes, pour l'aperçu dans le QG
 POLICE = "font-family:Arial,Helvetica,sans-serif;"
 _CHAMPS = {"formule": 60, "nom": 60, "telephone": 25}
@@ -211,14 +212,15 @@ def _carte(de, img=IMG):
     if not i:
         return ""
     e = html.escape
-    rangs = "".join(f'<tr><td style="padding:3px 8px 3px 0;vertical-align:middle;"><img src="{img}{k}.png" alt="" width="18" height="18" style="display:block;border:0;"></td>'
+    src = (lambda k: f"cid:{k}.png@adsmove.be") if img == "cid" else (lambda k: f"{img}{k}.png")
+    rangs = "".join(f'<tr><td style="padding:3px 8px 3px 0;vertical-align:middle;"><img src="{src(k)}" alt="" width="18" height="18" style="display:block;border:0;"></td>'
                     f'<td style="padding:3px 0;vertical-align:middle;{POLICE}font-size:13px;"><a href="{e(lien)}" style="color:#0B0B0D;text-decoration:none;">{e(v)}</a></td></tr>'
                     for k, v, lien in i["lignes"])
     return (f'<table cellpadding="0" cellspacing="0" border="0" role="presentation" bgcolor="#ffffff" style="{POLICE}font-size:13px;line-height:1.4;'
             f'color:#0B0B0D;background:#ffffff;">'
             f'<tr><td colspan="2" style="padding:0 0 14px 0;font-size:14px;background:#ffffff;">{e(i["formule"])}</td></tr>'
             f'<tr><td style="padding:0 18px 0 0;vertical-align:middle;background:#ffffff;"><a href="{SITE[1]}" style="text-decoration:none;">'
-            f'<img src="{img}logo.png" alt="adsmove" width="120" height="63" style="display:block;border:0;width:120px;height:63px;"></a></td>'
+            f'<img src="{src("logo")}" alt="adsmove" width="120" height="63" style="display:block;border:0;width:120px;height:63px;"></a></td>'
             f'<td style="padding:0 0 0 18px;border-left:1px solid #C9C9CE;vertical-align:middle;background:#ffffff;">'
             f'<div style="font-size:17px;font-weight:bold;">{e(i["titre"])}</div><div style="color:#6B6B72;font-size:13px;">{e(i["sous"])}</div>'
             f'<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="margin-top:8px;">{rangs}</table></td></tr></table>')
@@ -231,7 +233,7 @@ def etat_signature():
 
 
 def signer(texte, de):
-    """À l'envoi : (texte complet, HTML). La signature est toujours ajoutée, toujours la même mise en page avec le logo.
+    """À l'envoi : (texte complet, HTML, images en ligne [(cid, png)]). La signature est toujours ajoutée, toujours la même mise en page avec le logo.
     None s'il est impossible de signer (adresse à son nom sans son nom dans les Réglages)."""
     sig = signature_texte(de)
     if not sig:
@@ -244,7 +246,9 @@ def signer(texte, de):
     h = (f'<table cellpadding="0" cellspacing="0" border="0" role="presentation" bgcolor="#ffffff" style="background:#ffffff;border-radius:10px;">'
          f'<tr><td style="padding:16px 18px;background:#ffffff;{POLICE}font-size:14px;line-height:1.5;color:#0B0B0D;">'
          f'{para(corps)}{_carte(de)}</td></tr></table>')
-    return corps + "\n\n" + sig, h
+    noms = ["logo"] + [k for k, _, _ in _identite(de)["lignes"]]
+    images = [(f"{k}.png@adsmove.be", (IMG_DOSSIER / f"{k}.png").read_bytes()) for k in noms]
+    return corps + "\n\n" + sig, h, images
 
 
 envoi.SIGNER = signer

@@ -245,7 +245,7 @@ def main():
         [t.join() for t in th]
         m = smtp()[avant:]
         ok("double clic : un seul envoi", sorted(x[0] for x in sorties) == [200, 409] and len(m) == 1, (sorties, len(m)))
-        ok("parti depuis contact@, la version 6 exactement, dans le fil", m and "From: contact@adsmove.be" in m[0]["brut"]
+        ok("parti depuis contact@, la version 6 exactement, dans le fil", m and "From: adsmove <contact@adsmove.be>" in m[0]["brut"]
            and "Texte final ZORGLUB" in m[0]["brut"] and "In-Reply-To: <t101@exemple.test>" in m[0]["brut"] and m[0]["a"] == ["client101@exemple.test"], m[:1])
         e = G(101)
         ok("état envoyé ; plus rien ne se modifie", e["etat"] == "envoye" and P(101, "brouillon", {"texte": "y", "base": 6})[0] == 409
@@ -286,7 +286,7 @@ def main():
         s, r = P(nid, "envoyer", {"n": 1, "de": "contact@adsmove.be"})
         ok("nouvel e-mail : « De » changé à l'envoi → 409", s == 409 and r["erreur"] == "de_impose", (s, r))
         s, r = P(nid, "envoyer", {"n": 1, "de": "partenaires@adsmove.be"})
-        ok("nouvel e-mail envoyé depuis partenaires@", s == 200 and "From: partenaires@adsmove.be" in smtp()[-1]["brut"] and smtp()[-1]["a"] == ["client9@exemple.test"],
+        ok("nouvel e-mail envoyé depuis partenaires@", s == 200 and "From: adsmove <partenaires@adsmove.be>" in smtp()[-1]["brut"] and smtp()[-1]["a"] == ["client9@exemple.test"],
            (s, r))
         s, l = appel("/api/messagerie/liste?dossier=envoyes&filtre=tout", jeton=J)
         ok("Envoyés : les 3 envois du banc", s == 200 and len(l["messages"]) >= 3 and all(m["etat"] == "envoye" for m in l["messages"]), l)

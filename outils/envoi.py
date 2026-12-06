@@ -41,7 +41,8 @@ _envoi = threading.Lock()      # un seul envoi à la fois
 _en_cours = set()              # brouillons en train de partir (en mémoire : après un arrêt du QG, « envoi » = interrompu)
 
 
-SIGNER = None  # redaction.py y met signer(texte, de) → (texte signé, HTML avec la signature fixe) ou None
+SIGNER = None  # redaction.py y met signer(texte, de) → (texte signé, HTML avec la signature fixe, images) ou None
+NOM_EXPEDITEUR = "adsmove"  # le nom affiché dans la boîte de la personne (comme « SHEIN », « Zalando »), décision de Lucas
 
 
 class Refus(Exception):
@@ -249,7 +250,7 @@ def construire_message(b):
     if not (b.get("texte") or "").strip():
         raise Refus(422, "le message est vide")
     m = EmailMessage(policy=email.policy.SMTP)
-    m["From"], m["To"] = de, ", ".join(a)
+    m["From"], m["To"] = email.utils.formataddr((NOM_EXPEDITEUR, de)), ", ".join(a)
     if cc:
         m["Cc"] = ", ".join(cc)
     m["Subject"], m["Date"] = objet, email.utils.formatdate(localtime=True)
@@ -264,6 +265,9 @@ def construire_message(b):
             raise Refus(422, "il manque ton nom pour signer depuis cette adresse (Réglages → Signature)")
         m.set_content(r[0])
         m.add_alternative(r[1], subtype="html")
+        h = m.get_body(("html",))
+        for cid, png in r[2]:  # logo et icônes DANS l'e-mail : nets et visibles tout de suite (pas de chargement depuis le site)
+            h.add_related(png, maintype="image", subtype="png", cid=f"<{cid}>", filename=cid.split("@")[0], disposition="inline")
     else:
         m.set_content(b["texte"])
     return m, de, a + cc

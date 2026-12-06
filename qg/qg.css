@@ -756,6 +756,9 @@ body.barre-cachee .mission { opacity: 0; visibility: hidden; pointer-events: non
 textarea.ml-rep-texte { min-height: 180px; box-shadow: inset 0 0 0 1px rgba(245, 196, 81, 0.4); border-radius: 4px; }
 textarea.ml-rep-texte[readonly] { opacity: 0.75; }
 .ml-compo textarea.ml-rep-texte { box-shadow: none; border-bottom: 1px solid var(--edge); border-radius: 0; min-height: 220px; }
+.ml-compo textarea.ml-rep-texte[readonly] { opacity: 1; resize: none; overflow: hidden; cursor: default; }
+.ml-compo textarea.ml-rep-texte[readonly]:placeholder-shown { min-height: 120px; }
+@media (min-width: 761px) { .ml-doc .ml-compo .ml-rep-bas { position: static; margin-bottom: 0; padding-bottom: 12px; background: none; } }
 .ml-rep-texte mark { background: rgba(245, 196, 81, 0.28); color: var(--fg); border-radius: 3px; padding: 0 1px; }
 .ml-rep-texte del { color: var(--rouge); opacity: 0.75; text-decoration-thickness: 1.5px; }
 .ml-attente { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 22px 16px; color: var(--mut); }

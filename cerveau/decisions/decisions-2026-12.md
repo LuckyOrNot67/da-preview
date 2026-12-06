@@ -8,6 +8,9 @@ Toutes les décisions de Lucas de décembre 2026, datées, telles qu'elles ont �
 Certaines ont été remplacées depuis : ce qui est **en vigueur** est dans [[decisions]]. Une nouvelle décision du mois s'ajoute en haut de cette note.
 Les lignes marquées **[remplacé : …]** ne s'appliquent plus : on les garde pour l'historique.
 
+## 2026-12-06 · E-mails : expéditeur « adsmove », nouvel e-mail écrit par l'agent seulement
+- Lucas (chat cloud, après son premier vrai test) : le nom d'expéditeur affiché doit être « adsmove » ; le logo doit être net et visible tout de suite ; dans un nouvel e-mail, pas de dictaphone ni d'écriture à la main : l'agent écrit tout, on lui parle en bas. Détail : [[email]].
+
 ## 2026-12-06 · Signature des e-mails fixe
 - Lucas (chat cloud) : la signature ne change jamais (logo et disposition toujours là), personne ne peut la modifier, pas même l'agent sur demande. L'adresse est celle d'envoi, le site toujours adsmove.be. Tout l'e-mail sur fond blanc pour rester lisible sur une boîte sombre. Modèle n° 1, une signature par adresse. Détail : [[email]].
 - [remplacé le même jour] Exception d'abord accordée : changer adresse et lien via l'agent.
