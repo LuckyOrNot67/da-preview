@@ -207,7 +207,7 @@ def main():
         ok("GET : semaine 10/10", G("/api/prospection")[1]["recherche"]["semaine"] == {"lances": 10, "plafond": 10})
 
         # lots en échec : outils en trop, MCP, 41 appels, silence, JSON invalide, limite de l'abonnement
-        for m_, attendu in (("OUTILS", "outils en trop"), ("MCP", "outils en trop"), ("APPELS81", "trop d'appels"), ("LENT", "trop long"),
+        for m_, attendu in (("OUTILS", "outils en trop"), ("MCP", "outils en trop"), ("APPELS161", "trop cherché"), ("LENT", "trop long"),
                             ("INVALIDE", "réponse illisible"), ("LIMITE", "limite de l'abonnement")):
             raz_semaine()
             mode(m_)

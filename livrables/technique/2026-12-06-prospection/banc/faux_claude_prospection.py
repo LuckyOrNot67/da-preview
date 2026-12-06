@@ -2,7 +2,7 @@
 """Faux `claude -p` de la recherche de prospects (banc Prospection, Malo, 2026-12-06). Aucun réseau, aucun vrai modèle, données INVENTÉES.
 Le mode se lit dans $FAUX_LOG/mode (l'entrée est écrite par le serveur, on ne la choisit pas). Chaque appel est noté dans
 $FAUX_LOG/appels.jsonl (arguments, dossier vide ou non, clé API présente ou non) et son entrée dans $FAUX_LOG/entree-<n>.txt (le banc la relit).
-Modes : CINQ · SIX · OUTILS (init annonce Bash) · MCP (init annonce un serveur MCP) · APPELS81 · LENT (ne répond jamais) · INVALIDE ·
+Modes : CINQ · SIX · OUTILS (init annonce Bash) · MCP (init annonce un serveur MCP) · APPELS161 · LENT (ne répond jamais) · INVALIDE ·
 LIMITE (is_error « usage limit ») · ATTENTE (attend 30 s avant de répondre : arrêt, relance) · PAUSE (attend 2 s : ps pendant le lot)."""
 import json, os, re, sys, time
 
@@ -54,7 +54,7 @@ SIX = [e("Clair Transports bis", "clair.test", "info@clair.test"),              
        e("Redir OK", "redir-ok.test", "hello@redir-ok.test", page="https://redir-ok.test/contact"),
        e("Sixième en trop", "sixieme.test", "info@sixieme.test")]
 SORTIES = {"CINQ": CINQ, "SIX": SIX, "PAUSE": [e("Pause SA", "absente.test", "info@absente.test", personnes=[{"nom": "Anne Exemple", "fonction": "directrice", "role": "decideur", "page": "https://www.absente.test/equipe", "email": None, "format": None}])],
-           "ATTENTE": [], "APPELS81": []}
+           "ATTENTE": [], "APPELS161": []}
 m_n = re.search(r"exactement (\d+)", entree)
 demande = int(m_n.group(1)) if m_n else 5
 
@@ -69,7 +69,7 @@ if mode == "ATTENTE":
     time.sleep(30)
 if mode == "PAUSE":
     time.sleep(2)
-for k in range(81 if mode == "APPELS81" else 2):
+for k in range(161 if mode == "APPELS161" else 2):
     nom = "WebSearch" if k % 2 == 0 else "WebFetch"
     dire({"type": "assistant", "message": {"content": [{"type": "tool_use", "id": f"t{k}", "name": nom, "input": {"query": "garages Namur"}}]}})
     dire({"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": f"t{k}", "content": "…"}]}})

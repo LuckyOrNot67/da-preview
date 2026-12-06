@@ -41,9 +41,10 @@ PAR_LOT = 5
 MAX_LOTS_SEMAINE = 10    # Lucas clique « Trouver » quand il veut (2026-12-06)
 PASSES = 3               # une recherche relance l'agent (au plus 3 fois) tant qu'elle n'a pas PAR_LOT fiches retenues
 DELAI_LOT = 15 * 60
-MAX_APPELS = 80          # recherche en profondeur : entreprise, signal, personnes, adresses (2026-12-06)
+MAX_APPELS = 160         # garde-fou seulement (2026-12-06 : une recherche de Lucas coupée à 80) ; le budget annoncé à l'agent est BUDGET_APPELS
+BUDGET_APPELS = 70       # dit à l'agent dans la tâche : au-delà, il rend ce qu'il a
 MAX_SORTIE = 50_000      # réponse de l'agent (texte + JSON final)
-MAX_FLUX = 4_000_000     # tout le flux (résultats de WebSearch/WebFetch compris : ~8 Ko par recherche) ; essai réel Léo 2026-12-06
+MAX_FLUX = 8_000_000     # tout le flux (résultats de WebSearch/WebFetch compris : ~8 Ko par recherche) ; essai réel Léo 2026-12-06
 MAX_PAGES = 45           # pages relues par le serveur pour vérifier les adresses (5 entreprises × personnes + preuves de format)
 PAGE_DELAI = 10
 PAGE_TAILLE = 2 * 1024 * 1024
@@ -1474,7 +1475,8 @@ def _entree(exclus, cible="annonceur", n=PAR_LOT):
         "des TAXIS et entreprises à FLOTTE (dont les véhicules porteraient les pubs)"
     return ("Tâche : trouver exactement %d entreprises : %s, selon la partie « cible = %s » de la consigne ci-dessus. "
             "Mets \"cible\": \"%s\" partout. Pour chacune : le signal, l'angle, et la ou les bonnes personnes avec leur adresse ou le format prouvé. "
-            "Rends le JSON demandé.\n<exclure>\n%s\n</exclure>\n" % (n, quoi, cible, cible, "\n".join(sorted(exclus)) or "(aucun)"))
+            "Budget : %d recherches ou lectures de pages AU TOTAL. Dès que tu approches de ce budget, arrête de chercher et rends le JSON "
+            "avec ce que tu as déjà (mieux vaut 4 entreprises bien sourcées que rien). Rends le JSON demandé.\n<exclure>\n%s\n</exclure>\n" % (n, quoi, cible, cible, BUDGET_APPELS, "\n".join(sorted(exclus)) or "(aucun)"))
 
 
 def lancer_agent(entree, noter_pid=lambda p: None, arret=lambda: False):
@@ -1549,7 +1551,7 @@ def lancer_agent(entree, noter_pid=lambda p: None, arret=lambda: False):
                                 raise Echec("agent avec des outils en trop : coupé")
                             appels.add(c.get("id") or f"sans-id-{len(appels)}")
                             if len(appels) > MAX_APPELS:
-                                raise Echec(f"trop d'appels d'outils ({MAX_APPELS}) : coupé")
+                                raise Echec("l'agent a trop cherché sans rendre de résultat")
                         elif isinstance(c, dict) and c.get("type") == "text":
                             texte = str(c.get("text") or "")[-MAX_SORTIE:]
                 elif t == "result":

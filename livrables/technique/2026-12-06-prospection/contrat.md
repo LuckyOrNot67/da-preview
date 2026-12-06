@@ -331,7 +331,7 @@ Un vrai `claude -p` (abonnement) sur un faux critère : outils annoncés = WebSe
   modifiable par `POST …/choisir`. `contact.email` = l'adresse choisie (c'est elle que Préparer, l'envoi et l'opposition utilisent).
 - Taxis et flottes : cible `flotte`, onglet **Conducteurs** ; un taxi trouvé en cherchant des annonceurs y part et ne compte pas dans les 5.
 - Chaque recherche relance l'agent (3 passes au plus) tant qu'il manque des entreprises ; 10 recherches par semaine ; interrupteur
-  allumé par défaut, recherche du lundi éteinte par défaut ; effort `high`, 80 appels d'outils, 45 pages relues.
+  allumé par défaut, recherche du lundi éteinte par défaut ; effort `high`, budget de 70 recherches annoncé à l'agent (garde-fou à 160), 45 pages relues.
 - Écran : 6 groupes (Nouveau, À contacter, Contacté, Intéressé, Pas intéressé, Écarté), menu déroulant avec « Tout » en premier,
   gros bouton « Trouver 5 … », cartes « personne » avec la preuve de l'adresse, « Préparer » dès « Nouveau » (l'agent de rédaction
   personnalise l'e-mail pour la personne et le signal), tout se défait. Compteurs publics : `flottes` à part.
