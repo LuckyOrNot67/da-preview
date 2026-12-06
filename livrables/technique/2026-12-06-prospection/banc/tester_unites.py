@@ -52,10 +52,12 @@ cas = [("en clair", "info@clair.test", "clair.test", "https://www.clair.test/con
        ("mailto:%69nfo", "info@mailto.test", "mailto.test", "https://www.mailto.test/contact", None, "generique_verifie", None),
        ("protégée Cloudflare", "contact@cf.test", "cf.test", "https://www.cf.test/contact", None, "generique_verifie", None),
        ("absente de la page", "info@absente.test", "absente.test", "https://www.absente.test/contact", None, "devine_ne_pas_envoyer", "pas sur la page"),
-       ("nominative publiée", "jean.exemple@nominatif.test", "nominatif.test", "https://www.nominatif.test/c", None, "nominatif_sans_accord", None),
-       ("nominative (nom du décideur)", "commercial@decideur.test", "decideur.test", "https://www.decideur.test/c", "Paul Commercial", "nominatif_sans_accord", None),
+       ("nominative publiée", "jean.exemple@nominatif.test", "nominatif.test", "https://www.nominatif.test/c", None, "nominatif_publie", None),
+       ("nominative (nom du décideur)", "commercial@decideur.test", "decideur.test", "https://www.decideur.test/c", "Paul Commercial", "nominatif_publie", None),
+       ("nominative lue dans un article (autre site public)", "sophie.durand@fmt.test", "fmt.test", "https://journal.test/article", None, "nominatif_publie", None),
+       ("adresse du groupe (marque.be pour marque.test)", "lea.dupont@marque.be", "marque.test", "https://www.marque.test/presse", None, "nominatif_publie", None),
        ("adresse d'un autre domaine", "info@autre.test", "clair.test", "https://www.clair.test/contact", None, "devine_ne_pas_envoyer", "autre domaine"),
-       ("page d'un autre site", "info@clair.test", "clair.test", "https://ailleurs.test/contact", None, "devine_ne_pas_envoyer", "page d'un autre site"),
+       ("page d'un autre site où l'adresse n'est pas", "info@clair.test", "clair.test", "https://ailleurs.test/contact", None, "devine_ne_pas_envoyer", "pas sur la page"),
        ("redirection vers 127.0.0.1 réel", "info@redir-local.test", "redir-local.test", "https://www.redir-local.test/contact", None, "devine_ne_pas_envoyer", None),
        ("redirection vers 169.254.169.254", "info@redir-meta.test", "redir-meta.test", "https://www.redir-meta.test/contact", None, "devine_ne_pas_envoyer", None),
        ("redirection vers localhost (nom)", "info@redir-nom.test", "redir-nom.test", "https://www.redir-nom.test/contact", None, "devine_ne_pas_envoyer", None),
@@ -88,6 +90,36 @@ pg = P.Pages()
 rs = [P.verifier_adresse("info@clair.test", "https://www.clair.test/contact", "clair.test", None, pg)["niveau"] for _ in range(P.MAX_PAGES + 2)]
 ok(f"{P.MAX_PAGES} pages au plus par lot (la suivante n'est pas lue)", rs[:P.MAX_PAGES].count("generique_verifie") == P.MAX_PAGES and pg.n == P.MAX_PAGES
    and rs[-1] == "devine_ne_pas_envoyer", (rs, pg.n))
+
+# --- format d'adresse de l'entreprise (2026-12-06) : prouvé par l'adresse d'un AUTRE employé, lue par le serveur
+ok("appliquer_format : prenom.nom, p.nom, nom accentué et composé", P.appliquer_format("prenom.nom", "Marc Durand") == "marc.durand"
+   and P.appliquer_format("p.nom", "Élise Van Damme") == "e.vandamme" and P.appliquer_format("prenom.nom", "Marc") is None)
+ok("meme_marque : même domaine, même nom (groupe), pas un autre", P.meme_marque("fmt.test", "fmt.test") and P.meme_marque("marque.be", "marque.test")
+   and not P.meme_marque("autre.test", "fmt.test"))
+pg = P.Pages(10)
+r = P.verifier_format("Marc Durand", {"modele": "prenom.nom", "exemple": "anne.martin@fmt.test", "page": "https://www.fmt.test/presse"}, "fmt.test", pg)
+ok("format prouvé (anne.martin@ lu sur la page) → marc.durand@ « format_deduit »", r and r["adresse"] == "marc.durand@fmt.test" and r["niveau"] == "format_deduit"
+   and r["verification"]["exemple"] == "anne.martin@fmt.test" and "anne.martin" in r["verification"]["extrait"], r)
+r = P.verifier_format("Marc Durand", {"modele": "prenom.nom", "exemple": "paul.inconnu@fmt.test", "page": "https://www.fmt.test/presse"}, "fmt.test", pg)
+ok("exemple absent de la page → pas utilisé", r and r["niveau"] == "devine_ne_pas_envoyer" and r["verification"]["raison"] == "exemple pas sur la page", r)
+r = P.verifier_format("Marc Durand", {"modele": "p.nom", "exemple": "anne.martin@fmt.test", "page": "https://www.fmt.test/presse"}, "fmt.test", pg)
+ok("exemple qui n'a pas le format annoncé (p.nom) → pas utilisé", r and r["niveau"] == "devine_ne_pas_envoyer" and r["verification"]["raison"] == "l'exemple n'a pas ce format", r)
+r = P.verifier_format("Marc Durand", {"modele": "prenom", "exemple": "info@fmt.test", "page": "https://www.fmt.test/presse"}, "fmt.test", pg)
+ok("exemple impersonnel (info@) → pas une preuve de format", r and r["niveau"] == "devine_ne_pas_envoyer", r)
+r = P.verifier_format("Marc Durand", {"modele": "prenom.nom", "exemple": "anne.martin@autre.test", "page": "https://www.fmt.test/presse"}, "fmt.test", pg)
+ok("exemple d'un autre domaine → pas utilisé", r and r["niveau"] == "devine_ne_pas_envoyer" and "autre domaine" in r["verification"]["raison"], r)
+r = P.verifier_format("Anne Martin", {"modele": "prenom.nom", "exemple": "anne.martin@fmt.test", "page": "https://www.fmt.test/presse"}, "fmt.test", pg)
+ok("l'exemple est l'adresse elle-même → pas un format (c'est une adresse publiée)", r and r["niveau"] == "devine_ne_pas_envoyer", r)
+ok("format inconnu ou nom sans prénom → rien", P.verifier_format("Marc Durand", {"modele": "x", "exemple": "a.b@fmt.test", "page": "https://www.fmt.test/"}, "fmt.test") is None
+   and P.verifier_format("Durand", {"modele": "prenom.nom", "exemple": "anne.martin@fmt.test", "page": "https://www.fmt.test/"}, "fmt.test") is None)
+# choix du destinataire : publiée avant format, rôle marketing avant presse, adresse générale en dernier
+f = {"personnes": [{"role": "presse", "email": {"niveau": "nominatif_publie"}}, {"role": "marketing", "email": {"niveau": "format_deduit"}},
+                   {"role": "marketing", "email": {"niveau": "nominatif_publie"}}], "contact": {"general": {"niveau": "generique_verifie"}}}
+ok("choix auto : personne à l'adresse publiée, rôle marketing d'abord", P._choix_auto(f) == 2, P._choix_auto(f))
+f["personnes"] = [{"role": "marketing", "email": {"niveau": "devine_ne_pas_envoyer"}}]
+ok("choix auto : aucune personne utilisable → adresse générale", P._choix_auto(f) == "general")
+ok("hébergeurs (wix, gmail) refusés comme site ; marques-messageries (proximus, orange) acceptées", P.hebergeur("gmail.com") and not P.hebergeur("proximus.be")
+   and not P.hebergeur("orange.be"))
 
 # --- entrées de l'agent (§6.1)
 v, r = P.valider_entree({"nom": "Jean Exemple", "site": "https://jean.test/", "pourquoi": "x", "cible": "annonceur"})

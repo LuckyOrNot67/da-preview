@@ -1616,7 +1616,7 @@ class QG(SimpleHTTPRequestHandler):
         P = prospection
         try:
             if chemin == "/api/prospection/recherche":
-                return self.repondre(202, P.lancer_recherche())
+                return self.repondre(202, P.lancer_recherche(x))
             if chemin == "/api/prospection/recherche/arreter":
                 return self.repondre(200, P.arreter())
             if chemin == "/api/prospection/reglages":
@@ -1625,12 +1625,13 @@ class QG(SimpleHTTPRequestHandler):
                 return self.repondre(200, P.ajouter_opposition(x))
             if chemin == "/api/prospection/conducteurs/nouveau":
                 return self.repondre(201, P.nouveau_conducteur(x))
-            m = re.fullmatch(r"/api/prospection/annonceurs/([a-z0-9-]{1,40})/(statut|modifier|accord|reverifier|preparer)", chemin)
+            m = re.fullmatch(r"/api/prospection/annonceurs/([a-z0-9-]{1,40})/(statut|modifier|accord|reverifier|preparer|choisir)", chemin)
             if m:
                 id, action = m.groups()
                 if action == "preparer":
                     return self.repondre(201, P.preparer(id, x))
-                f = {"statut": P.statut_annonceur, "modifier": P.modifier_annonceur, "accord": P.accord, "reverifier": P.reverifier}[action]
+                f = {"statut": P.statut_annonceur, "modifier": P.modifier_annonceur, "accord": P.accord, "reverifier": P.reverifier,
+                     "choisir": P.choisir}[action]
                 return self.repondre(200, f(id, x))
             m = re.fullmatch(r"/api/prospection/conducteurs/([a-z0-9-]{1,40})/(statut|modifier)", chemin)
             if m:

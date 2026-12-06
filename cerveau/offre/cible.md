@@ -21,7 +21,10 @@ Attention : une entreprise avec flotte peut aussi vouloir faire **sa propre** pu
 ## Annonceurs (ceux qui paient) : décision de Lucas (2026-12-06)
 Ordre : **taxis, particuliers, entreprises avec flotte** (porteurs, voir ci-dessus), **puis les grandes enseignes et les grosses PME** (annonceurs).
 - Seuil de taille d'une « grosse PME » / « grande enseigne » : **X** (pas décidé, ne pas l'inventer). À voir avec Hugo, puis Léa.
-- Liste des enseignes à viser : à construire par Léa (entreprises seulement, adresse générique, source notée).
+- Liste des enseignes à viser : trouvée par l'agent de recherche du QG (onglet Prospection, « Trouver 5 annonceurs »).
+  **Mis à jour 2026-12-06 (Lucas)** : on cherche **la bonne personne** (marketing, communication, achat média, décideur) et **son adresse**
+  (publiée, ou format de l'entreprise prouvé), plus l'adresse générale ; la source de chaque adresse est notée. Voir [[decisions-2026-12]].
+- **Taxis et entreprises à flotte = toujours des porteurs, onglet Conducteurs** (Lucas, 2026-12-06), jamais dans les annonceurs.
 - Les petits commerces et PME du coin ne sont pas la priorité pour l'instant.
 
 ## Comment on peut les contacter (règles, voir [[regles]])

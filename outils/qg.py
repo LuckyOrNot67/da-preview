@@ -240,7 +240,8 @@ def notes():
     return sortie
 
 
-PROSP_ST = {"annonceurs": ("a_trier", "retenu", "email_pret", "contacte", "repondu", "interesse", "pas_interesse", "ecarte", "oppose"),
+_PROSP_A = ("a_trier", "retenu", "email_pret", "contacte", "repondu", "interesse", "pas_interesse", "ecarte", "oppose")
+PROSP_ST = {"annonceurs": _PROSP_A, "flottes": _PROSP_A,  # flottes (taxis, sociétés) : comptées à part, onglet Conducteurs
             "conducteurs": ("inscrit", "a_appeler", "appele", "valide", "compte_a_creer", "refuse", "en_pause")}
 
 

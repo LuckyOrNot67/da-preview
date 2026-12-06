@@ -320,3 +320,19 @@ Un vrai `claude -p` (abonnement) sur un faux critère : outils annoncés = WebSe
 - Sam : onglet et sous-onglets dans `qg/`, compteurs en ligne dans `qg.py construire`.
 - Léo : relecture des deux, essai réel `claude -p`.
 - Hors Technique (par Axel) : consigne de recherche, modèle d'e-mail et phrase de désinscription (pôle Prospection).
+
+## 15. Refonte du 2026-12-06 au soir (retours de Lucas) : ce qui remplace les points plus haut
+- **La bonne personne et son e-mail** (décision de Lucas, risque légal assumé : voir `cerveau/decisions/decisions-2026-12.md`) :
+  l'agent rend `signal {texte, url}`, `angle`, `personnes` (1 à 3 : nom, fonction, rôle, page, `email {adresse, page}` ou
+  `format {modele, exemple, page}`) et l'adresse générale. Le serveur relit chaque page : adresse lue → `nominatif_publie`
+  (ou `generique_verifie`) ; format prouvé par l'adresse publiée d'un autre employé → `format_deduit` ; sinon `devine_ne_pas_envoyer`.
+  La page peut être n'importe quelle page publique (article, salle de presse) ; l'adresse doit être du même nom de domaine (groupe permis).
+- `contact.choix` (0, 1, 2 ou "general") = à qui l'e-mail ira ; choisi d'office (adresse publiée > format, rôle marketing d'abord),
+  modifiable par `POST …/choisir`. `contact.email` = l'adresse choisie (c'est elle que Préparer, l'envoi et l'opposition utilisent).
+- Taxis et flottes : cible `flotte`, onglet **Conducteurs** ; un taxi trouvé en cherchant des annonceurs y part et ne compte pas dans les 5.
+- Chaque recherche relance l'agent (3 passes au plus) tant qu'il manque des entreprises ; 10 recherches par semaine ; interrupteur
+  allumé par défaut, recherche du lundi éteinte par défaut ; effort `high`, 80 appels d'outils, 45 pages relues.
+- Écran : 6 groupes (Nouveau, À contacter, Contacté, Intéressé, Pas intéressé, Écarté), menu déroulant avec « Tout » en premier,
+  gros bouton « Trouver 5 … », cartes « personne » avec la preuve de l'adresse, « Préparer » dès « Nouveau » (l'agent de rédaction
+  personnalise l'e-mail pour la personne et le signal), tout se défait. Compteurs publics : `flottes` à part.
+- Bancs mis à jour : `tester_prospection.py` 95/95, `tester_unites.py` 54/54, `banc_ecran_sam.py` 58/58.

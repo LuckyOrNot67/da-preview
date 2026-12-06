@@ -125,3 +125,4 @@ Voir : [[index]] · [[organisation]] · [[regles]]
 - 2026-12-06 · Leasing : oui, on contacte les entreprises en leasing en disant clairement que ça passe par l'accord du loueur (jamais « partenaire Ayvens ») (voir [[cible]]).
 - 2026-12-06 · E-mails de prospection validés par lot ; un par un seulement si trop spécifique ; taille du lot et seuil = X (voir [[decisions-2026-12]]).
 - 2026-12-06 · Annonceurs visés : grandes enseignes et grosses PME, après les porteurs ; seuil de taille = X (voir [[cible]], [[decisions-2026-12]]).
+- 2026-12-06 · Prospection : pour chaque annonceur, la bonne personne et son adresse (publiée, ou format de l'entreprise prouvé) ; risque légal belge connu et assumé par Lucas ; taxis et flottes toujours sous Conducteurs ; 6 statuts ; « Trouver 5 » ; « Tout » en premier (voir [[decisions-2026-12]]).

@@ -947,17 +947,28 @@ function mlPuce(texte, on, k, v, cl = "") { const b = mlBouton(texte, "ml-filtre
 function mlListe() {
   const F = $("#ml-filtres"), Z = $("#ml-lignes"), rec = ML.dossier === "reception", env = ML.dossier === "envoyes";
   $("#ml-titre-liste").textContent = { reception: "Réception", envoyes: "Envoyés", brouillons: "Brouillons", prospection: "Prospection" }[ML.dossier];
-  F.replaceChildren(); F.hidden = !LOCAL || !(rec || env);
+  F.hidden = !LOCAL || !(rec || env);
+  // les filtres ne sont refaits que si quelque chose y change (sinon le menu ouvert se refermerait sous la souris)
+  const baseF = (ML.rec ?? []).filter((m) => !ML.adr || m.recu_sur === ML.adr), poolF = env ? ML.env ?? [] : (ML.rec ?? []).filter((m) => mlPasse(m, ML.filtre));
+  const sigF = JSON.stringify([ML.dossier, ML.filtre, ML.adr, ML.adr4, baseF.map((m) => m.etat), poolF.map((m) => m.recu_sur)]);
+  if (F.dataset.sig !== sigF) { F.dataset.sig = sigF; F.replaceChildren(); mlFiltres(F, rec, env); }
+  mlListeSuite(F, Z, rec, env);
+}
+function mlFiltres(F, rec, env) {
   if (rec) {
     const base = (ML.rec ?? []).filter((m) => !ML.adr || m.recu_sur === ML.adr);
-    for (const [k, nom] of [...ML_FILTRES, ...(base.some((m) => m.etat === "echec") || ML.filtre === "echec" ? [["echec", "Échecs"]] : [])]) {
-      const p = mlPuce(nom, ML.filtre === k, "filtre", k); if (k !== "tout") p.append(mxEl("em", "", base.filter((m) => m.etat === k).length)); F.append(p);
-    }
+    // un menu déroulant, « Tout » en premier (Lucas, 2026-12-06 : les puces dépassaient de la case)
+    const opts = [...ML_FILTRES, ...(base.some((m) => m.etat === "echec") || ML.filtre === "echec" ? [["echec", "Échecs"]] : [])]
+      .map(([k, nom]) => [k, `${nom} (${k === "tout" ? base.length : base.filter((m) => m.etat === k).length})`]);
+    const lab = mxEl("label", "ml-menu-l"); lab.append(mxEl("span", "fine", "Voir"), mlMenu("ml-filtre", opts, ML.filtre, (v) => { ML.filtre = v; ML.filtreChoisi = true; mlPeindre(); }));
+    F.append(lab);
   }
   if (rec || env) { const pool = env ? ML.env ?? [] : (ML.rec ?? []).filter((m) => mlPasse(m, ML.filtre)); for (const adr of ML.adr4) F.append(mlPuce(`${mlCourt(adr)} ${pool.filter((m) => m.recu_sur === adr).length}`, ML.adr === adr, "adr", adr, " ml-tel-puce adr")); }
+}
+function mlListeSuite(F, Z, rec, env) {
   // rappel du tri choisi + « Tout voir »
   const ta = $("#ml-tri-actif"), morceaux = []; ta.replaceChildren();
-  if (rec && ML.filtre !== "tout") morceaux.push((ML_FILTRES.find((x) => x[0] === ML.filtre) ?? [, ML_ETATS[ML.filtre]?.[0] ?? ML.filtre])[1]);
+  if (rec && ML.filtre !== "tout" && ML.filtre !== "echec" && !ML_FILTRES.some((x) => x[0] === ML.filtre)) morceaux.push((ML_FILTRES.find((x) => x[0] === ML.filtre) ?? [, ML_ETATS[ML.filtre]?.[0] ?? ML.filtre])[1]);
   if ((rec || env) && ML.adr) morceaux.push((env ? "depuis " : "reçu sur ") + ML.adr);
   ta.hidden = !morceaux.length;
   if (morceaux.length) { const b = mlBouton("Tout voir", "ml-lien"); b.dataset.ml = "tout-voir"; ta.append(mxEl("span", "", "Trié : " + morceaux.join(" · ")), b); }
@@ -1504,47 +1515,49 @@ if (LOCAL) { mlRafraichir(); addEventListener("focus", mlRafraichir); }
    En ligne : seulement les compteurs (etat.json > prospection), jamais un nom.
    Tout texte d'une fiche vient du web : écrit par textContent seulement (mxEl), jamais innerHTML. Liens : http(s) seulement, noopener noreferrer.
    La zone d'une fiche n'est reconstruite que si la fiche change (id + rev) : rien de ce que Lucas tape n'est effacé par la relecture des 10 s. */
+// Refonte du 2026-12-06 (retours de Lucas) : « Tout » toujours en premier ; peu de statuts (6 groupes) ; un gros bouton « Trouver 5 » ;
+// les taxis et flottes TOUJOURS sous Conducteurs ; sur chaque fiche, la bonne personne et son adresse (publiée ou au format de
+// l'entreprise), avec le choix du destinataire ; « Préparer l'e-mail » marche dès « Nouveau » ; « Écarter » se défait en un clic.
+// les statuts précis du serveur, regroupés en 6 groupes simples (ce que Lucas voit)
+const PR_GROUPES = [["tout", "Tout"], ["nouveau", "Nouveaux"], ["acontacter", "À contacter"], ["contacte", "Contactés"], ["interesse", "Intéressés"], ["pas_interesse", "Pas intéressés"], ["ecarte", "Écartés"]];
+const PR_GR = { a_trier: "nouveau", retenu: "acontacter", email_pret: "acontacter", contacte: "contacte", repondu: "contacte", interesse: "interesse", pas_interesse: "pas_interesse", ecarte: "ecarte", oppose: "ecarte",
+  inscrit: "nouveau", a_appeler: "acontacter", appele: "contacte", valide: "interesse", compte_a_creer: "interesse", refuse: "pas_interesse", en_pause: "ecarte" };
+const PR_GS = { nouveau: ["Nouveau", "jaune"], acontacter: ["À contacter", "vert"], contacte: ["Contacté", "gris"], interesse: ["Intéressé", "vert"], pas_interesse: ["Pas intéressé", "mut"], ecarte: ["Écarté", "mut"] };
+// étiquettes précises : seulement pour les conducteurs particuliers (leur suite d'étapes compte : appel, validation, compte)
 const PR_ST = {
-  annonceurs: { a_trier: ["À trier", "jaune"], retenu: ["Gardée", "vert"], email_pret: ["E-mail prêt", "vert"], contacte: ["Contactée", "gris"], repondu: ["A répondu", "jaune"],
-    interesse: ["Intéressée", "vert"], pas_interesse: ["Pas intéressée", "mut"], ecarte: ["Écartée", "mut"], oppose: ["Ne plus contacter", "rouge"] },
-  conducteurs: { inscrit: ["Inscrit", "jaune"], a_appeler: ["À appeler", "jaune"], appele: ["Appelé", "gris"], valide: ["Validé", "vert"], compte_a_creer: ["Compte à créer", "gris"],
+  annonceurs: { a_trier: ["Nouveau", "jaune"], retenu: ["À contacter", "vert"], email_pret: ["À contacter", "vert"], contacte: ["Contacté", "gris"], repondu: ["Contacté", "gris"],
+    interesse: ["Intéressé", "vert"], pas_interesse: ["Pas intéressé", "mut"], ecarte: ["Écarté", "mut"], oppose: ["Ne plus contacter", "rouge"] },
+  conducteurs: { inscrit: ["Nouveau", "jaune"], a_appeler: ["À appeler", "jaune"], appele: ["Appelé", "gris"], valide: ["Validé", "vert"], compte_a_creer: ["Compte à créer", "gris"],
     refuse: ["Refusé", "mut"], en_pause: ["En pause", "mut"] },
 };
-// ce qui attend un geste de Lucas (pastille de l'onglet et filtre « À traiter »)
-const PR_ATRAITER = { annonceurs: new Set(["a_trier", "repondu"]), conducteurs: new Set(["inscrit", "a_appeler"]) };
-// filtres de la liste : des groupes de statuts (le détail statut par statut est dans la colonne de gauche)
-const PR_FILTRES = {
-  annonceurs: [["atraiter", "À traiter"], ["retenu", "Gardées"], ["encours", "En cours", ["email_pret", "contacte", "repondu"]], ["fini", "Terminées", ["interesse", "pas_interesse", "ecarte", "oppose"]], ["tout", "Tout"]],
-  conducteurs: [["atraiter", "À traiter"], ["encours", "En cours", ["appele", "valide", "compte_a_creer"]], ["fini", "Terminés", ["refuse", "en_pause"]], ["tout", "Tout"]],
-};
-// passages que Lucas peut faire lui-même (le serveur refuse les autres : 409 statut)
+// ce qui attend un geste de Lucas (pastille) : par onglet, les compteurs du serveur à additionner
+const PR_ATRAITER = { annonceurs: { annonceurs: ["a_trier", "repondu"] }, conducteurs: { flottes: ["a_trier", "repondu"], conducteurs: ["inscrit", "a_appeler"] } };
+// ce que Lucas peut faire depuis chaque statut d'une entreprise (le serveur refuse le reste : 409) ; tout se défait
 const PR_PASSAGES = {
-  a_trier: [["retenu", "Garder", "plein"]], retenu: [["contacte", "Contactée hors e-mail"]], ecarte: [["a_trier", "Remettre à trier"]],
-  contacte: [["repondu", "A répondu"], ["pas_interesse", "Pas intéressée"]], repondu: [["interesse", "Intéressée", "plein"], ["pas_interesse", "Pas intéressée"]],
+  contacte: [["interesse", "Intéressé", "plein"], ["pas_interesse", "Pas intéressé"]], repondu: [["interesse", "Intéressé", "plein"], ["pas_interesse", "Pas intéressé"]],
+  interesse: [["pas_interesse", "Finalement pas intéressé"], ["contacte", "Remettre en « contacté »"]], pas_interesse: [["interesse", "Finalement intéressé"], ["contacte", "Remettre en « contacté »"]],
+  ecarte: [["a_trier", "Remettre dans les nouveaux", "plein"]],
 };
 const PR_PASSAGES_C = { inscrit: [["a_appeler", "À appeler", "plein"]], a_appeler: [["appele", "Appelé", "plein"]], appele: [["valide", "Validé", "plein"]], valide: [["compte_a_creer", "Créer son compte", "plein"]] };
 const PR_NIVEAUX = {
-  generique_verifie: ["Vérifiée", "vert", "Adresse générale de l'entreprise, retrouvée sur son site."],
-  nominatif_accord: ["Accord noté", "vert", "Adresse d'une personne qui a donné son accord."],
-  nominatif_sans_accord: ["Personne : accord manquant", "jaune", "C'est l'adresse d'une personne : pas d'e-mail sans son accord."],
-  devine_ne_pas_envoyer: ["Devinée : ne pas envoyer", "rouge", "Adresse pas retrouvée telle quelle sur le site de l'entreprise."],
+  nominatif_publie: ["Adresse publiée", "vert"], format_deduit: ["Format de l'entreprise", "vert"], generique_verifie: ["Adresse générale vérifiée", "vert"],
+  nominatif_accord: ["Accord noté", "vert"], nominatif_sans_accord: ["À revérifier", "jaune"], devine_ne_pas_envoyer: ["Pas prouvée : pas utilisée", "rouge"],
 };
-const PR_ENVOYABLE = new Set(["generique_verifie", "nominatif_accord"]);
+const PR_ENVOYABLE = new Set(["nominatif_publie", "format_deduit", "generique_verifie", "nominatif_accord"]);
+const PR_ROLES = { decideur: "Décide", marketing: "Marketing", achat_media: "Achat média", communication: "Communication", relais_agence: "Son agence pub", presse: "Presse", gerant: "Gérant", flotte: "Gère la flotte", autre: "Autre" };
 const PR_SOURCES = { inscription_site: "Inscrit sur le site", email_recu: "E-mail reçu", contact_lucas: "Contact de Lucas", autre: "Autre" };
 const PR_VEHICULES = { particulier: "Voiture particulière", taxi: "Taxi", utilitaire: "Utilitaire", autre: "Autre" };
-const PR_LOT = { en_file: "En attente de son tour", en_cours: "L'agent cherche sur le web", verification: "Je vérifie les adresses sur les sites", fini: "Fini", echec: "Échec", arrete: "Arrêté" };
-const PR = { sous: "annonceurs", filtre: "atraiter", statut: null, cible: null, sel: null, nouveau: false, f: null, etat: null, listes: { annonceurs: null, conducteurs: null },
-  sigs: { annonceurs: "", conducteurs: "" }, etatSig: "", indispo: false, minuteur: 0, occupe: false, accord: { le: "", preuve: "" }, oppConfirme: null };
+const PR = { sous: "annonceurs", filtre: "tout", sel: null, nouveau: false, f: null, etat: null, listes: { a: null, c: null },
+  sigs: { a: "", c: "" }, etatSig: "", indispo: false, minuteur: 0, occupe: false, accord: { le: "", preuve: "" }, oppConfirme: null };
 const prVisible = () => vue === "prospection" && !P.hidden && !!$("#pr");
 const prRepeindre = () => { if (prVisible()) prPeindre(); };
 const prCompteurs = () => (LOCAL ? PR.etat?.compteurs : ETAT.prospection) ?? null;
-// à traiter, pour la pastille de l'onglet : annonceurs à trier ou qui ont répondu, conducteurs inscrits ou à appeler
-function prNb() {
-  const C = prCompteurs(); if (!C) return 0;
-  let n = 0; for (const s of ["annonceurs", "conducteurs"]) for (const k of PR_ATRAITER[s]) n += Number(C[s]?.[k]) || 0;
-  return n;
-}
-const prOk = (cle) => new RegExp(cle === "annonceurs" ? "^a-[0-9a-f]{16}$" : "^c-[0-9a-f]{16}$");
+// la fiche ouverte : une entreprise (a-…, annonceur ou flotte) ou un conducteur particulier (c-…)
+const prGenre = (id) => (String(id ?? "").startsWith("c-") ? "conducteurs" : "annonceurs");
+const prG = () => prGenre(PR.sel);
+const prNbOnglet = (C, sous) => Object.entries(PR_ATRAITER[sous]).reduce((n, [k, sts]) => n + sts.reduce((m, s) => m + (Number(C?.[k]?.[s]) || 0), 0), 0);
+function prNb() { const C = prCompteurs(); return C ? prNbOnglet(C, "annonceurs") + prNbOnglet(C, "conducteurs") : 0; }
+const PR_ID = /^[ac]-[0-9a-f]{16}$/;
 const prDate = (d) => { const x = new Date(d); return isNaN(x) ? "" : x.toLocaleDateString("fr-BE", { day: "numeric", month: "short", year: "numeric" }); };
 // lien vers une source : seulement http(s), ouvert à part, sans rien transmettre à la page ouverte
 function prLien(u, texte) {
@@ -1554,9 +1567,20 @@ function prLien(u, texte) {
   a.href = x.href; a.target = "_blank"; a.rel = "noopener noreferrer"; a.title = x.href;
   return a;
 }
-function prTag(sous, st) { const [nom, cl] = PR_ST[sous][st] ?? [st, "mut"]; return mxEl("span", "ml-etat " + cl, nom); }
+// l'étiquette d'une fiche : le groupe simple (entreprises), l'étape précise (conducteurs particuliers), « ne plus contacter » en rouge
+function prTag(x) {
+  const [nom, cl] = prGenre(x.id) === "conducteurs" ? PR_ST.conducteurs[x.statut] ?? [x.statut, "mut"] : x.oppose || x.statut === "oppose" ? PR_ST.annonceurs.oppose : PR_GS[PR_GR[x.statut]] ?? [x.statut, "mut"];
+  return mxEl("span", "ml-etat " + cl, nom);
+}
 function prNiveau(niv) { const [nom, cl] = PR_NIVEAUX[niv] ?? ["Pas d'adresse", "mut"]; return mxEl("span", "ml-etat pr-niv " + cl, nom); }
-const prPasse = (sous, st, f) => { if (f === "tout") return true; if (f === "atraiter") return PR_ATRAITER[sous].has(st); const g = PR_FILTRES[sous].find((x) => x[0] === f); return g?.[2] ? g[2].includes(st) : st === f; };
+const prPasse = (x, f) => f === "tout" || PR_GR[x.statut] === f;
+// les fiches d'un onglet : Annonceurs = les entreprises qui paieraient ; Conducteurs = taxis et flottes (entreprises) + particuliers
+function prFiches(sous) {
+  const A = PR.listes.a, Cc = PR.listes.c;
+  if (sous === "annonceurs") return A && A.filter((x) => x.cible !== "flotte");
+  if (!A && !Cc) return null;
+  return [...(A ?? []).filter((x) => x.cible === "flotte"), ...(Cc ?? [])];
+}
 
 /* ---------- données (serveur du Mac) ---------- */
 async function prRafraichir() {
@@ -1568,10 +1592,10 @@ async function prRafraichir() {
     const s = JSON.stringify(E); let change = s !== PR.etatSig; PR.etatSig = s; PR.etat = E;
     if (change) majBadges();
     if (prVisible()) {
-      const L = await mxApi(`/api/prospection/${PR.sous}`), k = PR.sous, sl = JSON.stringify(L.fiches ?? []);
-      if (sl !== PR.sigs[k]) { PR.sigs[k] = sl; PR.listes[k] = Array.isArray(L.fiches) ? L.fiches : []; change = true; }
+      const [La, Lc] = await Promise.all([mxApi("/api/prospection/annonceurs"), mxApi("/api/prospection/conducteurs")]);
+      for (const [k, L] of [["a", La], ["c", Lc]]) { const sl = JSON.stringify(L.fiches ?? []); if (sl !== PR.sigs[k]) { PR.sigs[k] = sl; PR.listes[k] = Array.isArray(L.fiches) ? L.fiches : []; change = true; } }
       // la fiche ouverte : relue si elle a changé (statut, adresse revérifiée…)
-      const m = PR.sel && PR.listes[k]?.find((x) => x.id === PR.sel);
+      const m = PR.sel && (PR.listes[PR.sel.startsWith("c-") ? "c" : "a"] ?? []).find((x) => x.id === PR.sel);
       if (m && PR.f && m.rev !== PR.f.rev) await prRelire();
     }
     if (change) prRepeindre();
@@ -1579,23 +1603,22 @@ async function prRafraichir() {
     const avant = PR.indispo; PR.indispo = e.status === 404 ? "ancien" : true;
     if (avant !== PR.indispo) prRepeindre();
   }
-  // un lot en cours : relu toutes les 10 s (contrat §10) ; sinon toutes les 10 s si l'onglet est ouvert, 60 s pour la pastille
   PR.minuteur = setTimeout(prRafraichir, prVisible() || PR.etat?.recherche?.lot_en_cours ? 10000 : 60000);
 }
 async function prRelire() {
   const id = PR.sel; if (!id) return;
-  try { const f = await mxApi(`/api/prospection/${PR.sous}/${id}`); if (PR.sel === id) { PR.f = f; prLecture(); } }
+  try { const f = await mxApi(`/api/prospection/${prGenre(id)}/${id}`); if (PR.sel === id) { PR.f = f; prLecture(); } }
   catch { if (PR.sel === id && !PR.f) { PR.f = false; prLecture(); } }
 }
 async function prAction(chemin, corps, ok, ko) {
   if (PR.occupe) return null;
-  PR.occupe = true; prMajActions();
+  PR.occupe = true; prMajActions(); prNav();
   try { const r = await mxPost(chemin, corps); if (ok) infoBulle(ok); return r; }
   catch (e) {
     if (e.status === 409 && e.corps?.erreur === "version") { infoBulle("La fiche a changé entre-temps : je te remets la dernière version, relis puis reclique.", false); await prRelire(); }
     else infoBulle(ko?.(e) || (e.status ? `Rien n'a changé : ${e.corps?.erreur || "refusé"}.` : "Le serveur de ton Mac ne répond pas : rien n'a changé."), false);
     return null;
-  } finally { PR.occupe = false; prMajActions(); }
+  } finally { PR.occupe = false; prMajActions(); prNav(); }
 }
 
 /* ---------- le panneau ---------- */
@@ -1606,16 +1629,13 @@ function panneauProspection() {
   ouvrir(`${tete("Prospection", "…")}<div class="ml pr" id="pr" data-mlvue="liste">
     <aside class="ml-col ml-nav" aria-label="Annonceurs ou conducteurs">
       <nav class="ml-dossiers" id="pr-sous"></nav>
-      <section class="pr-lot" id="pr-lot" aria-label="Recherche d'annonceurs"></section>
-      <section class="ml-tri" aria-label="Trier par statut"><h4>Statut</h4><div id="pr-statuts"></div></section>
-      <section class="ml-tri" id="pr-cibles-z" aria-label="Trier par type"><h4>Type</h4><div id="pr-cibles"></div></section>
+      <section class="pr-lot" id="pr-lot" aria-label="Chercher de nouvelles entreprises"></section>
     </aside>
     <section class="ml-col ml-liste" aria-label="Liste des fiches">
       <div class="ml-col-haut"><h3 id="pr-titre">Annonceurs</h3><div class="ml-segs ml-tel" id="pr-segs" role="group" aria-label="Annonceurs ou conducteurs"></div></div>
-      <div class="ml-filtres" id="pr-filtres" role="group" aria-label="Filtres"></div>
-      <div class="ml-tri-actif" id="pr-tri-actif" hidden></div>
-      <div class="ml-info" id="pr-info" hidden></div>
       <div class="pr-lot pr-lot-tel ml-tel" id="pr-lot-tel"></div>
+      <div class="ml-filtres pr-filtres" id="pr-filtres"></div>
+      <div class="ml-info" id="pr-info" hidden></div>
       <div class="ml-lignes" id="pr-lignes" role="list" data-sc="pr-lignes"></div>
     </section>
     <section class="ml-col ml-lecture" aria-label="Fiche ouverte"><div class="ml-l" id="pr-l"></div></section>
@@ -1632,17 +1652,19 @@ function prEnLigne() {
 function prPeindreEnLigne() {
   const Z = $("#pr-enligne"); if (!Z) return;
   const C = ETAT.prospection, sig = JSON.stringify(C ?? null); if (Z.dataset.sig === sig) return; Z.dataset.sig = sig; Z.replaceChildren();
-  const tete0 = mxEl("div", "pr-mac"); tete0.append(mxEl("h3", "", "Les fiches sont sur ton Mac"), mxEl("p", "", "Pour voir les entreprises, les garder, préparer un e-mail ou ajouter un conducteur : ouvre le QG sur ton Mac. Ici, seulement les nombres."));
+  const tete0 = mxEl("div", "pr-mac"); tete0.append(mxEl("h3", "", "Les fiches sont sur ton Mac"), mxEl("p", "", "Pour voir les entreprises, préparer un e-mail ou ajouter un conducteur : ouvre le QG sur ton Mac. Ici, seulement les nombres."));
   Z.append(tete0);
   if (!C) { Z.append(mxEl("p", "ml-vide", "Pas encore de chiffres : la prospection n'a pas encore démarré sur ton Mac.")); return; }
-  for (const sous of ["annonceurs", "conducteurs"]) {
-    const b = mxEl("section", "pr-compte"), g = mxEl("div", "pr-compte-g"), tot = Object.values(C[sous] ?? {}).reduce((s, n) => s + (Number(n) || 0), 0);
-    b.append(mxEl("h4", "", `${sous === "annonceurs" ? "Annonceurs" : "Conducteurs"} · ${tot}`));
-    for (const [k, [nom, cl]] of Object.entries(PR_ST[sous])) { const n = Number(C[sous]?.[k]) || 0, c = mxEl("div", "pr-chiffre" + (n ? "" : " zero")); c.append(mxEl("b", "", n), mxEl("span", "", nom), mxEl("i", "ml-point " + cl)); g.append(c); }
+  for (const [sous, nom, parts] of [["annonceurs", "Annonceurs", ["annonceurs"]], ["conducteurs", "Conducteurs (taxis, flottes, particuliers)", ["flottes", "conducteurs"]]]) {
+    const n = Object.fromEntries(PR_GROUPES.slice(1).map(([k]) => [k, 0]));
+    for (const p of parts) for (const [st, v] of Object.entries(C[p] ?? {})) if (PR_GR[st]) n[PR_GR[st]] += Number(v) || 0;
+    const tot = Object.values(n).reduce((s, v) => s + v, 0), b = mxEl("section", "pr-compte"), g = mxEl("div", "pr-compte-g");
+    b.append(mxEl("h4", "", `${nom} · ${tot}`));
+    for (const [k, lib] of PR_GROUPES.slice(1)) { const c = mxEl("div", "pr-chiffre" + (n[k] ? "" : " zero")); c.append(mxEl("b", "", n[k]), mxEl("span", "", lib), mxEl("i", "ml-point " + PR_GS[k][1])); g.append(c); }
     b.append(g); Z.append(b);
   }
   const R = C.recherche ?? {};
-  Z.append(mxEl("p", "fine", `Recherche ${R.active ? "en marche" : "coupée"} · ${Number(R.lots_semaine) || 0} lot${Number(R.lots_semaine) > 1 ? "s" : ""} cette semaine${R.dernier_lot ? " · dernier lot le " + prDate(R.dernier_lot) : ""}${C.maj ? " · chiffres du " + jourHeure(C.maj) : ""}.`));
+  Z.append(mxEl("p", "fine", `${R.dernier_lot ? "Dernière recherche le " + prDate(R.dernier_lot) : "Aucune recherche pour l'instant"}${C.maj ? " · chiffres du " + jourHeure(C.maj) : ""}.`));
 }
 function prPeindre() {
   if (!$("#pr")) return;
@@ -1653,91 +1675,97 @@ function prPeindre() {
   prNav(); prListe(); prLecture();
 }
 function prNav() {
-  const D = $("#pr-sous"), S = $("#pr-segs"), C = prCompteurs(); D.replaceChildren(); S.replaceChildren();
-  for (const [k, nom] of [["annonceurs", "Annonceurs"], ["conducteurs", "Conducteurs"]]) {
-    let n = 0; for (const st of PR_ATRAITER[k]) n += Number(C?.[k]?.[st]) || 0;
-    const b = mlBouton("", "ml-dossier" + (PR.sous === k ? " on" : "")); b.dataset.pa = "sous"; b.dataset.v = k; b.setAttribute("aria-pressed", String(PR.sous === k));
-    b.append(mxEl("span", "", nom), mxEl("em", "ml-nb", n || "")); D.append(b);
+  const D = $("#pr-sous"), S = $("#pr-segs"); if (!D || !S) return;
+  const C = prCompteurs(); D.replaceChildren(); S.replaceChildren();
+  for (const [k, nom, sous] of [["annonceurs", "Annonceurs", "Ils paient la pub"], ["conducteurs", "Conducteurs", "Taxis, flottes, particuliers"]]) {
+    const n = prNbOnglet(C, k);
+    const b = mlBouton("", "ml-dossier pr-dossier" + (PR.sous === k ? " on" : "")); b.dataset.pa = "sous"; b.dataset.v = k; b.setAttribute("aria-pressed", String(PR.sous === k));
+    const t = mxEl("span", "pr-dossier-t"); t.append(mxEl("span", "", nom), mxEl("small", "", sous));
+    b.append(t, mxEl("em", "ml-nb", n || "")); D.append(b);
     const s = mlBouton(nom, "ml-seg" + (PR.sous === k ? " on" : "")); s.dataset.pa = "sous"; s.dataset.v = k; if (n) s.append(mxEl("em", "ml-nb", n)); S.append(s);
   }
-  // statut par statut (nombres du serveur), clic = la liste ne montre que ce statut
-  const T = $("#pr-statuts"); T.replaceChildren();
-  for (const [k, [nom, cl]] of Object.entries(PR_ST[PR.sous])) {
-    const n = Number(C?.[PR.sous]?.[k]) || 0, b = mlTriLigne(nom, n, PR.statut === k, cl, "statut", k);
-    b.dataset.pa = "statut"; delete b.dataset.ml; T.append(b);
-  }
-  // annonceur (paierait une campagne) ou flotte (taxis, sociétés : porteurs payés par adsmove)
-  $("#pr-cibles-z").hidden = PR.sous !== "annonceurs";
-  const K = $("#pr-cibles"); K.replaceChildren();
-  const L = PR.listes.annonceurs ?? [];
-  for (const [k, nom] of [["annonceur", "Annonceurs (ils paient)"], ["flotte", "Flottes (porteurs)"]]) { const b = mlTriLigne(nom, L.filter((x) => x.cible === k).length, PR.cible === k, "adr", "cible", k); b.dataset.pa = "cible"; delete b.dataset.ml; K.append(b); }
   for (const Zl of [$("#pr-lot"), $("#pr-lot-tel")]) prLot(Zl);
-  $("#pr-lot").hidden = PR.sous !== "annonceurs";
-  $("#pr-lot-tel").hidden = PR.sous !== "annonceurs" || !!PR.sel || PR.nouveau;
+  $("#pr-lot-tel").hidden = !!PR.sel || PR.nouveau;
 }
-// la recherche d'annonceurs : le bouton, l'avancement du lot en cours, le dernier lot, le plafond de la semaine
-// pourquoi « Trouver des annonceurs » ne peut pas servir maintenant ("" = il peut servir ; null = pas de recherche du tout)
+// la recherche : un gros bouton « Trouver 5 … » ; pendant la recherche, seulement « l'agent cherche » et « Arrêter »
+const PR_CIBLE = { annonceurs: "annonceur", conducteurs: "flotte" };
+const prQuoi = (cible) => (cible === "flotte" ? "taxis ou flottes" : "annonceurs");
 function prTrouverPourquoi() {
   const R = PR.etat?.recherche; if (!R) return null;
   const sem = R.semaine ?? {};
-  if (!R.active) return /consigne/.test(R.raison ?? "") ? "La recherche n'est pas encore en marche : il manque ses critères (pôle Prospection)." : "La recherche est coupée : rallume-la sous le bouton « Trouver des annonceurs ».";
-  if (R.lot_en_cours) return "Une recherche est en cours : les entreprises trouvées arriveront ici.";
+  if (!R.active) return /consigne/.test(R.raison ?? "") ? "La recherche n'est pas encore en marche : il manque ses critères (pôle Prospection)." : "La recherche est coupée : rallume-la à gauche.";
+  if (R.lot_en_cours) return "L'agent cherche : les entreprises trouvées arriveront ici.";
   if (Number(sem.plafond) > 0 && Number(sem.lances) >= Number(sem.plafond)) return "Le plafond de recherches de la semaine est atteint : la suite viendra la semaine prochaine.";
   return "";
 }
 function prLot(Z) {
   if (!Z) return; Z.replaceChildren();
   const R = PR.etat?.recherche; if (!R) return;
-  const lot = R.lot_en_cours, sem = R.semaine ?? {}, plein0 = Number(sem.lances) >= Number(sem.plafond) && Number(sem.plafond) > 0;
-  const raison = !R.active ? (/consigne/.test(R.raison ?? "") ? "Pas encore en marche : il manque les critères de recherche (pôle Prospection)." : /coup|interrupteur/.test(R.raison ?? "") || !R.raison ? "Recherche coupée." : R.raison) : "";
-  const bt = mlBouton("Trouver des annonceurs", "ml-bt plein pr-trouver"); bt.dataset.pa = "trouver";
-  bt.disabled = !R.active || !!lot || plein0 || PR.occupe;
-  bt.title = raison || (lot ? "Un lot est déjà en cours." : plein0 ? "Plafond de la semaine atteint." : "L'agent cherche 5 entreprises sur le web. Rien n'est envoyé.");
-  Z.append(bt);
+  const cible = PR_CIBLE[PR.sous], lot = R.lot_en_cours, sem = R.semaine ?? {}, plein0 = Number(sem.plafond) > 0 && Number(sem.lances) >= Number(sem.plafond);
   if (lot) {
-    const pas = { en_file: 0, en_cours: 1, verification: 2 }[lot.etat] ?? 1, l = mxEl("div", "pr-lot-encours"), barre = mxEl("div", "pr-barre");
-    for (let i = 0; i < 3; i++) barre.append(mxEl("i", i <= pas ? "on" : ""));
-    const t = mxEl("span", "pr-lot-txt"); t.append(mxEl("i", "ml-roue"), mxEl("span", "", ` ${PR_LOT[lot.etat] ?? "En cours"}`));
+    const l = mxEl("div", "pr-lot-encours"), t = mxEl("span", "pr-lot-txt");
+    t.append(mxEl("i", "ml-roue"), mxEl("span", "", ` L'agent cherche ${Number(lot.demande) || 5} ${prQuoi(lot.cible)}…`));
     const dep = mxEl("span", "fine"); if (lot.debut) { dep.append("depuis "); const d = mxEl("span", "", duree(lot.debut)); d.dataset.depuis = lot.debut; dep.append(d); }
     const ar = mlBouton("Arrêter", "ml-lien"); ar.dataset.pa = "arreter";
-    l.append(t, barre, dep, ar); Z.append(l);
-  } else if (raison || plein0) Z.append(mxEl("p", "fine pr-raison", raison || `Plafond de la semaine atteint (${sem.plafond} lots).`));
-  const d = R.dernier;
-  if (d && !lot) {
-    const r = d.resultat ?? {}, txt = d.etat === "fini" ? `Dernier lot : ${r.creees ?? 0} nouvelle${(r.creees ?? 0) > 1 ? "s" : ""} sur ${d.demande ?? r.recues ?? "?"}` : d.etat === "echec" ? `Dernier lot en échec : ${d.erreur || "raison inconnue"}` : `Dernier lot : ${PR_LOT[d.etat] ?? d.etat}`;
-    const p = mxEl("p", "fine" + (d.etat === "echec" ? " rouge" : ""), txt + (d.fin ? " · " + jourHeure(d.fin) : "")); Z.append(p);
+    l.append(t, mxEl("span", "fine", "Pour chaque entreprise : la bonne personne et son e-mail, vérifiés sur les pages. Tu peux faire autre chose."), dep, ar);
+    Z.append(l); return;
   }
-  if (sem.plafond) Z.append(mxEl("p", "fine", `Cette semaine : ${sem.lances ?? 0} lot${Number(sem.lances) > 1 ? "s" : ""} sur ${sem.plafond}`));
-  // l'interrupteur (seulement s'il n'y a pas d'autre raison d'arrêt, comme la consigne absente)
-  if (!/consigne/.test(R.raison ?? "")) { const s = mlBouton(R.active ? "Couper la recherche" : "Rallumer la recherche", "ml-lien pr-interr"); s.dataset.pa = "reglage"; s.dataset.v = R.active ? "" : "1"; Z.append(s); }
+  if (!R.active) {
+    const consigne = /consigne/.test(R.raison ?? "");
+    Z.append(mxEl("p", "fine pr-raison", consigne ? "Pas encore en marche : il manque les critères de recherche (pôle Prospection)." : "La recherche est coupée."));
+    if (!consigne) { const s = mlBouton("Rallumer la recherche", "ml-bt plein pr-trouver"); s.dataset.pa = "reglage"; s.dataset.v = "1"; Z.append(s); }
+    return;
+  }
+  const bt = mlBouton("", "ml-bt plein pr-trouver"); bt.dataset.pa = "trouver"; bt.dataset.v = cible;
+  bt.append(mxEl("span", "pr-loupe", "⌕"), mxEl("span", "", `Trouver 5 ${prQuoi(cible)}`));
+  bt.disabled = plein0 || PR.occupe;
+  bt.title = plein0 ? "Plafond de la semaine atteint." : "L'agent cherche 5 entreprises sur le web, avec la bonne personne et son e-mail. Rien n'est envoyé.";
+  Z.append(bt, mxEl("p", "fine", plein0 ? `Plafond de la semaine atteint (${sem.plafond} recherches).` : "Avec la bonne personne et son e-mail. Rien n'est envoyé."));
+  // seulement ce qui compte : la dernière recherche de cet onglet a échoué ou n'a rien rapporté
+  const d = R.dernier;
+  if (d && (d.cible || "annonceur") === cible) {
+    if (d.etat === "echec") Z.append(mxEl("p", "fine rouge", `La dernière recherche n'a pas abouti : ${d.erreur || "raison inconnue"}. Relance-la.`));
+    else if (d.etat === "fini" && !Number(d.resultat?.creees)) Z.append(mxEl("p", "fine jaune", "La dernière recherche n'a rien trouvé de nouveau. Relance-la : l'agent change de secteur à chaque fois."));
+  }
+}
+// le filtre de la liste : un menu déroulant, « Tout » en premier (Lucas, 2026-12-06)
+function mlMenu(id, options, valeur, quand) {
+  const s = mxEl("select", "ml-menu"); s.id = id; s.setAttribute("aria-label", "Filtrer la liste");
+  for (const [k, t] of options) { const o = mxEl("option", "", t); o.value = k; o.selected = k === valeur; s.append(o); }
+  s.addEventListener("change", () => quand(s.value));
+  return s;
 }
 function prListe() {
-  const sous = PR.sous, F = $("#pr-filtres"), Z = $("#pr-lignes"), L0 = PR.listes[sous];
+  const sous = PR.sous, F = $("#pr-filtres"), Z = $("#pr-lignes"), L0 = prFiches(sous);
   $("#pr-titre").textContent = sous === "annonceurs" ? "Annonceurs" : "Conducteurs";
-  F.replaceChildren();
-  for (const [k, nom] of PR_FILTRES[sous]) { const p = mlPuce(nom, PR.filtre === k && !PR.statut, "f", k); p.dataset.pa = "filtre"; delete p.dataset.ml; if (k !== "tout" && L0) p.append(mxEl("em", "", L0.filter((x) => prPasse(sous, x.statut, k)).length)); F.append(p); }
-  if (sous === "conducteurs") { const a = mlBouton("+ Ajouter", "ml-filtre pr-ajout"); a.dataset.pa = "nouveau"; F.append(a); }
-  // rappel du tri choisi
-  const ta = $("#pr-tri-actif"), m = []; ta.replaceChildren();
-  if (PR.statut) m.push(PR_ST[sous][PR.statut]?.[0] ?? PR.statut);
-  if (sous === "annonceurs" && PR.cible) m.push(PR.cible === "flotte" ? "flottes" : "annonceurs qui paient");
-  ta.hidden = !m.length;
-  if (m.length) { const b = mlBouton("Tout voir", "ml-lien"); b.dataset.pa = "tout-voir"; ta.append(mxEl("span", "", "Trié : " + m.join(" · ")), b); }
+  // le menu n'est refait que si ses nombres changent (sinon il se fermerait sous la souris pendant la relecture des 10 s)
+  const opts = PR_GROUPES.map(([k, nom]) => [k, L0 ? `${nom} (${L0.filter((x) => prPasse(x, k)).length})` : nom]), so = JSON.stringify([sous, PR.filtre, opts]);
+  if (F.dataset.sig !== so) {
+    F.dataset.sig = so; F.replaceChildren();
+    const lab = mxEl("label", "ml-menu-l"); lab.append(mxEl("span", "fine", "Voir"), mlMenu("pr-filtre", opts, PR.filtre, (v) => { PR.filtre = v; prPeindre(); }));
+    F.append(lab);
+    if (sous === "conducteurs") { const a = mlBouton("+ Ajouter un particulier", "ml-filtre pr-ajout"); a.dataset.pa = "nouveau"; F.append(a); }
+  }
   prInfo();
-  const L = (L0 ?? []).filter((x) => (PR.statut ? x.statut === PR.statut : prPasse(sous, x.statut, PR.filtre)) && (sous !== "annonceurs" || !PR.cible || x.cible === PR.cible))
-    .sort((a, b) => new Date(b.modifie_le || 0) - new Date(a.modifie_le || 0));
-  const sig = JSON.stringify([sous, PR.filtre, PR.statut, PR.cible, PR.sel, L.map((x) => [x.id, x.rev, x.statut, x.niveau, x.oppose]), !!L0, PR.indispo, sous === "annonceurs" ? prTrouverPourquoi() : 0]);
+  const L = (L0 ?? []).filter((x) => prPasse(x, PR.filtre)).sort((a, b) => new Date(b.modifie_le || 0) - new Date(a.modifie_le || 0));
+  const sig = JSON.stringify([sous, PR.filtre, PR.sel, L.map((x) => [x.id, x.rev, x.statut, x.niveau, x.oppose, x.qui]), !!L0, PR.indispo, prTrouverPourquoi()]);
   if (Z.dataset.sig === sig) return; Z.dataset.sig = sig;
   const haut = Z.scrollTop; Z.replaceChildren();
+  const quoi = prQuoi(PR_CIBLE[sous]);
   if (!L0) Z.append(mxEl("p", "ml-vide", PR.indispo ? "La prospection de ton Mac ne répond pas pour l'instant." : "Chargement des fiches…"));
-  else if (!L.length) Z.append(mxEl("p", "ml-vide", PR.statut || PR.cible || PR.filtre !== "tout" ? (PR.filtre === "atraiter" && !PR.statut && !PR.cible ? (sous === "annonceurs" ? "Rien à trier. " + (prTrouverPourquoi() ?? "Les entreprises trouvées arriveront ici.") .replace(/^$/, "Clique sur « Trouver des annonceurs » pour en chercher 5 de plus.") : "Aucun conducteur à appeler.") : "Rien ici pour ce tri.") : sous === "annonceurs" ? "Aucune entreprise pour l'instant." : "Aucun conducteur pour l'instant. Ajoute le premier avec « + Ajouter »."));
+  else if (!L.length) Z.append(mxEl("p", "ml-vide", PR.filtre !== "tout" ? "Rien ici pour ce filtre." : `Aucune fiche pour l'instant. ${prTrouverPourquoi() || `Clique sur « Trouver 5 ${quoi} ».`}${sous === "conducteurs" ? " Un particulier : « + Ajouter un particulier »." : ""}`));
   for (const x of L) {
+    const c = prGenre(x.id) === "conducteurs";
     const b = mlBouton("", "ml-ligne pr-ligne" + (PR.sel === x.id ? " on" : "")); b.dataset.pa = "ouvrir"; b.dataset.id = x.id; b.setAttribute("role", "listitem");
-    if (!PR_ATRAITER[sous].has(x.statut) && PR.filtre === "tout") b.classList.add("traite");
-    const pied = mxEl("span", "ml-pied"); pied.append(prTag(sous, x.statut));
-    if (sous === "annonceurs") { pied.append(x.oppose ? prTag(sous, "oppose") : prNiveau(x.niveau)); if (x.cible === "flotte") pied.append(mxEl("span", "ml-alias", "flotte · porteur")); }
-    b.append(mxEl("span", "ml-qui", (sous === "annonceurs" ? x.nom : x.prenom) || "(sans nom)"), mxEl("span", "ml-quand", x.modifie_le ? jourHeure(x.modifie_le) : ""),
-      mxEl("span", "ml-debut", (sous === "annonceurs" ? [x.secteur, x.ville] : [x.commune]).filter(Boolean).join(" · ") || " "), pied);
+    if (PR.filtre === "tout" && ["contacte", "interesse", "pas_interesse", "ecarte"].includes(PR_GR[x.statut])) b.classList.add("traite");
+    const pied = mxEl("span", "ml-pied"); pied.append(prTag(x));
+    if (!c) pied.append(x.oppose ? mxEl("span") : prNiveau(x.niveau));
+    if (sous === "conducteurs") pied.append(mxEl("span", "ml-alias", c ? "particulier" : "taxi / flotte"));
+    // la personne à qui l'e-mail ira (ou l'adresse générale)
+    const qui = c ? "" : x.qui?.nom ? `${x.qui.nom}${x.qui.fonction ? " · " + x.qui.fonction : ""}` : x.general ? "Adresse générale de l'entreprise" : x.personnes ? "Personne trouvée, adresse non prouvée" : "Personne pas encore trouvée";
+    b.append(mxEl("span", "ml-qui", (c ? x.prenom : x.nom) || "(sans nom)"), mxEl("span", "ml-quand", x.modifie_le ? jourHeure(x.modifie_le) : ""));
+    if (qui) b.append(mxEl("span", "ml-debut pr-qui" + (x.qui?.nom ? "" : " mut"), qui));
+    b.append(mxEl("span", "ml-debut", (c ? [x.commune] : [x.secteur, x.ville]).filter(Boolean).join(" · ") || " "), pied);
     Z.append(b);
   }
   Z.scrollTop = haut;
@@ -1746,8 +1774,8 @@ function prInfo() {
   const I = $("#pr-info"), t = []; I.replaceChildren();
   if (PR.indispo === "ancien") t.push(["jaune", "L'onglet Prospection démarre au prochain redémarrage du QG sur ton Mac."]);
   else if (PR.indispo) t.push(["rouge", "Le serveur de ton Mac ne répond pas : la liste n'est plus à jour."]);
-  else if (PR.etat && PR.sous === "annonceurs" && !PR.etat.modele) t.push(["", "Le modèle d'e-mail de prospection n'est pas encore écrit : « Préparer l'e-mail » attend le pôle Prospection."]);
-  if (PR.etat && PR.sous === "annonceurs" && PR.etat.envoyes_aujourdhui) t.push(["", `${PR.etat.envoyes_aujourdhui} e-mail${PR.etat.envoyes_aujourdhui > 1 ? "s" : ""} de prospection parti${PR.etat.envoyes_aujourdhui > 1 ? "s" : ""} aujourd'hui.`]);
+  else if (PR.etat && !PR.etat.modele) t.push(["", "Le modèle d'e-mail de prospection n'est pas encore écrit : « Préparer l'e-mail » attend le pôle Prospection."]);
+  if (PR.etat?.envoyes_aujourdhui) t.push(["", `${PR.etat.envoyes_aujourdhui} e-mail${PR.etat.envoyes_aujourdhui > 1 ? "s" : ""} de prospection parti${PR.etat.envoyes_aujourdhui > 1 ? "s" : ""} aujourd'hui.`]);
   for (const [c, x] of t) I.append(mxEl("p", c, x));
   I.hidden = !t.length;
 }
@@ -1765,16 +1793,18 @@ function prLecture() {
 }
 function prAccueil() {
   const a = mxEl("div", "ml-accueil");
-  if (PR.sous === "conducteurs") {
-    a.append(mxEl("h3", "", "Les conducteurs qui porteront les pubs"));
-    const ol = mxEl("ol"); for (const t of ["Ils viennent des inscriptions du site, des e-mails reçus et de tes contacts. Personne n'est cherché sur le web.", "Tu les appelles, puis tu les valides.", "La création de leur compte viendra quand l'application aura son serveur."]) ol.append(mxEl("li", "", t));
-    a.append(ol, mxEl("p", "fine", "Ouvre une fiche, ou « + Ajouter » pour un nouveau conducteur."));
-    return a;
-  }
-  a.append(mxEl("h3", "", "Ici, tu tries les entreprises trouvées."));
   const ol = mxEl("ol");
-  for (const t of ["« Trouver des annonceurs » : un agent cherche 5 entreprises belges sur le web et dit pourquoi elles collent.", "Je vérifie moi-même chaque adresse e-mail sur le site de l'entreprise.",
-    "Tu gardes ou tu écartes. Pour une entreprise gardée : « Préparer l'e-mail ».", "L'e-mail s'ouvre dans l'onglet E-mails : tu relis, puis tu l'envoies. Rien ne part sans ton clic."]) ol.append(mxEl("li", "", t));
+  if (PR.sous === "conducteurs") {
+    a.append(mxEl("h3", "", "Ceux qui porteront les pubs"));
+    for (const t of ["« Trouver 5 taxis ou flottes » : l'agent cherche des sociétés de taxis et des entreprises avec des véhicules, et le gérant ou la personne qui gère la flotte.",
+      "Les particuliers viennent des inscriptions du site, des e-mails reçus et de tes contacts : « + Ajouter un particulier ».",
+      "Une société : « Préparer l'e-mail ». Un particulier : tu l'appelles, puis tu le valides."]) ol.append(mxEl("li", "", t));
+  } else {
+    a.append(mxEl("h3", "", "Les marques qui paieraient une campagne"));
+    for (const t of ["« Trouver 5 annonceurs » : l'agent cherche des grandes enseignes et des grosses PME qui font de la pub, et dans chacune la bonne personne (marketing, communication, achat média).",
+      "Son e-mail est vérifié : écrit tel quel sur une page, ou calculé avec le format d'adresse de l'entreprise (prouvé par une autre adresse publiée).",
+      "« Préparer l'e-mail » : l'agent l'écrit pour cette personne, en citant ce que l'entreprise vient de faire.", "Tu le relis dans E-mails, puis tu l'envoies. Rien ne part sans ton clic."]) ol.append(mxEl("li", "", t));
+  }
   a.append(ol, mxEl("p", "fine", "Ouvre une fiche de la liste."));
   return a;
 }
@@ -1785,46 +1815,70 @@ function prHaut(Z, titre) {
 const prBloc = (titre, cls = "") => { const s = mxEl("section", "pr-bloc" + (cls ? " " + cls : "")); if (titre) s.append(mxEl("h4", "", titre)); return s; };
 const prLigne = (nom, val) => { const l = mxEl("div", "pr-champ"); l.append(mxEl("span", "fine", nom), val instanceof Node ? val : mxEl("span", "", val)); return l; };
 function prConstruire(Z) {
-  const f = PR.f, m = PR.listes[PR.sous]?.find((x) => x.id === PR.sel);
-  prHaut(Z, (PR.sous === "annonceurs" ? f?.entreprise?.nom ?? m?.nom : [f?.prenom ?? m?.prenom, f?.nom].filter(Boolean).join(" ")) || "(sans nom)");
+  const f = PR.f, g = prG(), m = (PR.listes[g === "conducteurs" ? "c" : "a"] ?? []).find((x) => x.id === PR.sel);
+  prHaut(Z, (g === "annonceurs" ? f?.entreprise?.nom ?? m?.nom : [f?.prenom ?? m?.prenom, f?.nom].filter(Boolean).join(" ")) || "(sans nom)");
   if (!f) return Z.append(mxEl("p", "ml-vide", f === false ? "Impossible d'ouvrir cette fiche pour l'instant." : "Chargement…"));
   const doc = mxEl("div", "ml-doc pr-doc"); doc.dataset.sc = "pr-doc-" + PR.sel;
-  if (PR.sous === "annonceurs") prDocAnnonceur(doc, f); else prDocConducteur(doc, f);
+  if (g === "annonceurs") prDocAnnonceur(doc, f); else prDocConducteur(doc, f);
   const bas = mxEl("div", "pr-actions"); bas.id = "pr-actions";
   Z.append(doc, bas);
 }
+// une carte « personne » : nom, fonction, rôle, adresse et sa preuve ; « Lui écrire » change le destinataire
+function prPersonne(f, p, i) {
+  const em = p.email, niv = em?.niveau, v = em?.verification ?? {}, choisi = f.contact?.choix === i, ok = !!em?.adresse && PR_ENVOYABLE.has(niv) && !f.oppose;
+  const c = mxEl("div", "pr-pers" + (choisi ? " on" : "") + (ok ? "" : " ko"));
+  const h = mxEl("div", "pr-pers-h"), nom = mxEl("div", "pr-pers-nom");
+  nom.append(mxEl("b", "", i === "general" ? "Adresse générale" : p.nom || "(nom inconnu)"));
+  if (p.fonction) nom.append(mxEl("span", "fine", p.fonction));
+  h.append(nom);
+  if (p.role && PR_ROLES[p.role]) h.append(mxEl("span", "ml-alias pr-role", PR_ROLES[p.role]));
+  if (choisi) h.append(mxEl("span", "pr-ici", "✓ L'e-mail ira ici"));
+  else if (ok && ["a_trier", "retenu"].includes(f.statut)) { const b = mlBouton(i === "general" ? "Écrire ici plutôt" : "Lui écrire plutôt", "ml-bt petit"); b.dataset.pa = "choisir"; b.dataset.v = String(i); h.append(b); }
+  c.append(h);
+  const a = mxEl("div", "pr-adr");
+  if (em?.adresse) a.append(mxEl("b", "", em.adresse), prNiveau(niv)); else a.append(mxEl("span", "fine", "Adresse e-mail pas trouvée"));
+  c.append(a);
+  const preuve = mxEl("p", "fine pr-vue");
+  if (niv === "format_deduit") preuve.append(`Calculée : l'entreprise écrit ses adresses au format ${v.modele || "?"} (exemple ${v.exemple || "?"}, vu sur `, prLien(v.page), ").");
+  else if (niv === "devine_ne_pas_envoyer") preuve.append("Pas retrouvée telle quelle : on ne l'utilise pas", v.raison ? ` (${v.raison})` : "", ".");
+  else if (v.page) preuve.append(niv === "generique_verifie" ? "Vue sur " : "Écrite telle quelle sur ", prLien(v.page), v.le ? ` · vérifiée le ${prDate(v.le)}` : "");
+  if (preuve.childNodes.length) c.append(preuve);
+  if (v.extrait && niv !== "devine_ne_pas_envoyer") c.append(mxEl("blockquote", "pr-extrait", v.extrait));
+  if (p.page && i !== "general") { const s = mxEl("p", "fine pr-vue"); s.append("Nom et fonction vus sur ", prLien(p.page)); c.append(s); }
+  if (em?.accord) c.append(mxEl("p", "fine vert", `Accord du ${prDate(em.accord.le)} : ${em.accord.preuve ?? ""}`));
+  return c;
+}
 function prDocAnnonceur(doc, f) {
-  const e = f.entreprise ?? {}, c = f.contact ?? {}, em = c.email, v = em?.verification ?? {};
-  const pq = prBloc("Pourquoi elle"); pq.append(mxEl("p", "pr-pourquoi", f.pourquoi || "(pas de raison donnée)")); doc.append(pq);
-  // le contact : l'adresse, son niveau (posé par le serveur seul) et d'où elle vient ; cadre vert comme la réponse des e-mails
-  const ct = prBloc("Contact", "pr-contact");
-  if (em?.adresse) {
-    const l = mxEl("div", "pr-adr"); l.append(mxEl("b", "", em.adresse), f.oppose ? prTag("annonceurs", "oppose") : prNiveau(em.niveau)); ct.append(l);
-    ct.append(mxEl("p", "fine", f.oppose ? "Cette adresse est dans la liste « ne plus contacter » : plus aucun e-mail ne peut partir vers elle." : PR_NIVEAUX[em.niveau]?.[2] ?? ""));
-    if (v.raison) ct.append(mxEl("p", "fine jaune", "Pourquoi : " + v.raison));
-    if (v.page) { const p = mxEl("p", "fine pr-vue"); p.append("Vue sur : ", prLien(v.page), v.le ? ` · vérifiée le ${prDate(v.le)}` : ""); ct.append(p); }
-    if (v.extrait) ct.append(mxEl("blockquote", "pr-extrait", v.extrait));
-    if (em.accord) ct.append(mxEl("p", "fine vert", `Accord du ${prDate(em.accord.le)} : ${em.accord.preuve ?? ""}`));
-    if (em.niveau === "nominatif_sans_accord" && !f.oppose) ct.append(prAccordForm());
-  } else ct.append(mxEl("p", "fine", "Pas d'adresse e-mail trouvée sur son site. Tu peux appeler ou écrire sur LinkedIn à la main."));
+  const e = f.entreprise ?? {}, c = f.contact ?? {}, P = Array.isArray(f.personnes) ? f.personnes : [], sg = f.signal;
+  // 1. à qui écrire : les personnes trouvées (la meilleure d'abord), puis l'adresse générale
+  const ct = prBloc(f.cible === "flotte" ? "À qui écrire (gérant ou flotte)" : "À qui écrire", "pr-contact");
+  if (f.oppose) ct.append(mxEl("p", "fine rouge", "Cette adresse est dans la liste « ne plus contacter » : plus aucun e-mail ne peut partir vers elle."));
+  P.forEach((p, i) => ct.append(prPersonne(f, p, i)));
+  if (c.general?.adresse) ct.append(prPersonne(f, { email: c.general }, "general"));
+  // anciennes fiches : une seule adresse, sans personnes
+  if (!P.length && !c.general && c.email?.adresse) ct.append(prPersonne({ ...f, contact: { ...c, choix: 0 } }, { email: c.email }, 0));
+  if (!P.length && !c.general && !c.email?.adresse) ct.append(mxEl("p", "fine", "Personne ni adresse trouvée. Tu peux appeler ou écrire sur LinkedIn à la main, ou l'écarter."));
+  if (c.email?.niveau === "nominatif_sans_accord" && !f.oppose) ct.append(prAccordForm());
   if (e.telephone?.numero) { const p = mxEl("p", "pr-tel"); p.append(mxEl("b", "", e.telephone.numero)); if (e.telephone.page) p.append(mxEl("span", "fine", " · vu sur "), prLien(e.telephone.page)); ct.append(p); }
   doc.append(ct);
+  // 2. pourquoi elle : le fait récent (signal) et ce qu'on lui propose (angle)
+  const pq = prBloc("Pourquoi elle");
+  pq.append(mxEl("p", "pr-pourquoi", f.pourquoi || "(pas de raison donnée)"));
+  if (sg?.texte) { const p = mxEl("p", "pr-signal"); p.append(mxEl("b", "", "Ce qu'elle vient de faire : "), sg.texte, " "); if (sg.url) p.append(prLien(sg.url, "(source)")); pq.append(p); }
+  if (f.angle) { const p = mxEl("p", "pr-signal"); p.append(mxEl("b", "", "Ce qu'on lui propose : "), f.angle); pq.append(p); }
+  doc.append(pq);
   const en = prBloc("L'entreprise");
   if (e.site) en.append(prLigne("Site", prLien(e.site)));
   for (const [k, nom] of [["secteur", "Secteur"], ["ville", "Ville"], ["forme", "Forme"], ["bce", "N° d'entreprise"]]) if (e[k]) en.append(prLigne(nom, e[k]));
-  en.append(prLigne("Type", f.cible === "flotte" ? "Flotte : elle porterait les pubs (adsmove la paie)" : "Annonceur : elle paierait une campagne"));
+  en.append(prLigne("Type", f.cible === "flotte" ? "Taxi ou flotte : ses véhicules porteraient les pubs" : "Annonceur : elle paierait une campagne"));
   doc.append(en);
-  if (c.decideur?.nom) {
-    const d = prBloc("Décideur (privé)"); d.append(prLigne(c.decideur.fonction || "Fonction inconnue", c.decideur.nom));
-    if (c.decideur.page) d.append(prLigne("Source", prLien(c.decideur.page)));
-    d.append(mxEl("p", "fine", "Seulement pour un appel ou un message LinkedIn à la main. Jamais pour un e-mail.")); doc.append(d);
-  }
   // toutes les pages d'où viennent les infos, cliquables pour vérifier soi-même
-  const urls = [...new Set([e.site, v.page, e.telephone?.page, c.decideur?.page].filter(Boolean))];
+  const pv = (x) => x?.verification?.page;
+  const urls = [...new Set([e.site, sg?.url, pv(c.general), ...P.flatMap((p) => [p.page, pv(p.email)]), e.telephone?.page, pv(c.email)].filter(Boolean))];
   if (urls.length) { const s = prBloc("Sources (clique pour vérifier)"), ul = mxEl("ul", "pr-sources"); for (const u of urls) { const li = mxEl("li"); li.append(prLien(u)); ul.append(li); } s.append(ul); doc.append(s); }
   if (f.notes) { const n = prBloc("Tes notes"); n.append(mxEl("p", "pr-pourquoi", f.notes)); doc.append(n); }
   prHistorique(doc, f);
-  if (f.statut !== "oppose" && em?.adresse) { const o = mlBouton("Ne plus contacter cette adresse", "ml-lien pr-opp"); o.dataset.pa = "opposition"; doc.append(o); }
+  if (f.statut !== "oppose" && c.email?.adresse) { const o = mlBouton("Ne plus jamais contacter cette adresse", "ml-lien pr-opp"); o.dataset.pa = "opposition"; doc.append(o); }
 }
 function prDocConducteur(doc, f) {
   const v = f.vehicule ?? {}, b = prBloc("Contact");
@@ -1844,11 +1898,12 @@ function prDocConducteur(doc, f) {
 }
 function prHistorique(doc, f) {
   const H = (f.historique ?? []).slice(-8).reverse(); if (!H.length) return;
-  const h = prBloc("Historique"), ul = mxEl("ul", "pr-histo");
-  for (const x of H) { const li = mxEl("li"); li.append(mxEl("span", "fine", x.le ? jourHeure(x.le) : ""), mxEl("span", "", `${String(x.quoi ?? "").replace(/^statut (\w+)$/, (t, k) => "statut : " + (PR_ST[PR.sous][k]?.[0] ?? k).toLowerCase())}${x.par && x.par !== "lucas" ? ` (${x.par})` : ""}`)); ul.append(li); }
+  const g = prG(), h = prBloc("Historique"), ul = mxEl("ul", "pr-histo");
+  const lib = (k) => (g === "conducteurs" ? PR_ST.conducteurs[k]?.[0] : k === "oppose" ? "ne plus contacter" : k === "email_pret" ? "e-mail préparé" : PR_GS[PR_GR[k]]?.[0]) ?? k;
+  for (const x of H) { const li = mxEl("li"); li.append(mxEl("span", "fine", x.le ? jourHeure(x.le) : ""), mxEl("span", "", `${String(x.quoi ?? "").replace(/^statut (\w+)$/, (t, k) => "statut : " + lib(k).toLowerCase())}${x.par && x.par !== "lucas" ? ` (${x.par})` : ""}`)); ul.append(li); }
   h.append(ul); doc.append(h);
 }
-// accord préalable d'une personne : date + preuve ; ce que Lucas tape est gardé dans PR.accord (une relecture ne l'efface pas)
+// accord préalable d'une personne (anciennes fiches) : date + preuve ; ce que Lucas tape est gardé dans PR.accord
 function prAccordForm() {
   const d = mxEl("details", "pr-accord"); d.open = !!(PR.accord.le || PR.accord.preuve);
   d.append(mxEl("summary", "", "Elle t'a donné son accord ? Note-le ici"));
@@ -1864,24 +1919,26 @@ function prAccordForm() {
 // la barre du bas : toujours visible (hors de la zone qui défile). Préparer, changer de statut, Écarter ; la raison quand c'est grisé.
 function prMajActions() {
   const B = $("#pr-actions"), f = PR.f; if (!B) return;
-  const tz = P.querySelector(".pr-tags"); if (tz && f) tz.replaceChildren(prTag(PR.sous, f.statut));
+  const tz = P.querySelector(".pr-tags"); if (tz && f) tz.replaceChildren(prTag(f));
   B.replaceChildren(); if (!f) return;
   const ligne = mxEl("div", "pr-boutons"), raison = mxEl("p", "pr-raison fine");
   const bt = (k, t, cls = "", v = "") => { const b = mlBouton(t, "ml-bt" + (cls ? " " + cls : "")); b.dataset.pa = k; if (v) b.dataset.v = v; b.disabled = PR.occupe; ligne.append(b); return b; };
-  if (PR.sous === "annonceurs") {
+  if (prG() === "annonceurs") {
     const em = f.contact?.email, niv = em?.niveau;
-    if (f.statut === "email_pret" && f.email_id) bt("email", "Ouvrir l'e-mail", "plein");
+    if (f.statut === "email_pret" && f.email_id) { bt("email", "Ouvrir l'e-mail", "plein"); raison.textContent = "L'e-mail est prêt dans E-mails : relis-le, puis envoie-le."; }
     else if (f.statut === "a_trier" || f.statut === "retenu") {
       const why = f.oppose || f.statut === "oppose" ? "Cette entreprise ne veut plus être contactée."
-        : !em?.adresse ? "Pas d'adresse e-mail : appelle ou écris sur LinkedIn à la main."
-        : !PR_ENVOYABLE.has(niv) ? (niv === "nominatif_sans_accord" ? "C'est l'adresse d'une personne : il faut d'abord son accord (à noter dans Contact)." : "Adresse pas retrouvée sur le site de l'entreprise : on ne l'utilise pas.")
-        : f.statut === "a_trier" ? "Garde d'abord l'entreprise." : PR.etat && !PR.etat.modele ? "Le modèle d'e-mail n'est pas encore écrit (pôle Prospection)." : "";
+        : !em?.adresse ? "Pas d'adresse utilisable : appelle ou écris sur LinkedIn à la main, ou écarte-la."
+        : !PR_ENVOYABLE.has(niv) ? (niv === "nominatif_sans_accord" ? "Adresse à revérifier : note l'accord ou choisis une autre adresse." : "Adresse pas prouvée : on ne l'utilise pas. Choisis une autre adresse.")
+        : PR.etat && !PR.etat.modele ? "Le modèle d'e-mail n'est pas encore écrit (pôle Prospection)." : "";
       // grisé dès le dessin (jamais après coup) ; la raison est écrite juste en dessous
-      const p = bt("preparer", "Préparer l'e-mail", f.statut === "retenu" ? "plein" : ""); p.disabled = PR.occupe || !!why;
+      const p = bt("preparer", "Préparer l'e-mail", "plein"); p.disabled = PR.occupe || !!why;
       if (why) { raison.textContent = why; p.setAttribute("aria-describedby", "pr-raison"); raison.id = "pr-raison"; }
+      else raison.textContent = `L'agent écrit l'e-mail pour ${em.adresse}. Il s'ouvre dans E-mails : rien ne part sans ton clic.`;
+      bt("statut", "Écarter", "pr-ecarter", "ecarte");
     }
-    for (const [st, t, cls] of PR_PASSAGES[f.statut] ?? []) bt("statut", t, (cls === "plein" && f.statut !== "retenu" ? "plein" : ""), st);
-    if (["a_trier", "retenu"].includes(f.statut)) bt("statut", "Écarter", "pr-ecarter", "ecarte");
+    for (const [st, t, cls] of PR_PASSAGES[f.statut] ?? []) bt("statut", t, cls === "plein" ? "plein" : "", st);
+    if (f.statut === "ecarte") raison.textContent = "Écartée : elle ne revient plus dans les recherches. Un clic pour la remettre.";
   } else {
     for (const [st, t] of PR_PASSAGES_C[f.statut] ?? []) {
       const b = bt("statut", t, "plein", st);
@@ -1892,7 +1949,7 @@ function prMajActions() {
     else if (f.statut !== "refuse") bt("statut", "Mettre en pause", "", "en_pause");
     if (f.statut !== "refuse") bt("statut", "Refuser", "pr-ecarter", "refuse");
   }
-  if (PR.oppConfirme === f.id) { raison.textContent = "Sûr ? L'adresse ne pourra plus jamais recevoir d'e-mail d'adsmove. Reclique sur « Ne plus contacter » pour confirmer."; raison.classList.add("rouge"); }
+  if (PR.oppConfirme === f.id) { raison.textContent = "Sûr ? L'adresse ne pourra plus jamais recevoir d'e-mail d'adsmove. Reclique sur « Ne plus jamais contacter » pour confirmer."; raison.classList.add("rouge"); }
   B.append(ligne); if (raison.textContent) B.append(raison);
   B.hidden = !ligne.childElementCount && !raison.textContent;
 }
@@ -1903,7 +1960,7 @@ function prAvantPause(f) {
   const i = H.lastIndexOf("en_pause"); const av = i > 0 ? H[i - 1] : null;
   return av && av !== "en_pause" && av !== "refuse" ? av : "inscrit";
 }
-// nouveau conducteur : formulaire simple (jamais reconstruit pendant qu'il est ouvert)
+// nouveau conducteur particulier : formulaire simple (jamais reconstruit pendant qu'il est ouvert)
 function prNouveauForm(Z) {
   prHaut(Z, "Nouveau conducteur");
   const doc = mxEl("div", "ml-doc pr-doc"), fm = mxEl("form", "pr-form"); fm.id = "pr-nouveau"; fm.autocomplete = "off";
@@ -1931,12 +1988,12 @@ async function prCreer(bt) {
   try {
     const f = await mxPost("/api/prospection/conducteurs/nouveau", corps);
     infoBulle("Conducteur ajouté.");
-    PR.nouveau = false; PR.sel = f.id; PR.f = f; PR.filtre = "atraiter"; PR.statut = null; PR.sigs.conducteurs = ""; prPeindre(); prRafraichir();
+    PR.nouveau = false; PR.sel = f.id; PR.f = f; PR.filtre = "tout"; PR.sigs.c = ""; prPeindre(); prRafraichir();
   } catch (e) { err.textContent = e.status ? `Pas ajouté : ${e.corps?.erreur || "refusé"}.` : "Pas ajouté : le serveur de ton Mac ne répond pas."; bt.disabled = false; }
 }
 function prFermerFiche() { Object.assign(PR, { sel: null, f: null, nouveau: false, oppConfirme: null, accord: { le: "", preuve: "" } }); }
 function prOuvrir(id) {
-  if (!prOk(PR.sous).test(id)) return;
+  if (!PR_ID.test(String(id ?? ""))) return;
   if (PR.sel !== id) prFermerFiche();
   PR.sel = id; prPeindre(); if (!grand()) $("#pr-l")?.scrollTo?.(0, 0); prRelire();
 }
@@ -1945,22 +2002,21 @@ function prOuvrirEmail(id) {
   if (!/^n-[0-9a-z]+$/i.test(String(id ?? ""))) return;
   ML.dossier = "brouillons"; ML.adr = null; onglet("emails"); mlOuvrir(id);
 }
+// après un changement de statut : la fiche à jour, la liste relue
+function prApres(f, r) { if (r && PR.sel === f.id) { PR.f = r; PR.sigs.a = PR.sigs.c = ""; prLecture(); prRafraichir(); } }
 
 /* ---------- clics de l'onglet ---------- */
 P.addEventListener("click", async (e) => {
   const el = e.target.closest("[data-pa]"); if (!el || !P.contains(el) || !$("#pr") || el.disabled) return;
   const k = el.dataset.pa, v = el.dataset.v, f = PR.f;
-  if (k === "sous") { if (PR.sous === v && !PR.sel && !PR.nouveau) return; prFermerFiche(); PR.sous = v; PR.filtre = "atraiter"; PR.statut = null; PR.cible = null; $("#pr-lignes").scrollTop = 0; prPeindre(); prRafraichir(); }
-  else if (k === "filtre") { PR.filtre = v; PR.statut = null; prPeindre(); }
-  else if (k === "statut" && el.classList.contains("ml-tri-ligne")) { PR.statut = PR.statut === v ? null : v; prPeindre(); }
-  else if (k === "cible") { PR.cible = PR.cible === v ? null : v; prPeindre(); }
-  else if (k === "tout-voir") { PR.statut = null; PR.cible = null; PR.filtre = "tout"; prPeindre(); }
+  if (k === "sous") { if (PR.sous === v && !PR.sel && !PR.nouveau) return; prFermerFiche(); PR.sous = v; PR.filtre = "tout"; $("#pr-lignes").scrollTop = 0; prPeindre(); prRafraichir(); }
   else if (k === "ouvrir") prOuvrir(el.dataset.id);
   else if (k === "retour") { prFermerFiche(); prPeindre(); }
   else if (k === "nouveau") { prFermerFiche(); PR.nouveau = true; prPeindre(); }
   else if (k === "creer") prCreer(el);
   else if (k === "trouver") {
-    const r = await prAction("/api/prospection/recherche", {}, "C'est parti : l'agent cherche 5 entreprises. Tu peux faire autre chose.", (x) => x.status === 409 ? "Un lot est déjà en cours." : x.status === 429 ? "Plafond de la semaine atteint." : x.status === 423 ? "La recherche est coupée." : x.status === 503 ? `Pas lancé : ${x.corps?.erreur || "il manque quelque chose sur ton Mac"}.` : "");
+    const cible = v === "flotte" ? "flotte" : "annonceur";
+    const r = await prAction("/api/prospection/recherche", { cible }, `C'est parti : l'agent cherche 5 ${prQuoi(cible)}, avec la bonne personne et son e-mail. Tu peux faire autre chose.`, (x) => x.status === 409 ? "Une recherche est déjà en cours." : x.status === 429 ? "Plafond de la semaine atteint." : x.status === 423 ? "La recherche est coupée." : x.status === 503 ? `Pas lancé : ${x.corps?.erreur || "il manque quelque chose sur ton Mac"}.` : "");
     if (r) prRafraichir();
   }
   else if (k === "arreter") { if (await prAction("/api/prospection/recherche/arreter", {}, "Recherche arrêtée. Les fiches déjà vérifiées sont gardées.")) prRafraichir(); }
@@ -1968,25 +2024,32 @@ P.addEventListener("click", async (e) => {
   else if (!f) return;
   else if (k === "statut") {
     if (v === "compte_a_creer") return;
-    const r = await prAction(`/api/prospection/${PR.sous}/${f.id}/statut`, { statut: v, rev: f.rev }, "", (x) => x.status === 409 && x.corps?.erreur === "pas_de_serveur_de_comptes" ? "Pas encore possible : l'application n'a pas de serveur de comptes." : x.status === 409 ? "Ce changement n'est pas possible depuis ce statut." : "");
-    if (r && PR.sel === f.id) { PR.f = r; PR.sigs[PR.sous] = ""; prLecture(); prRafraichir(); }
+    const g = prG();
+    const r = await prAction(`/api/prospection/${g}/${f.id}/statut`, { statut: v, rev: f.rev }, v === "ecarte" ? "Écartée. Tu peux la remettre d'un clic (filtre « Écartés »)." : "", (x) => x.status === 409 && x.corps?.erreur === "pas_de_serveur_de_comptes" ? "Pas encore possible : l'application n'a pas de serveur de comptes." : x.status === 409 ? "Ce changement n'est pas possible depuis ce statut." : "");
+    prApres(f, r);
+  }
+  else if (k === "choisir") {
+    const ch = v === "general" ? "general" : Number(v);
+    const r = await prAction(`/api/prospection/annonceurs/${f.id}/choisir`, { rev: f.rev, choix: ch }, "C'est noté : l'e-mail ira à cette adresse.", (x) => x.status === 422 ? "Pas d'adresse utilisable pour ce choix." : x.status === 409 ? "Plus possible de changer : l'e-mail est déjà préparé." : "");
+    prApres(f, r);
   }
   else if (k === "preparer") {
-    const r = await prAction(`/api/prospection/annonceurs/${f.id}/preparer`, { rev: f.rev }, "", (x) => x.status === 422 ? "Cette adresse ne permet pas l'envoi : rien n'a été préparé." : x.status === 503 ? "Le modèle d'e-mail n'est pas encore écrit (pôle Prospection)." : x.status === 423 ? "L'envoi est coupé (E-mails › Réglages)." : x.status === 409 ? `Rien n'a été préparé : ${x.corps?.erreur || "déjà fait"}.` : "");
-    if (r?.email_id) { PR.sigs.annonceurs = ""; prRafraichir(); prOuvrirEmail(r.email_id); }
+    const r = await prAction(`/api/prospection/annonceurs/${f.id}/preparer`, { rev: f.rev }, "", (x) => x.status === 422 ? "Cette adresse ne permet pas l'envoi : rien n'a été préparé." : x.status === 503 ? "Le modèle d'e-mail n'est pas encore écrit (pôle Prospection)." : x.status === 423 ? "L'envoi est coupé (E-mails › Réglages)." : x.status === 409 && x.corps?.email_id ? "Déjà préparé : je l'ouvre." : x.status === 409 ? `Rien n'a été préparé : ${x.corps?.erreur || "déjà fait"}.` : x.status === 429 ? "Trop de pages relues aujourd'hui : réessaie demain." : "");
+    if (r?.email_id) { infoBulle(r.personnalise ? "E-mail préparé : l'agent l'écrit pour cette personne, il s'affiche dans un instant." : "E-mail préparé : relis-le avant de l'envoyer."); PR.sigs.a = ""; prRafraichir(); prOuvrirEmail(r.email_id); }
+    else if (f.email_id) prOuvrirEmail(f.email_id);
   }
   else if (k === "email") prOuvrirEmail(f.email_id);
   else if (k === "accord") {
     if (!PR.accord.le || !PR.accord.preuve.trim()) return infoBulle("Note la date et comment elle a donné son accord.", false);
     const r = await prAction(`/api/prospection/annonceurs/${f.id}/accord`, { rev: f.rev, le: PR.accord.le, preuve: PR.accord.preuve.trim() }, "Accord noté.");
-    if (r && PR.sel === f.id) { PR.accord = { le: "", preuve: "" }; PR.f = r; PR.sigs.annonceurs = ""; prLecture(); prRafraichir(); }
+    if (r && PR.sel === f.id) { PR.accord = { le: "", preuve: "" }; prApres(f, r); }
   }
   else if (k === "opposition") {
     // deux clics : c'est définitif (aucune route ne retire une adresse de la liste)
     if (PR.oppConfirme !== f.id) { PR.oppConfirme = f.id; prMajActions(); return; }
     PR.oppConfirme = null;
     const r = await prAction("/api/prospection/opposition", { fiche: f.id }, "Adresse ajoutée à la liste « ne plus contacter ».");
-    if (r) { PR.sigs.annonceurs = ""; await prRelire(); prRafraichir(); }
+    if (r) { PR.sigs.a = ""; await prRelire(); prRafraichir(); }
   }
 });
 if (LOCAL) prRafraichir();
@@ -2432,7 +2495,7 @@ function photoPlace() {
   const f = $("#fil"), rep = {}; for (const t of P.querySelectorAll("form textarea[name=r]")) { const k = cleRep(t); if (k && t.value && !t.disabled) rep[k] = t.value; } // grisée = déjà envoyée
   const pan = P.hidden || !ouvert ? null : ouvert.obj ? { k: "agent", id: ouvert.id, mode: vueA } : ouvert.lot ? { k: "pole", id: ouvert.id } : null;
   return { v: 1, vue, pan, retourA, fpOnglet, fpNote, fpTout, cvTheme, cvNote, cvQ, cvLire, phaseSel, filtreEt, filtrePole, filtreSt, echecsOuvert, rangOuvert,
-    pr: { sous: PR.sous, filtre: PR.filtre, statut: PR.statut, cible: PR.cible, sel: PR.sel },
+    pr: { sous: PR.sous, filtre: PR.filtre, sel: PR.sel },
     ml: { dossier: ML.dossier, filtre: ML.filtreChoisi ? ML.filtre : null, adr: ML.adr, sel: ML.sel ?? ML.nouv?.id ?? null },
     haut: Math.round(P.scrollTop), sc, fil: f && f.scrollHeight - f.scrollTop - f.clientHeight > 40 ? Math.round(f.scrollTop) : null,
     max: $("#m-texte")?.value ?? "", br: Object.fromEntries([...brouillons].filter(([, v]) => v)), rep };
@@ -2492,9 +2555,8 @@ function remettrePlace() {
     if (typeof o.ml?.adr === "string" && /@/.test(o.ml.adr)) ML.adr = o.ml.adr;
     // Prospection : sous-onglet, filtres et fiche ouverte (seulement des valeurs connues)
     if (["annonceurs", "conducteurs"].includes(o.pr?.sous)) PR.sous = o.pr.sous;
-    if (PR_FILTRES[PR.sous].some((x) => x[0] === o.pr?.filtre)) PR.filtre = o.pr.filtre;
-    if (PR_ST[PR.sous][o.pr?.statut]) PR.statut = o.pr.statut; if (["annonceur", "flotte"].includes(o.pr?.cible) && PR.sous === "annonceurs") PR.cible = o.pr.cible;
-    if (LOCAL && typeof o.pr?.sel === "string" && prOk(PR.sous).test(o.pr.sel)) PR.sel = o.pr.sel;
+    if (PR_GROUPES.some((x) => x[0] === o.pr?.filtre)) PR.filtre = o.pr.filtre;
+    if (LOCAL && typeof o.pr?.sel === "string" && PR_ID.test(o.pr.sel)) PR.sel = o.pr.sel;
     // 3. le panneau ouvert
     const VUES = ["plan", "taches", "cerveau", "messages", "emails", "prospection"], v = VUES.includes(o.vue) ? o.vue : "bureau", pan = o.pan;
     const ag = pan?.k === "agent" ? agentDe(pan.id) : null, po = pan?.k === "pole" ? POLES.find((p) => p.id === pan.id) : null;

@@ -8,6 +8,22 @@ Toutes les décisions de Lucas de décembre 2026, datées, telles qu'elles ont �
 Certaines ont été remplacées depuis : ce qui est **en vigueur** est dans [[decisions]]. Une nouvelle décision du mois s'ajoute en haut de cette note.
 Les lignes marquées **[remplacé : …]** ne s'appliquent plus : on les garde pour l'historique.
 
+## 2026-12-06 · Prospection refaite : la bonne personne et son e-mail, taxis sous Conducteurs, peu de statuts
+- Lucas (chat cloud, captures à l'appui) : « l'email d'office tu dois le trouver » : pour chaque annonceur, trouver **la personne précise**
+  (marketing, communication, achat média, community manager, décideur…) et **son adresse** (ex. prenom.nom@…), comme la méthode
+  « signal → personne → e-mail avec sa source → niveau de confiance → rôle ». Une adresse vaut si elle est **écrite sur une page publique**,
+  ou **calculée avec le format d'adresse de l'entreprise prouvé** par l'adresse publiée d'un autre employé ; sinon rien (jamais devinée).
+  **Risque connu et assumé par Lucas** : en Belgique, un e-mail de prospection à l'adresse d'une personne sans son accord préalable est
+  encadré (AR du 4 avril 2003, recommandation APD 01/2025). Garde-fous gardés : données des personnes seulement sur le Mac (jamais dans
+  le dépôt), phrase de désinscription dans chaque e-mail, liste « ne plus contacter » respectée, aucun envoi sans le clic de Lucas.
+- « Tout ce qui est taxi, ce sera toujours en conducteur » : taxis et entreprises à flotte = onglet **Conducteurs** (même trouvés en
+  cherchant des annonceurs). **Annonceurs** = seulement des marques qui paieraient (grandes enseignes, grosses PME).
+- Moins de statuts : Nouveau · À contacter · Contacté · Intéressé · Pas intéressé · Écarté ; tout se défait en un clic (Écarter → Remettre).
+- Un gros bouton « Trouver 5 » ; chaque recherche rend au moins 5 entreprises (l'agent relance s'il en manque) ; pas de statistiques de lots.
+- « Tout » toujours en premier dans les filtres (Prospection et Réception des e-mails), en menu déroulant.
+- « Préparer l'e-mail » marche dès « Nouveau » : l'agent l'écrit pour cette personne en citant ce que l'entreprise vient de faire ; il
+  s'ouvre dans E-mails, Lucas relit et envoie.
+
 ## 2026-12-06 · Leasing : le service d'abord, pas les 5 %
 - Lucas (réponse à q-leasing-5pct) : « non non on propose pas les 5 % d'abord on propose le service et après on dévie si pas intéressé ou même intéressé on dévie vers le fait de simplifier la collaboration entre nous et les boîtes qui ont une flotte chez eux ». Ordre du message : **service, puis simplifier la collaboration avec les entreprises à flotte**. Le 5 % n'est plus une accroche (seulement si le loueur le demande, après validation de Lucas). Interdits d'e-mail inchangés. Cette réponse close aussi q-leasing-version-a (« je viens de répondre à la question avant ») : on avance la version A, sans commission. Détail : [[accord-cadre-leasing]].
 

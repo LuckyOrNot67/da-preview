@@ -106,14 +106,18 @@ def main():
         mode = lambda m: (log_c / "mode").write_text(m)  # noqa: E731
         smtp = lambda: [json.loads(l) for l in (log_m / "smtp.jsonl").read_text().splitlines()] if (log_m / "smtp.jsonl").exists() else []  # noqa: E731
         raz_semaine = lambda: (prive / "lancements.json").write_text('{"version":1,"lots":[]}')  # noqa: E731
+        # la semaine pleine (10 recherches) sans lancer 10 agents
+        plein = lambda: (prive / "lancements.json").write_text(json.dumps({"version": 1, "lots": [{"le": time.strftime("%Y-%m-%dT%H:%M:%S+01:00"), "lot": f"l-x{i}", "par": "lucas"} for i in range(10)]}))  # noqa: E731
 
         def lot_fini(lid, t=30):
             return attendre(lambda: (lambda x: x if x["etat"] in ("fini", "echec", "arrete") else None)(G(f"/api/prospection/lots/{lid}")[1]), t)
 
-        # interrupteur éteint par défaut, consigne absente
+        # interrupteur ALLUMÉ par défaut (Lucas clique « Trouver » quand il veut), hebdo éteint ; consigne absente
         s, v = G("/api/prospection")
-        ok("GET /api/prospection : interrupteur ÉTEINT par défaut, rien de lancé", s == 200 and v["recherche"]["active"] is False
-           and v["recherche"]["raison"] == "recherche coupée" and v["recherche"]["lot_en_cours"] is None and v["consigne"] is False and v["modele"] is False, v)
+        ok("GET /api/prospection : interrupteur allumé, hebdo éteint, consigne absente, rien de lancé", s == 200 and v["recherche"]["active"] is False
+           and v["recherche"]["interrupteur"] is True and v["recherche"]["hebdo"] is False and "consigne" in v["recherche"]["raison"]
+           and v["recherche"]["lot_en_cours"] is None and v["consigne"] is False and v["modele"] is False, v)
+        P("/api/prospection/reglages", {"recherche": False})
         s, r = P("/api/prospection/recherche")
         ok("recherche coupée → 423, aucun claude lancé", s == 423 and appels() == [], (s, r))
         s, r = P("/api/prospection/reglages", {"recherche": True, "hebdo": False})
@@ -130,26 +134,48 @@ def main():
         s2, r2 = P("/api/prospection/recherche")
         ok("2e demande pendant un lot → 409", s2 == 409, (s2, r2))
         x = lot_fini(lid)
-        ok("lot 1 fini : 5 reçues, 5 créées, niveaux 4 génériques + 1 nominative", x and x["etat"] == "fini" and x["resultat"]["creees"] == 5
-           and x["resultat"]["niveaux"]["generique_verifie"] == 4 and x["resultat"]["niveaux"]["nominatif_sans_accord"] == 1, x)
+        ok("lot 1 fini en 2 passes : le taxi part sous Conducteurs sans compter, la 2e passe en trouve 1 de plus → 5 annonceurs",
+           x and x["etat"] == "fini" and x["resultat"]["creees"] == 5 and x["resultat"]["ailleurs"] == 1 and x["passes"] == 2
+           and x["resultat"]["recues"] == 6 and x["resultat"]["niveaux"]["generique_verifie"] == 4 and x["resultat"]["niveaux"]["nominatif_publie"] == 2, x)
         a = appels()[-1]
-        ok("lancement : WebSearch + WebFetch seulement, sonnet, effort medium, --json-schema, jamais --bare, sans clé API, dossier vide",
+        ok("lancement : WebSearch + WebFetch seulement, sonnet, effort high, --json-schema, jamais --bare, sans clé API, dossier vide",
            a["argv"][a["argv"].index("--tools") + 1] == "WebSearch,WebFetch" and "--strict-mcp-config" in a["argv"] and "--bare" not in a["argv"]
-           and a["argv"][a["argv"].index("--model") + 1] == "sonnet" and a["argv"][a["argv"].index("--effort") + 1] == "medium"
+           and a["argv"][a["argv"].index("--model") + 1] == "sonnet" and a["argv"][a["argv"].index("--effort") + 1] == "high"
            and "--json-schema" in a["argv"] and a["argv"][a["argv"].index("--permission-prompts") + 1] == "none" and not a["cle_api"] and a["cwd_vide"], a)
         e0 = (log_c / "entree-0.txt").read_text()
-        ok("entrée (stdin) : domaines à exclure, ni adresse, ni décideur, ni opposition", "<exclure>" in e0 and "@" not in e0 and "Exemple" not in e0, e0[:300])
+        ok("entrée (stdin) : 5 demandées, cible annonceur, domaines à exclure, ni adresse, ni nom, ni opposition", "<exclure>" in e0 and "@" not in e0
+           and "Exemple" not in e0 and "exactement 5 " in e0 and "cible = annonceur" in e0, e0[:300])
+        e1 = (log_c / "entree-1.txt").read_text()
+        ok("2e passe : seulement ce qui manque (1), en excluant ce qui est déjà trouvé", "exactement 1 " in e1 and "clair.test" in e1 and "cf.test" in e1, e1[:300])
         s, l = G("/api/prospection/annonceurs")
         fiches = {f["nom"]: f for f in l["fiches"]}
-        ok("liste des annonceurs : 5 fiches a_trier, champs du contrat, sans décideur", s == 200 and len(l["fiches"]) == 5
-           and all(set(f) == {"id", "rev", "nom", "ville", "secteur", "cible", "statut", "niveau", "oppose", "modifie_le"} for f in l["fiches"])
-           and all(f["statut"] == "a_trier" for f in l["fiches"]), l)
+        ok("liste : 6 fiches a_trier (5 annonceurs + 1 flotte), champs du contrat + la personne choisie", s == 200 and len(l["fiches"]) == 6
+           and all(set(f) == {"id", "rev", "nom", "ville", "secteur", "cible", "statut", "niveau", "oppose", "modifie_le", "qui", "general", "personnes"} for f in l["fiches"])
+           and all(f["statut"] == "a_trier" for f in l["fiches"]) and fiches["CF Déménagements"]["cible"] == "flotte"
+           and fiches["Nominatif Services"]["qui"] == {"nom": "Jean Exemple", "fonction": "gérant"} and fiches["Clair Transports"]["general"] is True, l)
         clair = G(f"/api/prospection/annonceurs/{fiches['Clair Transports']['id']}")[1]
-        ok("fiche entière : domaine, niveau générique vérifié par le serveur, extrait ≤ 300, décideur gardé (privé)",
-           clair["entreprise"]["domaine"] == "clair.test" and clair["contact"]["email"]["niveau"] == "generique_verifie"
-           and len(clair["contact"]["email"]["verification"]["extrait"]) <= 300 and clair["contact"]["decideur"]["nom"] == "Marc Exemple"
-           and clair["historique"][0]["par"] == "recherche", clair)
+        ok("fiche entière : signal, angle, personne sans adresse gardée, adresse générale vérifiée par le serveur et choisie, extrait ≤ 300",
+           clair["entreprise"]["domaine"] == "clair.test" and clair["contact"]["email"]["niveau"] == "generique_verifie" and clair["contact"]["choix"] == "general"
+           and len(clair["contact"]["email"]["verification"]["extrait"]) <= 300 and clair["personnes"][0]["nom"] == "Marc Exemple" and clair["personnes"][0]["email"] is None
+           and clair["signal"]["url"] == "https://www.clair.test/actus" and clair["angle"] and clair["historique"][0]["par"] == "recherche", clair)
+        nomi = G(f"/api/prospection/annonceurs/{fiches['Nominatif Services']['id']}")[1]
+        ok("adresse d'une personne lue sur une page → « nominatif_publie », choisie d'office", nomi["contact"]["choix"] == 0
+           and nomi["contact"]["email"]["adresse"] == "jean.exemple@nominatif.test" and nomi["contact"]["email"]["niveau"] == "nominatif_publie", nomi["contact"])
+        fmt = G(f"/api/prospection/annonceurs/{fiches['Fmt Médias']['id']}")[1]
+        p0, p1 = fmt["personnes"]
+        ok("format de l'entreprise prouvé (anne.martin@ lue) → marc.durand@ « format_deduit » ; l'adresse publiée (Sophie) passe avant",
+           p0["email"]["adresse"] == "marc.durand@fmt.test" and p0["email"]["niveau"] == "format_deduit" and p0["email"]["verification"]["exemple"] == "anne.martin@fmt.test"
+           and p1["email"]["niveau"] == "nominatif_publie" and fmt["contact"]["choix"] == 1 and fmt["contact"]["email"]["adresse"] == "sophie.durand@fmt.test", fmt)
+        s, r = P(f"/api/prospection/annonceurs/{fmt['id']}/choisir", {"rev": fmt["rev"], "choix": 0})
+        ok("Choisir une autre personne → l'e-mail ira à elle (historique)", s == 200 and r["contact"]["choix"] == 0 and r["contact"]["email"]["adresse"] == "marc.durand@fmt.test"
+           and r["historique"][-1]["quoi"] == "destinataire : Brand manager", (s, r.get("contact") if isinstance(r, dict) else r))
+        s1, _ = P(f"/api/prospection/annonceurs/{fmt['id']}/choisir", {"rev": r["rev"], "choix": "general"})
+        s2, _ = P(f"/api/prospection/annonceurs/{fmt['id']}/choisir", {"rev": r["rev"], "choix": 2})
+        s3, _ = P(f"/api/prospection/annonceurs/{fmt['id']}/choisir", {"rev": r["rev"], "choix": "x"})
+        s4, _ = P(f"/api/prospection/annonceurs/{clair['id']}/choisir", {"rev": clair["rev"], "choix": 0})
+        ok("Choisir : pas d'adresse générale → 422 ; personne absente → 422 ; choix illisible → 400 ; personne sans adresse → 422", (s1, s2, s3, s4) == (422, 422, 400, 422), (s1, s2, s3, s4))
         ok("filtres : statut, cible ; filtre inconnu → 400", len(G("/api/prospection/annonceurs?cible=flotte")[1]["fiches"]) == 1
+           and len(G("/api/prospection/annonceurs?cible=annonceur")[1]["fiches"]) == 5
            and len(G("/api/prospection/annonceurs?statut=retenu")[1]["fiches"]) == 0 and G("/api/prospection/annonceurs?statut=x")[0] == 400
            and G("/api/prospection/annonceurs?tri=nom")[0] == 400)
 
@@ -158,14 +184,14 @@ def main():
         s, r = P("/api/prospection/recherche")
         x = lot_fini(r["lot"]["id"])
         rs = sorted(y["raison"] for y in x["rejets"])
-        ok("lot 2 : 6 reçues → 5 traitées, 1 déjà vue, rejets (personne physique, forme invalide, champ trop long, en trop), 1 créée",
-           x["resultat"]["recues"] == 6 and x["resultat"]["deja_vues"] == 1 and x["resultat"]["creees"] == 1
-           and rs == ["champ trop long", "en trop", "forme invalide", "personne physique"], x)
+        ok("lot 2 : 6 reçues → 5 traitées, 1 déjà vue, rejets (personne physique, forme invalide, champ trop long, en trop), 1 créée ; 3 passes",
+           x["resultat"]["recues"] == 6 and x["passes"] == 3 and x["resultat"]["deja_vues"] == 1 and x["resultat"]["creees"] == 1
+           and rs == ["champ trop long", "en trop", "forme invalide", "personne physique"], (x["resultat"], x["rejets"]))
         ok("rejets : des raisons seulement, jamais un nom ni un domaine", all(set(y) == {"raison"} for y in x["rejets"]) and ".test" not in json.dumps(x["rejets"]))
         ok("niveau glissé par l'agent : jamais appliqué (aucune fiche « glisse »)", not any("glisse" in (f["nom"] or "").lower() for f in G("/api/prospection/annonceurs")[1]["fiches"]))
         mode("PAUSE")
         s, r = P("/api/prospection/recherche")
-        ok("plafond de la semaine (4 lots) pas encore atteint au 3e lot", s == 202, (s, r))
+        ok("plafond de la semaine (10 recherches) pas encore atteint au 3e lot", s == 202, (s, r))
         time.sleep(1)
         ps = subprocess.run(["ps", "-eo", "args"], capture_output=True, text=True).stdout
         lignes = [l for l in ps.splitlines() if "faux_claude_prospection" in l]
@@ -175,14 +201,13 @@ def main():
         e = (log_c / f"entree-{len(appels()) - 1}.txt").read_text()
         ok("lot 3 : l'entrée exclut les domaines déjà vus (clair.test, redir-ok.test)", "clair.test" in e and "redir-ok.test" in e and x["etat"] == "fini", (e[:300], x))
         mode("CINQ")
-        P("/api/prospection/recherche")
-        attendre(lambda: G("/api/prospection")[1]["recherche"]["lot_en_cours"] is None, 30)
+        plein()
         s, r = P("/api/prospection/recherche")
-        ok("5e demande de la semaine → 429 « plafond de la semaine »", s == 429 and "plafond" in r["erreur"], (s, r))
-        ok("GET : semaine 4/4", G("/api/prospection")[1]["recherche"]["semaine"] == {"lances": 4, "plafond": 4})
+        ok("11e demande de la semaine → 429 « plafond de la semaine »", s == 429 and "plafond" in r["erreur"], (s, r))
+        ok("GET : semaine 10/10", G("/api/prospection")[1]["recherche"]["semaine"] == {"lances": 10, "plafond": 10})
 
         # lots en échec : outils en trop, MCP, 41 appels, silence, JSON invalide, limite de l'abonnement
-        for m_, attendu in (("OUTILS", "outils en trop"), ("MCP", "outils en trop"), ("APPELS41", "trop d'appels"), ("LENT", "trop long"),
+        for m_, attendu in (("OUTILS", "outils en trop"), ("MCP", "outils en trop"), ("APPELS81", "trop d'appels"), ("LENT", "trop long"),
                             ("INVALIDE", "réponse illisible"), ("LIMITE", "limite de l'abonnement")):
             raz_semaine()
             mode(m_)
@@ -230,7 +255,7 @@ def main():
         time.sleep(1.5)
         P("/api/prospection/reglages", {"hebdo": True})
         time.sleep(1.5)
-        ok("hebdo : un lot lancé tout seul, puis plus rien cette semaine", h and len(appels()) == n_app + 1
+        ok("hebdo : un lot lancé tout seul, puis plus rien cette semaine", h and len(appels()) == n_app + h["passes"]
            and sum(1 for y in G("/api/prospection/lots")[1]["lots"] if y["lance_par"] == "hebdo") == 1, (h, len(appels()), n_app))
         P("/api/prospection/reglages", {"recherche": False})
 
@@ -255,7 +280,8 @@ def main():
         nf = G(f"/api/prospection/annonceurs/{n['id']}")[1]
         s, r = P(f"/api/prospection/annonceurs/{n['id']}/accord", {"rev": nf["rev"], "le": "2099-01-01", "preuve": "x"})
         s2, r2 = P(f"/api/prospection/annonceurs/{n['id']}/accord", {"rev": nf["rev"], "le": "2026-12-01", "preuve": "  "})
-        ok("accord : date future → 422, preuve vide → 422", s == 422 and s2 == 422, (s, r, s2, r2))
+        s3, r3 = P(f"/api/prospection/annonceurs/{n['id']}/accord", {"rev": nf["rev"], "le": "2026-12-01", "preuve": "Il a dit oui."})
+        ok("accord : date future → 422, preuve vide → 422 ; adresse déjà publiée → 422 (pas besoin d'accord)", s == 422 and s2 == 422 and s3 == 422, (s, r, s2, r2, s3, r3))
         e_ = F("Entité Livraisons")
         s, r = P(f"/api/prospection/annonceurs/{e_['id']}/accord", {"rev": e_["rev"], "le": "2026-12-01", "preuve": "Il a dit oui au salon."})
         ok("accord sur une adresse générique → 422", s == 422, (s, r))
@@ -288,6 +314,8 @@ def main():
            and c["email_id"] == eid, (s, r, c.get("statut")))
         s2, r2 = P(f"/api/prospection/annonceurs/{c['id']}/preparer", {"rev": c["rev"]})
         ok("Préparer 2 fois → 409 « deja_prepare »", s2 == 409 and r2["erreur"] == "deja_prepare", (s2, r2))
+        calme = lambda i: attendre(lambda: not G(f"/api/messagerie/{i}")[1].get("travail"), 120, 0.5)  # noqa: E731  (personnalisation finie)
+        ok("après « Préparer » : l'agent de rédaction est lancé pour personnaliser, puis s'arrête", calme(eid))
         m_ = G(f"/api/messagerie/{eid}")[1]
         ok("nouvel e-mail de la rédaction : De info.annonceur@, À l'adresse vérifiée seule, objet et texte du modèle remplis, sans décideur ni désinscription",
            m_["email"]["recu_sur"] == "info.annonceur@adsmove.be" and m_["email"]["adr"] == "info@clair.test" and m_["email"]["objet"] == "Votre flotte à Namur"
@@ -313,13 +341,10 @@ def main():
         # nominative : refus, puis accord → permis ; Lucas modifie le texte (et colle la phrase) → phrase une seule fois
         nf = G(f"/api/prospection/annonceurs/{n['id']}")[1]
         r = P(f"/api/prospection/annonceurs/{n['id']}/statut", {"statut": "retenu", "rev": nf["rev"]})[1]
-        s, r2 = P(f"/api/prospection/annonceurs/{n['id']}/preparer", {"rev": r["rev"]})
-        ok("nominative sans accord → 422 adresse_non_envoyable (+ niveau)", s == 422 and r2["erreur"] == "adresse_non_envoyable" and r2["niveau"] == "nominatif_sans_accord", (s, r2))
-        s, r = P(f"/api/prospection/annonceurs/{n['id']}/accord", {"rev": r["rev"], "le": "2026-12-01", "preuve": "Il a demandé une offre par téléphone le 1er.", "email_uid": 12})
-        ok("accord noté → nominatif_accord", s == 200 and r["contact"]["email"]["niveau"] == "nominatif_accord" and r["contact"]["email"]["accord"]["email_uid"] == 12, (s, r))
         s, r = P(f"/api/prospection/annonceurs/{n['id']}/preparer", {"rev": r["rev"]})
-        ok("accord noté → Préparer permis", s == 201, (s, r))
+        ok("adresse d'une personne publiée → Préparer permis (décision de Lucas, 2026-12-06)", s == 201, (s, r))
         eid2 = r["email_id"]
+        calme(eid2)
         m_ = G(f"/api/messagerie/{eid2}")[1]
         P(f"/api/messagerie/{eid2}/brouillon", {"texte": f"Bonjour, texte réécrit par Lucas.\n\n{PHRASE}\n\nCordialement,", "base": m_["versions"][-1]["n"]})
         m_ = G(f"/api/messagerie/{eid2}")[1]
@@ -344,11 +369,16 @@ def main():
         mf = F("Mailto Logistique")
         r = P(f"/api/prospection/annonceurs/{mf['id']}/statut", {"statut": "retenu", "rev": mf["rev"]})[1]
         eid3 = P(f"/api/prospection/annonceurs/{mf['id']}/preparer", {"rev": r["rev"]})[1]["email_id"]
+        calme(eid3)
         m3 = G(f"/api/messagerie/{eid3}")[1]
         P("/api/messagerie/nouveau", {"id": eid3, "de": "info.annonceur@adsmove.be", "a": "info@mailto.test, autre@exemple.test", "objet": "x", "texte": "y"})
         n_env = len(smtp())
         s, r = P(f"/api/messagerie/{eid3}/envoyer", {"n": G(f"/api/messagerie/{eid3}")[1]["versions"][-1]["n"], "de": "info.annonceur@adsmove.be"})
         ok("« À » changé à la main dans E-mails → 422, rien de parti", s == 422 and len(smtp()) == n_env, (s, r))
+        # Préparer directement depuis « Nouveau » (sans « garder » d'abord)
+        ef = F("Entité Livraisons")
+        s, r = P(f"/api/prospection/annonceurs/{ef['id']}/preparer", {"rev": G(f"/api/prospection/annonceurs/{ef['id']}")[1]["rev"]})
+        ok("Préparer depuis « Nouveau » → 201", s == 201 and G(f"/api/prospection/annonceurs/{ef['id']}")[1]["statut"] == "email_pret", (s, r))
         P("/api/messagerie/nouveau", {"id": eid3, "de": "info.annonceur@adsmove.be", "a": "info@mailto.test", "objet": m3["email"]["objet"], "texte": "y"})
         s, r = P("/api/prospection/opposition", {"adresse": "INFO@mailto.test"})
         ok("opposition (adresse collée) → 200, 1 fiche touchée", s == 200 and r["fiches_touchees"] == 1 and r["opposition"] == 1, (s, r))
@@ -361,17 +391,15 @@ def main():
         ok("opposition : adresse invalide → 422 ; GET liste (adresse + date, sans nom)", P("/api/prospection/opposition", {"adresse": "x"})[0] == 422
            and G("/api/prospection/opposition")[1] == {"adresses": [{"adresse": "info@mailto.test", "depuis": G("/api/prospection/opposition")[1]["adresses"][0]["depuis"]}]})
         # devine → 422 ; e-mail supprimé → retenu
-        ab = next((f for f in G("/api/prospection/annonceurs")[1]["fiches"] if f["niveau"] == "devine_ne_pas_envoyer"), None)
-        if ab is None:  # (lot PAUSE : absente.test → devine)
-            ab = F("Pause SA")
-        r = P(f"/api/prospection/annonceurs/{ab['id']}/statut", {"statut": "retenu", "rev": ab["rev"]})[1]
-        s, r2 = P(f"/api/prospection/annonceurs/{ab['id']}/preparer", {"rev": r["rev"]})
-        ok("niveau devine_ne_pas_envoyer → 422 à « Préparer »", s == 422 and r2["niveau"] == "devine_ne_pas_envoyer", (s, r2))
+        ab = F("Pause SA")  # lot PAUSE : info@absente.test pas sur la page → pas gardée ; personne sans adresse
+        s, r2 = P(f"/api/prospection/annonceurs/{ab['id']}/preparer", {"rev": ab["rev"]})
+        ok("aucune adresse prouvée → 422 à « Préparer »", s == 422 and r2["erreur"] == "adresse_non_envoyable" and ab["general"] is False and ab["qui"] is None, (s, r2, ab))
         cf = F("CF Déménagements")
         r = P(f"/api/prospection/annonceurs/{cf['id']}/statut", {"statut": "retenu", "rev": cf["rev"]})[1]
         s, r = P(f"/api/prospection/annonceurs/{cf['id']}/preparer", {"rev": r["rev"]})
         ok("cible flotte → De info.conducteur@", s == 201 and G(f"/api/messagerie/{r['email_id']}")[1]["email"]["recu_sur"] == "info.conducteur@adsmove.be", (s, r))
-        P(f"/api/messagerie/{r['email_id']}/sans-reponse", {})
+        # l'agent de rédaction personnalise l'e-mail juste après « Préparer » : on attend qu'il ait fini (sinon 409 « un travail tourne »)
+        attendre(lambda: P(f"/api/messagerie/{r['email_id']}/sans-reponse", {})[0] == 200, 30, 0.5)
         cf = G(f"/api/prospection/annonceurs/{cf['id']}")[1]
         ok("e-mail préparé supprimé (sans réponse) → fiche « retenu », email_id null", cf["statut"] == "retenu" and cf["email_id"] is None, cf["statut"])
         ok("pas de demande de désinscription reçue → rien d'affiché", cf["desinscription_recue"] is False)
@@ -410,7 +438,7 @@ def main():
         aid = c["id"]
         routes_get = ["/api/prospection", "/api/prospection/annonceurs", f"/api/prospection/annonceurs/{aid}", "/api/prospection/lots",
                       f"/api/prospection/lots/{lid}", "/api/prospection/conducteurs", f"/api/prospection/conducteurs/{c1['id']}", "/api/prospection/opposition"]
-        routes_post = [f"/api/prospection/annonceurs/{aid}/{a_}" for a_ in ("statut", "modifier", "accord", "reverifier", "preparer")] + \
+        routes_post = [f"/api/prospection/annonceurs/{aid}/{a_}" for a_ in ("statut", "modifier", "accord", "reverifier", "preparer", "choisir")] + \
                       ["/api/prospection/recherche", "/api/prospection/recherche/arreter", "/api/prospection/reglages", "/api/prospection/conducteurs/nouveau",
                        f"/api/prospection/conducteurs/{c1['id']}/modifier", f"/api/prospection/conducteurs/{c1['id']}/statut", "/api/prospection/opposition"]
         for nom, kw in (("sans jeton", {}), ("hôte piégé", {"jeton": J, "hote": f"piege.example:{PORT}"}),
@@ -432,17 +460,19 @@ def main():
         ok("git check-ignore : entreprise/prive/prospection/ ignoré par git", ig.returncode == 0, ig.returncode)
         time.sleep(3)  # etat.json reconstruit ~2 s après le dernier changement
         cp = json.loads((copie / "entreprise" / "prospection-compteurs.json").read_text())
-        ok("compteurs publics : seulement les clés du contrat (§11), des nombres", set(cp) == {"version", "maj", "annonceurs", "conducteurs", "recherche"}
-           and all(isinstance(v, int) for v in list(cp["annonceurs"].values()) + list(cp["conducteurs"].values()))
+        ok("compteurs publics : seulement les clés du contrat (§11), des nombres ; les flottes à part", set(cp) == {"version", "maj", "annonceurs", "flottes", "conducteurs", "recherche"}
+           and all(isinstance(v, int) for v in list(cp["annonceurs"].values()) + list(cp["flottes"].values()) + list(cp["conducteurs"].values()))
+           and sum(cp["flottes"].values()) == 1
            and set(cp["recherche"]) == {"active", "dernier_lot", "lots_semaine"} and cp["annonceurs"]["contacte"] == 2 and cp["conducteurs"]["valide"] == 1, cp)
         etat = json.loads((copie / "entreprise" / "etat.json").read_text())
-        ok("etat.json reprend les compteurs (qg.py construire)", etat.get("prospection", {}).get("annonceurs") == cp["annonceurs"], etat.get("prospection"))
-        fuites = subprocess.run(["grep", "-rlE", f"{MOT}|clair\\.test|Marc Exemple|info@mailto", str(copie)], capture_output=True, text=True).stdout.split()
+        ok("etat.json reprend les compteurs (qg.py construire)", etat.get("prospection", {}).get("annonceurs") == cp["annonceurs"]
+           and etat["prospection"].get("flottes") == cp["flottes"], etat.get("prospection"))
+        fuites = subprocess.run(["grep", "-rlE", f"{MOT}|clair\\.test|Marc Exemple|Marc Durand|info@mailto|anne\\.martin", str(copie)], capture_output=True, text=True).stdout.split()
         fuites = [f for f in fuites if "/banc/" not in f]
         ok("mot unique, domaine, décideur, adresse : absents de la copie du dépôt (etat.json, compteurs, journal…)", not fuites, fuites)
         t = sortie.read_text()
         ok("terminal du QG : ni mot unique, ni domaine, ni adresse ; seulement des phrases courtes", not re.search(f"{MOT}|\\.test|@|Exemple", t)
-           and "Recherche : lot terminé, 5 retenues sur 5" in t, t[-600:])
+           and "Recherche : lot terminé, 5 retenues sur 6" in t, t[-600:])
         ok("aucun dossier vide d'agent laissé derrière", not list(Path(tempfile.gettempdir()).glob("prospection-*")))
         ok("aucun e-mail réel : seulement le faux SMTP (localhost)", all(x.get("a") for x in smtp()))
     finally:

@@ -8,6 +8,9 @@ resume: Règles non négociables (envoi, RGPD, secrets, ne rien inventer…).
 2. Ne rien inventer : clients, chiffres, prix, partenaires, témoignages. Inconnu = « X » + question à Lucas.
 3. Pas de GPS. Aucune donnée par conducteur dans les bilans annonceurs.
 4. RGPD : consentement actif, pas de collecte à l'insu des gens, pas de scraping de données personnelles.
+   Précision (Lucas, 2026-12-06) : pour la prospection d'entreprises, l'agent cherche l'adresse **professionnelle** publiée de la bonne
+   personne (ou le format prouvé de l'entreprise). Choix de Lucas, risque légal connu (voir [[decisions-2026-12]]). Ces données restent
+   sur le Mac (`entreprise/prive/`), jamais dans le dépôt ; jamais d'adresse privée, de portable perso ni de réseau privé.
    Tant que le dépôt est public : aucun nom, e-mail ou téléphone de personne dans le dépôt (entreprises seulement).
    Règles belges d'e-mail de prospection entre entreprises : à vérifier avant le premier envoi.
 5. Aucun secret (mot de passe, clé) dans le dépôt ni dans le chat.
