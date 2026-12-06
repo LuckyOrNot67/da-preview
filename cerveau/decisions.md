@@ -15,7 +15,7 @@ avec son en-tête `tags: decisions, archive`), puis ajoute, change ou retire sa 
 
 ## Organisation des agents
 - 2026-12-06 · Agents : peu d'essais, vérification ciblée seulement ; QG optimisé ordinateur uniquement (voir [[decisions-2026-12]]).
-- 2026-12-06 · E-mails : on vouvoie, délai annoncé 24 h, signature fixe par adresse (modèle 1 avec logo), seuls l'adresse ou le lien changent si Lucas le demande à l'agent (voir [[decisions-2026-12]]).
+- 2026-12-06 · E-mails : on vouvoie, délai annoncé 24 h, signature fixe par adresse (modèle 1 avec logo), jamais modifiable, e-mail sur fond blanc (voir [[decisions-2026-12]]).
 - 2026-12-04 · Lucas : les accusés de lecture de ses messages dans le QG = **deux petits V comme sur WhatsApp** (pas une « coche »). [[qg]]
 - Quand Lucas dit « attends que tout soit fini » : Max garde la demande en rappel et ne lance rien (ni duo ni tâche) avant (12-05).
 - **Un chantier, un agent à la fois** (2026-12-04) : jamais deux agents sur les mêmes fichiers en même temps ; une tâche qui va ensemble ne se coupe pas. Max occupé = petit signe animé dans le chat (« parle avec le pôle X »), il lit tout en revenant. Voir [[qg]].

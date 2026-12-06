@@ -1075,14 +1075,14 @@ function mlCarteReponse(f) {
   c.append(de, mxEl("div", "ml-rep-a fine", `À : ${f.email.nom ? `${f.email.nom} <${f.email.adr}>` : f.email.adr}`), zone, sig, outils, bas);
   return c;
 }
-// Signature fixe (toujours ajoutée à l'envoi, jamais modifiable ici ; seule l'adresse ou le lien changent si tu le demandes à l'agent)
+// Signature fixe : une par adresse d'envoi, toujours ajoutée à l'envoi, jamais modifiable
 function mlSigFixe(el, f) {
   if (!el) return;
   const h = f?.signature_html ?? "", cle = h + "|" + !!f?.signature_manque;
   if (el.dataset.cle === cle) return; el.dataset.cle = cle; el.replaceChildren();
   if (f?.signature_manque) { el.append(mxEl("p", "fine ml-sig-manque", "Signature : il manque ton nom pour signer depuis cette adresse (Réglages, en bas à gauche → Signature).")); return; }
   if (!h) return;
-  const t = mxEl("p", "fine", "Signature ajoutée à l'envoi · fixe (pour changer l'adresse ou le lien de cet e-mail, demande-le à l'agent)"), c = mxEl("div", "ml-sig-carte");
+  const t = mxEl("p", "fine", "Signature ajoutée à l'envoi · fixe, elle ne se modifie pas"), c = mxEl("div", "ml-sig-carte");
   c.innerHTML = h; el.append(t, c);
 }
 // Mise à jour de ce qui est ouvert, SANS toucher à la case de discussion ni au texte en modification

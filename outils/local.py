@@ -1542,7 +1542,6 @@ class QG(SimpleHTTPRequestHandler):
                 envoi.supprimer(x.get("id"))
                 return self.repondre(200, {"ok": True})
             if chemin == "/api/messagerie/envoyer":  # le clic de Lucas sur « Envoyer » : seul chemin d'envoi de la messagerie
-                x.pop("signature", None)  # la signature est fixe : jamais changée depuis la page
                 b, alerte = envoi.envoyer(x.get("id"), x)
                 ok = b["etat"] == "envoye"
                 journal(f"Messagerie : un e-mail {'envoyé' if ok else 'pas envoyé'} ({envoi.envoyes_aujourdhui()} aujourd'hui)"

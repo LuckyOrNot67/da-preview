@@ -41,7 +41,7 @@ _envoi = threading.Lock()      # un seul envoi à la fois
 _en_cours = set()              # brouillons en train de partir (en mémoire : après un arrêt du QG, « envoi » = interrompu)
 
 
-SIGNER = None  # redaction.py y met signer(texte, de, perso) → (texte signé, HTML avec la signature fixe) ou None
+SIGNER = None  # redaction.py y met signer(texte, de) → (texte signé, HTML avec la signature fixe) ou None
 
 
 class Refus(Exception):
@@ -259,7 +259,7 @@ def construire_message(b):
         m["In-Reply-To"] = irt
         m["References"] = _une_ligne(b.get("references")) or irt
     if SIGNER:  # la signature est fixe : toujours ajoutée ici, jamais dans le texte modifiable
-        r = SIGNER(b["texte"], de, b.get("signature"))
+        r = SIGNER(b["texte"], de)
         if not r:
             raise Refus(422, "il manque ton nom pour signer depuis cette adresse (Réglages → Signature)")
         m.set_content(r[0])
@@ -341,8 +341,6 @@ def envoyer(id, x):
         if b["etat"] != "brouillon":
             raise Refus(409, "déjà envoyé" if b["etat"] == "envoye" else "envoi déjà en cours")
         b.update(_champs(x), modifie_le=maintenant())
-        if isinstance(x.get("signature"), dict):  # seulement depuis redaction.envoyer (la page ne l'envoie pas : retiré par local.py)
-            b["signature"] = x["signature"]
         b.pop("erreur", None)
 
         def refuser(r):

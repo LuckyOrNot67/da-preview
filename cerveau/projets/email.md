@@ -255,11 +255,10 @@ Fait dans le cloud, **pas encore vu sur le Mac de Lucas** (aucun accès à sa bo
 - Limite : les images sont en ligne sur l'adresse GitHub Pages du site ; si elle change, le logo des anciens e-mails ne s'affiche plus.
 
 ## Signature FIXE (décision de Lucas, 2026-12-06)
-- Lucas : la signature ne se change pas. Logo et disposition toujours là. Seule exception : il demande à l'agent (dans la discussion) une autre adresse e-mail ou un autre lien dans la signature de CET e-mail.
-- Fait : la signature n'est plus dans le texte du brouillon. Le QG l'ajoute **toujours** à l'envoi (texte + HTML avec logo), dans `envoi.construire_message` via `redaction.signer`. Même pour un nouvel e-mail et pour l'ancien chemin d'envoi direct.
-- Le brouillon affiche la signature en dessous, non modifiable (`signature_html` de la fiche). « Modifier à la main » ne touche que le corps.
-- `nettoyer()` retire du corps « [signature] », une formule finale (« Cordialement », « Bien à vous »…) et une ancienne signature collée : jamais de doublon.
-- Changement par e-mail : clé JSON `signature` {adresse, lien} de l'agent, acceptée **seulement en révision** (demande de Lucas), jamais à la préparation (un e-mail reçu ne peut pas la changer). Valeurs contrôlées (`perso_valide`), gardées dans la fiche (`f["signature"]`), passées au brouillon d'envoi. La page ne peut pas l'envoyer (retirée par local.py).
-- Sans son nom dans les Réglages, un envoi depuis son adresse à son nom est refusé ; les 4 alias signent toujours.
-- Essai vrai agent : brouillon sans signature ; « mets ventes@… et tel lien » → seule la signature change ; signature collée à la main → retirée, une seule formule à l'envoi ; HTML avec logo + valeurs changées. Banc 70/70.
-
+- Lucas : la signature ne se change **jamais**, par personne, pas même par l'agent sur sa demande (il a d'abord voulu pouvoir changer adresse et lien, puis a dit « c'est une idée de merde »). Logo et disposition toujours là.
+- Adresse de la signature = l'adresse d'envoi (contact@ → L'équipe adsmove, info.conducteur@ → Service conducteurs…). Site toujours adsmove.be. Les futures adresses (ex. facture@, devis@) s'ajoutent dans `SERVICES` de `outils/redaction.py`, avec leur nom de service.
+- Fait : la signature n'est plus dans le texte du brouillon. Le QG l'ajoute **toujours** à l'envoi (texte + HTML avec logo), dans `envoi.construire_message` via `redaction.signer`, pour tous les envois du QG.
+- Le brouillon affiche la signature en dessous, non modifiable (`signature_html`). « Modifier à la main » ne touche que le corps. `nettoyer()` retire du corps « [signature] », une formule finale et une ancienne signature collée : jamais de doublon.
+- L'agent n'a aucune clé pour la changer ; si on le lui demande, il répond dans sa note qu'elle est fixe (vérifié avec un vrai agent).
+- **Fond** : tout l'e-mail HTML est dans un bloc blanc. Sur une boîte blanche, aucun cadre visible (texte et signature alignés) ; sur une boîte sombre (mode sombre, certains webmails), l'e-mail apparaît en carte blanche lisible. Vérifié en rendu sur fond blanc et fond #1F1F1F, pas dans une vraie boîte.
+- Sans son nom dans les Réglages, un envoi depuis son adresse à son nom est refusé ; les alias signent toujours.
