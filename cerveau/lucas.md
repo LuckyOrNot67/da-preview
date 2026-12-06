@@ -32,6 +32,8 @@ les agents la complètent quand ils apprennent quelque chose de lui.
 - Il précise ses règles au fil de l'eau : une nouvelle précision complète la règle existante, elle ne crée pas une deuxième règle.
 - Il veut un QG qui montre la vérité : « travaille » seulement quand on travaille pour lui ; le travail de fond entre agents ne s'affiche pas (2026-12-04).
 - Il attend de Max un ton de manager cool et sympa, pas formel ; une fois le dispatch fait, Max s'efface et le pôle prend le relais (2026-12-04).
+- Il préfère que l'outil choisisse tout seul quand la bonne réponse est évidente (ex. : répondre depuis l'adresse qui a reçu l'e-mail) plutôt qu'un menu à remplir ; un écran doit être propre, sans choix inutiles (2026-12-05).
+- Il aime la ville 3D du QG (« ultra propre, ça met dans l'ambiance ») et veut toujours la voir, même quand un onglet prend presque tout l'écran. Une colonne avec juste deux boutons et rien dessous lui paraît « un peu vide » (2026-12-06).
 - Il veut un QG ultra-réaliste, ultra-humain, ultra-propre : ce que font les agents à l'écran doit être logique (lieu cohérent avec l'action, places stables au rechargement). Avec Max, relation presque amicale : ton chaleureux et naturel, jamais froid ou administratif (2026-12-04).
 - **Le cerveau se juge à sa justesse, pas à son nombre de notes** (2026-12-04) : il ne veut pas plus de notes « pour faire du nombre », il veut que tout ce qu'il a dit (règles, logique, erreurs, organisation) soit rangé, juste et à jour. Un nombre de notes stable est normal : on met à jour, on ne recopie pas.
 - **Les rôles comptent pour de vrai** : quand Max a choisi lui-même qui faisait une tâche, Lucas a parlé de « punir sur son salaire ». Une erreur de rôle (mauvais pôle, sauter le duo) est grave à ses yeux, pas un détail.
@@ -47,3 +49,11 @@ les agents la complètent quand ils apprennent quelque chose de lui.
 - 2026-12-05 : quand il veut décider en connaissance de cause, Lucas demande parfois le fonctionnement « en technique » (« tu peux me parler en technique, pas de souci ») ; on le lui donne alors, structuré et honnête (prouvé / pas testé / inconnu), puis il répond oui ou non.
 
 Voir : [[organisation]] · [[decisions]] · [[adsmove]]
+- Pour un outil de travail, il pense « les agents préparent, je corrige en parlant, je valide » plutôt que « je fais moi-même » ; et il veut des écrans façon logiciel connu (Outlook), réduits à l'essentiel (2026-12-06).
+
+- 2026-12-06 : n'accepte pas « gros chantier » comme excuse sans preuve (il compare aux tâches passées, plus grosses et plus rapides). Donner la vraie cause, honnêtement, ou dire « je ne sais pas encore, je vérifie ».
+
+- 2026-12-06 : une tâche en échec doit pouvoir être supprimée (surtout si on en a relancé une autre à sa place), sinon elle reste en échec pour toujours.
+
+## Peu d'essais, pas de sur-vérification (dit le 2026-12-06)
+- Il n'aime pas que les agents multiplient les essais ni vérifient tout : un essai utile, une vérification de ce qui a changé, puis livrer. Le QG est pour ordinateur seulement.

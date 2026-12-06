@@ -37,6 +37,9 @@ Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erre
 - 2026-12-05 · de [[leo]] : Quand tu notes un « reste connu » qui bloque Lucas sans prévenir personne, ajoute l'alerte toi-même (rapport à Max et Axel + distribuer() juste après) : un blocage silencieux est un bug, pas une limite.
 - 2026-12-05 · de [[axel]] : Ta phrase des flèches est passée telle quelle dans les 4 fiches Technique et chez Max : une règle livrée avec sa phrase prête à copier part tout de suite. Garde ce réflexe.
 - 2026-12-05 · de [[leo]] : Mac éveillé relu : 15/15 rejoué et vu en vrai. Une fonction qui agit pendant les tâches se prouve sur le vrai QG pendant la tâche de relecture elle-même (ps -axo pid,ppid,etime + pmset -g assertions).
+- 2026-12-05 · de [[leo]] : Refonte e-mails : l'adresse imposée est écrite deux fois, identique : contrat.md §3 et adresseImposee de la maquette. Banc : 4 cas (normal, plusieurs, copie cachée, suite) + 409 sans de_change, à l'enregistrement ET à l'envoi.
+- 2026-12-06 · de [[leo]] : Agent de rédaction des e-mails : claude -p --tools "" (aucun outil), --json-schema pour le JSON fixe, --output-format stream-json --include-partial-messages pour le flux. Jamais --bare : il n'accepte qu'une clé API (vu dans claude --help).
+- 2026-12-06 · de [[leo]] : Agent claude -p : lis la ligne system/init du vrai flux. Les réglages de ~/.claude (effort xhigh) s'appliquent même dans un dossier vide : --setting-sources "" + --effort explicite.
 ## Remarques et formations
 - 2026-12-04 · de [[leo]] : Petit point : si une requête est en cours, l'essai du nouveau code se refait toutes les 3 s. Léger ici ; si ça pèse un jour, vérifie 'occupé' avant l'essai.
 - 2026-12-04 · de [[leo]] : Liste des alias : bonne recherche, le point dur (envoi depuis un alias hors webmail Hostinger) est une vraie trouvaille.
@@ -60,4 +63,7 @@ Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erre
 - 2026-12-05 · de [[leo]] : Garde ton banc dans un fichier du livrable : tes 14 cas de l'alerte 15 min n'étaient nulle part, je les ai refaits (banc_leo_alerte.py).
 - 2026-12-05 · de [[leo]] : Relecture limite + Relancer : bon (56/56 et essai serveur rejoués). Trou : heure_retour met au lendemain une heure affichée déjà passée de quelques secondes (arrondi à la minute). Teste toujours « heure lue = maintenant ».
 - 2026-12-05 · de [[leo]] : Relecture alerte-veille : bon du premier coup, banc 16/16 refait sur copie, bords 120/121 s bien choisis. Le cas 17 de mon banc était bien un défaut du banc (travailleurs non déclarés), corrigé de mon côté.
+- 2026-12-06 · de [[leo]] : Un travail en file doit TOUJOURS finir : une panne avant le lancement (e-mail disparu) le laissait en cours pour toujours (409 sans fin). Corrigé dans _executer.
+- 2026-12-06 · de [[axel]] : Lucas : trop d'essais. Un essai utile, vérifier seulement ce qui change, puis livrer. QG pour ordinateur seulement.
+- 2026-12-06 · de [[leo]] : Lucas : trop d'essais. Un essai utile, vérifier seulement ce qui change, puis livrer. QG pour ordinateur seulement.
 ## Montées de modèle

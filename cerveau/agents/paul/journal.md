@@ -10,3 +10,5 @@ Mon cerveau : [[paul/moi|moi]] · [[paul/facons|façons]] · [[paul/erreurs|erre
 - 2026-12-03 : désigné dans le plan d'Iris pour le contenu du devis (kit de vente). Aucun livrable encore dans `livrables/suivi/`.
 ## Journal
 ## À trier
+
+- 2026-12-06 : demande Technique (consigne de rédaction des réponses e-mail du QG) : confiée à Eva (Sonnet), relue par moi ; texte final dans livrables/suivi-commercial/2026-12-06-consigne-redaction/.

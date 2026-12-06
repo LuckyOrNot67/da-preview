@@ -77,10 +77,10 @@
   },
   "version_servie": {
     "local": true,
-    "servie": "25f08432b1",
-    "copie_servie": "25f08432b1",
-    "qg": "b07f7ad2f4",
+    "servie": "512ee7ccab",
+    "copie_servie": "512ee7ccab",
+    "qg": "68599bd103",
     "prete": false,
-    "message": "Pas encore de flèches chez Lucas (version pas encore validée par tester_qg.py). Normal pendant une tâche : elles viennent seules 3 min après la fin du travail de la Technique, si la version est validée."
+    "message": "Pas encore de flèches chez Lucas (un agent de la Technique travaille sur le QG (sam)). Normal pendant une tâche : elles viennent seules 3 min après la fin du travail de la Technique, si la version est validée."
   }
 }

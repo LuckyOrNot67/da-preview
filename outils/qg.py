@@ -23,6 +23,8 @@
   Relancer une tâche en échec (2 relances au maximum) :       python3 outils/qg.py relancer <id-de-la-tâche>
     (remise tout de suite dans la pile de l'agent, même consigne et même modèle ; une relance mangée par la limite ne compte pas)
     (le bouton du QG envoie à /api/boite : {"type": "relance", "id": "<id de la tâche>"} ; `boite` le verse dans le journal)
+  Retirer une tâche en échec (bouton « Supprimer », passe en « annulé ») : python3 outils/qg.py retirer <id-de-la-tâche>
+    (bouton « Supprimer » du QG : {"type": "retirer", "id": …} ; refusé si la tâche n'est plus bloquée ou ratée)
 
 Types : tache (etat : en cours | fait | bloqué | raté | annulé), relance (posée par `relancer` ou par le bouton du QG), message, demande (etat : ouverte | reçue | annulée | plus tard),
 question (etat : ouverte | répondue | annulée), rapport, coche (posé par `cocher` ou par Lucas), reponse et fichier (posés par Lucas depuis le QG).
@@ -326,6 +328,29 @@ def relancer(tache_id, texte=""):
     return True, f"Relance {n}/{MAX_RELANCES} : « {tache_id} » est remise dans la pile de {t['agent']} (même consigne, même modèle)."
 
 
+def retirer(tache_id):
+    """2026-12-06 (Lucas : « une tâche en échec reste en échec pour toujours ») : bouton « Supprimer » du bloc Échecs.
+    Le journal ne s'efface jamais : une ligne passe la tâche en « annulé » (retiree: True). Refusé si le DERNIER état n'est plus
+    bloqué/raté (relancée entre-temps, finie…). Une tâche retirée ne revient ni dans les piles, ni en reprise, ni en relance,
+    et ne réclame plus de trace dans le cerveau (décision d'Axel). Renvoie (ok, message)."""
+    journal, _ = lire_journal()
+    t = next((e for e in echecs(journal, _ags(journal)) if e["id"] == tache_id), None)
+    if not t:
+        return False, f"« {tache_id} » n'est pas (ou plus) une tâche bloquée ou ratée : rien retiré."
+    ecrire({"date": maintenant(), "type": "tache", "de": t["agent"], "id": tache_id, "etat": "annulé", "texte": t["texte"],
+            "confie_par": "lucas", "retiree": True, "pourquoi": "retirée par Lucas"})
+    return True, f"« {tache_id} » ({t['agent']}) est retirée des échecs."
+
+
+def _retirees(journal):
+    """(id, agent) dont la dernière ligne `tache` est un retrait de Lucas."""
+    der = {}
+    for x in journal:
+        if x.get("type") == "tache" and x.get("id"):
+            der[(x["id"], x.get("de"))] = x
+    return {k for k, x in der.items() if x.get("retiree")}
+
+
 def _dt(date_iso):
     """Date ISO du journal (avec Z, avec fuseau ou sans) -> datetime avec fuseau Bruxelles ; None si illisible."""
     try:
@@ -398,7 +423,10 @@ def erreurs_sans_trace(journal, ags, ici=None):
             if k not in vus or (x.get("date", "") > vus[k]):
                 vus[k] = x.get("date", "")
     res = []
+    retirees = _retirees(journal)  # échec retiré par Lucas : plus de trace réclamée (Axel, 2026-12-06)
     for (tid, ag), date in vus.items():
+        if (tid, ag) in retirees:
+            continue
         m = _depuis_min(date, ici)
         if _apres_depart(date) and m is not None and m >= DELAI_RANGE_MIN and not _a_trace(ag, tid):
             res.append({"id": tid, "agent": ag, "depuis_min": m})
@@ -625,6 +653,13 @@ def verser():
             if not ok:
                 ecrire({"date": maintenant(), "type": "message", "de": "max", "a": "lucas", "texte": msg})
             print("Relance :", msg)
+            continue
+        if x.get("type") == "retirer":  # bouton « Supprimer » du bloc Échecs : on revérifie que la tâche est encore en échec
+            f.unlink()
+            ok, msg = retirer(str(x.get("id", "")))
+            if not ok:
+                ecrire({"date": maintenant(), "type": "message", "de": "max", "a": "lucas", "texte": msg})
+            print("Retirer :", msg)
             continue
         if x.get("type") == "ranger":  # bouton « Ranger maintenant » : on transmet à l'agent, sauf si déjà rangé
             f.unlink()
@@ -866,6 +901,8 @@ def main():
     sp.add_parser("echecs", help="tâches bloquées ou ratées")
     rl = sp.add_parser("relancer", help="relancer une tâche en échec (2 fois au maximum)")
     rl.add_argument("id")
+    rt = sp.add_parser("retirer", help="retirer une tâche en échec (passe en « annulé », le journal garde tout)")
+    rt.add_argument("id")
     c = sp.add_parser("cocher")
     c.add_argument("id")
     c.add_argument("--par", required=True)
@@ -937,6 +974,12 @@ def main():
         return
     if x.cmd == "relancer":
         ok, msg = relancer(x.id)
+        print(msg)
+        if ok:
+            construire()
+        sys.exit(0 if ok else 1)
+    if x.cmd == "retirer":
+        ok, msg = retirer(x.id)
         print(msg)
         if ok:
             construire()

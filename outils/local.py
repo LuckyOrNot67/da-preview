@@ -25,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import courriers  # e-mails à valider ; l'envoi n'a lieu qu'ici, sur le Mac de Lucas
 import releve  # messagerie : relève de la Réception en lecture seule, copie sur le Mac seulement (plan messagerie §7)
 import envoi  # messagerie étape 4 : brouillons, envoi au clic de Lucas, copie dans Envoyés (aucune limite par jour)
+import redaction  # refonte E-mails (contrat v2) : préparation par un agent sans outil, discussion, versions, envoi depuis l'adresse imposée
 import qg as journal_qg  # le journal (verser, réserver, traiter) : mêmes fonctions que `python3 outils/qg.py`
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -1315,6 +1316,7 @@ def une_releve():
             journal(f"Relève des e-mails : échec ({releve.MESSAGES_ERREUR.get(code)}{f', {err}' if err else ''}).")
         elif r["nouveaux"]:
             journal(f"Relève des e-mails : {r['nouveaux']} nouveau(x), {r['gardes']} gardé(s) sur le Mac.")
+            redaction.reveiller()  # les nouveaux entrent tout de suite dans la file de préparation
     except Exception as e:  # noqa: BLE001  (la relève ne doit jamais faire tomber le QG)
         etat_releve["erreur"] = "relève en panne"
         journal(f"Relève des e-mails : {type(e).__name__}")
@@ -1342,6 +1344,24 @@ def _est_prive(reel):
             except OSError:  # x ou d n'existe pas : rien à comparer
                 pass
     return False
+
+
+def _chainer(premier, reste):
+    yield premier
+    yield from reste
+
+
+class GardeRedaction:
+    """Pendant que l'agent de rédaction écrit : pas de relance du QG (Occupe) et Mac éveillé (Eveille)."""
+
+    def __enter__(self):
+        self.o, self.e = Occupe(), Eveille()
+        self.o.__enter__()
+        self.e.__enter__()
+
+    def __exit__(self, *a):
+        self.e.__exit__(*a)
+        self.o.__exit__(*a)
 
 
 def nom_sur(n):
@@ -1388,6 +1408,21 @@ class QG(SimpleHTTPRequestHandler):
             return self.repondre(200, {"jeton": JETON})
         if chemin == "/api/messagerie":
             return self.repondre(200, liste_messagerie())
+        try:  # refonte v2 (contrat livrables/technique/2026-12-05-emails-refonte/contrat.md §5)
+            if chemin == "/api/messagerie/liste":
+                q = parse_qs(urlparse(self.path).query)
+                dossier, filtre = q.get("dossier", ["reception"])[0], q.get("filtre", ["atraiter"])[0]
+                if dossier not in ("reception", "envoyes", "brouillons") or filtre not in ("atraiter", "tout"):
+                    return self.repondre(400, {"erreur": "dossier ou filtre inconnu"})
+                return self.repondre(200, redaction.liste(dossier, filtre))
+            m = re.fullmatch(r"/api/messagerie/([0-9]{1,10}|n-[0-9a-f]{16}|s-[0-9]{1,10}|b-[0-9a-f]{16})(/flux)?", chemin)
+            if m and m.group(2):
+                return self.flux_messagerie(m.group(1))
+            if m and not m.group(1).isdigit():
+                x = redaction.fiche(m.group(1))
+                return self.repondre(200, x) if x else self.repondre(404, {"erreur": "e-mail inconnu"})
+        except (redaction.Refus, envoi.Refus) as r:
+            return self.repondre(r.code, {"erreur": r.texte, **getattr(r, "plus", {})})
         try:  # étape 4 : adresses « De », brouillons, envoyés
             if chemin == "/api/messagerie/adresses":
                 return self.repondre(200, {"de": envoi.adresses_de(), "envoi_actif": envoi.envoi_actif(),
@@ -1406,7 +1441,35 @@ class QG(SimpleHTTPRequestHandler):
             return self.repondre(r.code, {"erreur": r.texte})
         uid = chemin.rsplit("/", 1)[-1]
         x = fiche_messagerie(int(uid)) if re.fullmatch(r"[0-9]{1,10}", uid) else None
-        return self.repondre(200, x) if x else self.repondre(404, {"erreur": "e-mail inconnu"})
+        if not x:
+            return self.repondre(404, {"erreur": "e-mail inconnu"})
+        # Ancienne fiche (écran v1) + champs du contrat v2 (email, avant, de_impose, etat, discussion, versions, travail, erreur) :
+        # aucune clé en commun, l'écran actuel continue de marcher jusqu'à l'écran v2 de Sam. Ouvrir = « lu » (propre au QG).
+        x.update(redaction.fiche(uid) or {})
+        if not x.get("lu"):
+            marquer_lu(int(uid), True)
+            x["lu"] = True
+        return self.repondre(200, x)
+
+    def flux_messagerie(self, id):
+        """Réponse en morceaux : une ligne JSON par événement, jusqu'à la fin du travail (contrat §5). Connexion fermée à la fin."""
+        evs = redaction.flux(id)
+        try:
+            premier = next(evs)
+        except StopIteration:
+            premier = {"fin": True}
+        self.close_connection = True
+        self.send_response(200)
+        self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        try:
+            for ev in _chainer(premier, evs):
+                self.wfile.write((json.dumps(ev, ensure_ascii=False) + "\n").encode("utf8"))
+                self.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError):
+            pass  # l'écran a fermé : il relira GET /api/messagerie/<id>
+        return None
 
     def post_messagerie(self, chemin, corps):
         refus = self.messagerie_refus()
@@ -1424,17 +1487,48 @@ class QG(SimpleHTTPRequestHandler):
                 return self.repondre(404 if type(uid) is int and type(lu) is bool else 400, {"erreur": "e-mail inconnu"})
             marquer_lu(uid, lu)
             return self.repondre(200, {"uid": uid, "lu": lu})
-        if chemin == "/api/messagerie/reglages":  # interrupteurs de la relève et de l'envoi (garde-fou 8)
-            if not ({"releve", "envoi"} & set(x)) or any(type(x[k]) is not bool for k in ("releve", "envoi") if k in x):
-                return self.repondre(400, {"erreur": "releve / envoi : vrai ou faux"})
-            r = {**_lire_json(releve.DOSSIER / "reglages.json"), **{k: x[k] for k in ("releve", "envoi") if k in x}}
+        if chemin == "/api/messagerie/reglages":  # interrupteurs de la relève, de l'envoi et de la préparation (garde-fou 8)
+            cles = ("releve", "envoi", "preparation")
+            if not (set(cles) & set(x)) or any(type(x[k]) is not bool for k in cles if k in x):
+                return self.repondre(400, {"erreur": "releve / envoi / preparation : vrai ou faux"})
+            r = {**_lire_json(releve.DOSSIER / "reglages.json"), **{k: x[k] for k in cles if k in x}}
             _ecrire_prive(releve.DOSSIER / "reglages.json", r)
-            for k, nom in (("releve", "Relève"), ("envoi", "Envoi")):
+            for k, nom in (("releve", "Relève"), ("envoi", "Envoi"), ("preparation", "Préparation")):
                 if k in x:
                     journal(f"{nom} des e-mails : {'remis en marche' if x[k] else 'coupé'} par Lucas.")
             if x.get("releve"):
                 reveil_releve.set()
-            return self.repondre(200, {"releve": r.get("releve", True) is not False, "envoi": r.get("envoi", True) is not False})
+            if x.get("preparation"):
+                redaction.reveiller()
+            return self.repondre(200, {k: r.get(k, True) is not False for k in cles})
+        try:  # refonte v2 (contrat §5) : nouvel e-mail, discussion avec l'agent, versions, envoi depuis l'adresse imposée
+            if chemin == "/api/messagerie/nouveau":
+                return self.repondre(200, redaction.nouveau(x))
+            m = re.fullmatch(r"/api/messagerie/([0-9]{1,10}|n-[0-9a-f]{16})/(discuter|brouillon|revenir|prendre|envoyer|sans-reponse|reessayer)", chemin)
+            if m:
+                id, action = m.groups()
+                if action == "discuter":
+                    return self.repondre(202, redaction.discuter(id, x))
+                if action == "reessayer":
+                    return self.repondre(202, redaction.reessayer(id))
+                if action == "envoyer":  # le clic de Lucas sur « Valider et envoyer » : seul chemin d'envoi de la refonte
+                    code, r, alerte = redaction.envoyer(id, x)
+                    ok = code == 200
+                    journal(f"Messagerie : un e-mail {'envoyé' if ok else 'pas envoyé'} ({envoi.envoyes_aujourdhui()} aujourd'hui)"
+                            + (f", {r['erreur']}." if r.get("erreur") else "."))  # jamais d'adresse, d'objet ni de texte
+                    if alerte:
+                        journal_qg.ecrire({"date": journal_qg.maintenant(), "type": "message", "de": "qg", "a": "malo", "a_traiter": not ok,
+                                           "texte": f"Messagerie : envoi {'parti mais ' if ok else ''}en échec ({r.get('erreur')}). "
+                                                    "Brouillon gardé sur le Mac ; voir livrables/technique/2026-12-05-messagerie/envoi.md."})
+                        construire()
+                        if not ok:
+                            distribuer()
+                    return self.repondre(code, r)
+                f = {"brouillon": lambda: redaction.brouillon(id, x), "revenir": lambda: redaction.revenir(id, x),
+                     "prendre": lambda: redaction.prendre(id), "sans-reponse": lambda: redaction.sans_reponse(id)}[action]
+                return self.repondre(200, f())
+        except (redaction.Refus, envoi.Refus) as r:
+            return self.repondre(r.code, {"erreur": r.texte, **getattr(r, "plus", {})})
         try:  # étape 4 : brouillons et envoi (garde-fous 1, 6, 11 sans plafond : décision de Lucas 2026-12-05)
             if chemin == "/api/messagerie/brouillon":  # créer ({"reponse_a": uid} pour répondre dans le fil) ou enregistrer ({"id": …})
                 return self.repondre(200, envoi.modifier(x["id"], x) if x.get("id") else envoi.creer(x))
@@ -1617,6 +1711,8 @@ if __name__ == "__main__":
     threading.Thread(target=veille_piles, daemon=True).start()
     threading.Thread(target=envoi_en_attente, daemon=True).start()
     threading.Thread(target=releve_auto, daemon=True).start()  # aussi après une relance (même piège que reprise_finie)
+    redaction.CLAUDE, redaction.GARDE = CLAUDE, GardeRedaction
+    threading.Thread(target=redaction.boucle, daemon=True).start()  # file de préparation des e-mails (aussi après une relance)
     distribuer()
     if not relancee:
         print(f"\n  QG adsmove en local : http://localhost:{PORT}/qg/\n  Max répond ici en quelques secondes. Laisse cette fenêtre ouverte (Ctrl+C pour arrêter).\n", flush=True)

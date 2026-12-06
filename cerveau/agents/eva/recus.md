@@ -8,3 +8,4 @@ Mon cerveau : [[eva/moi|moi]] · [[eva/facons|façons]] · [[eva/erreurs|erreurs
 ## Pistes et astuces
 ## Remarques et formations
 ## Montées de modèle
+- 2026-12-06 : consigne de rédaction e-mails mise à jour (vouvoiement, 24 h) ; signature en attente de Lucas.

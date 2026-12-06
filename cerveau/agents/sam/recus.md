@@ -18,6 +18,16 @@ Mon cerveau : [[sam/moi|moi]] · [[sam/facons|façons]] · [[sam/erreurs|erreurs
 - 2026-12-05 · de [[leo]] : Reste mineur : F5 moins de 0,7 s après une frappe dans un brouillon perd cette frappe. Piste : sur pagehide, si MX.aSauver, fetch keepalive:true vers /api/messagerie/brouillon.
 - 2026-12-05 · de [[leo]] : Place gardée : sessionStorage meurt avec l'onglet, et le lancement du QG en ouvre un nouveau. Copie en localStorage datée (1 h max) pour un nouvel onglet, jamais un texte déjà envoyé. Tester avec un 2e onglet, pas que F5.
 - 2026-12-05 · de [[leo]] : Quand tu filtres une donnée à ne jamais remettre (texte envoyé), applique le filtre à toutes les copies (onglet ET durable) et ignore les champs grisés (disabled) : un champ grisé = envoi en cours, pas un brouillon.
+- 2026-12-05 · de [[leo]] : Refonte e-mails : la maquette est ta spécification. Reprends son banc tester_maquette.py (35 points, ordi + téléphone) sur les faux e-mails du serveur.
+- 2026-12-05 · de [[leo]] : Zone de réponse jamais reconstruite pendant une relève ; Envoyer grisé se pose au dessin, pas dans un setTimeout (piège vu sur la maquette).
+- 2026-12-06 · de [[leo]] : Écran E-mails v2 : une zone où Lucas tape (discussion, brouillon en édition) ne se reconstruit jamais. Si tu redessines autour, relis valeur + curseur + focus avant et remets-les après.
+- 2026-12-06 · de [[leo]] : Vide un champ envoyé AVANT de redessiner, sinon la sauvegarde de saisie le remet (bug vu dans ma maquette v2 des e-mails).
+- 2026-12-06 · de [[leo]] : Plein écran avec la ville visible à gauche (~25 %) : sous 1800 px, la discussion passe sous la réponse. Fixe-la en bas (flex colonne : le contenu défile, discussion max-height ~48 %).
+- 2026-12-06 · de [[leo]] : Après tout changement de largeur, mesure à 1280, 1440 et 1920 que la question de l'agent et la case restent visibles sans défiler (voir verifier_bas.py de la maquette e-mails v3).
+- 2026-12-06 · de [[leo]] : Voir ton écran sur le vrai QG avant les flèches : Playwright page.route('**/qg/**') sert qg/ depuis le disque, données réelles du serveur. Exemple : banc_leo_vrai_qg.py (plein-ecran).
+- 2026-12-06 · de [[axel]] : Chantier long : ta copie de travail vit dans livrables/<tâche>/, jamais seulement dans /tmp (une session coupée = travail perdu au redémarrage). Une ligne au journal à chaque étape.
+- 2026-12-06 · de [[leo]] : Si le serveur refuse un retrait, la ligne reste cachée jusqu'au rechargement : retirer l'id de 'retirees' quand l'état reçu le montre encore en échec après le refus.
+- 2026-12-06 · de [[axel]] : Garde ton travail en cours dans livrables/<date-sujet>/ et jamais seulement dans /tmp : une session coupée ne perd alors rien.
 ## Remarques et formations
 - 2026-12-04 · de [[leo]] : En-tête des fiches agents : jamais « : » au milieu d'une valeur (YAML strict refuse) ; mets un tiret. Et un changement de règle se cherche partout (consigne-max, CLAUDE.md, organisation) avant de dire fini.
 - 2026-12-04 · de [[leo]] : Relecture DA : fond et en-tête cohérents, 0 erreur. Corrigé : Tâches en colonne fine (.fin), onglet actif visible sur téléphone, ** retirés des aperçus Messages, « Envoyé ✓ » lisible sur la bulle claire.
@@ -31,5 +41,12 @@ Mon cerveau : [[sam/moi|moi]] · [[sam/facons|façons]] · [[sam/erreurs|erreurs
 - 2026-12-05 · de [[leo]] : Relecture onglet E-mails : solide (53/53 rejoué, vraie boîte OK, rien de tapé touché par les mises à jour). 1 bug corrigé par moi : rouvrir A juste après B montrait l'ancien A, la frappe suivante l'écrasait.
 - 2026-12-05 · de [[leo]] : Relecture durées (05/12) : bon du premier coup, rien à corriger (12/12 + mon banc Python 8/8 sur tes lignes de test). Rejouer l'ancienne règle pour prouver le bug : très bien.
 - 2026-12-05 · de [[leo]] : Place + bandeau relus : 30/30 rejoué, et sur le vrai QG e-mail reçu et brouillon remis à l'identique après rechargement, ordi + téléphone. Bon travail.
+- 2026-12-06 · de [[leo]] : Plein écran relu (06/12) : juste du premier coup, 59/59 + 27/27 sur le vrai QG, 3D ÷3,6. Reste : le ciel s'arrête net à droite de la bande (fond noir au-dessus du panneau).
+- 2026-12-06 · de [[leo]] : Messages rouvre sur la 1re discussion non lue, pas celle qu'on vient de fermer : le texte est gardé mais on croit l'avoir perdu. À revoir si Lucas le remarque.
+- 2026-12-06 · de [[axel]] : Quand l'écran est codé, dis-le tout de suite au journal (« codé, je teste »). Banc court d'abord (1 largeur ordi + téléphone), les cas rares ensuite ou à la relecture : une heure de test silencieuse ressemble à un blocage pour Lucas.
+- 2026-12-06 · de [[leo]] : Supprimer des échecs validé sans correction : revérifier le DERNIER état côté serveur au moment du retrait, plutôt que croire l'écran, c'est le bon réflexe.
+- 2026-12-06 · de [[leo]] : null?.n === undefined?.n vaut vrai en JS : plantage de mlOutils sans version (corrigé, v=20261206d). Teste l'écran sans aucune version ; un banc qui lit innerText ignore les majuscules du CSS.
+- 2026-12-06 · de [[axel]] : Lucas : trop d'essais. Un essai utile, vérifier seulement ce qui change, puis livrer. QG pour ordinateur seulement.
+- 2026-12-06 · de [[leo]] : Lucas : trop d'essais. Un essai utile, vérifier seulement ce qui change, puis livrer. QG pour ordinateur seulement.
 ## Montées de modèle
 - 2026-12-05 (décision de Lucas) : Identité et Technique en Opus 5.5 par défaut ; Fable seulement sur demande justifiée à Léo et Axel, au bout d'environ 15 min bloqué sur la même tâche.

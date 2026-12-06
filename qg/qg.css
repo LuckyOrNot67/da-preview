@@ -407,6 +407,9 @@ body.barre-cachee .mission { opacity: 0; visibility: hidden; pointer-events: non
 .echec .relancer.ranger { background: rgba(244, 244, 242, 0.1); color: var(--fg); }
 .echec .relancer:disabled { opacity: 0.6; cursor: default; }
 .echec .ok-r { font-size: 11.5px; color: var(--mut); }
+.echec .e-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.echec .relancer.retirer { background: rgba(244, 244, 242, 0.08); color: var(--mut); }
+.echec .relancer.retirer.arme { background: #FF5C7A; color: #fff; }
 
 /* ---------- Plan, Tâches, Cerveau : le contenu des panneaux larges (le cadre est dans la référence, en haut) ---------- */
 .panneau .filtres, .panneau .echecs { flex: none; }
@@ -593,66 +596,250 @@ body.barre-cachee .mission { opacity: 0; visibility: hidden; pointer-events: non
 .accuse svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .msg time.accuse.vu { color: #0A6CDB; }
 
-/* Messagerie (QG local seulement) : e-mails reçus à gauche, lecture à droite ; téléphone : la liste, puis l'e-mail avec un retour */
 .onglets button[hidden] { display: none; }
-.mx-etat { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; flex: none; font-size: 12.5px; color: var(--mut); }
-.mx-etat .rouge-t { min-height: 0; }
-.mx-bt { padding: 6px 12px; border-radius: 999px; background: var(--survol); font-size: 12px; font-weight: 600; color: var(--fg); cursor: pointer; white-space: nowrap; flex: none; }
-.mx-bt:disabled { opacity: 0.5; }
-.filtres button.mx-trier { margin-left: auto; border: 1px dashed rgba(244, 244, 242, 0.25); }
-.filtres button.mx-trier.on { border-color: transparent; }
-.mx-cols { grid-template-columns: 320px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
-.mx-liste > .mx-l { align-items: flex-start; padding: 10px 8px; border-radius: 12px; text-align: left; cursor: pointer; }
-.mx-liste > .mx-l:hover, .mx-liste > .mx-l.sel { background: rgba(244, 244, 242, 0.08); }
-.mx-l .pt { margin-top: 5px; border-radius: 50%; background: #FF5C7A; }
-.mx-l.lu .pt { background: transparent; }
-.mx-l .mx-h { display: flex; align-items: baseline; gap: 8px; }
-.mx-l .mx-h b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mx-l .mx-obj { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mx-l.lu b { font-weight: 500; color: #C9C9CD; }
-.mx-l small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-.mx-l .mx-boite { justify-self: start; margin-top: 3px; padding: 2px 8px; border-radius: 999px; background: var(--survol); }
-.mx-lecture { gap: 10px; }
-.mx-lecture .cv-tete b { text-transform: none; font-size: 18px; letter-spacing: -0.01em; }
-.mx-dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; flex: none; font-size: 12.5px; }
-.mx-dl dt { color: var(--mut); } .mx-dl dd { overflow-wrap: anywhere; }
-.mx-lecture .tags { flex: none; }
-.mx-corps { flex: 1; min-height: 120px; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; padding: 14px 16px; border-radius: var(--r-c); background: var(--creux); box-shadow: inset 0 0 0 1px var(--edge); font-size: 14px; line-height: 1.55; color: #D6D6D9; }
-.mx-pj { display: flex; flex-wrap: wrap; gap: 6px; flex: none; } .mx-pj .eye { width: 100%; margin: 0; }
-@media (max-width: 760px) {
-  .mx-cols { grid-template-columns: 1fr; }
-  .mx-lecture .cv-tete { flex-wrap: wrap; }
+
+/* ---------- E-mails v2 : un poste de validation (maquette v3 de Léo, oui de Lucas le 2026-12-06 ; écran : Sam) ----------
+   Ordinateur : dossiers · liste · e-mail ouvert (réponse préparée + discussion avec l'agent). Téléphone : la liste, puis l'e-mail.
+   Toutes les classes commencent par « ml- » : aucun nom partagé avec le reste du QG. */
+.panneau:has(> .ml) { padding: 0; gap: 0; }
+.panneau:has(> .ml) > .p-haut { padding: 10px 14px 10px 22px; min-height: 0; }
+.ml { --vert: #3DDC97; --jaune: #F5C451; --rouge: #FF5C7A; flex: 1; min-height: 0; display: grid; grid-template-columns: 210px 360px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.ml[data-dossier="prospection"] { grid-template-columns: 210px minmax(0, 1fr); }
+.ml[data-dossier="prospection"] .ml-lecture { display: none; }
+.ml-col { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.ml-col + .ml-col { border-left: 1px solid var(--edge); }
+.ml-tel, .ml-retour { display: none !important; }
+.ml button[disabled] { cursor: default; }
+.ml-haut h3, .ml-col-haut h3, .ml-accueil h3 { font: 700 18px/1.2 var(--d); text-transform: none; letter-spacing: -0.01em; margin: 0; }
+.ml-bt { padding: 9px 16px; border-radius: 999px; font-weight: 600; background: var(--carte); box-shadow: inset 0 0 0 1px var(--edge); white-space: nowrap; }
+.ml-bt:hover:not([disabled]) { background: var(--survol); }
+.ml-bt.plein { background: var(--fg); color: var(--bg); box-shadow: none; }
+.ml-bt.plein:hover:not([disabled]) { opacity: 0.9; background: var(--fg); }
+.ml-bt[disabled] { opacity: 0.35; }
+.ml-bt.petit { padding: 5px 12px; font-size: 12px; justify-self: start; }
+.ml-lien { color: var(--mut); text-decoration: underline; text-underline-offset: 3px; font-size: 13px; }
+.ml-lien:hover:not([disabled]) { color: var(--fg); }
+.ml-lien[disabled] { opacity: 0.4; }
+/* 1. à gauche */
+.ml-nav { padding: 14px 12px; gap: 10px; overflow-y: auto; }
+.ml-nav h4 { white-space: nowrap; font: 700 11px/1 var(--b); letter-spacing: 0.06em; text-transform: uppercase; color: var(--mut); padding: 0 14px 6px; display: flex; gap: 6px; align-items: baseline; }
+.ml-nav h4 .fine { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--vert); }
+.ml-nouveau { width: 100%; text-align: center; padding: 12px 16px; }
+.ml-dossiers { display: grid; gap: 2px; }
+.ml-dossier { display: flex; align-items: center; padding: 10px 14px; border-radius: var(--r-s); font-weight: 600; }
+.ml-dossier:hover { background: var(--survol); }
+.ml-dossier.on { background: var(--carte); box-shadow: inset 0 0 0 1px var(--edge); }
+.ml-nb { margin-left: auto; font-style: normal; font-size: 12px; font-weight: 700; color: var(--bg); background: var(--fg); border-radius: 999px; padding: 0 7px; min-width: 20px; text-align: center; }
+.ml-nb.neutre { background: var(--survol); color: var(--fg); }
+.ml-nb:empty { display: none; }
+.ml-tri { display: grid; gap: 1px; padding-top: 10px; border-top: 1px solid var(--edge); }
+.ml-tri > div { display: grid; gap: 1px; }
+.ml-tri-ligne { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 14px; border-radius: var(--r-s); font-size: 13px; }
+.ml-tri-ligne:hover { background: var(--survol); }
+.ml-tri-ligne.on { background: var(--carte); box-shadow: inset 0 0 0 1px var(--edge); }
+.ml-tri-ligne.zero { opacity: 0.45; }
+.ml-tri-nom { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ml-tri-nb { font-style: normal; font-size: 12px; font-weight: 700; color: var(--mut); }
+.ml-tri-ligne.on .ml-tri-nb { color: var(--fg); }
+.ml-point { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--mut); }
+.ml-point.jaune { background: var(--jaune); } .ml-point.vert { background: var(--vert); } .ml-point.rouge { background: var(--rouge); }
+.ml-point.adr { background: none; box-shadow: inset 0 0 0 1.5px var(--mut); }
+.ml-roue { width: 10px; height: 10px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: ml-tourne 0.8s linear infinite; flex: none; display: inline-block; }
+.ml-roue.gris { width: 8px; height: 8px; border-width: 1.5px; color: var(--mut); }
+@keyframes ml-tourne { to { transform: rotate(360deg); } }
+.ml-ce { margin-top: auto; display: grid; gap: 4px; padding: 12px 6px 4px; border-radius: var(--r-c); background: rgba(61, 220, 151, 0.05); box-shadow: inset 0 0 0 1px rgba(61, 220, 151, 0.18); }
+.ml-ce h4 { padding: 0 8px 4px; }
+.ml-ce > .fine { padding: 6px 8px 4px; font-size: 11px; }
+.ml-agent { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center; gap: 1px 8px; width: 100%; padding: 6px 8px; border-radius: var(--r-s); font-size: 12px; }
+.ml-agent:hover { background: var(--survol); }
+.ml-agent .ml-roue { color: var(--vert); }
+.ml-agent.attend, .ml-agent.fini { opacity: 0.6; }
+.ml-agent-nom { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ml-agent-quoi { grid-column: 2 / -1; color: var(--mut); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ml-agent-temps { font-size: 11px; color: var(--mut); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ml-coche { font-style: normal; color: var(--vert); font-size: 11px; width: 10px; text-align: center; }
+.ml-agent-vide { padding: 4px 8px; font-size: 12px; color: var(--mut); }
+.ml-regl { flex: none; font-size: 12px; color: var(--mut); }
+.ml-regl summary { cursor: pointer; padding: 6px 14px; border-radius: var(--r-s); list-style: none; }
+.ml-regl summary::-webkit-details-marker { display: none; }
+.ml-regl summary::before { content: "›"; display: inline-block; margin-right: 6px; transition: transform 0.2s; }
+.ml-regl[open] summary::before { transform: rotate(90deg); }
+.ml-regl summary:hover { background: var(--survol); color: var(--fg); }
+.ml-regl-l { display: flex; align-items: center; gap: 8px; padding: 6px 14px; }
+.ml-regl-l > span { flex: 1; min-width: 0; display: grid; }
+.ml-regl-l b { color: var(--fg); font-weight: 600; }
+.ml-regl-l .fine { font-size: 11px; }
+/* 2. la liste */
+.ml-col-haut { flex: none; display: flex; align-items: center; gap: 10px; padding: 16px 20px 10px; }
+.ml-filtres { flex: none; display: flex; gap: 4px; padding: 0 20px 10px; border-bottom: 1px solid var(--edge); }
+.ml-filtre { padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--mut); white-space: nowrap; }
+.ml-filtre em { font-style: normal; margin-left: 4px; }
+.ml-filtre.on { background: var(--fg); color: var(--bg); }
+.ml-tel-puce { display: none; }
+.ml-tri-actif { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 20px; font-size: 12.5px; color: var(--jaune); border-bottom: 1px solid var(--edge); background: rgba(245, 196, 81, 0.05); }
+.ml-tri-actif span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ml-info { flex: none; display: grid; gap: 4px; padding: 8px 20px; border-bottom: 1px solid var(--edge); font-size: 12.5px; color: var(--mut); }
+.ml-info .jaune { color: var(--jaune); } .ml-info .rouge { color: var(--rouge); }
+.ml-lignes { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 10px 10px; }
+.ml-lignes.ml-prosp { display: grid; align-content: start; gap: var(--gap); padding: 14px 20px 20px; }
+.ml-ligne { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; width: 100%; padding: 12px 12px 12px 24px; border-radius: var(--r-c); text-align: left; }
+.ml-ligne:hover { background: var(--survol); }
+.ml-ligne.on { background: var(--carte); box-shadow: inset 0 0 0 1px var(--edge); }
+.ml-qui { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ml-quand { font-size: 12px; color: var(--mut); white-space: nowrap; }
+.ml-obj { grid-column: 1 / -1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ml-debut { grid-column: 1 / -1; color: var(--mut); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ml-pied { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 6px; }
+.ml-alias { font-size: 11px; color: var(--mut); }
+.ml-err { font-size: 11.5px; color: var(--rouge); }
+.ml-ligne.non-lu .ml-qui, .ml-ligne.non-lu .ml-obj { font-weight: 700; }
+.ml-ligne.non-lu::before { content: ""; position: absolute; left: 9px; top: 19px; width: 8px; height: 8px; border-radius: 50%; background: var(--rouge); }
+.ml-ligne.traite { opacity: 0.55; }
+.ml-vide { padding: 40px 20px; text-align: center; color: var(--mut); }
+/* étiquettes d'état */
+.ml-etat { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.ml-etat.vert { color: var(--vert); background: rgba(61, 220, 151, 0.1); }
+.ml-etat.jaune { color: var(--jaune); background: rgba(245, 196, 81, 0.12); }
+.ml-etat.rouge { color: var(--rouge); background: rgba(255, 92, 122, 0.12); }
+.ml-etat.gris { color: var(--mut); background: var(--carte); }
+.ml-etat.mut { color: var(--mut); box-shadow: inset 0 0 0 1px var(--edge); }
+/* 3. l'e-mail ouvert */
+.ml-l { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.ml-haut { flex: none; display: flex; align-items: center; gap: 10px; padding: 16px 20px 12px; border-bottom: 1px solid var(--edge); }
+.ml-titre { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.ml-titre h3 { overflow-wrap: anywhere; }
+.ml-corps { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; }
+.ml-corps.seul { grid-template-columns: minmax(0, 1fr); }
+.ml-doc { min-height: 0; overflow-y: auto; padding: 16px 20px 24px; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px; }
+.ml-chat { min-height: 0; display: flex; flex-direction: column; border-left: 1px solid var(--edge); background: rgba(255, 255, 255, 0.015); }
+.ml-msg { border-radius: var(--r-c); background: var(--carte); box-shadow: inset 0 0 0 1px var(--edge); }
+.ml-msg.nous { background: rgba(61, 220, 151, 0.06); box-shadow: inset 0 0 0 1px rgba(61, 220, 151, 0.2); }
+.ml-msg.petit .ml-msg-texte { font-size: 13px; color: var(--mut); }
+.ml-msg-tete { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 10px; align-items: center; padding: 14px 16px 10px; }
+.ml-avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 700 13px/1 var(--d); background: #2A2A31; grid-row: span 2; }
+.ml-msg.nous .ml-avatar { background: var(--vert); color: var(--bg); }
+.ml-msg-tete b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ml-det { grid-column: 2 / -1; font-size: 12px; color: var(--mut); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ml-msg-texte { padding: 0 16px 16px 60px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+.ml-replies { justify-self: center; font-size: 12px; color: var(--mut); padding: 4px 12px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--edge); }
+.ml-pj { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ml-pj .fine { width: 100%; }
+.ml-note { color: var(--mut); text-align: center; padding: 10px; }
+.ml-suite:empty { display: none; }
+/* la réponse préparée */
+.ml-reponse { border-radius: var(--r-c); background: var(--creux); box-shadow: inset 0 0 0 1.5px rgba(61, 220, 151, 0.35); display: grid; }
+.ml-rep-de { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 12px 16px; border-bottom: 1px solid var(--edge); font-size: 13px; }
+.ml-cadenas { color: var(--vert); font-size: 9px; }
+.ml-rep-a { padding: 8px 16px; border-bottom: 1px solid var(--edge); overflow-wrap: anywhere; }
+.ml-rep-zone { min-height: 120px; }
+.ml-rep-texte { display: block; width: 100%; padding: 14px 16px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; background: none; border: 0; outline: 0; color: var(--fg); font: 400 14px/1.55 var(--b); resize: vertical; }
+textarea.ml-rep-texte { min-height: 180px; box-shadow: inset 0 0 0 1px rgba(245, 196, 81, 0.4); border-radius: 4px; }
+textarea.ml-rep-texte[readonly] { opacity: 0.75; }
+.ml-compo textarea.ml-rep-texte { box-shadow: none; border-bottom: 1px solid var(--edge); border-radius: 0; min-height: 220px; }
+.ml-rep-texte mark { background: rgba(245, 196, 81, 0.28); color: var(--fg); border-radius: 3px; padding: 0 1px; }
+.ml-rep-texte del { color: var(--rouge); opacity: 0.75; text-decoration-thickness: 1.5px; }
+.ml-attente { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 22px 16px; color: var(--mut); }
+.ml-attente.jaune { color: var(--jaune); } .ml-attente.rouge { color: var(--rouge); }
+.ml-rep-outils { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 8px 16px; border-top: 1px solid var(--edge); }
+.ml-rep-outils:empty { display: none; }
+.ml-version { margin-right: auto; }
+.ml-legende { color: var(--jaune); }
+.ml-rep-bas { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px 16px; padding: 12px 16px; border-top: 1px solid var(--edge); }
+.ml-rep-err { flex: 1 1 100%; margin: 0; color: var(--rouge); font-size: 12.5px; text-align: right; }
+.ml-rep-err:empty { display: none; }
+.ml-envoyer { padding: 11px 20px; }
+/* le bouton « Valider et envoyer » reste toujours à l'écran : sa ligne colle au bas de la zone qui défile (fond plein, rien ne passe dessous) */
+@media (min-width: 761px) { .ml-doc .ml-rep-bas { position: sticky; bottom: -24px; z-index: 1; margin-bottom: -1px; padding-bottom: 14px; background: var(--plein); border-radius: 0 0 var(--r-c) var(--r-c); box-shadow: 0 -10px 16px -12px rgba(0, 0, 0, 0.9); } }
+.ml-rep-ligne { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--edge); font-size: 13px; }
+.ml-rep-ligne > span:first-child { color: var(--mut); width: 44px; flex: none; }
+.ml-rep-ligne input, .ml-rep-ligne select { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--fg); font: 400 14px/1.4 var(--b); }
+.ml-rep-ligne select { font-weight: 700; cursor: pointer; }
+.ml-rep-ligne select option { background: var(--plein); }
+/* la discussion avec l'agent */
+.ml-chat-tete { flex: none; display: grid; gap: 2px; padding: 16px 16px 10px; border-bottom: 1px solid var(--edge); }
+.ml-chat-fil { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.ml-bulle { display: grid; gap: 3px; max-width: 92%; padding: 9px 12px; border-radius: 14px; font-size: 13px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.ml-bulle.agent { align-self: flex-start; background: var(--carte); box-shadow: inset 0 0 0 1px var(--edge); border-top-left-radius: 4px; }
+.ml-bulle.toi { align-self: flex-end; background: var(--fg); color: var(--bg); border-top-right-radius: 4px; }
+.ml-bulle.question { background: rgba(245, 196, 81, 0.1); box-shadow: inset 0 0 0 1px rgba(245, 196, 81, 0.4); }
+.ml-bulle .ml-q { font-weight: 600; color: var(--jaune); }
+.ml-bulle .ml-bt { margin-top: 6px; }
+.ml-bulle-qui { font-size: 11px; font-weight: 700; opacity: 0.7; }
+.ml-bulle.travail { display: flex; align-items: center; gap: 8px; color: var(--mut); }
+.ml-chat-vide { padding: 4px 2px; }
+.ml-sug { flex: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 8px; }
+.ml-puce { font-size: 12px; padding: 5px 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--edge); color: var(--mut); }
+.ml-puce:hover { color: var(--fg); background: var(--survol); }
+.ml-chat-note { flex: none; padding: 0 12px 6px; }
+.ml-chat-note:empty { display: none; }
+.ml-saisie { flex: none; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; padding: 10px 12px 12px; border-top: 1px solid var(--edge); }
+.ml-saisie textarea { flex: 1 1 100%; min-height: 64px; max-height: 160px; resize: none; padding: 10px 12px; border-radius: var(--r-s); background: var(--creux); border: 0; outline: 0; box-shadow: inset 0 0 0 1px var(--edge); color: var(--fg); font: 400 14px/1.45 var(--b); }
+.ml-saisie textarea:focus { box-shadow: inset 0 0 0 1px rgba(244, 244, 242, 0.35); }
+.ml-saisie .micro { margin-left: auto; }
+.ml-saisie > .ml-bt { margin-left: auto; }
+.ml-saisie .micro + .ml-bt { margin-left: 0; }
+/* rien d'ouvert */
+.ml-accueil { margin: auto; padding: 40px; display: grid; gap: 14px; max-width: 520px; }
+.ml-accueil ol { display: grid; gap: 10px; padding-left: 22px; }
+.ml-accueil li::marker { color: var(--vert); font-weight: 700; }
+/* la ville garde un quart de l'écran : colonnes plus serrées en dessous de 1400 px */
+@media (min-width: 761px) and (max-width: 1399px) { .ml { grid-template-columns: 190px 300px minmax(0, 1fr); } .ml[data-dossier="prospection"] { grid-template-columns: 190px minmax(0, 1fr); } }
+@media (min-width: 761px) and (max-width: 1100px) { .ml { grid-template-columns: 170px 250px minmax(0, 1fr); } }
+/* écran moyen : l'e-mail défile en haut, la discussion reste fixée en bas (la question de l'agent et la case toujours visibles) */
+@media (min-width: 761px) and (max-width: 1799px) {
+  .ml-corps { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .ml-corps.seul { grid-template-rows: minmax(0, 1fr); }
+  .ml-doc { min-height: 0; }
+  /* hauteur bornée par l'écran (pas en % : le parent n'a pas de hauteur fixe), l'e-mail garde toujours la plus grande part */
+  .ml-chat { max-height: min(40vh, 340px); min-height: 0; overflow: hidden; border-left: 0; border-top: 1px solid var(--edge); }
+  .ml-chat-tete { padding: 10px 16px 8px; }
+  .ml-chat-fil { flex: 1 1 auto; min-height: 44px; padding: 8px 12px; }
+  .ml-saisie { flex-wrap: nowrap; padding: 8px 12px 10px; }
+  .ml-saisie textarea { flex: 1 1 auto; min-height: 42px; }
 }
-/* E-mails : un seul onglet en sous-parties (Reçus, Envoyés, Brouillons, À valider) + écran d'écriture (Sam, 2026-12-05) */
-.em-barre { display: flex; align-items: center; gap: 10px; flex: none; }
-.em-barre .em-sous { flex: 1; min-width: 0; }
-.em-sous button { font-size: 13px; padding: 7px 14px; }
-.em-sous .pastille { margin-left: 6px; vertical-align: 1px; }
-.em-ecrire { min-height: 36px; padding: 0 18px; font-size: 13.5px; flex: none; }
-.em-zone { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--gap); }
-.mx-l .em-rep { background: rgba(61, 220, 151, 0.16); color: #3DDC97; }
-.mx-lecture .cv-tete .em-sauve { flex: none; color: var(--mut); font-size: 12px; }
-.em-form { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; padding-right: 2px; }
-.em-champ { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 10px; flex: none; font-size: 12.5px; color: var(--mut); }
-.em-champ input, .em-champ select, .em-form textarea { width: 100%; min-width: 0; padding: 9px 12px; border: 0; border-radius: var(--r-s); background: var(--creux); box-shadow: inset 0 0 0 1px var(--edge); color: var(--fg); font: 400 14px/1.4 var(--b); outline: 0; }
-.em-champ select { appearance: none; -webkit-appearance: none; cursor: pointer; background-image: linear-gradient(45deg, transparent 50%, var(--mut) 50%), linear-gradient(135deg, var(--mut) 50%, transparent 50%); background-position: calc(100% - 17px) 50%, calc(100% - 12px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 30px; }
-.em-champ option { background: var(--plein); color: var(--fg); }
-.em-form textarea { flex: 1; min-height: 200px; resize: vertical; line-height: 1.55; }
-.em-champ input:focus, .em-champ select:focus, .em-form textarea:focus { box-shadow: inset 0 0 0 1px rgba(244, 244, 242, 0.45); }
-.em-form .em-err:empty { display: none; }
-.em-form .em-err { font-size: 13px; }
-.em-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: none; }
-.em-actions .btn { min-height: 40px; font-size: 13.5px; }
-.em-actions .btn:disabled { opacity: 0.6; }
-.em-info { flex: 1; min-width: 160px; margin: 0; color: var(--mut); font-size: 12px; text-align: right; }
-.filtres button.on .pastille.neutre { background: rgba(11, 11, 13, 0.14); color: var(--bg); }
-.em-form .micro { align-self: flex-start; }
+/* téléphone : la liste, puis l'e-mail en plein écran ; tout défile d'un bloc, la case pour écrire à l'agent reste collée en bas */
 @media (max-width: 760px) {
-  .em-sous button { padding: 7px 11px; }
-  .em-ecrire { padding: 0 14px; }
-  .em-champ { grid-template-columns: 1fr; gap: 4px; }
-  .em-champ input, .em-champ select, .em-form textarea { font-size: 16px; }
-  .em-info { text-align: left; }
+  .panneau:has(> .ml) > .p-haut { padding: 8px 10px 8px 16px; }
+  .ml { grid-template-columns: minmax(0, 1fr) !important; }
+  .ml-col + .ml-col { border-left: 0; }
+  .ml-col { display: none; }
+  .ml[data-mlvue="liste"] .ml-liste, .ml[data-mlvue="lecture"] .ml-lecture { display: flex; }
+  .ml[data-dossier="prospection"] .ml-liste { display: flex; }
+  .ml .ml-tel { display: flex !important; }
+  .ml .ml-tel[hidden] { display: none !important; }
+  .ml-retour { display: grid !important; font-size: 26px; line-height: 1; width: 34px; height: 34px; border-radius: 50%; background: var(--carte); place-items: center; flex: none; }
+  .ml-rond { width: 40px; height: 40px; padding: 0; place-items: center; justify-content: center; font-size: 22px; flex: none; }
+  .ml-col-haut h3 { display: none; }
+  .ml-segs { flex: 1; min-width: 0; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .ml-seg { flex: 1 0 auto; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 8px 10px; border-radius: 999px; font-weight: 600; font-size: 13px; color: var(--mut); box-shadow: inset 0 0 0 1px var(--edge); white-space: nowrap; }
+  .ml-seg .ml-nb { margin-left: 2px; }
+  .ml-seg.on { background: var(--carte); color: var(--fg); }
+  .ml-col-haut { padding: 12px 14px 10px; }
+  .ml-filtres { padding: 0 14px 10px; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+  .ml-filtre { flex: none; }
+  .ml-tel-puce { display: inline-block; }
+  .ml-tel-puce.jaune:not(.on) { color: var(--jaune); } .ml-tel-puce.vert:not(.on) { color: var(--vert); } .ml-tel-puce.rouge:not(.on) { color: var(--rouge); }
+  .ml-tel-puce.adr { box-shadow: inset 0 0 0 1px var(--edge); }
+  .ml-tri-actif, .ml-info { padding: 8px 14px; }
+  .ml-agents-tel { margin: 10px 14px 0; padding: 10px 12px; border-radius: var(--r-s); font-size: 12px; color: var(--vert); background: rgba(61, 220, 151, 0.06); box-shadow: inset 0 0 0 1px rgba(61, 220, 151, 0.2); align-items: center; gap: 8px; text-align: left; flex: none; }
+  .ml-lignes.ml-prosp { padding: 12px 14px 16px; }
+  .ml-haut { padding: 10px 12px; }
+  .ml-haut h3 { font-size: 16px; }
+  .ml-l { overflow: hidden; }
+  .ml-corps { display: block; overflow-y: auto; }
+  .ml-doc { overflow: visible; padding: 12px; }
+  /* la discussion se fond dans la page qui défile : la case pour écrire à l'agent reste collée en bas même sous un long e-mail */
+  .ml-corps { scroll-padding-bottom: 90px; }
+  .ml-chat { display: contents; }
+  .ml-chat-tete { border-top: 1px solid var(--edge); }
+  .ml-chat-fil { overflow: visible; }
+  .ml-saisie { position: sticky; bottom: 0; background: var(--plein); flex-wrap: nowrap; }
+  .ml-saisie textarea { flex: 1 1 auto; min-height: 44px; font-size: 16px; }
+  .ml-msg-texte { padding-left: 16px; }
+  .ml-rep-bas { justify-content: stretch; }
+  .ml-rep-bas .ml-envoyer { flex: 1; text-align: center; }
+  .ml-rep-err { text-align: left; }
+  .ml-rep-ligne input, .ml-rep-ligne select, .ml-rep-texte { font-size: 16px; }
 }
 
 /* bandeau « Plus de crédits » (demande de Lucas, 2026-12-05) : sous la barre du haut, le panneau et le menu Ville descendent d'autant */
@@ -662,4 +849,17 @@ body.sans-credits .panneau, body.sans-credits .poles { top: 120px; }
 @media (max-width: 760px) {
   .bandeau-credits { top: 70px; font-size: 12.5px; padding: 6px 12px; }
   body.sans-credits .panneau, body.sans-credits .panneau.large, body.sans-credits .panneau.fin { top: 110px; }
+}
+
+/* ---------- Plein écran : E-mails, Messages, Plan (Lucas, 2026-12-06). Un seul mécanisme : « .panneau.plein » + « body.plein-ecran ».
+   Ordinateur : le panneau prend toute la page sauf une bande de ville vivante à gauche (environ un quart) ; la 3D ne se dessine que
+   sur cette bande (un peu plus large, pour passer sous l'arrondi). Fond du panneau plein (var(--plein)), aucune transparence.
+   Téléphone : tout l'écran sous la barre du haut. Se ferme à la croix ou avec Échap. ---------- */
+:root { --bande: clamp(240px, 25vw, 460px); }
+@media (min-width: 761px) {
+  .panneau.plein { left: var(--bande); right: 14px; width: auto; background: var(--plein); }
+  body.plein-ecran #scene { width: calc(var(--bande) + 40px); }
+}
+@media (max-width: 760px) {
+  .panneau.plein { left: 8px; right: 8px; bottom: 8px; width: auto; }
 }

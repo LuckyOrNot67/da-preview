@@ -14,6 +14,8 @@ Un agent ne revient pas sur une décision notée ici.
 avec son en-tête `tags: decisions, archive`), puis ajoute, change ou retire sa ligne ici. Une décision remplacée sort d'ici et reste dans l'archive.
 
 ## Organisation des agents
+- 2026-12-06 · Agents : peu d'essais, vérification ciblée seulement ; QG optimisé ordinateur uniquement (voir [[decisions-2026-12]]).
+- 2026-12-06 · E-mails : on vouvoie, délai annoncé 24 h, signature en bas de mail encore à créer (voir [[decisions-2026-12]]).
 - 2026-12-04 · Lucas : les accusés de lecture de ses messages dans le QG = **deux petits V comme sur WhatsApp** (pas une « coche »). [[qg]]
 - Quand Lucas dit « attends que tout soit fini » : Max garde la demande en rappel et ne lance rien (ni duo ni tâche) avant (12-05).
 - **Un chantier, un agent à la fois** (2026-12-04) : jamais deux agents sur les mêmes fichiers en même temps ; une tâche qui va ensemble ne se coupe pas. Max occupé = petit signe animé dans le chat (« parle avec le pôle X »), il lit tout en revenant. Voir [[qg]].
@@ -45,6 +47,7 @@ avec son en-tête `tags: decisions, archive`), puis ajoute, change ou retire sa 
 - Chaque agent a sa propre mémoire (comme un humain : outils, points forts, leçons, erreurs) et ses notes préférées du cerveau ; il peut tout lire et reprendre une info approuvée d'un autre pôle (validation du manager si doute). Fiche de profil QG claire : rôle, tâche en cours, 3 dernières tâches (12-04).
 - Tâche bloquée ou en erreur : affichée « bloqué » / « erreur » dans le QG, Max prévient le duo du pôle, l'employé ou le bras droit règle ; une tâche ne traîne pas (40 min = trop) et se ferme dès qu'elle est finie (12-04).
 - Échec visible + bouton « Relancer » (2 fois max) : le duo cherche la faute ; faute de Lucas → on lui dit exactement quoi faire ; faute de l'agent → remarque, réexplication, formation dans sa fiche, puis relance (12-04). [[organisation]]
+- Échec : bouton « Supprimer » (double appui, toujours visible) : la tâche passe en « annulé », le journal garde tout ; plus de trace réclamée pour un échec retiré (Axel) (12-06). [[decisions-2026-12]]
 
 - QG hors du Mac : l'envoi de fichiers reste possible, même s'ils sont alors publics (« pas grave », 12-05). [[qg]]
 ## Le cerveau
@@ -59,6 +62,7 @@ avec son en-tête `tags: decisions, archive`), puis ajoute, change ou retire sa 
 - **Cases du plan** (2026-12-04) : une case cochée n'est validée qu'après 1 minute ; pendant ce chrono, Lucas peut annuler en recliquant. Voir [[qg]].
 - Tout se fait dans le QG, pas dans le chat ; Max relève le QG automatiquement (12-03). [[qg]]
 - QG : les flèches de nouvelle version ne s'offrent au clic que quand tout est prêt (travail fini et vérifié) (12-05). [[qg]]
+- QG : certaines sections (e-mails, messages…) peuvent prendre tout l'écran, mais la ville 3D reste toujours visible ; colonne de gauche des e-mails à remplir (12-06). [[qg]] [[email]]
 - QG : après un rafraîchissement, même onglet et même endroit ; plus de tokens = avertissement avec l'heure de retour ; « Relancer » doit vraiment relancer la tâche (12-05). [[qg]]
 - QG : les données se mettent à jour toutes seules ; nouvelle version du code = icône de flèches, Lucas clique quand il veut ; jamais de rechargement forcé, jamais perdre ce qu'il tape ou dicte (12-04). [[qg]]
 - QG : micro dans toutes les zones d'écriture, aucune limite de longueur de texte (12-04). [[qg]]
@@ -83,6 +87,8 @@ avec son en-tête `tags: decisions, archive`), puis ajoute, change ou retire sa 
 - QG : une seule direction artistique : en-tête et tous les panneaux avec le même fond, plus opaque ; mêmes règles (défilement fin, séparations) ; profil d'agent = vraie page de profil, même taille que Messages, cerveau compris (12-04). [[decisions-2026-12]]
 
 ## E-mail
+- E-mails (12-06) : présentation simple façon Outlook (Réception/Envoyés, liste, e-mail ouvert, bouton créer avec choix de l'alias) ; les agents préparent chaque réponse d'avance ou posent leur question dans l'e-mail ; Lucas fait modifier en discutant, voit le texte changer en direct, valide, envoi. [[email]]
+- Onglet E-mails à refaire, plus propre ; la réponse part d'office de l'adresse qui a reçu l'e-mail, sans menu à choisir (12-05). [[email]]
 - Pas de limite d'envois par jour dans la messagerie (« je veux pas de limite ») ; chaque envoi reste à son clic (12-05). [[email]]
 - Messagerie : « fais tout » = tout construire étape par étape ; envoi réel et achat restent soumis à son accord (12-05). [[email]]
 - Une seule boîte (la nominative) ; les alias font plus pro, tout arrive au même endroit et le QG trie par adresse. Oui à la construction de la messagerie, condition (tri) vérifiée (12-05). [[email]]
@@ -113,3 +119,4 @@ avec son en-tête `tags: decisions, archive`), puis ajoute, change ou retire sa 
 
 Voir : [[index]] · [[organisation]] · [[regles]]
 - Mac gardé éveillé seulement pendant qu'un agent travaille (12-05). [[qg]]
+- 2026-12-06 · Lucas, très fâché (travail des agents qui ne marche pas, e-mails sans préparation automatique) : il passe par Claude Code directement avec un brief ; Max l'a écrit. [[email]]

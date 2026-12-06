@@ -8,6 +8,33 @@ Toutes les décisions de Lucas de décembre 2026, datées, telles qu'elles ont �
 Certaines ont été remplacées depuis : ce qui est **en vigueur** est dans [[decisions]]. Une nouvelle décision du mois s'ajoute en haut de cette note.
 Les lignes marquées **[remplacé : …]** ne s'appliquent plus : on les garde pour l'historique.
 
+## 2026-12-06 · Lucas passe par Claude Code directement, sans les agents
+- Lucas (QG, à Max, 11 h 40, très fâché) : ce que les agents font « ne marche pas et n'est pas bon » (capture : E-mails, préparation automatique toujours absente). Il manque de temps : il demande **un brief à donner à Claude Code**, pour ne plus passer par les agents. « Privation de salaire » pour l'équipe.
+- Fait par Max : brief écrit dans `livrables/technique/2026-12-06-brief-claude-code/brief.md`. [[erreurs]] [[email]]
+
+## 2026-12-06 · Agents : peu d'essais, pas de sur-vérification, QG pensé pour ordinateur
+- Lucas (QG, à Max) : les agents font **beaucoup trop d'essais** alors qu'il n'en demande pas. Le QG doit être optimisé **pour ordinateur seulement** (pas mobile/tablette), et il ne faut **pas tout calculer ni tout vérifier**.
+- Règle : un essai utile, une vérification ciblée sur ce qui a changé, puis on livre. Pas de tests sur plusieurs appareils.
+
+## 2026-12-06 · E-mails : vouvoiement, délai 24 h, signature à faire
+- Lucas (réponse à Eva) : e-mails en **vous**, réponse annoncée **sous 24 h** ; la **signature** en bas de mail reste à créer.
+
+## 2026-12-06 · QG : pouvoir supprimer une tâche en échec
+- Lucas : une tâche en échec puis relancée par-dessus restait en échec pour toujours ; il faut pouvoir la supprimer.
+- Méthode du duo (Axel + Léo) : le journal ne s'efface jamais ; bouton « Supprimer » (double appui) à côté de « Relancer », toujours visible, même après 2 relances ; la tâche passe en « annulé » (`retiree: true`, « retirée par Lucas »), le serveur revérifie qu'elle est encore bloquée ou ratée. Elle ne revient ni en pile, ni en reprise, ni en relance.
+- Trace dans le cerveau : Axel a tranché (Léo voulait la garder) : un échec retiré par Lucas ne réclame plus de trace. Fait par Sam (supprimer-echecs-0612a).
+
+## 2026-12-06 · QG : plein écran pour certaines sections, la ville 3D toujours visible
+- Lucas (QG, à Léo, 01 h 20) : puisque la Messagerie prend tout l'écran, d'autres sections peuvent aussi (e-mails, messages ; hésitant pour cerveau, tâches, plan, bureau), mais il veut toujours regarder la vue 3D (« ultra propre », « met dans l'ambiance »).
+- La colonne de gauche des e-mails, avec seulement Réception et Envoyés, fait vide : à améliorer. « Vas-y ».
+
+## 2026-12-06 · E-mails : une boîte façon Outlook, où les agents préparent et Lucas valide
+- Lucas (QG, à Léo, 00 h 53, après la maquette) : « c'est pas bon ». Base = Gmail/Outlook, éléments principaux seulement : à gauche Réception et Envoyés ; la liste ; à droite l'e-mail ouvert, mieux présenté ; bouton « créer un e-mail » (là on choisit l'alias).
+- **Ce n'est pas une boîte mail classique** : les agents reçoivent, analysent et **préparent la réponse avant qu'il ouvre** ; s'il manque une info (prix, renseignement…), ils lui posent une question dans la zone de l'e-mail ; il répond ou dit en langage normal comment changer le texte, il **voit le changement en direct**, valide, et ça part. Il voit aussi les e-mails pas encore traités. [[email]]
+
+## 2026-12-05 · Refonte de l'onglet E-mails (affichage et fonctionnement)
+- Lucas (QG, à Max, 19 h 56) : « retravailler tout l'affichage et le fonctionnement », plus propre ; le choix de l'adresse d'envoi dans un menu « c'est pas dingue » ; **un e-mail reçu sur un alias reçoit d'office sa réponse depuis cet alias**, sans avoir à choisir ; « vraiment réfléchir, travailler ultra fort les e-mails ». Confié au pôle Technique (duo Axel + Léo). [[email]]
+
 ## 2026-12-05 · Mac éveillé pendant le travail des agents
 - Lucas (QG, à Axel, q-mac-eveille) : « oui ». Empêcher la mise en veille du Mac seulement le temps qu'un agent travaille, puis tout redevient normal. Il sait : sur batterie elle se vide un peu plus vite ; capot fermé, le Mac s'endort quand même. [[qg]]
 
@@ -158,3 +185,6 @@ Dans le QG : voir les e-mails reçus, les e-mails envoyés, écrire et envoyer, 
 - 2026-12-04 : **modèles par niveau, répartition et progression des agents**. Modèles : manager = tous ; bras droit = jusqu'à Opus et Fable ; employé = Haiku ou Sonnet (Opus ou Fable : il demande au bras droit, qui juge ; s'il ne tranche pas, au manager ; celui qui refuse revérifie le travail). Max reste facteur. Répartition : pour chaque tâche, manager et bras droit choisissent ensemble l'employé le plus apte (spécialité), le modèle et le moins chargé (`outils/charge.py`, tâches sur 7 jours) ; le bras droit ne prend pas que le difficile et ne travaille lui-même que s'il est le plus adapté ; personne ne reste inutilisé. Progression : chaque agent (17, Max compris) a sa fiche `cerveau/agents/<nom>.md` (spécialités, points faibles, savoir-faire, erreurs, charge), la relit avant et l'enrichit après chaque tâche. Voir [[organisation]]. (Axel)
 - 2026-12-04 : **duo manager + bras droit**. Dans chaque pôle, le manager et son bras droit décident toujours ensemble (« deux agents en un ») : le manager gère l'équipe et tranche, sans jamais faire lui-même un travail précis ; le bras droit, le plus fort techniquement, apporte le « comment ». Toute tâche passe par le duo, même un message direct de Lucas à un employé (l'employé attend l'aval et la méthode). Décisions du duo sur Sonnet (Haiku pour une simple validation) ; grosse décision → le duo demande à Max un modèle plus fort. Ensuite le bras droit fait (le manager s'arrête) ou l'employé le plus apte, sur Haiku ou Sonnet. Limite technique : les agents ne se parlent pas ; Max lance manager et bras droit en parallèle, avis concordants → décidé, sinon le manager tranche. Managers et bras droits passent à `model: sonnet` par défaut. Voir [[organisation]]. (Axel)
 - 2026-12-04 : **le cerveau est toujours nourri**. Tout le monde le nourrit (employés, bras droits, managers, Max) ; Lucas jamais : ce qu'il dit, écrit, décide, corrige ou explique est rangé par celui qui le reçoit. À la fin de chaque tâche, même petite, l'agent range ce qui servira plus tard au bon endroit : décisions → decisions.md ; raisons, goûts et façon de travailler de Lucas, entreprise → note du sujet (Lucas : [[lucas]]) ; savoir-faire et pièges → sa fiche agent ; faits → note du sujet. Pas de doublon. Le résumé à Max cite les notes mises à jour ; Max range les décisions générales et vérifie les oublis. Voir [[organisation]]. (Axel)
+
+## 2026-12-06 · Signature : format du téléphone
+- Lucas : téléphone au format +32 4XX XX XX XX. Numéro hors dépôt public (config locale).
