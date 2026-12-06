@@ -751,7 +751,7 @@ const mlIdOuvert = () => ML.sel ?? ML.nouv?.id ?? null;
 const mlCleSaisie = () => "em:" + (ML.sel ?? (ML.nouv ? "nouveau" : ""));
 const mlNom = (id) => { const m = ML.rec?.find((x) => x.id === String(id)); return m ? m.nom || m.adr || "(sans nom)" : String(id).startsWith("n-") ? "Nouvel e-mail" : "Un e-mail"; };
 const mlSecondes = (d) => { const s = Math.max(0, Math.round((Date.now() - new Date(d)) / 1000)); return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min`; };
-const mlRaisonPrep = (r) => (/consigne/.test(r ?? "") ? "pas encore en marche : la façon d'écrire des agents est en préparation" : /interrupteur/.test(r ?? "") ? "coupée (Réglages, en bas à gauche)" : r || "pas en marche");
+const mlRaisonPrep = (r) => (/consigne/.test(r ?? "") ? "pas en marche : il manque la façon d'écrire des agents" : /interrupteur/.test(r ?? "") ? "coupée (Réglages, en bas à gauche)" : r || "pas en marche");
 const mlRaisonDe = { normal: "· l'adresse qui a reçu son e-mail", plusieurs: "· la première de tes adresses qui a reçu son e-mail", suite: "· l'adresse de ta dernière réponse dans cette conversation", atrier: "· reçu en copie cachée : contact@ par défaut" };
 // les secondes de « En ce moment » et de « Je réécris… » avancent toutes seules (rien n'est reconstruit)
 setInterval(() => { if (mlVisible()) for (const s of P.querySelectorAll("[data-mls]")) s.textContent = mlSecondes(s.dataset.mls); }, 1000);
@@ -799,7 +799,7 @@ async function mlRafraichir() {
     ML.panne = false; ML.indispo = false;
     if (!ML.adr4.length) { const a = await mxApi("/api/messagerie/adresses").catch(() => null); if (a) ML.adr4 = (a.de ?? []).filter((x) => x.boite !== "nominative").map((x) => x.adresse); }
     const sig = JSON.stringify([R.messages.map((m) => [m.id, m.etat, m.lu, m.file]), R.preparation, R.en_ce_moment]);
-    let change = sig !== ML.sig; ML.sig = sig; ML.rec = R.messages; ML.prep = R.preparation; ML.ce = R.en_ce_moment;
+    let change = sig !== ML.sig; ML.sig = sig; ML.rec = R.messages; ML.prep = R.preparation; if ("signature" in R) ML.sigOk = R.signature; ML.ce = R.en_ce_moment;
     // pastille de l'onglet = à traiter ; tant que la préparation automatique n'est pas en marche : les e-mails pas encore ouverts
     const nb = R.preparation?.active === false ? R.messages.filter((m) => !m.lu && m.etat !== "envoye").length : R.nb_atraiter ?? 0;
     if (mxNb !== nb) { mxNb = nb; majBadges(); }
@@ -920,6 +920,28 @@ function mlReglages() {
     const b = mlBouton(on ? "Couper" : "Rallumer", "ml-bt petit"); b.dataset.ml = "reglage"; b.dataset.v = k; b.dataset.on = on ? "1" : ""; b.disabled = attente;
     l.append(t, b); Z.append(l);
   }
+  mlSignature();
+}
+// Signature : gardée sur le Mac seulement ; le QG la met à la place de « [signature] » dans les réponses préparées
+async function mlSignature() {
+  const D = $("#ml-regl"); if (!D || !LOCAL) return;
+  let B = $("#ml-sig"); const dit = $("#ml-sig-etat");
+  if (B) { if (dit && !B.dataset.sale) dit.textContent = ML.sigOk ? "enregistrée · elle reste sur ton Mac" : "pas encore enregistrée : rien ne peut partir sans elle"; return; }
+  B = mxEl("div", "ml-sig"); B.id = "ml-sig";
+  const tete = mxEl("span"); tete.append(mxEl("b", "", "Signature"), Object.assign(mxEl("span", "fine", "…"), { id: "ml-sig-etat" }));
+  const z = mxEl("textarea"); z.id = "ml-sig-zone"; z.rows = 6; z.spellcheck = false; z.setAttribute("aria-label", "Ta signature");
+  const aide = mxEl("p", "fine", "Ajoute ton nom et ton téléphone si tu veux. {adresse} = l'adresse d'où part l'e-mail.");
+  const bt = mlBouton("Enregistrer la signature", "ml-bt petit");
+  B.append(tete, z, aide, bt); D.append(B);
+  z.addEventListener("input", () => { B.dataset.sale = "1"; $("#ml-sig-etat").textContent = "pas encore enregistrée"; });
+  bt.addEventListener("click", async () => {
+    bt.disabled = true;
+    const r = await mlAction("/api/messagerie/signature", { signature: z.value }, "Signature enregistrée.");
+    bt.disabled = false;
+    if (r) { z.value = r.signature; delete B.dataset.sale; ML.sigOk = !!r.signature; ML.sig = ""; mlRafraichir(); mlSignature(); }
+  });
+  try { const r = await mxApi("/api/messagerie/signature"); z.value = r.signature || r.proposee; z.maxLength = r.max; ML.sigOk = !!r.signature; if (!r.signature) B.dataset.sale = "1"; $("#ml-sig-etat").textContent = r.signature ? "enregistrée · elle reste sur ton Mac" : "proposition à relire, puis « Enregistrer »"; }
+  catch { $("#ml-sig-etat").textContent = "le serveur local ne répond pas"; }
 }
 function mlPuce(texte, on, k, v, cl = "") { const b = mlBouton(texte, "ml-filtre" + cl + (on ? " on" : "")); b.dataset.ml = k; b.dataset.v = v; b.setAttribute("aria-pressed", String(on)); return b; }
 function mlListe() {

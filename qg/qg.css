@@ -669,6 +669,13 @@ body.barre-cachee .mission { opacity: 0; visibility: hidden; pointer-events: non
 .ml-regl-l > span { flex: 1; min-width: 0; display: grid; }
 .ml-regl-l b { color: var(--fg); font-weight: 600; }
 .ml-regl-l .fine { font-size: 11px; }
+.ml-sig { display: grid; gap: 6px; padding: 8px 14px 10px; border-top: 1px solid var(--trait, rgba(255,255,255,.08)); margin-top: 4px; }
+.ml-sig > span { display: grid; }
+.ml-sig b { color: var(--fg); font-weight: 600; }
+.ml-sig .fine { font-size: 11px; margin: 0; }
+.ml-sig textarea { width: 100%; box-sizing: border-box; resize: vertical; font: inherit; font-size: 12px; line-height: 1.45; color: var(--fg); background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.12); border-radius: var(--r-s); padding: 8px; }
+.ml-sig textarea:focus { outline: none; border-color: rgba(255,255,255,.3); }
+.ml-sig .ml-bt { justify-self: start; }
 /* 2. la liste */
 .ml-col-haut { flex: none; display: flex; align-items: center; gap: 10px; padding: 16px 20px 10px; }
 .ml-filtres { flex: none; display: flex; gap: 4px; padding: 0 20px 10px; border-bottom: 1px solid var(--edge); }

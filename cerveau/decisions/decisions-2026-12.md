@@ -8,6 +8,9 @@ Toutes les décisions de Lucas de décembre 2026, datées, telles qu'elles ont �
 Certaines ont été remplacées depuis : ce qui est **en vigueur** est dans [[decisions]]. Une nouvelle décision du mois s'ajoute en haut de cette note.
 Les lignes marquées **[remplacé : …]** ne s'appliquent plus : on les garde pour l'historique.
 
+## 2026-12-06 · Brief e-mails exécuté par Max (cloud) : préparation en marche, signature dans les Réglages
+- Lucas (chat cloud) : « Lis CLAUDE.md puis le brief, et fais ce qui y est écrit. » Fait : consigne de rédaction posée (l'interrupteur), signature privée dans E-mails → Réglages, envoi bloqué tant qu'il reste `[signature]`. Essayé avec un vrai agent sur de faux e-mails ; **pas prouvé sur le Mac**. Signature : proposition seulement, Lucas la valide en l'enregistrant. Détail : [[email]].
+
 ## 2026-12-06 · Lucas passe par Claude Code directement, sans les agents
 - Lucas (QG, à Max, 11 h 40, très fâché) : ce que les agents font « ne marche pas et n'est pas bon » (capture : E-mails, préparation automatique toujours absente). Il manque de temps : il demande **un brief à donner à Claude Code**, pour ne plus passer par les agents. « Privation de salaire » pour l'équipe.
 - Fait par Max : brief écrit dans `livrables/technique/2026-12-06-brief-claude-code/brief.md`. [[erreurs]] [[email]]

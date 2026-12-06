@@ -1409,6 +1409,8 @@ class QG(SimpleHTTPRequestHandler):
         if chemin == "/api/messagerie":
             return self.repondre(200, liste_messagerie())
         try:  # refonte v2 (contrat livrables/technique/2026-12-05-emails-refonte/contrat.md §5)
+            if chemin == "/api/messagerie/signature":  # la signature de Lucas (gardée sur le Mac, jamais dans le dépôt)
+                return self.repondre(200, redaction.etat_signature())
             if chemin == "/api/messagerie/liste":
                 q = parse_qs(urlparse(self.path).query)
                 dossier, filtre = q.get("dossier", ["reception"])[0], q.get("filtre", ["atraiter"])[0]
@@ -1502,6 +1504,10 @@ class QG(SimpleHTTPRequestHandler):
                 redaction.reveiller()
             return self.repondre(200, {k: r.get(k, True) is not False for k in cles})
         try:  # refonte v2 (contrat §5) : nouvel e-mail, discussion avec l'agent, versions, envoi depuis l'adresse imposée
+            if chemin == "/api/messagerie/signature":
+                r = redaction.ecrire_signature(x)
+                journal("Signature des e-mails : enregistrée par Lucas." if r["signature"] else "Signature des e-mails : effacée par Lucas.")
+                return self.repondre(200, r)
             if chemin == "/api/messagerie/nouveau":
                 return self.repondre(200, redaction.nouveau(x))
             m = re.fullmatch(r"/api/messagerie/([0-9]{1,10}|n-[0-9a-f]{16})/(discuter|brouillon|revenir|prendre|envoyer|sans-reponse|reessayer)", chemin)

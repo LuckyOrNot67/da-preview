@@ -125,6 +125,64 @@ def active():
     return True, None
 
 
+# ---------- signature (privée, sur le Mac ; jamais dans le dépôt) ----------
+SIGNATURE = releve.DOSSIER / "signature.txt"
+BALISE = "[signature]"          # ce que l'agent écrit à la fin du brouillon ; le QG met la vraie signature à la place
+MAX_SIGNATURE = 600
+SIGNATURE_PROPOSEE = "Cordialement,\n\nLucas\nFondateur, adsmove\nPublicité sur véhicules en Belgique\n{adresse}"
+
+
+def signature():
+    try:
+        t = SIGNATURE.read_text(encoding="utf8").strip()
+    except OSError:
+        return None
+    return t or None
+
+
+def ecrire_signature(x):
+    """{signature} : la signature de Lucas, gardée sur le Mac seulement. « {adresse} » = l'adresse d'où part l'e-mail."""
+    t = x.get("signature")
+    if not isinstance(t, str):
+        raise Refus(400, "signature attendue")
+    t = re.sub(r"[^\S\n]+\n", "\n", t.replace("\r\n", "\n").replace("\r", "\n")).strip()
+    if len(t) > MAX_SIGNATURE or re.search(r"[\x00-\x09\x0b-\x1f]", t) or BALISE in t:
+        raise Refus(400, f"signature trop longue ({MAX_SIGNATURE} caractères au plus) ou illisible")
+    with _verrou:
+        SIGNATURE.parent.mkdir(parents=True, exist_ok=True)
+        tmp = SIGNATURE.with_name(".signature.tmp")
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w", encoding="utf8") as f:
+            f.write(t + "\n" if t else "")
+        os.replace(tmp, SIGNATURE)
+    return etat_signature()
+
+
+def etat_signature():
+    return {"signature": signature() or "", "proposee": SIGNATURE_PROPOSEE, "max": MAX_SIGNATURE}
+
+
+def _de(f, id):
+    if f.get("nouveau"):
+        return f.get("de") or ""
+    x = recu(int(id)) if str(id).isdigit() else None
+    return de_impose(x)["de"] if x else ""
+
+
+def _signer(texte, de):
+    """Met la signature de Lucas à la place de [signature]. Sans signature enregistrée : rien ne change (et l'envoi sera refusé)."""
+    sig = signature()
+    if BALISE not in texte or not sig:
+        return texte
+    return texte.replace(BALISE, sig.replace("{adresse}", de or ""))
+
+
+def _designer(texte, de):
+    """L'inverse, pour l'agent : il revoit « [signature] », jamais le nom ni le téléphone de Lucas."""
+    sig = signature()
+    return texte.replace(sig.replace("{adresse}", de or ""), BALISE) if sig else texte
+
+
 def _claude():
     if ESSAI and os.environ.get("ADSMOVE_CLAUDE_REDACTION"):
         return os.environ["ADSMOVE_CLAUDE_REDACTION"]
@@ -298,7 +356,7 @@ def liste(dossier="reception", filtre="atraiter"):
     if nb is None:
         nb = sum(1 for x in recus() if etat_de(x, lire_fiche(x["uid"]), dep, rep_) in A_TRAITER)
     ok, pourquoi = active()
-    return {"messages": r, "nb_atraiter": nb, "preparation": {"active": ok, "raison": pourquoi, "plafond": PLAFOND,
+    return {"messages": r, "nb_atraiter": nb, "signature": bool(signature()), "preparation": {"active": ok, "raison": pourquoi, "plafond": PLAFOND,
                                                                "lances_heure": len(_lancements()), "en_file": len(_file)},
             "en_ce_moment": en_ce_moment()}
 
@@ -542,6 +600,12 @@ def envoyer(id, x):
             raise Refus(409, "pas de brouillon")
         if n != _derniere(f):
             raise Refus(409, "version", derniere=_derniere(f))
+        if BALISE in f["versions"][-1]["texte"]:  # jamais un « [signature] » qui part chez quelqu'un
+            if not signature():
+                raise Refus(409, "il manque ta signature : enregistre-la dans Réglages (en bas à gauche), ou écris-la à la place de « [signature] »")
+            _ajouter_version(f, _signer(f["versions"][-1]["texte"], _de(f, id)), "agent")
+            ecrire_fiche(f)
+            raise Refus(409, "version", derniere=_derniere(f))  # Lucas relit le texte signé avant de valider
         if f.get("nouveau"):
             if de not in ALIAS or de != f.get("de"):
                 raise Refus(409, "de_impose", de_impose={"de": f.get("de"), "raison": "nouveau"})
@@ -806,7 +870,7 @@ def _entree(id, f, type, demande):
             p.append("<avant>\n" + "\n---\n".join(f"{m['depuis']} · {_bornes(m['qui'])} · {m['quand']}\n{_bornes(m['texte'][:4000])}" for m in av[-5:])
                      + "\n</avant>")
     if f["versions"]:
-        p.append("<brouillon>\n" + _bornes(f["versions"][-1]["texte"]) + "\n</brouillon>")
+        p.append("<brouillon>\n" + _bornes(_designer(f["versions"][-1]["texte"], _de(f, id))) + "\n</brouillon>")
     if f["discussion"]:
         p.append("<discussion>\n" + "\n".join(f"{'Lucas' if m['qui'] == 'toi' else 'Toi (agent)'} : {_bornes(m.get('texte',''))}"
                                              + (f" [question : {_bornes(m['question'])}]" if m.get("question") else "")
@@ -1063,7 +1127,7 @@ def _executer_(t):
                     entree_d["texte"] = (note + " " if note else "") + "Tu as modifié le texte pendant que j'écrivais : je n'ai rien remplacé. Prends ma version si elle te va."
                     ev = {"proposition": True}
                 else:
-                    ev["version"] = _ajouter_version(f, texte, "agent")
+                    ev["version"] = _ajouter_version(f, _signer(texte, _de(f, id)), "agent")
                     f.update(etat="prete", proposition=None)
                 f["erreur"] = None
             if note or entree_d.get("question") or entree_d.get("proposition"):
