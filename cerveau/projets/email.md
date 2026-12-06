@@ -245,3 +245,11 @@ Fait dans le cloud, **pas encore vu sur le Mac de Lucas** (aucun accès à sa bo
 - **À savoir** : seuls les e-mails arrivés **après** la mise en marche sont préparés tout seuls ; pour les anciens, ouvrir l'e-mail et demander la préparation. Plafond 20 par heure. Le test « QG coupé pendant la préparation » du banc a raté une fois puis réussi (course dans le banc, pas reproduite).
 - Reste : preuve sur le Mac (vraie boîte) ; signature avec logo (HTML) pas branchée, la signature est en texte seul.
 
+## Signature « codée » avec logo (Max, demande de Lucas, 2026-12-06)
+- **Prouvé sur le Mac** (capture de Lucas, 13 h 20) : un e-mail part bien de contact@ avec la signature enregistrée (texte).
+- Lucas : il veut une vraie signature codée, avec une image du logo adsmove, pas du texte seul.
+- Fait : l'e-mail part en deux versions (texte + HTML). Dans la version HTML, la signature devient une carte : tuile noire avec le logo blanc à gauche (`site/img/logo/signature-adsmove.png`, publiée par le site, lisible en clair comme en sombre), trait, puis nom en gras, fonction en gris, autres lignes ; adresses, téléphone et liens cliquables. Code : `redaction.habiller()` / `_carte()`, branché dans `envoi.construire_message` (`envoi.HABILLER`).
+- La carte se fabrique à partir de la signature tapée par Lucas : 1re ligne = formule, ligne vide, nom, puis une ligne par info. Aperçu dans E-mails → Réglages → Signature.
+- Si Lucas retire ou réécrit la signature à la main dans un brouillon, l'e-mail part en texte seul (pas de carte).
+- Limite : le logo est une image en ligne (adresse du site GitHub Pages) ; si l'adresse du site change, le logo des anciens e-mails ne s'affichera plus. Pas encore vu dans une vraie boîte (Gmail, Outlook).
+

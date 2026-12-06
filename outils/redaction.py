@@ -26,7 +26,7 @@ Fiche d'un e-mail (redaction/<id>.json ; id = uid de l'e-mail reçu, ou « n-<he
 Tests : ADSMOVE_MESSAGERIE (dossier de faux e-mails) + ADSMOVE_CLAUDE_REDACTION (faux claude) + ADSMOVE_CONSIGNE_REDACTION (consigne d'essai) ;
 ces deux derniers sont ignorés hors dossier de test. Banc : livrables/technique/2026-12-05-emails-refonte/banc/tester_serveur.py.
 """
-import contextlib, datetime, json, os, re, secrets, shutil, signal, subprocess, sys, tempfile, threading, time
+import contextlib, datetime, html, json, os, re, secrets, shutil, signal, subprocess, sys, tempfile, threading, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -159,7 +159,66 @@ def ecrire_signature(x):
 
 
 def etat_signature():
-    return {"signature": signature() or "", "proposee": SIGNATURE_PROPOSEE, "max": MAX_SIGNATURE}
+    sig = signature() or ""
+    ap = _carte(sig.replace("{adresse}", f"contact@{releve.DOMAINE}")).replace(LOGO_URL, LOGO_LOCAL) if sig else ""
+    return {"signature": sig, "proposee": SIGNATURE_PROPOSEE, "max": MAX_SIGNATURE, "apercu": ap}
+
+
+# ---------- signature habillée (logo + carte), pour la version HTML de l'e-mail ----------
+LOGO_URL = "https://luckyornot67.github.io/da-preview/site/img/logo/signature-adsmove.png"  # image publique (site), jamais en pièce jointe
+LOGO_LOCAL = "/site/img/logo/signature-adsmove.png"                                         # la même, pour l'aperçu dans le QG
+POLICE = "font-family:Arial,Helvetica,sans-serif;"
+_LIEN = re.compile(r"(https?://[^\s<>\"]+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+|\+\d[\d ]{7,16}\d)")
+
+
+def _liens(ligne):
+    """Texte échappé ; adresses e-mail, téléphones (+32…) et liens deviennent cliquables."""
+    r = []
+    for i, bout in enumerate(_LIEN.split(ligne)):
+        e = html.escape(bout)
+        if i % 2 == 0:
+            r.append(e)
+            continue
+        href = bout if bout.startswith("http") else f"mailto:{bout}" if "@" in bout else "tel:" + bout.replace(" ", "")
+        r.append(f'<a href="{html.escape(href)}" style="color:#0B0B0D;text-decoration:none;">{e}</a>')
+    return "".join(r)
+
+
+def _carte(sig):
+    """La signature en « carte » : formule de politesse, puis logo à gauche et lignes à droite (tableau + styles en ligne : Gmail, Outlook, Apple Mail)."""
+    blocs = [[l.strip() for l in b.split("\n") if l.strip()] for b in re.split(r"\n\s*\n", sig.strip())]
+    blocs = [b for b in blocs if b]
+    if not blocs:
+        return ""
+    formule = blocs.pop(0) if len(blocs) > 1 else []
+    lignes = [l for b in blocs for l in b]
+    h = [f'<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="{POLICE}font-size:14px;line-height:1.45;color:#0B0B0D;">']
+    if formule:
+        h.append(f'<tr><td colspan="2" style="padding:0 0 14px 0;">{"<br>".join(html.escape(l) for l in formule)}</td></tr>')
+    h.append('<tr><td style="padding:0 16px 0 0;vertical-align:middle;">'
+             f'<img src="{LOGO_URL}" alt="adsmove" width="120" height="80" style="display:block;border:0;width:120px;height:80px;border-radius:12px;"></td>'
+             '<td style="padding:2px 0 2px 16px;vertical-align:middle;border-left:2px solid #0B0B0D;">')
+    for i, l in enumerate(lignes):
+        style = "font-size:16px;font-weight:bold;" if i == 0 else "color:#5F5F66;" if i == 1 else "padding-top:4px;" if i == 2 else ""
+        h.append(f'<div style="{style}">{_liens(l)}</div>')
+    h.append("</td></tr></table>")
+    return "".join(h)
+
+
+def habiller(texte, de):
+    """Version HTML de l'e-mail : le même texte, avec la signature en carte (logo). Rien si la signature de Lucas n'est pas dans le texte."""
+    sig = signature()
+    rendu = sig.replace("{adresse}", de or "") if sig else None
+    if not rendu or rendu not in texte:
+        return None
+    avant, _, apres = texte.partition(rendu)
+    para = lambda t: "".join(f'<p style="margin:0 0 14px 0;">{html.escape(b.strip()).replace(chr(10), "<br>")}</p>'
+                             for b in re.split(r"\n\s*\n", t.strip()) if b.strip())
+    return (f'<div style="{POLICE}font-size:14px;line-height:1.5;color:#0B0B0D;">{para(avant)}{_carte(rendu)}'
+            + (f'<div style="padding-top:14px;">{para(apres)}</div>' if apres.strip() else "") + "</div>")
+
+
+envoi.HABILLER = habiller
 
 
 def _de(f, id):

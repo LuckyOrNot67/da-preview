@@ -930,17 +930,19 @@ async function mlSignature() {
   B = mxEl("div", "ml-sig"); B.id = "ml-sig";
   const tete = mxEl("span"); tete.append(mxEl("b", "", "Signature"), Object.assign(mxEl("span", "fine", "…"), { id: "ml-sig-etat" }));
   const z = mxEl("textarea"); z.id = "ml-sig-zone"; z.rows = 6; z.spellcheck = false; z.setAttribute("aria-label", "Ta signature");
-  const aide = mxEl("p", "fine", "Ajoute ton nom et ton téléphone si tu veux. {adresse} = l'adresse d'où part l'e-mail.");
+  const aide = mxEl("p", "fine", "1re ligne : la formule. Puis une ligne vide, ton nom, et une ligne par info (téléphone…). Le logo s'ajoute tout seul. {adresse} = l'adresse d'où part l'e-mail.");
   const bt = mlBouton("Enregistrer la signature", "ml-bt petit");
-  B.append(tete, z, aide, bt); D.append(B);
+  const ap = mxEl("div", "ml-sig-apercu"); ap.id = "ml-sig-apercu"; ap.hidden = true;
+  const voir = (r) => { ap.hidden = !r.apercu; ap.replaceChildren(); if (r.apercu) { ap.append(mxEl("p", "fine", "Ce que la personne verra :")); const c = mxEl("div", "ml-sig-carte"); c.innerHTML = r.apercu; ap.append(c); } };
+  B.append(tete, z, aide, bt, ap); D.append(B);
   z.addEventListener("input", () => { B.dataset.sale = "1"; $("#ml-sig-etat").textContent = "pas encore enregistrée"; });
   bt.addEventListener("click", async () => {
     bt.disabled = true;
     const r = await mlAction("/api/messagerie/signature", { signature: z.value }, "Signature enregistrée.");
     bt.disabled = false;
-    if (r) { z.value = r.signature; delete B.dataset.sale; ML.sigOk = !!r.signature; ML.sig = ""; mlRafraichir(); mlSignature(); }
+    if (r) { z.value = r.signature; voir(r); delete B.dataset.sale; ML.sigOk = !!r.signature; ML.sig = ""; mlRafraichir(); mlSignature(); }
   });
-  try { const r = await mxApi("/api/messagerie/signature"); z.value = r.signature || r.proposee; z.maxLength = r.max; ML.sigOk = !!r.signature; if (!r.signature) B.dataset.sale = "1"; $("#ml-sig-etat").textContent = r.signature ? "enregistrée · elle reste sur ton Mac" : "proposition à relire, puis « Enregistrer »"; }
+  try { const r = await mxApi("/api/messagerie/signature"); z.value = r.signature || r.proposee; z.maxLength = r.max; voir(r); ML.sigOk = !!r.signature; if (!r.signature) B.dataset.sale = "1"; $("#ml-sig-etat").textContent = r.signature ? "enregistrée · elle reste sur ton Mac" : "proposition à relire, puis « Enregistrer »"; }
   catch { $("#ml-sig-etat").textContent = "le serveur local ne répond pas"; }
 }
 function mlPuce(texte, on, k, v, cl = "") { const b = mlBouton(texte, "ml-filtre" + cl + (on ? " on" : "")); b.dataset.ml = k; b.dataset.v = v; b.setAttribute("aria-pressed", String(on)); return b; }

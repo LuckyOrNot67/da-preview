@@ -41,6 +41,9 @@ _envoi = threading.Lock()      # un seul envoi à la fois
 _en_cours = set()              # brouillons en train de partir (en mémoire : après un arrêt du QG, « envoi » = interrompu)
 
 
+HABILLER = None  # redaction.py y met la fonction qui habille la signature (texte, de) → HTML ou None
+
+
 class Refus(Exception):
     """Refus à montrer à Lucas : code HTTP + phrase courte (sans contenu d'e-mail)."""
     def __init__(self, code, texte):
@@ -256,6 +259,9 @@ def construire_message(b):
         m["In-Reply-To"] = irt
         m["References"] = _une_ligne(b.get("references")) or irt
     m.set_content(b["texte"])
+    h = HABILLER(b["texte"], de) if HABILLER else None  # même texte, signature en carte avec le logo (version HTML)
+    if h:
+        m.add_alternative(h, subtype="html")
     return m, de, a + cc
 
 
