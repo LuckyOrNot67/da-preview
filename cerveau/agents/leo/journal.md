@@ -97,3 +97,4 @@ Mon cerveau : [[leo/moi|moi]] · [[leo/facons|façons]] · [[leo/erreurs|erreurs
 - 2026-12-06 · email-relecture-20261206 : **feu vert pour la consigne**. Format : livrables/technique/2026-12-06-relecture-redaction/format-consigne.md.
   - Vrai claude -p : 5-6 s, StructuredOutput seul, piège ignoré. 4 corrections (setting-sources, effort, balise ouvrante, travail bloqué).
   - Banc Malo 70/70 ; écran Sam 62/62 après 1 correction (mlOutils sans version, v=20261206d) ; vrai QG lecture seule 7/7 ; tester_qg OK.
+- 2026-12-06 · contrat Prospection v1 : livrables/technique/2026-12-06-prospection/contrat.md (fiches annonceur/conducteur, lots, niveaux d'adresse posés par le serveur seul, lecture des pages avec garde IP, désinscription ajoutée à l'envoi comme la signature, compteurs seuls en ligne, bancs). Rien codé. Dépend de Lucas (règles de Noah, lever le blocage « identité d'abord », conservation) et du pôle Prospection (consigne, modèle, phrase de désinscription).
