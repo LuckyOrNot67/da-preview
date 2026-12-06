@@ -203,6 +203,18 @@ def _propre(v, cle=None, obligatoire=False):
     return v or None
 
 
+def _coupe(v, cle):
+    """Texte libre de l'agent (pourquoi, secteur, ville, fonction) : trop long → coupé au dernier mot (« … »), jamais l'entreprise rejetée
+    (essai réel 2026-12-06 : 2 entreprises sur 7 perdues pour un « pourquoi » un peu long)."""
+    if not isinstance(v, str):
+        return _propre(v, cle)
+    t = re.sub(r"\s+", " ", re.sub(r"[\x00-\x1f\x7f-\x9f]", " ", v)).strip()
+    n = LONGUEURS[cle]
+    if len(t) > n:
+        t = t[:n - 1].rsplit(" ", 1)[0].rstrip(" ,;:.") + "…"
+    return _propre(t, cle)
+
+
 def _note_lucas(v):
     if v is None:
         return None
@@ -1584,7 +1596,7 @@ def _personnes_entree(L):
             continue
         try:
             nom = _propre(x["nom"], "decideur.nom")
-            fonction = _propre(x.get("fonction") if isinstance(x.get("fonction"), str) else "", "decideur.fonction") or ""
+            fonction = _coupe(x.get("fonction") if isinstance(x.get("fonction"), str) else "", "decideur.fonction") or ""
         except Refus:
             continue
         if not nom or not _morceaux_nom(nom)[0]:
@@ -1624,7 +1636,7 @@ def valider_entree(o):
                                   and all(isinstance(y, str) for y in v.values())):
             return None, "forme invalide"
     try:
-        e = {k: _propre(o.get(k), k) for k in ("nom", "secteur", "ville", "forme", "pourquoi")}
+        e = {k: (_coupe if k in ("secteur", "ville", "pourquoi") else _propre)(o.get(k), k) for k in ("nom", "secteur", "ville", "forme", "pourquoi")}
         bce = o.get("bce") if isinstance(o.get("bce"), str) and len(o["bce"]) <= 200 else None  # mal écrit ou trop long : retiré, jamais rejeté (§6.1)
         if not isinstance(o["site"], str) or len(o["site"]) > LONGUEURS["url"]:
             raise Refus(422, "url")

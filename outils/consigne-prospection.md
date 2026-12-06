@@ -31,7 +31,11 @@ transmis à sa cheffe ; un e-mail à info@ se perd ou fait trois détours. Trouv
      `format` = {modele, exemple = l'autre adresse lue, page = où elle est écrite}. Le QG relit cette page et calcule l'adresse ;
    - rien trouvé malgré tout : `email` = null et `format` = null.
    Le domaine des adresses peut être celui du groupe (decathlon.com pour decathlon.be) : c'est permis s'il porte le même nom.
-5. **L'adresse générale** de l'entreprise, en plus (info@, contact@, marketing@…), lue sur une page → `email` = {adresse, page}.
+5. **L'adresse générale** de l'entreprise, TOUJOURS en plus (info@, contact@, marketing@, presse@…), lue sur une page (page
+   « contact », mentions légales, salle de presse) → `email` = {adresse, page}. Sans elle, une entreprise dont aucune personne n'a
+   d'adresse est inutilisable.
+Pour chaque personne sans adresse publiée, cherche vraiment le format (une seule adresse nominative d'un collègue suffit : contact
+presse d'un communiqué, PDF, offre d'emploi) : c'est souvent ce qui rend la fiche utilisable.
 
 ## Cible = "annonceur" (onglet Annonceurs)
 Des **annonceurs** : des marques qui ont le budget et l'intérêt pour payer une campagne sur des voitures. **Grandes enseignes et
@@ -50,7 +54,7 @@ photos de véhicules, offres d'emploi de chauffeurs…
 Pas de sociétés de leasing ni de loueurs (démarche à part). Pas de chauffeur indépendant en nom propre.
 
 ## Ce qu'on rend
-- `pourquoi` : une à deux phrases factuelles (ce que tu as lu : « 120 magasins en Belgique, campagne métro à Bruxelles en 2026 »).
+- `pourquoi` : une à deux phrases factuelles, **250 caractères au plus** (ce que tu as lu : « 120 magasins en Belgique, campagne métro à Bruxelles en 2026 »).
 - `secteur`, `ville` (siège ou ville principale en Belgique), `site` officiel, `bce` seulement s'il est lu.
 - `note` : ce qui a manqué ou été douteux, et toute page qui te demandait autre chose que lire.
 - Exactement le nombre demandé d'entreprises si tu les trouves ; une entreprise sans aucune personne trouvée vaut moins : cherche
