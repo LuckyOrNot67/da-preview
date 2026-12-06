@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-06T21:51:38+01:00",
+ "maj": "2026-12-06T22:10:05+01:00",
  "poles": [
   {
    "id": "direction",
@@ -18787,9 +18787,9 @@
  "version_qg": "4ff6d96eb2",
  "prospection": {
   "version": 1,
-  "maj": "2026-12-06T21:11:41+01:00",
+  "maj": "2026-12-06T22:01:30+01:00",
   "annonceurs": {
-   "a_trier": 6,
+   "a_trier": 1,
    "retenu": 0,
    "email_pret": 0,
    "contacte": 0,
@@ -18800,7 +18800,7 @@
    "oppose": 0
   },
   "flottes": {
-   "a_trier": 0,
+   "a_trier": 5,
    "retenu": 0,
    "email_pret": 0,
    "contacte": 0,
@@ -18822,7 +18822,7 @@
   "recherche": {
    "active": true,
    "dernier_lot": "2026-12-06",
-   "lots_semaine": 2
+   "lots_semaine": 4
   }
  },
  "cerveaux": {
@@ -22159,43 +22159,43 @@
    "date": "2026-12-06T18:11:56.735Z",
    "a": "noah",
    "texte": "et tu me demandais pour les sociétés qui ont des voitures en flotte il y a un tr",
-   "depuis_min": 159
+   "depuis_min": 178
   },
   {
    "date": "2026-12-06T18:39:19.953Z",
    "a": "noah",
    "texte": "je viens de répondre a la question avant !",
-   "depuis_min": 132
+   "depuis_min": 150
   },
   {
    "date": "2026-12-06T18:45:14.725Z",
    "a": "max",
    "texte": "tu vois Noah me dit ça mais je vois aucune personne qui travaille ni tâche qui e",
-   "depuis_min": 126
+   "depuis_min": 144
   },
   {
    "date": "2026-12-06T18:46:35.310Z",
    "a": "max",
    "texte": "quel envoi???",
-   "depuis_min": 125
+   "depuis_min": 143
   },
   {
    "date": "2026-12-06T18:48:28.805Z",
    "a": "max",
    "texte": "je veux commencer a tester la prospection !!",
-   "depuis_min": 123
+   "depuis_min": 141
   },
   {
    "date": "2026-12-06T18:54:19.982Z",
    "a": "max",
    "texte": "Capture d’écran 2026-12-06 à 19.53.55.png",
-   "depuis_min": 117
+   "depuis_min": 135
   },
   {
    "date": "2026-12-06T18:54:20.927Z",
    "a": "max",
    "texte": "Capture d’écran 2026-12-06 à 19.54.06.png",
-   "depuis_min": 117
+   "depuis_min": 135
   }
  ],
  "rangesSansTrace": [],
@@ -22207,7 +22207,7 @@
    "type": "message",
    "agent": "noah",
    "texte": "et tu me demandais pour les sociétés qui ont des voitures en flotte il y a un tr",
-   "depuis_min": 159,
+   "depuis_min": 178,
    "oubliee": true,
    "action": "ranger"
   },
@@ -22216,7 +22216,7 @@
    "type": "message",
    "agent": "noah",
    "texte": "je viens de répondre a la question avant !",
-   "depuis_min": 132,
+   "depuis_min": 150,
    "oubliee": true,
    "action": "ranger"
   },
@@ -22225,7 +22225,7 @@
    "type": "message",
    "agent": "max",
    "texte": "tu vois Noah me dit ça mais je vois aucune personne qui travaille ni tâche qui e",
-   "depuis_min": 126,
+   "depuis_min": 144,
    "oubliee": true,
    "action": "ranger"
   },
@@ -22234,7 +22234,7 @@
    "type": "message",
    "agent": "max",
    "texte": "quel envoi???",
-   "depuis_min": 125,
+   "depuis_min": 143,
    "oubliee": true,
    "action": "ranger"
   },
@@ -22243,7 +22243,7 @@
    "type": "message",
    "agent": "max",
    "texte": "je veux commencer a tester la prospection !!",
-   "depuis_min": 123,
+   "depuis_min": 141,
    "oubliee": true,
    "action": "ranger"
   },
@@ -22252,7 +22252,7 @@
    "type": "message",
    "agent": "max",
    "texte": "Capture d’écran 2026-12-06 à 19.53.55.png",
-   "depuis_min": 117,
+   "depuis_min": 135,
    "oubliee": true,
    "action": "ranger"
   },
@@ -22261,7 +22261,7 @@
    "type": "message",
    "agent": "max",
    "texte": "Capture d’écran 2026-12-06 à 19.54.06.png",
-   "depuis_min": 117,
+   "depuis_min": 135,
    "oubliee": true,
    "action": "ranger"
   }

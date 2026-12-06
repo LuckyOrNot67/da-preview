@@ -1,8 +1,19 @@
 {
  "version": 1,
- "maj": "2026-12-06T21:11:41+01:00",
+ "maj": "2026-12-06T22:01:30+01:00",
  "annonceurs": {
-  "a_trier": 6,
+  "a_trier": 1,
+  "retenu": 0,
+  "ecarte": 0,
+  "email_pret": 0,
+  "contacte": 0,
+  "repondu": 0,
+  "interesse": 0,
+  "pas_interesse": 0,
+  "oppose": 0
+ },
+ "flottes": {
+  "a_trier": 5,
   "retenu": 0,
   "ecarte": 0,
   "email_pret": 0,
@@ -24,6 +35,6 @@
  "recherche": {
   "active": true,
   "dernier_lot": "2026-12-06",
-  "lots_semaine": 2
+  "lots_semaine": 4
  }
 }
