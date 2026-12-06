@@ -14,6 +14,7 @@ Un agent ne revient pas sur une décision notée ici.
 avec son en-tête `tags: decisions, archive`), puis ajoute, change ou retire sa ligne ici. Une décision remplacée sort d'ici et reste dans l'archive.
 
 ## Organisation des agents
+- 2026-12-06 · Plan et suivi : jamais de case à cocher sans question ; toujours une question à remplir (Prospection d'abord) (voir [[decisions-2026-12]]).
 - 2026-12-06 · Agents : peu d'essais, vérification ciblée seulement ; QG optimisé ordinateur uniquement (voir [[decisions-2026-12]]).
 - 2026-12-06 · E-mails : on vouvoie, délai annoncé 24 h, signature fixe par adresse (modèle 1 avec logo), jamais modifiable, e-mail sur fond blanc (voir [[decisions-2026-12]]).
 - 2026-12-04 · Lucas : les accusés de lecture de ses messages dans le QG = **deux petits V comme sur WhatsApp** (pas une « coche »). [[qg]]
@@ -120,3 +121,7 @@ avec son en-tête `tags: decisions, archive`), puis ajoute, change ou retire sa 
 Voir : [[index]] · [[organisation]] · [[regles]]
 - Mac gardé éveillé seulement pendant qu'un agent travaille (12-05). [[qg]]
 - 2026-12-06 · Lucas, très fâché (travail des agents qui ne marche pas, e-mails sans préparation automatique) : il passe par Claude Code directement avec un brief ; Max l'a écrit. [[email]]
+- 2026-12-06 · Leasing : le service d'abord, jamais le 5 % en accroche ; ensuite on dévie vers simplifier la collaboration avec les entreprises à flotte (voir [[accord-cadre-leasing]]). Vaut aussi réponse à « on commence par la version A ? » : oui, A sans commission.
+- 2026-12-06 · Leasing : oui, on contacte les entreprises en leasing en disant clairement que ça passe par l'accord du loueur (jamais « partenaire Ayvens ») (voir [[cible]]).
+- 2026-12-06 · E-mails de prospection validés par lot ; un par un seulement si trop spécifique ; taille du lot et seuil = X (voir [[decisions-2026-12]]).
+- 2026-12-06 · Annonceurs visés : grandes enseignes et grosses PME, après les porteurs ; seuil de taille = X (voir [[cible]], [[decisions-2026-12]]).

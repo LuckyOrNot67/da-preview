@@ -91,3 +91,7 @@ Mon cerveau : [[malo/moi|moi]] · [[malo/facons|façons]] · [[malo/erreurs|erre
 - 2026-12-05 : surveiller une durée sur un Mac qui peut dormir : comparer l'horloge murale entre deux passages (le minuteur de Python s'arrête pendant la veille, l'horloge non) ; les réveils brefs du Mac (pmset -g log : DarkWake) coupent une veille en plusieurs morceaux, chacun doit être compté.
 - 2026-12-06 : une file d'attente que l'écran suit : créer l'objet « travail » DÈS la demande (pas au démarrage), sinon il y a un instant où la demande n'est ni en file ni en cours (le flux répondait « fini » tout de suite). Un banc qui appelle /flux juste après /discuter l'a vu.
 - 2026-12-06 : préparation automatique d'e-mails : ne préparer que ce qui arrive APRÈS la mise en marche (heure de départ sur le disque) ET daté de moins d'un jour avant : une Réception renumérotée par le serveur relit tout avec une nouvelle heure de relève. Et une fiche liée à un n° d'e-mail garde l'uidvalidity : sinon un brouillon atterrit sur un autre e-mail.
+- 2026-12-06 (compteurs-prospection) : en mode essai, prospection.py redirige dossier, consigne et claude, mais PAS `COMPTEURS` (fichier public).
+  - Un banc qui appelle `_changement()` ou `ecrire_reglages()` pose d'abord `P.COMPTEURS` dans le dossier temporaire.
+  - À la fin, il vérifie par empreinte que le vrai fichier n'a pas bougé. Banc : `outils/essai_compteurs_prospection.py`.
+- 2026-12-06 : un banc qui prouve une correction se lance aussi SANS la correction (git stash du seul fichier) : il doit rater. Ici 6 ratés sans, 0 avec.

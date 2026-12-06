@@ -11,3 +11,4 @@ Mon cerveau : [[hugo/moi|moi]] · [[hugo/facons|façons]] · [[hugo/erreurs|erre
 - 2026-12-03 : proposition de cible (`livrables/prospection/2026-12-03-cible/`).
 ## Journal
 ## À trier
+- 2026-12-06 : Lucas veut tester la prospection ; plan = lot de 5 flotte leasing (Léa) -> Noah relit -> Inès rédige -> Lucas valide. Léa jamais utilisée jusqu'ici.

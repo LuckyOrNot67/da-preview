@@ -163,7 +163,8 @@
     {
      "id": "cible",
      "texte": "Valider la cible : qui on contacte en premier",
-     "qui": "lucas"
+     "qui": "lucas",
+     "question": "noah/q-pros-annonceur"
     },
     {
      "id": "regles-email",
@@ -183,7 +184,8 @@
     {
      "id": "validation",
      "texte": "Relire et valider les e-mails, puis les envoyer",
-     "qui": "lucas"
+     "qui": "lucas",
+     "question": "noah/q-pros-validation"
     }
    ]
   },

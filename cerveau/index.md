@@ -12,7 +12,13 @@ Nouvelle note : un sujet, courte, avec des liens [[...]], et **toujours** un en-
 
 ## Thèmes
 
-[[index#agents|agents]] (39) · [[index#application|application]] (1) · [[index#archive|archive]] (1) · [[index#axel|axel]] (1) · [[index#cerveau|cerveau]] (1) · [[index#commercial|commercial]] (3) · [[index#communication|communication]] (3) · [[index#conducteurs|conducteurs]] (3) · [[index#crm|crm]] (1) · [[index#decisions|decisions]] (2) · [[index#design|design]] (2) · [[index#direction|direction]] (1) · [[index#email|email]] (2) · [[index#entreprise|entreprise]] (2) · [[index#erreurs|erreurs]] (1) · [[index#eva|eva]] (1) · [[index#fichiers|fichiers]] (1) · [[index#identite|identite]] (11) · [[index#ines|ines]] (1) · [[index#jade|jade]] (1) · [[index#journal|journal]] (17) · [[index#lea|lea]] (1) · [[index#leo|leo]] (1) · [[index#lina|lina]] (1) · [[index#lucas|lucas]] (4) · [[index#malo|malo]] (1) · [[index#marque|marque]] (3) · [[index#max|max]] (1) · [[index#memoire|memoire]] (3) · [[index#noah|noah]] (1) · [[index#offre|offre]] (7) · [[index#organisation|organisation]] (6) · [[index#outils|outils]] (3) · [[index#paul|paul]] (1) · [[index#prix|prix]] (1) · [[index#prospection|prospection]] (7) · [[index#qg|qg]] (5) · [[index#rappels|rappels]] (1) · [[index#regles|regles]] (5) · [[index#rgpd|rgpd]] (1) · [[index#savoir|savoir]] (1) · [[index#site|site]] (3) · [[index#suivi|suivi]] (3) · [[index#technique|technique]] (9) · [[index#tom|tom]] (1) · [[index#web|web]] (4) · [[index#zoe|zoe]] (1)
+[[index#accord-cadre|accord-cadre]] (1) · [[index#agents|agents]] (39) · [[index#application|application]] (1) · [[index#archive|archive]] (1) · [[index#axel|axel]] (1) · [[index#cerveau|cerveau]] (1) · [[index#commercial|commercial]] (3) · [[index#communication|communication]] (3) · [[index#conducteurs|conducteurs]] (3) · [[index#crm|crm]] (1) · [[index#decisions|decisions]] (2) · [[index#design|design]] (2) · [[index#direction|direction]] (1) · [[index#email|email]] (2) · [[index#entreprise|entreprise]] (2) · [[index#erreurs|erreurs]] (1) · [[index#eva|eva]] (1) · [[index#fichiers|fichiers]] (1) · [[index#identite|identite]] (11) · [[index#ines|ines]] (1) · [[index#jade|jade]] (1) · [[index#journal|journal]] (17) · [[index#lea|lea]] (1) · [[index#leasing|leasing]] (1) · [[index#leo|leo]] (1) · [[index#lina|lina]] (1) · [[index#loueurs|loueurs]] (1) · [[index#lucas|lucas]] (4) · [[index#malo|malo]] (1) · [[index#marque|marque]] (3) · [[index#max|max]] (1) · [[index#memoire|memoire]] (3) · [[index#noah|noah]] (1) · [[index#offre|offre]] (8) · [[index#organisation|organisation]] (6) · [[index#outils|outils]] (3) · [[index#paul|paul]] (1) · [[index#prix|prix]] (1) · [[index#prospection|prospection]] (8) · [[index#qg|qg]] (5) · [[index#rappels|rappels]] (1) · [[index#regles|regles]] (5) · [[index#rgpd|rgpd]] (1) · [[index#savoir|savoir]] (1) · [[index#site|site]] (3) · [[index#suivi|suivi]] (3) · [[index#technique|technique]] (9) · [[index#tom|tom]] (1) · [[index#web|web]] (4) · [[index#zoe|zoe]] (1)
+
+## accord-cadre
+
+Thèmes voisins : [[index#leasing|leasing]] · [[index#loueurs|loueurs]] · [[index#offre|offre]] · [[index#prospection|prospection]]
+
+- [[accord-cadre-leasing]] : Note de cadrage de l'accord cadre leasing (phase 2) : le service d'abord, jamais le 5 % en accroche ; ensuite on dévie vers simplifier la collaboration avec les entreprises à flotte ; version A sans commission, clauses à vérifier.
 
 ## agents
 
@@ -220,6 +226,12 @@ Thèmes voisins : [[index#agents|agents]] · [[index#journal|journal]]
 
 - [[journal-lea]] : Archive de lea : ancien journal et copie de l'ancienne fiche.
 
+## leasing
+
+Thèmes voisins : [[index#accord-cadre|accord-cadre]] · [[index#loueurs|loueurs]] · [[index#offre|offre]] · [[index#prospection|prospection]]
+
+- [[accord-cadre-leasing]] : Note de cadrage de l'accord cadre leasing (phase 2) : le service d'abord, jamais le 5 % en accroche ; ensuite on dévie vers simplifier la collaboration avec les entreprises à flotte ; version A sans commission, clauses à vérifier.
+
 ## leo
 
 Thèmes voisins : [[index#agents|agents]] · [[index#journal|journal]]
@@ -231,6 +243,12 @@ Thèmes voisins : [[index#agents|agents]] · [[index#journal|journal]]
 Thèmes voisins : [[index#agents|agents]] · [[index#journal|journal]]
 
 - [[journal-lina]] : Archive de lina : ancien journal et copie de l'ancienne fiche.
+
+## loueurs
+
+Thèmes voisins : [[index#accord-cadre|accord-cadre]] · [[index#leasing|leasing]] · [[index#offre|offre]] · [[index#prospection|prospection]]
+
+- [[accord-cadre-leasing]] : Note de cadrage de l'accord cadre leasing (phase 2) : le service d'abord, jamais le 5 % en accroche ; ensuite on dévie vers simplifier la collaboration avec les entreprises à flotte ; version A sans commission, clauses à vérifier.
 
 ## lucas
 
@@ -277,8 +295,9 @@ Thèmes voisins : [[index#agents|agents]] · [[index#journal|journal]]
 
 ## offre
 
-Thèmes voisins : [[index#conducteurs|conducteurs]] · [[index#commercial|commercial]] · [[index#entreprise|entreprise]] · [[index#site|site]] · [[index#prix|prix]] · [[index#prospection|prospection]]
+Thèmes voisins : [[index#conducteurs|conducteurs]] · [[index#commercial|commercial]] · [[index#entreprise|entreprise]] · [[index#prospection|prospection]] · [[index#site|site]] · [[index#accord-cadre|accord-cadre]]
 
+- [[accord-cadre-leasing]] : Note de cadrage de l'accord cadre leasing (phase 2) : le service d'abord, jamais le 5 % en accroche ; ensuite on dévie vers simplifier la collaboration avec les entreprises à flotte ; version A sans commission, clauses à vérifier.
 - [[adsmove]] : Qui est adsmove, en quelques lignes (à lire en premier).
 - [[cible]] : Qui prospecter en premier.
 - [[conducteurs]] : Les porteurs (conducteurs) et ce qu'ils reçoivent.
@@ -320,8 +339,9 @@ Thèmes voisins : [[index#commercial|commercial]] · [[index#offre|offre]]
 
 ## prospection
 
-Thèmes voisins : [[index#agents|agents]] · [[index#commercial|commercial]] · [[index#conducteurs|conducteurs]] · [[index#crm|crm]] · [[index#journal|journal]] · [[index#offre|offre]]
+Thèmes voisins : [[index#agents|agents]] · [[index#offre|offre]] · [[index#accord-cadre|accord-cadre]] · [[index#commercial|commercial]] · [[index#conducteurs|conducteurs]] · [[index#crm|crm]]
 
+- [[accord-cadre-leasing]] : Note de cadrage de l'accord cadre leasing (phase 2) : le service d'abord, jamais le 5 % en accroche ; ensuite on dévie vers simplifier la collaboration avec les entreprises à flotte ; version A sans commission, clauses à vérifier.
 - [[cible]] : Qui prospecter en premier.
 - [[crm]] : Le CRM des prospects et ses étapes.
 - [[hugo]] : Hugo : qui je suis, ce que je fais, ma valeur et mes points forts.

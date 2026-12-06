@@ -57,3 +57,8 @@ Voir : [[organisation]] · [[decisions]] · [[adsmove]]
 
 ## Peu d'essais, pas de sur-vérification (dit le 2026-12-06)
 - Il n'aime pas que les agents multiplient les essais ni vérifient tout : un essai utile, une vérification de ce qui a changé, puis livrer. Le QG est pour ordinateur seulement.
+- 2026-12-06 · Validation : il préfère valider **par lot**, et un par un seulement quand c'est trop spécifique. Il répond court (« yesss! ») : un oui vaut décision, sans seuil inventé.
+
+- 2026-12-06 · Lucas dicte souvent à la voix : des mots peuvent être déformés (« Viano » = « via nous »). Reformuler le mot avant de lui poser une question dessus.
+
+- 2026-12-06 · Il veut **le service d'abord, l'argent ensuite** : jamais de commission en accroche ; d'abord ce qu'on apporte, puis simplifier la collaboration. [[accord-cadre-leasing]]

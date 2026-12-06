@@ -1676,6 +1676,15 @@ function prNav() {
   $("#pr-lot-tel").hidden = PR.sous !== "annonceurs" || !!PR.sel || PR.nouveau;
 }
 // la recherche d'annonceurs : le bouton, l'avancement du lot en cours, le dernier lot, le plafond de la semaine
+// pourquoi « Trouver des annonceurs » ne peut pas servir maintenant ("" = il peut servir ; null = pas de recherche du tout)
+function prTrouverPourquoi() {
+  const R = PR.etat?.recherche; if (!R) return null;
+  const sem = R.semaine ?? {};
+  if (!R.active) return /consigne/.test(R.raison ?? "") ? "La recherche n'est pas encore en marche : il manque ses critères (pôle Prospection)." : "La recherche est coupée : rallume-la sous le bouton « Trouver des annonceurs ».";
+  if (R.lot_en_cours) return "Une recherche est en cours : les entreprises trouvées arriveront ici.";
+  if (Number(sem.plafond) > 0 && Number(sem.lances) >= Number(sem.plafond)) return "Le plafond de recherches de la semaine est atteint : la suite viendra la semaine prochaine.";
+  return "";
+}
 function prLot(Z) {
   if (!Z) return; Z.replaceChildren();
   const R = PR.etat?.recherche; if (!R) return;
@@ -1717,11 +1726,11 @@ function prListe() {
   prInfo();
   const L = (L0 ?? []).filter((x) => (PR.statut ? x.statut === PR.statut : prPasse(sous, x.statut, PR.filtre)) && (sous !== "annonceurs" || !PR.cible || x.cible === PR.cible))
     .sort((a, b) => new Date(b.modifie_le || 0) - new Date(a.modifie_le || 0));
-  const sig = JSON.stringify([sous, PR.filtre, PR.statut, PR.cible, PR.sel, L.map((x) => [x.id, x.rev, x.statut, x.niveau, x.oppose]), !!L0, PR.indispo]);
+  const sig = JSON.stringify([sous, PR.filtre, PR.statut, PR.cible, PR.sel, L.map((x) => [x.id, x.rev, x.statut, x.niveau, x.oppose]), !!L0, PR.indispo, sous === "annonceurs" ? prTrouverPourquoi() : 0]);
   if (Z.dataset.sig === sig) return; Z.dataset.sig = sig;
   const haut = Z.scrollTop; Z.replaceChildren();
   if (!L0) Z.append(mxEl("p", "ml-vide", PR.indispo ? "La prospection de ton Mac ne répond pas pour l'instant." : "Chargement des fiches…"));
-  else if (!L.length) Z.append(mxEl("p", "ml-vide", PR.statut || PR.cible || PR.filtre !== "tout" ? (PR.filtre === "atraiter" && !PR.statut && !PR.cible ? (sous === "annonceurs" ? "Rien à trier. Clique sur « Trouver des annonceurs » pour en chercher 5 de plus." : "Aucun conducteur à appeler.") : "Rien ici pour ce tri.") : sous === "annonceurs" ? "Aucune entreprise pour l'instant." : "Aucun conducteur pour l'instant. Ajoute le premier avec « + Ajouter »."));
+  else if (!L.length) Z.append(mxEl("p", "ml-vide", PR.statut || PR.cible || PR.filtre !== "tout" ? (PR.filtre === "atraiter" && !PR.statut && !PR.cible ? (sous === "annonceurs" ? "Rien à trier. " + (prTrouverPourquoi() ?? "Les entreprises trouvées arriveront ici.") .replace(/^$/, "Clique sur « Trouver des annonceurs » pour en chercher 5 de plus.") : "Aucun conducteur à appeler.") : "Rien ici pour ce tri.") : sous === "annonceurs" ? "Aucune entreprise pour l'instant." : "Aucun conducteur pour l'instant. Ajoute le premier avec « + Ajouter »."));
   for (const x of L) {
     const b = mlBouton("", "ml-ligne pr-ligne" + (PR.sel === x.id ? " on" : "")); b.dataset.pa = "ouvrir"; b.dataset.id = x.id; b.setAttribute("role", "listitem");
     if (!PR_ATRAITER[sous].has(x.statut) && PR.filtre === "tout") b.classList.add("traite");
@@ -1746,7 +1755,7 @@ function prInfo() {
 /* ---------- la fiche ouverte ---------- */
 function prLecture() {
   const Z = $("#pr-l"); if (!Z) return;
-  const cle = PR.nouveau ? "nouveau" : PR.sel ? `${PR.sel}:${PR.f ? PR.f.rev : PR.f === false ? "x" : "…"}` : "vide";
+  const cle = PR.sous + ":" + (PR.nouveau ? "nouveau" : PR.sel ? `${PR.sel}:${PR.f ? PR.f.rev : PR.f === false ? "x" : "…"}` : "vide");
   if (Z.dataset.cle !== cle) {
     // la fiche change (nouvelle version) : ce que Lucas tapait dans « accord » est gardé à part (PR.accord) et remis
     Z.dataset.cle = cle; Z.replaceChildren(); PR.oppConfirme = null;

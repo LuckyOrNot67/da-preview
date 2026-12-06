@@ -1563,6 +1563,7 @@ def boucle():
         try:
             _reveil.wait(60)
             _reveil.clear()
+            _changement()  # consigne ajoutée ou retirée sans autre changement : le compteur public suit (n'écrit que si un nombre change)
             if _hebdo_du():
                 with contextlib.suppress(Refus):
                     _nouveau_lot("hebdo")
@@ -1618,7 +1619,7 @@ def compteurs_publics():
     a, c = _toutes("annonceurs"), _toutes("conducteurs")
     tous = lots(1)
     return {"version": 1, "maj": maintenant(), "annonceurs": _compte(a, STATUTS_A), "conducteurs": _compte(c, STATUTS_C),
-            "recherche": {"active": reglages()["recherche"], "dernier_lot": (str(tous[0].get("debut"))[:10] if tous else None),
+            "recherche": {"active": recherche_active()[0], "dernier_lot": (str(tous[0].get("debut"))[:10] if tous else None),
                           "lots_semaine": len(lances_semaine())}}
 
 

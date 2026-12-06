@@ -1,0 +1,29 @@
+{
+ "version": 1,
+ "maj": "2026-12-06T19:58:12+01:00",
+ "annonceurs": {
+  "a_trier": 4,
+  "retenu": 0,
+  "ecarte": 0,
+  "email_pret": 0,
+  "contacte": 0,
+  "repondu": 0,
+  "interesse": 0,
+  "pas_interesse": 0,
+  "oppose": 0
+ },
+ "conducteurs": {
+  "inscrit": 0,
+  "a_appeler": 0,
+  "appele": 0,
+  "valide": 0,
+  "compte_a_creer": 0,
+  "refuse": 0,
+  "en_pause": 0
+ },
+ "recherche": {
+  "active": true,
+  "dernier_lot": "2026-12-06",
+  "lots_semaine": 1
+ }
+}

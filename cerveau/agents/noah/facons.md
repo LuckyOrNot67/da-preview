@@ -24,3 +24,11 @@ Mon cerveau : [[noah/moi|moi]] · [[noah/facons|façons]] · [[noah/erreurs|erre
 ## Comment j'exécute
 ## Ce que j'ai appris
 - Rien encore enregistré (poste créé le 2026-12-04, aucune tâche faite à ce jour).
+- 2026-12-06 · Question à Lucas : citer d'abord ce qu'il a dit (« tu avais dit X, il me manque Y »). Une question liée à une étape du plan ne la coche pas : l'agent coche après avoir rangé la réponse.
+- 2026-12-06 · Réponse de Lucas reçue sur une question liée : je range dans cible.md, modele.md et decisions, puis je ferme la question ; seuil non donné = X, jamais inventé.
+- 2026-12-06 · Réponse « oui » courte de Lucas sur une question : je range tel quel, sans inventer de seuil ni de chiffre (X), et je relie la décision dans cible.md.
+- 2026-12-06 · Cadrer une idée de Lucas = deux versions (sans/avec chiffre), base de calcul en X, clauses à relire, questions séparées d'une idée chacune. Mot inconnu (« Viano ») : chercher dans le cerveau, sinon demander, ne pas deviner.
+- 2026-12-06 : une réponse de Lucas peut fermer plusieurs questions liées ; relire les questions ouvertes d'une note avant de les reposer.
+
+- 2026-12-06 : consigne et modèle de prospection écrits (outils/consigne-prospection.md, outils/modele-prospection.md). Appris : la consigne devient le prompt système de l agent de recherche (pas de frontmatter) ; le modèle est lu par outils/prospection.py (sections annonceur, flotte, désinscription ; seule variable utilisée : {entreprise}). Vérifié par lecture réelle du code, pas en lançant une recherche.
+- 2026-12-06 : relire un message d'agent = comparer chaque chiffre au CRM ligne par ligne ; chercher les infos du CRM absentes du message (ici Atalian e-mail).

@@ -14,6 +14,8 @@ adsmove met en relation **deux côtés** :
 Donc : les taxis, les particuliers et les agences avec flotte (les cibles de départ, voir [[cible]]) **ne paient pas** :
 ils **reçoivent** une rémunération pour porter la pub des annonceurs. Les prospecter = **recruter des porteurs**.
 
+**Annonceurs visés en priorité** (Lucas, 2026-12-06) : les **grandes enseignes et les grosses PME**, après le recrutement des porteurs. Seuil de taille : **X** (à fixer, voir [[cible]]).
+
 ## Ce que reçoit un porteur
 - **Un minimum garanti chaque mois**, selon le format posé : Classique 50–100 €, Medium 75–150 €, Complet 100–200 € par mois et par voiture
   (fourchettes du site ; montant exact selon format et kilomètres).

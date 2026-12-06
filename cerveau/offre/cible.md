@@ -15,18 +15,24 @@ Prix : **pas de prix définitif** (décision 2026-12-03) → aucun prix ferme da
 ## Ce que sont ces cibles (réglé, voir [[modele]])
 Les taxis, les particuliers et les agences avec flotte sont des **porteurs** : leur voiture porte la pub d'autres marques
 et **c'est adsmove qui les paie** (argent ou activités). Les prospecter = les **recruter comme porteurs**, pas leur vendre une campagne.
-Les **annonceurs** (qui paient) sont une autre cible, à définir ensuite avec Lucas.
+Les **annonceurs** (qui paient) sont une autre cible : voir « Annonceurs » plus bas.
 Attention : une entreprise avec flotte peut aussi vouloir faire **sa propre** pub sur ses véhicules : là elle est annonceur et paie.
+
+## Annonceurs (ceux qui paient) : décision de Lucas (2026-12-06)
+Ordre : **taxis, particuliers, entreprises avec flotte** (porteurs, voir ci-dessus), **puis les grandes enseignes et les grosses PME** (annonceurs).
+- Seuil de taille d'une « grosse PME » / « grande enseigne » : **X** (pas décidé, ne pas l'inventer). À voir avec Hugo, puis Léa.
+- Liste des enseignes à viser : à construire par Léa (entreprises seulement, adresse générique, source notée).
+- Les petits commerces et PME du coin ne sont pas la priorité pour l'instant.
 
 ## Comment on peut les contacter (règles, voir [[regles]])
 - **Sociétés de taxi, agences, entreprises avec flotte** (personnes morales) : e-mail possible vers une adresse **générique** (info@, contact@), désinscription dans chaque e-mail, liste « ne plus contacter ». Elles vont dans `crm/prospects.csv` (entreprise seulement).
 - **Chauffeur de taxi indépendant** (personne physique) et **particuliers** : ce sont des personnes. **Pas d'e-mail à froid** (consentement préalable obligatoire en Belgique), **pas de données dans ce dépôt public**, pas de scraping.
   On les fait venir à nous : site (formulaire), réseaux (Instagram, LinkedIn), bouche-à-oreille, et les 2 contacts chauds de Lucas (futurs conducteurs). Lucas les contacte lui-même.
-- **Leasing** : le contrat de leasing peut exiger l'accord du loueur avant un covering. À vérifier au cas par cas (X). Ne jamais écrire « partenaire » d'un loueur (jamais « partenaire Ayvens »).
+- **Leasing** : **confirmé par Lucas le 2026-12-06** (« yesss! ») : on contacte les entreprises en leasing et on écrit **clairement** dans l'e-mail que le covering passe par l'accord de la société de leasing. Le contrat peut l'exiger ; cas par cas pour la suite (X). Ne jamais écrire « partenaire » d'un loueur (jamais « partenaire Ayvens »). **Ordre (Lucas, 2026-12-06)** : le service d'abord, jamais de 5 % en accroche, puis simplifier la collaboration avec les entreprises à flotte ([[accord-cadre-leasing]]).
 
 ## Toujours vrai
 - Aucun conducteur pour l'instant : on ne promet ni date ni nombre de voitures en diffusion.
-- Zone : toute la Belgique. Rien n'est envoyé sans validation de Lucas.
+- Zone : toute la Belgique. Rien n'est envoyé sans validation de Lucas ; il valide **par lot**, un e-mail seul seulement s'il est trop spécifique (taille de lot et seuil = X, 2026-12-06).
 - La prospection attend que la phase Identité soit validée (décision 2026-12-03), sauf accord de Lucas pour préparer avant (question ouverte : `q-prepa-avant-identite`).
 
 ## À faire côté équipe

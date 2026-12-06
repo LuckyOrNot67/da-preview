@@ -52,3 +52,6 @@ Modèle habituel : Sonnet (fiche `.claude/agents/lea.md`). Rend compte à : Hugo
 ## Mes 3 dernières tâches
 - Aucune tâche faite à ce jour. Prévu (plan de Hugo du 2026-12-03, en attente de la réponse de Lucas sur q-prepa-avant-identite) : 20 entreprises avec voitures en leasing (2 métiers), puis 10 sociétés de taxis.
 ~~~~
+
+## 2026-12-06 · Lot test 1
+- 5 entreprises ajoutées à crm/prospects.csv (P001 à P005), scores 4/3/3/2/2. Aucune personne nommée. Rien envoyé. Reste : Inès rédige, Noah relit. Cas limites pour Noah : Atalian (adresse du groupe), TaxisVerts (propriété des voitures), Delitraiteur (franchisés), Van Marcke (poids lourds, pas voitures).

@@ -8,6 +8,24 @@ Toutes les décisions de Lucas de décembre 2026, datées, telles qu'elles ont �
 Certaines ont été remplacées depuis : ce qui est **en vigueur** est dans [[decisions]]. Une nouvelle décision du mois s'ajoute en haut de cette note.
 Les lignes marquées **[remplacé : …]** ne s'appliquent plus : on les garde pour l'historique.
 
+## 2026-12-06 · Leasing : le service d'abord, pas les 5 %
+- Lucas (réponse à q-leasing-5pct) : « non non on propose pas les 5 % d'abord on propose le service et après on dévie si pas intéressé ou même intéressé on dévie vers le fait de simplifier la collaboration entre nous et les boîtes qui ont une flotte chez eux ». Ordre du message : **service, puis simplifier la collaboration avec les entreprises à flotte**. Le 5 % n'est plus une accroche (seulement si le loueur le demande, après validation de Lucas). Interdits d'e-mail inchangés. Cette réponse close aussi q-leasing-version-a (« je viens de répondre à la question avant ») : on avance la version A, sans commission. Détail : [[accord-cadre-leasing]].
+
+## 2026-12-06 · Précision leasing : « Viano » = « via nous » (dictée)
+- Lucas (réponse à q-leasing-viano) : « via nous pardon donc quand une société a une flotte via l'agence de leasing » : passer par adsmove est accepté d'office par le loueur (idée de l'accord cadre). Pas de nouvelle décision. Détail : [[accord-cadre-leasing]].
+
+## 2026-12-06 · Validation des e-mails par lot (un par un seulement si trop spécifique)
+- Lucas (QG, réponse à q-pros-validation) : « lot sauf quand c'est trop spécifique !! ». Les e-mails de prospection se valident **par lot** ; un e-mail trop spécifique se valide **seul**. Taille de lot et seuil de « trop spécifique » = X (pas décidés, rien inventé). Aucun envoi sans validation de Lucas.
+
+## 2026-12-06 · Leasing : on contacte les entreprises en leasing, en disant que ça passe par l'accord du loueur
+- Lucas (QG, réponse à q-pros-leasing) : « yesss! » = oui. Les entreprises avec voitures en leasing restent dans la cible et on les contacte, en écrivant **clairement** que le covering passe par l'accord de la société de leasing. Jamais « partenaire Ayvens » (ni d'un autre loueur). Détail : [[cible]].
+
+## 2026-12-06 · Annonceurs : on vise les grandes enseignes et les grosses PME
+- Lucas (QG, réponse à q-pros-annonceur) : après les porteurs (taxis, particuliers, entreprises avec flotte), les annonceurs visés sont « les grandes enseignes ou grosses PME ». Seuil de taille = X (pas décidé). Détail : [[cible]], [[modele]].
+
+## 2026-12-06 · Prospection : questions-réponses plutôt que cases à cocher
+- Lucas (QG, 17h46) : la partie prospection est bonne ; il veut que le pôle Prospection lui pose des questions. Les cases à cocher seules « c'est pas dingue » : il préfère toujours une **case avec une question à remplir** (questions-réponses), jamais de simple case sans question.
+
 ## 2026-12-06 · E-mails : bouton Envoyer toujours visible, Réglages en roue, Réception « Tout » ; la Prospection devient la priorité
 - Lucas (chat cloud) : on ne doit jamais défiler pour trouver « Envoyer » ; enlever « En ce moment / aucun agent au travail » et « rien de neuf » ; Réglages = une petite roue qui s'ouvre vers le haut ; Réception montre **tout** par défaut ; « Par état » et « En préparation » ne servent pas (l'agent est très rapide) → filtres « Tout · Réponses à valider · Questions de l'agent » ; dans Envoyés, la signature doit se voir comme la personne l'a reçue. Détail : [[email]].
 - Lucas : **la prospection est maintenant le plus important** : annonceurs (10 ou 20 par semaine, pertinents, avec le pourquoi et la bonne personne chez eux) et conducteurs (statuts, compte activé avec un e-mail identifiant + mot de passe temporaire). Avis des duos Prospection et Technique rendus le 2026-12-06 ; décisions de Lucas attendues (droit de l'e-mail nominatif, région, rythme, serveur des comptes).

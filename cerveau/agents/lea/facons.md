@@ -16,3 +16,5 @@ Mon cerveau : [[lea/moi|moi]] · [[lea/facons|façons]] · [[lea/erreurs|erreurs
 ## Comment j'exécute
 ## Ce que j'ai appris
 - Rien encore enregistré (aucune tâche faite à ce jour ; le CRM est vide).
+
+- 2026-12-06 · Lot test 1 : sans recherche web, j'ai testé des sites candidats par script (page contact + mots « flotte / camions »). L'adresse générique et la flotte se vérifient sur les pages contact, mentions légales et « à propos ». Ne pas écrire une ville de mémoire : X si non vérifiée.

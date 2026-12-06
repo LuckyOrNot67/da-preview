@@ -55,3 +55,6 @@ Modèle habituel : Sonnet (fiche `.claude/agents/noah.md`). Rend compte à : Hug
 ## Mes 3 dernières tâches
 - Aucune tâche faite à ce jour (poste créé le 2026-12-04).
 ~~~~
+- 2026-12-06 · Accord cadre leasing : note de cadrage écrite ([[accord-cadre-leasing]]), 3 questions à Lucas (Viano, 5 %, version A). Aucune décision à la place de Hugo.
+
+- 2026-12-06 : consigne de recherche + modèle d e-mail (annonceur, flotte) écrits ; relecture Hugo/Inès demandée.
