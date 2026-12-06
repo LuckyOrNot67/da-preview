@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-06T16:03:36+01:00",
+ "maj": "2026-12-06T16:03:45+01:00",
  "poles": [
   {
    "id": "direction",
@@ -17362,6 +17362,18 @@
    "de": "lucas",
    "a": "max",
    "texte": "Bouton Envoyer toujours visible, Réglages en roue, Réception Tout, signature visible dans Envoyés ; la prospection devient la priorité (annonceurs + conducteurs)."
+  },
+  {
+   "date": "2026-12-06T16:03:44+01:00",
+   "type": "range",
+   "de": "max",
+   "texte": "Écran e-mails et priorité prospection rangés.",
+   "reponse_a": "2026-12-06T16:03:35+01:00",
+   "citation": "Bouton Envoyer toujours visible, Réglages en roue, Réception Tout, signature visible dans Envoyés ; la prospection devient la priorité (anno",
+   "notes": [
+    "cerveau/decisions/decisions-2026-12.md",
+    "cerveau/projets/email.md"
+   ]
   }
  ],
  "courriers": [],
